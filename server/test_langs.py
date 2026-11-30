@@ -11,7 +11,7 @@ import accords
 import pages
 
 DIR = pages.LANG_DIR
-FILES = sorted(f for f in os.listdir(DIR) if f.endswith(".json"))
+FILES = sorted(f for f in os.listdir(DIR) if re.fullmatch(r"[a-z]{2}\.json", f))   # not notes_xx.json
 UNUSED = {"owns"}   # the "I own this perfume" box is gone from the site
 FORMS = {"zh": 1, "ja": 1, "ko": 1, "ru": 3, "uk": 3, "sr": 3, "cs": 3, "ro": 3, "ar": 4}
 
@@ -52,6 +52,24 @@ class Languages(unittest.TestCase):
                 self.assertEqual(sorted(d["ACCORDS"]), sorted(accords.NAMES["en"]))
                 self.assertEqual(len(d["REGION_T"]), 4)
                 self.assertEqual(len(d["PAGER"]), 3)
+
+    def test_note_files_name_every_note(self):
+        import catalog
+        for lang, d in pages.NOTE_I18N.items():
+            with self.subTest(lang=lang):
+                self.assertEqual(sorted(set(catalog.NOTE_EN) - set(d["names"])), [], "notes without a name")
+                for k, tr in d["texts"].items():
+                    self.assertIn(k, catalog.NOTE_EN)
+                    self.assertRegex(tr["h"], r"^[0-9a-f]{10}$")
+                    self.assertTrue(tr["s"])
+        # A translation is only used for the English text it was made from.
+        pages.TEXTS["zz test"] = {"smell": "Smells of tests.", "origin": ""}
+        pages.NOTE_I18N.setdefault("de", {"names": {}, "texts": {}})["texts"]["zz test"] = {
+            "h": pages.text_hash(pages.TEXTS["zz test"]), "s": "Riecht nach Tests."}
+        self.assertEqual(pages.note_text("zz test", "de")["smell_de"], "Riecht nach Tests.")
+        pages.TEXTS["zz test"] = {"smell": "Smells of tests, changed.", "origin": ""}
+        self.assertNotIn("smell_de", pages.note_text("zz test", "de"))
+        del pages.TEXTS["zz test"], pages.NOTE_I18N["de"]["texts"]["zz test"]
 
     def test_loaded_and_plural_rules(self):
         self.assertEqual(len(pages.LANGS), 8 + len(FILES))

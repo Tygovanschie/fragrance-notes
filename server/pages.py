@@ -324,7 +324,14 @@ def nice(key):
 
 
 def note_name(key, lang="en"):
-    return nice(NOTE_NL.get(key, key) if lang == "nl" else key)
+    if lang == "nl":
+        return nice(NOTE_NL.get(key, key))
+    return nice(NOTE_I18N.get(lang, {}).get("names", {}).get(key, key))
+
+
+def note_lower(name, lang):
+    """A note name inside a sentence ("Perfumes with vanilla"): lower case, except in German, where nouns keep theirs."""
+    return name if lang == "de" else name.lower()
 
 
 def day(s, lang="en"):
@@ -1365,7 +1372,7 @@ def note_page(con, slug_, lang="en"):
     path = note_path(key)
     name = note_name(key, lang)
     aka = [n for n, _ in x["names"].most_common() if catalog.plain(n) not in (key, catalog.plain(name))][:6]
-    text = TEXTS.get(key) or auto_texts().get(key)   # reviewed by hand first, then the nightly job's
+    text = note_text(key, lang)   # reviewed by hand first, then the nightly job's (translated where we have it)
     about = lead = ""
     if text:
         smell = text.get(f"smell_{lang}") or text["smell"]
@@ -1409,7 +1416,7 @@ def note_page(con, slug_, lang="en"):
 </div>{visual}</section>
 <div class="grid"><div>
 {about}
-<section class="card"><h2>{t["perfumesWith"].format(note=e(name.lower()))}</h2><ul class="plist">{"".join(items)}</ul></section>
+<section class="card"><h2>{t["perfumesWith"].format(note=e(note_lower(name, lang)))}</h2><ul class="plist">{"".join(items)}</ul></section>
 </div><aside>
 <section class="card"><h2>{t["whereSits"]}</h2><div class="where">{where}</div></section>
 {pairs_html}
@@ -1417,7 +1424,7 @@ def note_page(con, slug_, lang="en"):
     if text:
         desc = (text.get(f"smell_{lang}") or text["smell"])[:155]
     else:
-        desc = t["noteDesc"].format(note=name.lower())
+        desc = t["noteDesc"].format(note=note_lower(name, lang))
     return path, frame(lang, t["noteTitle"].format(name=name), desc, path, body)
 
 
@@ -1428,7 +1435,7 @@ def note_info(con, key, lang="en"):
     key = catalog.note_key(key) or " ".join(catalog.plain(key).split())   # "Ceder", "cedarwood" → "cedar"
     if key not in index(con)["notes"]:
         return None
-    text = TEXTS.get(key) or auto_texts().get(key) or {}
+    text = note_text(key, lang) or {}
     ph = notephotos.get(con, key)
     return {"key": key, "name": note_name(key, lang),
             "smell": text.get(f"smell_{lang}") or text.get("smell", ""),
@@ -2089,3 +2096,39 @@ def load_languages(folder=LANG_DIR):
 
 
 load_languages()
+
+
+# ---------- note names and descriptions in other languages (langs/notes_<code>.json) ----------
+# {"names": {English key: name}, "texts": {English key: {"h": hash of the English text, "s": smell, "o": origin}}}.
+# A translation is only used while the English text is still the one it was made from (text_hash): when the nightly
+# job or a hand edit changes the English, the page shows the new English until the translation is redone.
+NOTE_I18N = {}
+
+
+def text_hash(text):
+    return hashlib.sha1(((text.get("smell") or "") + "\n" + (text.get("origin") or "")).encode()).hexdigest()[:10]
+
+
+def load_note_languages(folder=LANG_DIR):
+    try:
+        files = sorted(f for f in os.listdir(folder) if re.fullmatch(r"notes_[a-z]{2}\.json", f))
+    except OSError:
+        return
+    for f in files:
+        with open(os.path.join(folder, f), encoding="utf-8") as fh:
+            NOTE_I18N[f[6:8]] = json.load(fh)
+
+
+def note_text(key, lang="en"):
+    """The note's description (hand-reviewed first, then the nightly job's), with this language's translation as
+    smell_<lang>/origin_<lang> when there is one for the current English text."""
+    text = TEXTS.get(key) or auto_texts().get(key)
+    if not text or lang in ("en", "nl") or text.get(f"smell_{lang}"):
+        return text
+    tr = NOTE_I18N.get(lang, {}).get("texts", {}).get(key)
+    if tr and tr.get("h") == text_hash(text):
+        text = {**text, f"smell_{lang}": tr["s"], f"origin_{lang}": tr.get("o", "")}
+    return text
+
+
+load_note_languages()
