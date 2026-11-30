@@ -136,6 +136,25 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(code, 404)
         self.assertIn("noindex", body)
 
+    def test_compare_published_perfumes_only(self):
+        a, b, g = self.pid("Intensely"), self.pid("script"), self.pid("Guilty")
+        code, body, _ = get("/compare")
+        self.assertEqual(code, 200)
+        self.assertIn("noindex", body)
+        self.assertIn("+ Add", body)                                        # suggestions to start from
+        _, body, _ = get(f"/compare?p={a},{b},{g},zzz")
+        self.assertEqual(body.count('class="ccol"'), 2)                     # Guilty has no page, zzz isn't a perfume
+        self.assertNotIn("<script>x", body)
+        self.assertIn(f'href="/compare?p={b}"', body)                       # remove Stronger With You
+        _, body, _ = get(f"/compare?p={a}&q=evil")
+        self.assertIn(f'href="/compare?p={a},{b}"', body)                   # the search adds the hit
+        self.assertIn(f'name="p" value="{a}"', body)
+        _, body, _ = get(f"/nl/compare?p={a}&q=zzzz")
+        self.assertIn("Geen parfum in de database past bij", body)
+        _, page, _ = get(f"/perfume/{a}-armani-stronger-with-you-intensely")
+        self.assertIn(f'href="/compare?p={a}"', page)                       # the button on the perfume page
+        self.assertLess(page.index('id="vote-h"'), page.index("</main>"))
+
     def test_wrong_slug_redirects_to_the_canonical_path(self):
         pid = self.pid("Intensely")
         code, _, h = get(f"/perfume/{pid}")
@@ -461,9 +480,8 @@ class PagesTest(unittest.TestCase):
         _, body, _ = get(page)
         self.assertIn(f'action="/perfume/{pid}/vote"', body)
         self.assertIn("No votes yet", body)
-        # The "owns" box is required, and at least one answer.
-        code, h = self.vote(pid, {"rating": "5"})
-        self.assertEqual((code, h["Location"]), (303, page + "?vote=own#vote"))
+        # At least one answer (the "I own it" box is gone: a vote without it counts).
+        self.assertNotIn('name="owns"', body)
         self.assertEqual(self.vote(pid, {"owns": "1"})[1]["Location"], page + "?vote=empty#vote")
         self.assertEqual(self.vote(pid, {"owns": "1", "sillage": "9"})[1]["Location"], page + "?vote=empty#vote")
         # A first vote sets the cookie; voting again with it changes the vote instead of adding one.

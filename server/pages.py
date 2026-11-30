@@ -338,14 +338,14 @@ def day(s, lang="en"):
 def money(v, cur, lang="en", decimals=2):
     sym = CURRENCY.get(cur, (cur or "") + " ")
     s = f"{v:,.{decimals}f}"
-    if lang != "en":   # 1.234,56
+    if lang in COMMA_DECIMAL:   # 1.234,56
         s = s.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
     return f"{sym}{s}"
 
 
 def num(n, lang="en"):
     s = f"{n:,}"
-    return s.replace(",", ".") if lang != "en" else s
+    return s.replace(",", ".") if lang in COMMA_DECIMAL else s
 
 
 def ml(v):
@@ -815,9 +815,10 @@ def main_nav(lang, path):
     The part the page belongs to is marked."""
     h = HOME[lang]
     here = ("perfumes" if path.startswith(("/database", "/perfume")) else "notes" if path.startswith(("/note", "/notes"))
-            else "brands" if path.startswith(("/brand", "/brands")) else "")
+            else "brands" if path.startswith(("/brand", "/brands")) else "compare" if path.startswith("/compare") else "")
     items = (("perfumes", P(lang, "/database"), h["navPerfumes"]), ("notes", P(lang, "/notes"), h["navNotes"]),
-             ("brands", P(lang, "/brands"), h["navBrands"]), ("ext", "/extension", h["navExt"]))
+             ("brands", P(lang, "/brands"), h["navBrands"]), ("compare", P(lang, "/compare"), CMP.get(lang, CMP["en"])["nav"]),
+             ("ext", "/extension", h["navExt"]))
     links = "".join(f'<a href="{e(u)}"{" aria-current=" + chr(34) + "page" + chr(34) if k == here else ""}>{e(label)}</a>'
                     for k, u, label in items)
     return f'<nav class="mainnav" aria-label="Menu">{links}</nav>'
@@ -838,7 +839,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
             f'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
             f'{t["langName"]}</summary><ul>{langs}</ul></details>')
     return f"""<!doctype html>
-<html lang="{lang}">
+<html lang="{lang}"{' dir="rtl"' if lang in RTL else ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -877,6 +878,38 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 </body>
 </html>"""
 
+
+# The compare page (/compare) and its button on perfume pages.
+CSS += """
+.hacts{margin:14px 0 0}.btn.ghost{background:var(--white);color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--mauve);padding:10px 18px;font-size:.9375rem}
+.btn.ghost:hover{color:var(--plum-deep);box-shadow:inset 0 0 0 2px var(--plum)}
+.cshared{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.cshared b{color:var(--plum)}
+.cgrid{display:grid;gap:16px;margin:0 0 24px}.cgrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cgrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ccol{position:relative;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:20px 18px;min-width:0}
+.cx{position:absolute;top:10px;right:12px;width:34px;height:34px;display:grid;place-items:center;border-radius:999px;
+color:var(--ink-soft);text-decoration:none;font-size:1.4rem;line-height:1}.cx:hover{background:var(--paper);color:var(--plum)}
+.chead{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none;padding-right:30px}
+.chead img{width:96px;height:96px;object-fit:contain;border-radius:14px;background:var(--paper);margin-bottom:10px}
+.chead .h{font-size:.875rem;color:var(--ink-soft)}.chead .n{font:700 1.25rem/1.2 var(--display)}.chead .c{font-size:.875rem;color:var(--ink-soft)}
+.ccol .astrip{margin:14px 0 4px}
+.ccol section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.ccol h3{margin:0 0 8px;font:700 .9375rem/1.2 var(--display)}.ccol h4{margin:8px 0 4px;font:600 .8125rem/1.2 var(--text);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.ccol p{margin:4px 0;font-size:.9375rem}
+.ct ul,.cacc{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ct li{padding:3px 10px;border-radius:999px;background:var(--paper);font-size:.875rem}
+.ct li.sh{background:var(--plum);color:var(--white);font-weight:600}
+.cacc{flex-direction:column;gap:4px}.cacc li{display:flex;align-items:center;gap:8px;font-size:.9375rem}
+.cacc i{width:12px;height:12px;border-radius:4px;background:var(--c)}.cacc small{color:var(--ink-soft)}
+.cscore b{font:700 1.375rem/1 var(--display);color:var(--plum)}
+.cadd .listsearch{margin:6px 0 14px}.cadd h3{margin:14px 0 8px;font:700 1rem/1.2 var(--display)}
+.cpick{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cpick a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;
+background:var(--paper);color:var(--ink);text-decoration:none}.cpick a:hover{box-shadow:0 0 0 2px var(--plum)}
+.cpick small{color:var(--ink-soft)}.cpick .plus{color:var(--plum);font-weight:600;white-space:nowrap}
+@media (max-width:760px){.cgrid.n2,.cgrid.n3{grid-template-columns:minmax(0,1fr)}}
+"""
 
 CSS_VERSION = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 
@@ -1059,7 +1092,6 @@ def vote_section(con, p, lang, state=None, voter=None):
         + "</div></fieldset>" for f, labels in t["scale"].items())
     form = f"""<form class="vote{' voted' if my else ''}" method="post" action="{P(lang, f'/perfume/{p["id"]}/vote')}">
 <h3>{t["yourVoteH"]}</h3>{note}<p class="sub">{t["voteChange"] if my else t["voteIntro"]}</p>
-<label class="own"><input type="checkbox" name="owns" value="1" required{" checked" if my else ""}> {t["owns"]}</label>
 <fieldset class="stars"><legend>{t["q"]["rating"]}</legend><div class="opts">{stars}</div></fieldset>
 <div class="qgrid">{scales}</div>
 <button class="btn" type="submit">{t["update"] if my else t["send"]}</button>
@@ -1273,6 +1305,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
 <p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span></p>
+<p class="hacts"><a class="btn ghost" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
 </div></section>
 <div class="grid"><div>
 {acc_html}
@@ -1281,8 +1314,8 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 {"".join(tiers)}
 {single_html}
 </section>
-{similar_html}
 {vote_html}
+{similar_html}
 {price_html}
 {versions_html}
 </div><aside>
@@ -1789,6 +1822,149 @@ def sitemap(con):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
 
+# ---------- /compare: up to three published perfumes side by side ----------
+CMP_MAX = 3
+CMP = {
+    "en": {"nav": "Compare", "h": "Compare perfumes", "lead": "Put up to three perfumes from the database side by side. Notes they share are highlighted.",
+           "add": "Add a perfume", "addBtn": "Add", "remove": "Remove", "full": "Three is the most. Remove one to add another.",
+           "ph": "Search a perfume in the database", "suggest": "Suggestions", "shared": "Notes they share", "none": "No perfume chosen yet. Search one below.",
+           "accords": "Main accords", "price": "Lowest price", "noPrice": "No prices yet", "noVotes": "No votes yet",
+           "noMatch": "No perfume in the database matches “{q}”.", "btn": "Compare"},
+    "nl": {"nav": "Vergelijken", "h": "Parfums vergelijken", "lead": "Zet tot drie parfums uit de database naast elkaar. Noten die ze delen zijn gemarkeerd.",
+           "add": "Parfum toevoegen", "addBtn": "Toevoegen", "remove": "Verwijderen", "full": "Drie is het maximum. Verwijder er een om een ander toe te voegen.",
+           "ph": "Zoek een parfum in de database", "suggest": "Suggesties", "shared": "Noten die ze delen", "none": "Nog geen parfum gekozen. Zoek er hieronder een.",
+           "accords": "Hoofdakkoorden", "price": "Laagste prijs", "noPrice": "Nog geen prijzen", "noVotes": "Nog geen stemmen",
+           "noMatch": "Geen parfum in de database past bij “{q}”.", "btn": "Vergelijken"},
+    "de": {"nav": "Vergleichen", "h": "Düfte vergleichen", "lead": "Bis zu drei Düfte aus der Datenbank nebeneinander. Gemeinsame Noten sind hervorgehoben.",
+           "add": "Duft hinzufügen", "addBtn": "Hinzufügen", "remove": "Entfernen", "full": "Drei sind das Maximum. Entferne einen, um einen anderen hinzuzufügen.",
+           "ph": "Einen Duft in der Datenbank suchen", "suggest": "Vorschläge", "shared": "Gemeinsame Noten", "none": "Noch kein Duft gewählt. Suche unten einen.",
+           "accords": "Hauptakkorde", "price": "Niedrigster Preis", "noPrice": "Noch keine Preise", "noVotes": "Noch keine Stimmen",
+           "noMatch": "Kein Duft in der Datenbank passt zu „{q}“.", "btn": "Vergleichen"},
+    "fr": {"nav": "Comparer", "h": "Comparer des parfums", "lead": "Placez jusqu’à trois parfums de la base côte à côte. Les notes communes sont mises en avant.",
+           "add": "Ajouter un parfum", "addBtn": "Ajouter", "remove": "Retirer", "full": "Trois au maximum. Retirez-en un pour en ajouter un autre.",
+           "ph": "Chercher un parfum dans la base", "suggest": "Suggestions", "shared": "Notes communes", "none": "Aucun parfum choisi. Cherchez-en un ci-dessous.",
+           "accords": "Accords principaux", "price": "Prix le plus bas", "noPrice": "Pas encore de prix", "noVotes": "Pas encore de votes",
+           "noMatch": "Aucun parfum de la base ne correspond à « {q} ».", "btn": "Comparer"},
+    "es": {"nav": "Comparar", "h": "Comparar perfumes", "lead": "Pon hasta tres perfumes de la base de datos uno al lado del otro. Las notas que comparten se destacan.",
+           "add": "Añadir un perfume", "addBtn": "Añadir", "remove": "Quitar", "full": "Tres es el máximo. Quita uno para añadir otro.",
+           "ph": "Busca un perfume en la base de datos", "suggest": "Sugerencias", "shared": "Notas en común", "none": "Aún no has elegido ningún perfume. Busca uno abajo.",
+           "accords": "Acordes principales", "price": "Precio más bajo", "noPrice": "Aún no hay precios", "noVotes": "Aún no hay votos",
+           "noMatch": "Ningún perfume de la base de datos coincide con «{q}».", "btn": "Comparar"},
+    "it": {"nav": "Confronta", "h": "Confronta profumi", "lead": "Metti fino a tre profumi del database uno accanto all’altro. Le note in comune sono evidenziate.",
+           "add": "Aggiungi un profumo", "addBtn": "Aggiungi", "remove": "Rimuovi", "full": "Al massimo tre. Rimuovine uno per aggiungerne un altro.",
+           "ph": "Cerca un profumo nel database", "suggest": "Suggerimenti", "shared": "Note in comune", "none": "Nessun profumo scelto. Cercane uno qui sotto.",
+           "accords": "Accordi principali", "price": "Prezzo più basso", "noPrice": "Ancora nessun prezzo", "noVotes": "Ancora nessun voto",
+           "noMatch": "Nessun profumo del database corrisponde a «{q}».", "btn": "Confronta"},
+    "pt": {"nav": "Comparar", "h": "Comparar perfumes", "lead": "Coloque até três perfumes da base de dados lado a lado. As notas em comum ficam destacadas.",
+           "add": "Adicionar um perfume", "addBtn": "Adicionar", "remove": "Remover", "full": "Três é o máximo. Remova um para adicionar outro.",
+           "ph": "Procure um perfume na base de dados", "suggest": "Sugestões", "shared": "Notas em comum", "none": "Nenhum perfume escolhido. Procure um abaixo.",
+           "accords": "Acordes principais", "price": "Preço mais baixo", "noPrice": "Ainda sem preços", "noVotes": "Ainda sem votos",
+           "noMatch": "Nenhum perfume da base de dados corresponde a “{q}”.", "btn": "Comparar"},
+    "pl": {"nav": "Porównaj", "h": "Porównaj perfumy", "lead": "Zestaw obok siebie do trzech perfum z bazy. Wspólne nuty są wyróżnione.",
+           "add": "Dodaj perfumy", "addBtn": "Dodaj", "remove": "Usuń", "full": "Maksymalnie trzy. Usuń jedne, aby dodać inne.",
+           "ph": "Szukaj perfum w bazie", "suggest": "Propozycje", "shared": "Wspólne nuty", "none": "Nie wybrano jeszcze perfum. Wyszukaj poniżej.",
+           "accords": "Główne akordy", "price": "Najniższa cena", "noPrice": "Brak cen", "noVotes": "Brak głosów",
+           "noMatch": "Żadne perfumy w bazie nie pasują do „{q}”.", "btn": "Porównaj"},
+}
+
+
+def compare_path(lang, ids, q=""):
+    qs = [f"p={','.join(ids)}"] if ids else []
+    if q:
+        qs.append(f"q={urllib.parse.quote_plus(q)}")
+    return P(lang, "/compare") + ("?" + "&amp;".join(qs) if qs else "")
+
+
+def compare_page(con, query, lang="en", prices=None):
+    """Up to CMP_MAX published perfumes side by side (?p=id,id,id), with a search to add one (?q=). Only perfumes
+    with a page: their notes are confirmed, so the comparison means something."""
+    t, c = T[lang], CMP.get(lang, CMP["en"])
+    qs = urllib.parse.parse_qs(query)
+    idx = index(con)
+    ids = []
+    for i in (qs.get("p") or [""])[0].split(","):
+        i = i.strip().lower()
+        if i in idx["byId"] and i not in ids:
+            ids.append(i)
+    ids = ids[:CMP_MAX]
+    q = " ".join(str((qs.get("q") or [""])[0]).split())[:100]
+    ps = [idx["byId"][i] for i in ids]
+    conf = [{n["en"] for tr in p["notes"].values() for n in tr if n["confirmed"] and n.get("en")} for p in ps]
+    shared = set().union(*[a & b for k, a in enumerate(conf) for b in conf[k + 1:]]) if len(conf) > 1 else set()
+
+    def col(p):
+        rest = [i for i in ids if i != p["id"]]
+        acc = shares(accords.main_accords(p))
+        tiers = []
+        for tier, label, _ in t["tiers"]:
+            items = [n for n in p["notes"][tier] if n["confirmed"]]
+            if items:
+                lis = "".join(f'<li{" class=" + chr(34) + "sh" + chr(34) if n.get("en") in shared else ""}>'
+                              f'{e(note_name(n["en"], lang) if n.get("en") else n["name"])}</li>' for n in items)
+                tiers.append(f'<div class="ct"><h4>{label}</h4><ul>{lis}</ul></div>')
+        s = votes.summary(con, p["id"])
+        if s["voters"]:
+            r = s["rating"]
+            rows = [f'<p class="cscore"><b>{r["avg"]:.1f}</b> <span aria-hidden="true">{"★" * round(r["avg"]) + "☆" * (5 - round(r["avg"]))}</span>'
+                    f' <span class="muted">{t["votedBy"](s["voters"])}</span></p>'] if r["n"] else []
+            for f, labels in t["scale"].items():
+                x = s[f]
+                if x["n"]:
+                    rows.append(f'<p><span class="muted">{t["r"][f]}:</span> {e(labels[x["dist"].index(max(x["dist"]))].split(" (")[0])}</p>')
+            vhtml = "".join(rows)
+        else:
+            vhtml = f'<p class="muted">{c["noVotes"]}</p>'
+        st = prices(p["fragrantica"][0]) if prices and p.get("fragrantica") else None
+        best = best_prices(st)
+        if best:
+            m, low, *_ = min(best, key=lambda r: (abs(r[0] - 100), r[0]))
+            phtml = f'<p><b>{e(money(low, st.get("currency"), lang))}</b> <span class="muted">{e(ml(m))}</span></p>'
+        else:
+            phtml = f'<p class="muted">{c["noPrice"]}</p>'
+        accs = "".join(f'<li><i style="--c:{accords.COLOURS[a][0]}"></i>{e(accords.name(a, lang))} <small>{v}%</small></li>' for a, v in acc[:5])
+        return (f'<article class="ccol"><a class="cx" href="{compare_path(lang, rest)}" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</a>'
+                f'<a class="chead" href="{P(lang, perfume_path(p))}">{img_tag(con, p, "", 120) or ""}<span class="h">{e(p["brand"])}</span>'
+                f'<span class="n">{e(p["name"])}</span><span class="c">{e(conc_name(p))}</span></a>'
+                f'{accord_strip(acc) if acc else ""}'
+                f'<section><h3>{c["accords"]}</h3><ul class="cacc">{accs}</ul></section>'
+                f'<section><h3>{t["notes"]}</h3>{"".join(tiers)}</section>'
+                f'<section><h3>{t["voteH"]}</h3>{vhtml}</section>'
+                f'<section><h3>{c["price"]}</h3>{phtml}</section></article>')
+
+    parts = []
+    if ps:
+        if shared:
+            parts.append(f'<p class="cshared"><b>{c["shared"]}:</b> '
+                         + ", ".join(e(note_name(k, lang)) for k in sorted(shared, key=lambda k: note_name(k, lang))) + "</p>")
+        parts.append(f'<div class="cgrid n{len(ps)}">{"".join(col(p) for p in ps)}</div>')
+    else:
+        parts.append(f'<p class="muted">{c["none"]}</p>')
+    if len(ps) < CMP_MAX:
+        hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
+        form = (f'<form class="listsearch bigsearch" role="search" action="{P(lang, "/compare")}">{hidden}<input type="search" name="q" value="{e(q)}" '
+                f'placeholder="{c["ph"]}" aria-label="{c["ph"]}" maxlength="100" autocomplete="off">'
+                f'<button type="submit" aria-label="{t["search"]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
+                f'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'
+                f'<path d="m20 20-3.5-3.5"/></svg></button></form>')
+        words = catalog.plain(q).split()
+        if words:
+            by_name = lambda p: all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)
+            hits = [p for p in popular(idx) if p["id"] not in ids and (by_name(p) or matches(p, words, lang))][:12]
+            sub = "" if hits else f'<p class="muted">{c["noMatch"].format(q=e(q))}</p>'
+        else:   # suggestions: what smells like the first one, then the most complete perfumes
+            sim = [idx["byId"][j] for j, *_ in idx["similar"].get(ids[0], []) if j in idx["byId"]] if ids else []
+            hits = list({p["id"]: p for p in sim + popular(idx) if p["id"] not in ids}.values())[:6]
+            sub = f'<h3>{c["suggest"]}</h3>'
+        adds = "".join(f'<li><a href="{compare_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
+                       f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></a></li>' for p in hits)
+        parts.append(f'<section class="card cadd"><h2>{c["add"]}</h2>{form}{sub}<ul class="cpick">{adds}</ul></section>')
+    else:
+        parts.append(f'<p class="muted">{c["full"]}</p>')
+    title = c["h"] + (": " + " · ".join(p["name"] for p in ps) if ps else "")
+    body = f'{back(lang)}<h1>{e(c["h"])}</h1><p class="lead">{c["lead"]}</p>{"".join(parts)}'
+    return frame(lang, f"{title} | Fragrance Notes", c["lead"], "/compare", body, noindex=True)
+
+
 
 def route(con, path, query, prices, voter=None):
     """(status, html or None, redirect target or None) for a page path, in either language."""
@@ -1822,6 +1998,8 @@ def route(con, path, query, prices, voter=None):
     if path == "/database/search":
         q = (urllib.parse.parse_qs(query).get("q") or [""])[0]
         return 200, search_page(con, q, lang, prices), None
+    if path in ("/compare", "/compare/"):
+        return 200, compare_page(con, query, lang, prices), None
     if path in ("/notes", "/notes/"):
         return 200, notes_page(con, lang), None
     m = re.fullmatch(r"/perfume/([0-9a-f]{12})(?:-[a-z0-9-]*)?", path)
@@ -1842,3 +2020,72 @@ def route(con, path, query, prices, voter=None):
 
 def _has(con, table):
     return con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
+
+
+# ---------- the other languages of the extension (langs/<code>.json) ----------
+# The extension speaks 23 languages; the site's first 8 are in this file and pages_i18n.py, the rest are one JSON file
+# each in langs/. A file holds the same texts as the English tables (T, HOME, SCALES, REGION_T, …); what it leaves
+# out stays English. Texts with a number are lists of plural forms, picked by plural_form() below.
+LANG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "langs")
+RTL = {"ar", "he"}
+# Languages that write 1.234,56 (the others 1,234.56).
+COMMA_DECIMAL = {"nl", "de", "fr", "es", "it", "pt", "pl", "cs", "ro", "hu", "sv", "el", "tr", "ru", "uk", "sr"}
+
+
+def plural_form(lang, n):
+    """Which of a language's plural forms goes with n (a simplified CLDR rule)."""
+    if lang in ("zh", "ja", "ko"):
+        return 0
+    if lang in ("ru", "uk", "sr"):
+        return 0 if n % 10 == 1 and n % 100 != 11 else 1 if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else 2
+    if lang == "cs":
+        return 0 if n == 1 else 1 if 2 <= n <= 4 else 2
+    if lang == "ro":
+        return 0 if n == 1 else 1 if n == 0 or 1 <= n % 100 <= 19 else 2
+    if lang == "ar":
+        return 0 if n == 1 else 1 if n == 2 else 2 if 3 <= n % 100 <= 10 else 3
+    return 0 if n == 1 else 1
+
+
+def _plural(lang, forms):
+    forms = [forms] if isinstance(forms, str) else list(forms)
+    return lambda n: forms[min(plural_form(lang, n), len(forms) - 1)].format(n=n)
+
+
+def load_languages(folder=LANG_DIR):
+    global LANGS
+    try:
+        files = sorted(f for f in os.listdir(folder) if re.fullmatch(r"[a-z]{2}\.json", f))
+    except OSError:
+        return
+    for f in files:
+        lang = f[:2]
+        if lang in T:
+            continue
+        with open(os.path.join(folder, f), encoding="utf-8") as fh:
+            d = json.load(fh)
+        t = dict(T["en"])
+        for k, v in d.get("T", {}).items():
+            if callable(T["en"].get(k)):
+                t[k] = _plural(lang, v)
+            elif k == "tiers":
+                t[k] = tuple((key, *v[key]) for key, _, _ in T["en"]["tiers"])
+            elif isinstance(T["en"].get(k), dict):
+                t[k] = {**T["en"][k], **v}
+            else:
+                t[k] = v
+        t["scale"] = {**T["en"]["scale"], **d.get("SCALES", {})}
+        T[lang] = t
+        HOME[lang] = {**HOME["en"], **d.get("HOME", {})}
+        REGION_T[lang] = tuple(d.get("REGION_T") or REGION_T["en"])
+        for table, key in ((AI_AUTO, "AI_AUTO"), (AI_AUTO_NOSRC, "AI_AUTO_NOSRC"), (BY_BRAND, "BY_BRAND"),
+                           (OFFICIAL, "OFFICIAL"), (SHOW, "SHOW")):
+            table[lang] = d.get(key) or table["en"]
+        PAGER[lang] = tuple(d.get("PAGER") or PAGER["en"])
+        CMP[lang] = {**CMP["en"], **d.get("CMP", {})}
+        accords.NAMES[lang] = {**accords.NAMES["en"], **d.get("ACCORDS", {})}
+        if lang not in LANGS:
+            LANGS = LANGS + (lang,)
+
+
+load_languages()

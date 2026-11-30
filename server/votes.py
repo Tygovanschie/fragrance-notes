@@ -31,10 +31,8 @@ class Invalid(ValueError):
 
 
 def parse(form):
-    """{field: int} from the submitted form ({name: [values]} as parse_qs gives it). Needs the owns box and at
-    least one answer; every answer must be on its scale."""
-    if (form.get("owns") or [""])[0] != "1":
-        raise Invalid("owns")
+    """{field: int} from the submitted form ({name: [values]} as parse_qs gives it). Needs at least one answer; every
+    answer must be on its scale. (The "I own this perfume" box was removed from the site on 2026-11-30.)"""
     out = {}
     for f, n in SCALES.items():
         v = (form.get(f) or [""])[0]
