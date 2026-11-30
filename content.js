@@ -881,13 +881,16 @@
   // The facts normally go once the panel has found the perfume on Fragrantica (so they carry its number). When that
   // takes long, fails, or waits for a click (automatic search off), they go anyway after a few seconds on the page:
   // what a shop or brand site says is worth keeping without Fragrantica.
+  // Data goes from built-in shops, and from other sites ("Work on every website", shops the user added) only when the
+  // page is a perfume, not another product of the line: the same check that decides whether the panel shows.
+  const sendsFrom = () => !!FN.builtInShop(location.hostname) || !!current.show;
   let factsTimer = 0;
   function shareFactsLater() {
     const path = location.pathname;
     clearTimeout(factsTimer);
     factsTimer = setTimeout(() => {
       if (location.pathname !== path || factsSent.has(path) || !S.shareFacts || !current.isProduct || current.isSet
-        || !FN.builtInShop(location.hostname)) return;
+        || !sendsFrom()) return;
       factsSent.add(path);
       try { chrome.runtime.sendMessage({ type: 'facts', perfumeId: '', facts: readFacts(current, readPrices()) }).catch(() => {}); } catch {}
     }, 5000);
@@ -1057,7 +1060,7 @@
     }
 
     // "Help build the open perfume database" (off by default): the facts this shop shows about the perfume.
-    if (S.shareFacts && current.isProduct && !current.isSet && FN.builtInShop(location.hostname) && !factsSent.has(location.pathname)) {
+    if (S.shareFacts && current.isProduct && !current.isSet && sendsFrom() && !factsSent.has(location.pathname)) {
       factsSent.add(location.pathname);
       try { chrome.runtime.sendMessage({ type: 'facts', perfumeId: perfumeId(d.url) || '', facts: readFacts(current, prices) }).catch(() => {}); } catch {}
     }
@@ -1068,7 +1071,7 @@
     if (!S.sharePrices || !pid) return;
     const currency = prices.find(p => p.currency)?.currency;
     const community = await chrome.runtime.sendMessage({ type: 'community', perfumeId: pid, currency }).catch(() => null);
-    if (prices.length && current.isProduct) chrome.runtime.sendMessage({ type: 'share', perfumeId: pid, prices }).catch(() => {});
+    if (prices.length && current.isProduct && sendsFrom()) chrome.runtime.sendMessage({ type: 'share', perfumeId: pid, prices }).catch(() => {});
     if (community?.count && lastRender?.data === d) { opts.community = community; paint(); }
   }
 

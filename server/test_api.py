@@ -261,6 +261,21 @@ class ApiTest(unittest.TestCase):
         self.assertIn("smnovella.com", shops)
         self.assertNotIn("isetan.mistore.jp", shops)
 
+    def test_unlisted_sites_are_stored_under_their_domain_and_shown_from_two_installs(self):
+        # "Work on every website": a site outside shops.txt is kept as its own registrable domain.
+        self.assertEqual(report(pid=5151, shop="www.shop.parfum-example.co.uk", currency="GBP", price=90)[0], 201)
+        with app.db() as con:
+            self.assertEqual(con.execute("SELECT shop FROM reports WHERE perfume_id=5151").fetchone()[0],
+                             "parfum-example.co.uk")
+        report(pid=5151, shop="notino.co.uk", currency="GBP", price=100)
+        size = lambda: next(s for s in call("GET", "/prices/5151?currency=GBP")[1]["sizes"] if s["ml"] == 100.0)
+        self.assertEqual(set(size()["shops"]), {"notino.co.uk"})          # one install: not shown to others yet
+        report(pid=5151, shop="parfum-example.co.uk", currency="GBP", price=92)
+        self.assertEqual(set(size()["shops"]), {"notino.co.uk", "parfum-example.co.uk"})
+        self.assertEqual(fact(shop="nl.some-perfume-site.com")[0], 201)
+        with app.db() as con:
+            self.assertIn("some-perfume-site.com", [r[0] for r in con.execute("SELECT shop FROM facts")])
+
     def test_same_install_updates_instead_of_adding(self):
         me = str(uuid.uuid4())
         report(price=300, install=me)
@@ -270,7 +285,7 @@ class ApiTest(unittest.TestCase):
 
     def test_validation(self):
         bad = [dict(pid="abc"), dict(pid=0), dict(ml=0), dict(ml=5000), dict(price=-1), dict(price="10"),
-               dict(price=True), dict(currency="XYZ"), dict(shop="evil.example"), dict(shop="<script>"),
+               dict(price=True), dict(currency="XYZ"), dict(shop="co.uk"), dict(shop="<script>"), dict(shop="localhost"),
                dict(ml=100, price=1), dict(ml=1, price=1000)]   # last two: implausible per-ml
         for kw in bad:
             self.assertEqual(report(**kw)[0], 422, kw)
@@ -370,7 +385,7 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(fact(extra=1)[0], 422)
         self.assertEqual(fact(brand="")[0], 422)
         self.assertEqual(fact(name=...)[0], 422)
-        self.assertEqual(fact(shop="example.com")[0], 422)
+        self.assertEqual(fact(shop="co.uk")[0], 422)                      # a suffix, not a site
         self.assertEqual(fact(conc="perfume")[0], 422)
         self.assertEqual(fact(gender="x")[0], 422)
         self.assertEqual(fact(gtins=["12ab5678"])[0], 422)

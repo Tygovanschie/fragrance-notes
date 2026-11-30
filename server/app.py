@@ -118,6 +118,33 @@ def load_shops():
 
 SHOPS = load_shops()
 
+# Sites outside shops.txt (the "Work on every website" setting, shops people added themselves) send their data too,
+# under the site's own domain. Their prices are only shown to other users once this many installs reported them for the
+# perfume, so one install can't put an unknown shop into everyone's panel.
+UNLISTED_MIN_INSTALLS = int(os.environ.get("UNLISTED_MIN_INSTALLS", "2"))
+# Public suffixes with two parts: the site is the label in front of them ("shop.example.co.uk" -> "example.co.uk").
+TWO_PART_SUFFIXES = {f"{a}.{b}" for a in ("co", "com", "net", "org", "ac", "gov", "ne", "or") for b in (
+    "uk", "au", "nz", "jp", "kr", "il", "in", "za", "br", "mx", "ar", "tr", "sg", "my", "hk", "tw", "cn", "id", "th",
+    "ph", "vn", "pe", "co", "ec", "uy", "eg", "sa", "pk", "ng", "ke", "ua")}
+
+
+def site_domain(host):
+    """The registrable domain of a host: "nl.example.com" -> "example.com", "www.example.co.uk" -> "example.co.uk"."""
+    parts = host.split(".")
+    n = 3 if ".".join(parts[-2:]) in TWO_PART_SUFFIXES else 2
+    return ".".join(parts[-n:])
+
+
+def listed(shop):
+    return shop in SHOPS
+
+
+def hidden_shops(con, pid, cur, since):
+    """Shops outside shops.txt that fewer than UNLISTED_MIN_INSTALLS installs reported this perfume at (not shown yet)."""
+    return {s for s, n in con.execute(
+        "SELECT shop, COUNT(DISTINCT install) FROM reports WHERE perfume_id=? AND currency=? AND t>=? GROUP BY shop",
+        (pid, cur, since)) if not listed(s) and n < UNLISTED_MIN_INSTALLS}
+
 
 def load_salt():
     try:
@@ -309,7 +336,10 @@ def shop_of(v):
     for d in (s, *[s.split(".", i)[-1] for i in range(1, s.count("."))]):
         if d in SHOPS:
             return d
-    raise Invalid("shop is not one of the supported shops")
+    d = site_domain(s)
+    if d.count(".") < 1 or d in TWO_PART_SUFFIXES:
+        raise Invalid("shop must be a host name like douglas.nl")
+    return d
 
 
 def validate(body):
@@ -530,10 +560,11 @@ def page_prices(fragrantica_id, visitor=None, region=None):
     if cur:
         lows = defaultdict(lambda: None)
         with db() as con:
+            hide = hidden_shops(con, pid, cur, since)
             for ml, day, shop, low in con.execute(
                     "SELECT ml, day, shop, MIN(price) FROM daily_lows WHERE perfume_id=? AND currency=? AND day>=? "
                     "GROUP BY ml, day, shop", (pid, cur, day_of(since))):
-                if countries is None or regions.country_of(shop, cur) in countries:
+                if shop not in hide and (countries is None or regions.country_of(shop, cur) in countries):
                     k = (ml, day)
                     lows[k] = low if lows[k] is None else min(lows[k], low)
         for (ml, day) in sorted(lows):
@@ -556,11 +587,13 @@ def stats(pid, currency=None, countries=None):
             (pid, cur, since)).fetchall() if cur else []
         if countries is not None:
             all_rows = [r for r in all_rows if regions.country_of(r["shop"], cur) in countries]
+        hide = hidden_shops(con, pid, cur, since) if cur else set()
+        all_rows = [r for r in all_rows if r["shop"] not in hide]
         history = defaultdict(list)   # (ml, shop) -> daily lowest prices in the window
         for ml, shop, price in (con.execute(
                 "SELECT ml, shop, price FROM daily_lows WHERE perfume_id=? AND currency=? AND day>=?",
                 (pid, cur, day_of(since))) if cur else []):
-            if countries is None or regions.country_of(shop, cur) in countries:
+            if shop not in hide and (countries is None or regions.country_of(shop, cur) in countries):
                 history[(ml, shop)].append(price)
     out = {"perfumeId": str(pid), "currency": cur, "currencies": curs, "days": WINDOW_DAYS, "count": len(all_rows)}
     if not all_rows:

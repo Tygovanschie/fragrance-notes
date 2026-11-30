@@ -1,12 +1,12 @@
 # Fragrance Notes – Privacy policy
 
-Last updated: 26 November 2026 (version 1.4)
+Last updated: 30 November 2026 (version 1.4)
 
 Fragrance Notes is a browser extension that shows information from Fragrantica about the perfume you are looking at in a web shop. This policy explains what the extension reads, where it sends it and what it stores.
 
 ## What the extension reads
 
-On perfume product pages of supported shops (and shops you add yourself), the extension reads the product name, brand, concentration, barcode, whether it is for men or women, the sizes and prices, and the notes and fragrance family the shop lists. It does not read other pages, forms, passwords or payment details.
+On perfume product pages of supported shops (and shops you add yourself, or with **Work on every website** on, any site), the extension reads the product name, brand, concentration, barcode, whether it is for men or women, the sizes and prices, and the notes and fragrance family the shop lists. It does not read other pages, forms, passwords or payment details.
 
 ## Where information is sent
 
@@ -22,10 +22,10 @@ Apart from that anonymous question, nothing is sent to the developer of Fragranc
 
 While **Help other perfume lovers** is on:
 
-- **What is sent** to the Fragrance Notes price server, for each size on a product page of a *built-in* shop:
+- **What is sent** to the Fragrance Notes price server, for each size on a perfume product page of a shop or brand website the extension works on (the built-in list, shops you added yourself, and with **Work on every website** on, any other site):
   the Fragrantica perfume number (for example 9828), the size in ml, the price, the currency and the shop's domain (for example douglas.nl).
   With it goes a random install ID that the extension creates when you turn sharing on.
-- **What is not sent:** page addresses, your search terms, your name, e-mail, account or any other personal details. Prices from shops you added yourself are never shared.
+- **What is not sent:** page addresses, your search terms, your name, e-mail, account or any other personal details. On sites outside the built-in list, prices are only sent from pages the extension recognises as a perfume, and other users only see a price from such a site once at least two different installs reported it.
 - **What you get back:** for the perfume you are looking at, the extension asks the server for the prices other users shared in the last 30 days (median, lowest and highest price per ml, and the cheapest shops). This request contains only the perfume number and currency.
 - **On the server:** the install ID is only stored as a salted hash, used to limit how often one install can send prices and to keep one price per install, perfume, shop and size. IP addresses are not stored or logged by the server. Shared prices are deleted after 90 days.
 - **Connection:** the server runs on the developer's own machine and is reached over HTTPS at api.fragrancenotes.app through Cloudflare. Like for any website that uses Cloudflare, Cloudflare handles the connection on its way to the server: it can see your IP address and the request itself (the perfume number, sizes, prices, shop and install ID described above), and processes this under its own privacy policy (cloudflare.com/privacypolicy). The server itself does not store or log IP addresses.
@@ -35,12 +35,12 @@ Shared prices are only used to show price information to users of Fragrance Note
 
 ## Building the open perfume database (part of Help other perfume lovers, off by default)
 
-While **Help other perfume lovers** is on, on a perfume product page of a *built-in* shop:
+While **Help other perfume lovers** is on, on a perfume product page of a shop or brand website the extension works on (the built-in list, shops you added yourself, and with **Work on every website** on, any other site that sells perfume):
 
 - **What is sent** to the Fragrance Notes server: the facts the shop shows about that perfume. That is the brand, the name, the concentration (for example Eau de Parfum), the sizes, the barcode (EAN) if the shop includes it, the top, heart and base notes and fragrance family if the shop lists them (on a brand's own website also the note names its product text mentions, such as "chestnut" or "vanilla"), whether it is sold for men, women or both, the page's language, and the shop's domain. If the panel found the perfume on Fragrantica, its Fragrantica number goes with it to link the facts to the right perfume. With it goes the same random install ID as for price sharing.
-- **What is not sent:** page addresses, prices, your search terms, your name, e-mail, account or any other personal details. Pages of shops you added yourself are never used.
+- **What is not sent:** page addresses, prices, your search terms, your name, e-mail, account or any other personal details. On sites outside the built-in list, only pages the extension recognises as a perfume are used; on the website, such sites are counted but not named.
 - **On the server:** the install ID is only stored as a salted hash, used to limit how much one install can send and to keep one report per install, shop and perfume a day. After 90 days the hash is replaced by a random value, so older facts can't be linked to each other or to an install. IP addresses are not stored or logged by the server. The facts themselves are kept: they are combined with facts from other users and other open sources into an open perfume database, published under the Open Database License (ODbL), so anyone may use it. They contain nothing about you.
-- **Shops you added yourself:** the domain names of shops you added yourself in Settings (for example armani.com, never a page address) are sent once, with the install ID, so shops that many people add can be reviewed and added to the built-in list. Their prices and product facts are still never shared. On the server each domain is stored with the install hash, which is replaced by a random value after 90 days.
+- **Shops you added yourself:** the domain names of shops you added yourself in Settings (for example armani.com, never a page address) are sent once, with the install ID, so shops that many people add can be reviewed and added to the built-in list. Their prices and product facts are shared like those of the built-in shops (see above), under the site's domain. On the server each domain is stored with the install hash, which is replaced by a random value after 90 days.
 - **What you see back:** the toolbar menu shows how many notes your shared facts helped confirm. To count them, it sends the install ID to the server, which only reads the facts you shared in the last 90 days and stores nothing about this request.
 - **Connection:** the same as for price sharing (through Cloudflare, see above).
 - **Turning the setting off** stops this too (see above).

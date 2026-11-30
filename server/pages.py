@@ -84,7 +84,7 @@ T = {
         "size": "Size", "lowest": "Lowest", "at": "At", "perMl": "Per ml", "range": "Range", "oneShop": "1 shop",
         "atEachShop": "{size} at each shop", "chartTitle": "Lowest price for {size}, day by day",
         "chartLabel": "from {low} to {high}",
-        "family": "Fragrance family", "sizes": "Sizes", "describedBy": "Described by", "barcodes": "Barcodes (EAN)",
+        "family": "Fragrance family", "sizes": "Sizes", "describedBy": "Described by", "otherSites": _n("{n} other website", "{n} other websites"), "barcodes": "Barcodes (EAN)",
         "more": "More about it", "moreFrag": "Accords, reviews and votes on {link}", "details": "Details",
         "helpT": "See this on every shop page",
         "helpD": "The free Fragrance Notes extension shows the notes, accords and prices right on the product page. Turn on “Help other perfume lovers” and the shops you visit help confirm these notes.",
@@ -169,7 +169,7 @@ T = {
         "size": "Inhoud", "lowest": "Laagste", "at": "Bij", "perMl": "Per ml", "range": "Van – tot", "oneShop": "1 winkel",
         "atEachShop": "{size} per winkel", "chartTitle": "Laagste prijs voor {size}, per dag",
         "chartLabel": "van {low} tot {high}",
-        "family": "Geurfamilie", "sizes": "Inhoud", "describedBy": "Beschreven door", "barcodes": "Barcodes (EAN)",
+        "family": "Geurfamilie", "sizes": "Inhoud", "describedBy": "Beschreven door", "otherSites": _n("{n} andere website", "{n} andere websites"), "barcodes": "Barcodes (EAN)",
         "more": "Meer erover", "moreFrag": "Accoorden, reviews en stemmen op {link}", "details": "Details",
         "helpT": "Zie dit op elke winkelpagina",
         "helpD": "De gratis extensie Fragrance Notes toont de geurnoten, accoorden en prijzen direct op de productpagina. Zet “Help andere parfumliefhebbers” aan en de winkels die je bezoekt helpen deze noten bevestigen.",
@@ -1231,7 +1231,12 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 
     fams = [note_name(f["key"], lang) if f["key"] in catalog.NOTE_EN else f["name"] for f in p.get("families", [])
             if f["confirmed"] or f["key"] in catalog.NOTE_EN]
-    srcs = ["Open Beauty Facts" if s == obf.SOURCE else s for s in p.get("shopList", [])]
+    # Sites outside the extension's shop list (the "every website" setting) are counted, not named: anything can be there.
+    known = listed_shops()
+    srcs = ["Open Beauty Facts" if s == obf.SOURCE else s for s in p.get("shopList", []) if s == obf.SOURCE or s in known]
+    unlisted = sum(1 for s in p.get("shopList", []) if s != obf.SOURCE and s not in known)
+    if unlisted:
+        srcs.append(t["otherSites"](unlisted))
     facts = []
     if fams:
         facts.append((t["family"], e(" · ".join(fams))))
@@ -1661,6 +1666,21 @@ def not_found(lang="en"):
 # ---------- / (home) and /brands ----------
 
 SHOPS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shops.txt")
+
+
+_listed = None
+
+
+def listed_shops():
+    """The shops in shops.txt (the extension's built-in list), read once."""
+    global _listed
+    if _listed is None:
+        try:
+            with open(SHOPS_FILE, encoding="utf-8") as f:
+                _listed = {l.strip().lower() for l in f if l.strip() and not l.lstrip().startswith("#")}
+        except OSError:
+            _listed = set()
+    return _listed
 
 
 def shop_count():

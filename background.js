@@ -605,8 +605,10 @@ async function sharePrices(perfumeId, prices, pageUrl) {
   if (!PID_RE.test(perfumeId || '') || !Array.isArray(prices) || !await sharing()) return;
   let host;
   try { host = new URL(pageUrl).hostname; } catch { return; }
-  const shop = FN.builtInShop(host);
-  if (!shop) return;   // shops the user added themselves are never shared
+  // A site outside the built-in list ("Work on every website", a shop the user added) counts as its own domain; the
+  // content script only sends from those when the page is a perfume (see content.js).
+  const shop = FN.builtInShop(host) || FN.siteDomain(host);
+  if (!shop) return;
   const id = await installId();
   const { 'fn:shared': sent = {} } = await chrome.storage.session.get('fn:shared').catch(() => ({}));
   const day = Date.now() - 864e5;
@@ -627,7 +629,7 @@ async function sharePrices(perfumeId, prices, pageUrl) {
   }
   await chrome.storage.session.set({ 'fn:shared': sent }).catch(() => {});
 }
-// "Help build the open perfume database" (off by default): facts a built-in shop shows about a perfume
+// "Help build the open perfume database" (off by default): facts a shop or brand site shows about a perfume
 // (name, brand, concentration, sizes, barcode, the notes and family it lists). Nothing about the user;
 // the random install id only lets the server limit how much one install sends.
 const strList = (a, max, len) => (Array.isArray(a) ? a : []).map(x => String(x).trim().slice(0, len)).filter(Boolean).slice(0, max);
@@ -635,8 +637,8 @@ async function shareFacts(perfumeId, f, pageUrl) {
   if (!f || typeof f !== 'object' || !(await chrome.storage.sync.get('settings')).settings?.shareFacts) return;
   let host;
   try { host = new URL(pageUrl).hostname; } catch { return; }
-  const shop = FN.builtInShop(host);
-  if (!shop) return;   // shops the user added themselves are never shared
+  const shop = FN.builtInShop(host) || FN.siteDomain(host);   // as in sharePrices
+  if (!shop) return;
   const body = {
     shop,
     perfumeId: PID_RE.test(perfumeId || '') ? perfumeId : null,

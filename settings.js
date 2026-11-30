@@ -282,8 +282,18 @@
     'azzaro.com', 'isseymiyakeparfums.com', 'montblanc.com', 'chloe.com', 'esteelauder.com', 'elizabetharden.com', 'cartier.com', 'boucheron.com', 'vancleefarpels.com', 'nasomatto.com', 'lartisanparfumeur.com', 'goutalparis.com', 'aesop.com', 'dsdurga.com', 'imaginaryauthors.com', 'zoologistperfumes.com', 'histoiresdeparfums.com', 'thedifferentcompany.com', 'ormondejayne.com', 'pnicolai.com', 'carnerbarcelona.com', 'fueguia.com', 'rasasi.com', 'arabianoud.com', 'swissarabian.com', 'rituals.com', 'bathandbodyworks.com', 'victoriassecret.com', 'phlur.com', 'ellisbrooklyn.com', 'vilhelmparfumerie.com', 'lancome.it', 'lancome.es', 'lancome.be', 'lancome-usa.com', 'yslbeauty.co.uk', 'yslbeauty.fr', 'yslbeautyus.com', 'giorgioarmanibeauty-usa.com'
   ]);
   const officialSite = host => OFFICIAL_SITES.has(builtInShop(host));
+  // The site a host belongs to, as the server stores it (app.py site_domain): "nl.example.com" → "example.com",
+  // "www.example.co.uk" → "example.co.uk". For data from sites outside the built-in list.
+  const TWO_PART = new Set(['co', 'com', 'net', 'org', 'ac', 'gov', 'ne', 'or'].flatMap(a => ['uk', 'au', 'nz', 'jp', 'kr', 'il',
+    'in', 'za', 'br', 'mx', 'ar', 'tr', 'sg', 'my', 'hk', 'tw', 'cn', 'id', 'th', 'ph', 'vn', 'pe', 'co', 'ec', 'uy', 'eg', 'sa',
+    'pk', 'ng', 'ke', 'ua'].map(b => a + '.' + b)));
+  const siteDomain = host => {
+    const p = String(host || '').toLowerCase().replace(/^www\./, '').split('.');
+    const d = p.slice(TWO_PART.has(p.slice(-2).join('.')) ? -3 : -2).join('.');
+    return d.includes('.') && !TWO_PART.has(d) ? d : '';
+  };
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, loadSettings: load };
+  globalThis.FN = { firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, loadSettings: load };
 })();
