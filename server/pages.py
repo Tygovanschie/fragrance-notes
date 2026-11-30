@@ -911,11 +911,18 @@ color:var(--ink-soft);text-decoration:none;font-size:1.4rem;line-height:1}.cx:ho
 .cacc i{width:12px;height:12px;border-radius:4px;background:var(--c)}.cacc small{color:var(--ink-soft)}
 .cscore b{font:700 1.375rem/1 var(--display);color:var(--plum)}
 .cadd .listsearch{margin:6px 0 14px}.cadd h3{margin:14px 0 8px;font:700 1rem/1.2 var(--display)}
+.cadd h2{display:flex;align-items:center;gap:10px}
+.cplus{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--plum);color:var(--white);
+font:700 1.5rem/1 var(--text);flex:none}
+.cslot{border:2px dashed var(--plum);background:var(--paper);scroll-margin-top:16px}.cslot h2{margin:0 0 8px;font:700 1.25rem/1.2 var(--display)}
+.cslot .cpick a{background:var(--white)}.cslot .cpick span:first-child{min-width:0}
+.cjump{display:none;align-items:center;justify-content:center;gap:8px;margin:0 0 16px;padding:12px 16px;border-radius:999px;
+background:var(--plum);color:var(--white);font-weight:600;text-decoration:none}.cjump span{font-size:1.25rem;line-height:1}
 .cpick{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .cpick a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;
 background:var(--paper);color:var(--ink);text-decoration:none}.cpick a:hover{box-shadow:0 0 0 2px var(--plum)}
 .cpick small{color:var(--ink-soft)}.cpick .plus{color:var(--plum);font-weight:600;white-space:nowrap}
-@media (max-width:760px){.cgrid.n2,.cgrid.n3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.cgrid.n2,.cgrid.n3{grid-template-columns:minmax(0,1fr)}.cjump{display:flex}}
 """
 
 CSS_VERSION = hashlib.sha1(CSS.encode()).hexdigest()[:8]
@@ -1938,14 +1945,7 @@ def compare_page(con, query, lang="en", prices=None):
                 f'<section><h3>{t["voteH"]}</h3>{vhtml}</section>'
                 f'<section><h3>{c["price"]}</h3>{phtml}</section></article>')
 
-    parts = []
-    if ps:
-        if shared:
-            parts.append(f'<p class="cshared"><b>{c["shared"]}:</b> '
-                         + ", ".join(e(note_name(k, lang)) for k in sorted(shared, key=lambda k: note_name(k, lang))) + "</p>")
-        parts.append(f'<div class="cgrid n{len(ps)}">{"".join(col(p) for p in ps)}</div>')
-    else:
-        parts.append(f'<p class="muted">{c["none"]}</p>')
+    add = ""
     if len(ps) < CMP_MAX:
         hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
         form = (f'<form class="listsearch bigsearch" role="search" action="{P(lang, "/compare")}">{hidden}<input type="search" name="q" value="{e(q)}" '
@@ -1964,9 +1964,21 @@ def compare_page(con, query, lang="en", prices=None):
             sub = f'<h3>{c["suggest"]}</h3>'
         adds = "".join(f'<li><a href="{compare_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
                        f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></a></li>' for p in hits)
-        parts.append(f'<section class="card cadd"><h2>{c["add"]}</h2>{form}{sub}<ul class="cpick">{adds}</ul></section>')
+        add = f'<h2><span class="cplus" aria-hidden="true">+</span>{c["add"]}</h2>{form}{sub}<ul class="cpick">{adds}</ul>'
+    parts = []
+    if ps:
+        if add:   # on a phone the columns stack, so a button at the top jumps to the add column
+            parts.append(f'<a class="cjump" href="#add"><span aria-hidden="true">+</span> {c["add"]}</a>')
+        if shared:
+            parts.append(f'<p class="cshared"><b>{c["shared"]}:</b> '
+                         + ", ".join(e(note_name(k, lang)) for k in sorted(shared, key=lambda k: note_name(k, lang))) + "</p>")
+        slot = f'<section class="ccol cadd cslot" id="add">{add}</section>' if add else ""
+        parts.append(f'<div class="cgrid n{len(ps) + bool(add)}">{"".join(col(p) for p in ps)}{slot}</div>')
+        if not add:
+            parts.append(f'<p class="muted">{c["full"]}</p>')
     else:
-        parts.append(f'<p class="muted">{c["full"]}</p>')
+        parts.append(f'<p class="muted">{c["none"]}</p>')
+        parts.append(f'<section class="card cadd" id="add">{add}</section>')
     title = c["h"] + (": " + " · ".join(p["name"] for p in ps) if ps else "")
     body = f'{back(lang)}<h1>{e(c["h"])}</h1><p class="lead">{c["lead"]}</p>{"".join(parts)}'
     return frame(lang, f"{title} | Fragrance Notes", c["lead"], "/compare", body, noindex=True)

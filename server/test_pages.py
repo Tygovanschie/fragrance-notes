@@ -146,6 +146,9 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(body.count('class="ccol"'), 2)                     # Guilty has no page, zzz isn't a perfume
         self.assertNotIn("<script>x", body)
         self.assertIn(f'href="/compare?p={b}"', body)                       # remove Stronger With You
+        self.assertIn('class="cgrid n3"', body)                             # the add column sits next to the two
+        self.assertLess(body.index('class="cgrid'), body.index('class="ccol cadd cslot" id="add"'))
+        self.assertIn('href="#add"', body)                                  # and phones get a button at the top
         _, body, _ = get(f"/compare?p={a}&q=evil")
         self.assertIn(f'href="/compare?p={a},{b}"', body)                   # the search adds the hit
         self.assertIn(f'name="p" value="{a}"', body)
