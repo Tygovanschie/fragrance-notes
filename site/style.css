@@ -147,3 +147,28 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
   section.part { padding: 64px 0; }
   .astrip { height: 48px; border-radius: 12px; }
 }
+
+/* Header: the same as on the database pages (server/pages.py CSS). Keep the two in step. */
+.top nav{display:flex;align-items:center;gap:14px}.lang{font:600 .9375rem/1 var(--text);text-decoration:none;color:var(--ink-soft)}
+.langsel{position:relative}.langsel summary{list-style:none;display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);font:600 .9375rem/1 var(--text);color:var(--ink)}
+.langsel summary::-webkit-details-marker{display:none}.langsel summary::after{content:"";width:7px;height:7px;border:solid var(--ink-soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:2px}
+.langsel[open] summary{border-color:var(--mauve)}
+.langsel ul{position:absolute;right:0;top:calc(100% + 6px);z-index:10;margin:0;padding:6px;list-style:none;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -18px rgba(74,26,59,.45);min-width:170px}
+.langsel li a{display:block;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:.9688rem}
+.langsel li a:hover{background:var(--paper)}.langsel li a[aria-current]{font-weight:700;color:var(--plum)}
+@media (max-width:560px){.top .btn.small{display:none}}
+.top .wrap{gap:18px}.hsearch{flex:1;max-width:440px;display:flex;align-items:center;background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:3px 3px 3px 16px}
+.hsearch:focus-within{border-color:var(--mauve)}.hsearch input{flex:1;min-width:0;border:0;background:none;font:400 .9688rem/1.2 var(--text);color:var(--ink);padding:8px 0;outline:none}
+.hsearch button{border:0;background:var(--plum);color:var(--white);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.hsearch button:hover{background:var(--plum-deep)}
+@media (max-width:760px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
+.langsel summary{height:40px;padding:0 14px}.top .btn.small{height:40px;padding:0 18px}
+.top .mainnav{display:flex;gap:2px}.mainnav a{padding:10px 14px;border-radius:999px;font:600 .9688rem/1 var(--text);color:var(--ink);text-decoration:none;white-space:nowrap}
+.mainnav a:hover{background:var(--white);color:var(--plum)}.mainnav a[aria-current]{background:var(--white);color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--line)}
+@media (max-width:1060px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
+@media (max-width:700px){.top .mainnav{order:2;flex-basis:100%;overflow-x:auto;margin:0 -6px;scrollbar-width:none}.mainnav a{padding:9px 12px}}
+.top .wrap{gap:14px}.brand,.top .btn.small,.langsel summary{white-space:nowrap;flex:none}
+.top .mainnav{flex:none}.hsearch{min-width:170px;max-width:360px}
+@media (max-width:1180px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
+@media (max-width:430px){.top .wrap{gap:10px 8px}.brand{font-size:1rem;gap:8px}.brand img{width:26px;height:26px}.langsel summary{padding:0 11px}}
+.listsearch input::-webkit-search-cancel-button,.hsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.mainnav{margin:0}

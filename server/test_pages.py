@@ -210,7 +210,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn('<span class="ph" style="background:linear-gradient(140deg,', body)              # no photo: accord colours
         self.assertNotIn('class="pcard soon"', body)                                     # no card left alone in a row
         self.assertIn('<form class="listsearch" role="search" action="/database">', body)    # search under "All perfumes"
-        self.assertNotIn('class="hsearch"', body)                                           # not twice on this page
+        self.assertIn('<form class="hsearch" role="search" action="/database/search">', body)  # same header everywhere
         self.assertIn('<form class="hsearch" role="search" action="/nl/database/search">', get("/nl/note/tonka-bean")[1])
         self.assertIn('<script src="/assets/live.js?v=', body)
         self.assertNotIn("<small>", body.split('id="perfumes"')[1].split("</h2>")[0])        # no count next to the title
@@ -422,7 +422,9 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn('<nav class="mainnav" aria-label="Menu">', body)
         self.assertIn('<form class="listsearch bigsearch" role="search" action="/database/search">', body)
-        self.assertNotIn('class="hsearch"', body)                       # the big search only, not twice
+        self.assertIn('class="hsearch"', body)                          # same header on every page
+        self.assertIn('href="https://fragrancenotes.app/favicon.ico"', body)
+        self.assertIn('img/icon-96.png', body)
         self.assertIn('class="doors"', body)
         self.assertIn('href="/brands"', body)
         self.assertIn('href="/extension"', body)

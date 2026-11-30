@@ -831,8 +831,17 @@ def main_nav(lang, path):
     return f'<nav class="mainnav" aria-label="Menu">{links}</nav>'
 
 
+# The site icon in every size browsers and search engines ask for (Google wants a square of 48px or more and also
+# tries /favicon.ico). site/extension.html and site/privacy.html carry the same lines.
+ICONS = (f'<link rel="icon" href="{SITE}favicon.ico" sizes="48x48">'
+         f'<link rel="icon" href="{SITE}img/icon.svg" type="image/svg+xml">'
+         f'<link rel="icon" href="{SITE}img/icon-192.png" type="image/png" sizes="192x192">'
+         f'<link rel="apple-touch-icon" href="{SITE}apple-touch-icon.png">')
+
+
 def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None, foot="", search=True, script=False):
-    """A whole page. `path` is the page's path without the language prefix (the same in every language)."""
+    """A whole page. `path` is the page's path without the language prefix (the same in every language).
+    The header is the same on every page (search included); `search` is kept for old callers and ignored."""
     t = T[lang]
     alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(BASE + P(l, path))}">' for l in LANGS)
     head = ('<meta name="robots" content="noindex">' if noindex else
@@ -844,7 +853,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
     menu = (f'<details class="langsel"><summary aria-label="Language">'
             f'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
             f'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
-            f'{t["langName"]}</summary><ul>{langs}</ul></details>')
+            f'<span title="{t["langName"]}">{lang.upper()}</span></summary><ul>{langs}</ul></details>')
     return f"""<!doctype html>
 <html lang="{lang}"{' dir="rtl"' if lang in RTL else ''}>
 <head>
@@ -859,7 +868,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 <meta property="og:type" content="website">
 <meta property="og:url" content="{e(BASE + P(lang, path))}">
 <meta name="twitter:card" content="{'summary' if image else 'summary_large_image'}">
-<link rel="icon" href="{SITE}img/icon.png">
+{ICONS}
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,750,800|figtree:400,500,600&display=swap">
 <link rel="stylesheet" href="/assets/pages.css?v={CSS_VERSION}">
@@ -867,9 +876,9 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="{P(lang, '/')}"><img src="{SITE}img/icon.png" alt="">Fragrance Notes</a>
+<a class="brand" href="{P(lang, '/')}"><img src="{SITE}img/icon-96.png" width="30" height="30" alt="">Fragrance Notes</a>
 {main_nav(lang, path)}
-{search_form(lang, "hsearch", P(lang, "/database/search")) if search else ""}
+{search_form(lang, "hsearch", P(lang, "/database/search"))}
 <nav>{menu}
 <a class="btn small" href="{STORE}">{t["getExt"]}</a></nav>
 </div></header>
@@ -885,6 +894,14 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 </body>
 </html>"""
 
+
+# The header is the same everywhere: logo + name on one line, menu, search, language, button. The search shrinks
+# first and moves to its own row before anything else has to wrap. site/style.css copies these rules.
+CSS += """
+.top .wrap{gap:14px}.brand,.top .btn.small,.langsel summary{white-space:nowrap;flex:none}
+.top .mainnav{flex:none}.hsearch{min-width:170px;max-width:360px}
+@media (max-width:1180px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
+"""
 
 # The compare page (/compare) and its button on perfume pages.
 CSS += """
