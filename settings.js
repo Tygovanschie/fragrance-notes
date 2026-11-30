@@ -267,6 +267,7 @@
     'guerlain.fr', 'guerlain.com', 'bulgari.com', 'prada.com', 'prada-beauty.com', 'rabanne.com', 'hugoboss.com',
     'gucci.com', 'burberry.com', 'versace.com', 'givenchybeauty.com', 'mugler.com', 'carolinaherrera.com',
     'jeanpaulgaultier.com', 'dolcegabbana.com', 'narcisorodriguez.com', 'valentino.com', 'valentino-beauty.com',
+    'valentino-beauty.co.uk', 'valentino-beauty.us', 'valentino-beauty.fr', 'valentino-beauty.de', 'valentino-beauty.it',
     'ysl.com', 'yslbeauty.com', 'lancome.nl', 'lancome.de', 'lancome.fr', 'lancome.co.uk', 'zara.com',
     'goldfieldandbanks.com', 'etatlibredorange.com', 'profumum.com', 'tomford.com', 'tomfordbeauty.com',
     'acquadiparma.com', 'amouage.com', 'ateliercologne.com', 'bykilian.com', 'kilian.com', 'byredo.com',
