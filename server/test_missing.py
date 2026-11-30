@@ -23,7 +23,7 @@ ROWS = [("Dior", "Sauvage", 3, ["douglas.nl", "notino.nl"], ["bergamot"]),      
         ("Dior", "Addict", 0, ["douglas.nl"], []),
         ("Viktor&Rolf", "Spicebomb Extreme", 2, ["douglas.nl", "notino.nl"], ["tobacco"]),
         ("Van Gils", "Strictly", 0, ["douglas.nl"], ["lavender", "cedar"]),
-        ("Joop!", "Le Bain", 0, ["douglas.nl", "notino.nl"], []),
+        ("Gisada", "Ambassador", 0, ["douglas.nl", "notino.nl"], []),
         ("Enchanteur", "Romantic", 0, [obf.SOURCE], [])]
 
 
