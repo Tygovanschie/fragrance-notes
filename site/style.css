@@ -172,3 +172,12 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
 @media (max-width:430px){.top .wrap{gap:10px 8px}.brand{font-size:1rem;gap:8px}.brand img{width:26px;height:26px}.langsel summary{padding:0 11px}}
 .listsearch input::-webkit-search-cancel-button,.hsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .mainnav{margin:0}
+
+/* Accessibility (Modern Web Guidance), as in server/pages.py: skip link, visually hidden text, the header's second
+   group as a plain box (not a <nav>), a strong focus ring on the search field, light colour scheme. */
+.top .hside{display:flex;align-items:center;gap:14px}
+.vh:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
+.skip{position:fixed;top:8px;left:8px;z-index:100;padding:10px 16px;border-radius:999px;background:var(--plum);color:var(--white);font-weight:600;text-decoration:none;transform:translateY(-200%)}
+.skip:focus-visible{transform:none}main:focus{outline:none}
+.hsearch:focus-within,.listsearch:focus-within{border-color:var(--plum)}
+:root{color-scheme:light}

@@ -461,6 +461,14 @@ class PagesTest(unittest.TestCase):
         self.assertIn('<form class="listsearch bigsearch" role="search" action="/database/search">', body)
         self.assertIn('class="hsearch"', body)                          # same header on every page
         self.assertIn('href="https://fragrancenotes.app/favicon.ico"', body)
+        # Accessibility (Modern Web Guidance): a skip link to the main content, the language button named "Language: EN"
+        # (it shows EN), one <nav> in the header, and the words in every language.
+        self.assertIn('<a class="skip" href="#content">Skip to content</a>', body)
+        self.assertIn('<main class="wrap" id="content" tabindex="-1">', body)
+        self.assertIn('<span class="vh">Language: </span><span title="English">EN</span>', body)
+        self.assertEqual(body.split("</header>")[0].count("<nav"), 1)
+        self.assertEqual(sorted(pages.A11Y), sorted(pages.LANGS))
+        self.assertIn("Naar de inhoud", get("/nl/")[1])
         self.assertIn('img/icon-96.png', body)
         self.assertIn('class="doors"', body)
         self.assertIn('href="/brands"', body)

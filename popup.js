@@ -144,7 +144,7 @@
     if (isBuiltIn || isCustom() || allSites) {
       $('siteIco').innerHTML = ICON_CHECK;
       $('siteTitle').textContent = st('p_works');
-      $('siteSub').innerHTML = '';
+      $('siteSub').replaceChildren();
       $('siteSub').append(st('p_worksD', { domain }));
       if (isCustom()) {
         const rm = document.createElement('button');

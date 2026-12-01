@@ -83,7 +83,7 @@
   // "What to show": groups in panel order, translated
   function buildGroups() {
     const sections = $('sections');
-    sections.innerHTML = '';
+    sections.replaceChildren();
     FN.SECTION_GROUPS.forEach((g, i) => {
       const box = document.createElement('div');
       box.className = 'group';
@@ -95,6 +95,25 @@
     sections.querySelectorAll('[data-section]').forEach(cb => cb.addEventListener('change', e => {
       S.sections[e.target.dataset.section] = e.target.checked; save();
     }));
+    nameControls();
+  }
+  // Screen readers: a switch, menu or field in a settings row is named by the row's title and described by its text
+  // (its own <label> holds only the switch graphic); radio buttons become one named group; the corner buttons get
+  // their corner's name.
+  let nameSeq = 0;
+  function nameControls() {
+    document.querySelectorAll('.row').forEach(row => {
+      const t = row.querySelector('.l b'), d = row.querySelector('.l span');
+      if (!t) return;
+      t.id ||= 'fn-t' + (++nameSeq);
+      if (d) d.id ||= 'fn-d' + (++nameSeq);
+      row.querySelectorAll('.sw input, select, input.text').forEach(c => {
+        c.setAttribute('aria-labelledby', t.id);
+        if (d) c.setAttribute('aria-describedby', d.id);
+      });
+      row.querySelectorAll('.seg, .corners').forEach(g => { g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-labelledby', t.id); });
+    });
+    document.querySelectorAll('.corners input').forEach(r => r.setAttribute('aria-label', st(r.value)));
   }
   const setAll = on => { Object.keys(S.sections).forEach(k => { S.sections[k] = on; }); buildGroups(); save(); };
   $('allOn').addEventListener('click', () => setAll(true));

@@ -1241,7 +1241,7 @@
       lastRender = null;
       userClosed = false;
       pill.classList.remove('loading', 'ready');
-      body.innerHTML = '';
+      body.replaceChildren();
       // Leaving a perfume page: hide at once. If the next page turns out to be a perfume after all (it was still
       // loading), the panel comes back the way it was (open or as the pill).
       if (!S.enabled || !current.show) { reopen = !panel.hidden; leftAt = Date.now(); panel.hidden = true; pill.hidden = true; if (!current.show) waitForProduct(); }

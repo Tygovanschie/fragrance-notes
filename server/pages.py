@@ -839,6 +839,19 @@ def main_nav(lang, path):
     return f'<nav class="mainnav" aria-label="Menu">{links}</nav>'
 
 
+# Accessibility words: the "skip to content" link (first thing a keyboard user reaches) and the hidden word before the
+# language code. All languages here (test_pages checks they're complete).
+A11Y = {
+    "en": ("Skip to content", "Language"), "nl": ("Naar de inhoud", "Taal"), "de": ("Zum Inhalt springen", "Sprache"),
+    "fr": ("Aller au contenu", "Langue"), "es": ("Ir al contenido", "Idioma"), "it": ("Vai al contenuto", "Lingua"),
+    "pt": ("Ir para o conteúdo", "Idioma"), "pl": ("Przejdź do treści", "Język"), "cs": ("Přejít na obsah", "Jazyk"),
+    "ro": ("Salt la conținut", "Limbă"), "hu": ("Ugrás a tartalomhoz", "Nyelv"), "sv": ("Hoppa till innehållet", "Språk"),
+    "el": ("Μετάβαση στο περιεχόμενο", "Γλώσσα"), "tr": ("İçeriğe geç", "Dil"), "ru": ("Перейти к содержимому", "Язык"),
+    "uk": ("Перейти до вмісту", "Мова"), "sr": ("Pređi na sadržaj", "Jezik"), "mn": ("Агуулга руу шилжих", "Хэл"),
+    "ar": ("انتقل إلى المحتوى", "اللغة"), "he": ("דלג לתוכן", "שפה"), "zh": ("跳到内容", "语言"),
+    "ja": ("コンテンツへスキップ", "言語"), "ko": ("본문으로 건너뛰기", "언어"),
+}
+
 # The site icon in every size browsers and search engines ask for (Google wants a square of 48px or more and also
 # tries /favicon.ico). site/extension.html and site/privacy.html carry the same lines.
 ICONS = (f'<link rel="icon" href="{SITE}favicon.ico" sizes="48x48">'
@@ -858,10 +871,12 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
     # Language menu: a <details> list (no script), every language's version of this same page.
     langs = "".join(f'<li><a href="{e(P(l, path))}" hreflang="{l}" lang="{l}"{" aria-current=" + chr(34) + "true" + chr(34) if l == lang else ""}>'
                     f'{T[l]["langName"]}</a></li>' for l in LANGS)
-    menu = (f'<details class="langsel"><summary aria-label="Language">'
+    # Its name for screen readers is "Language: EN" (hidden word + the visible code), so it includes what's on screen.
+    skip, word = A11Y.get(lang, A11Y["en"])
+    menu = (f'<details class="langsel"><summary>'
             f'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
             f'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
-            f'<span title="{t["langName"]}">{lang.upper()}</span></summary><ul>{langs}</ul></details>')
+            f'<span class="vh">{word}: </span><span title="{t["langName"]}">{lang.upper()}</span></summary><ul>{langs}</ul></details>')
     return f"""<!doctype html>
 <html lang="{lang}"{' dir="rtl"' if lang in RTL else ''}>
 <head>
@@ -883,14 +898,15 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 {ld}{f'<script src="/assets/live.js?v={JS_VERSION}" defer></script>' if script else ""}
 </head>
 <body>
+<a class="skip" href="#content">{skip}</a>
 <header class="top"><div class="wrap">
 <a class="brand" href="{P(lang, '/')}"><img src="{SITE}img/icon-96.png" width="30" height="30" alt="">Fragrance Notes</a>
 {main_nav(lang, path)}
 {search_form(lang, "hsearch", P(lang, "/database/search"))}
-<nav>{menu}
-<a class="btn small" href="{STORE}">{t["getExt"]}</a></nav>
+<div class="hside">{menu}
+<a class="btn small" href="{STORE}">{t["getExt"]}</a></div>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="content" tabindex="-1">
 {body}
 </main>
 <footer><div class="wrap">
@@ -907,6 +923,12 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 # first and moves to its own row before anything else has to wrap. site/style.css copies these rules.
 CSS += """
 .top .wrap{gap:14px}.brand,.top .btn.small,.langsel summary{white-space:nowrap;flex:none}
+.top .hside{display:flex;align-items:center;gap:14px}
+.vh:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
+.skip{position:fixed;top:8px;left:8px;z-index:100;padding:10px 16px;border-radius:999px;background:var(--plum);color:var(--white);font-weight:600;text-decoration:none;transform:translateY(-200%)}
+.skip:focus-visible{transform:none}main:focus{outline:none}
+.hsearch:focus-within,.listsearch:focus-within{border-color:var(--plum)}
+:root{color-scheme:light}
 .top .mainnav{flex:none}.hsearch{min-width:170px;max-width:360px}
 @media (max-width:1180px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
 """
