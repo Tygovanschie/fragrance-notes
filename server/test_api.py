@@ -74,6 +74,22 @@ class ApiTest(unittest.TestCase):
     def test_health(self):
         self.assertEqual(call("GET", "/health")[0], 200)
 
+    def test_connections_are_closed(self):
+        # Every request used to leave its database connection open (memory grew until the container was killed).
+        fds = lambda: len(os.listdir("/proc/self/fd"))
+        if not os.path.isdir("/proc/self/fd"):
+            self.skipTest("needs /proc")
+        call("GET", "/health")
+        before = fds()
+        for _ in range(30):
+            call("GET", "/facts/stats")
+            call("GET", "/catalog/search?q=dior")
+        self.assertLess(fds() - before, 5)
+        with app.db() as con:
+            pass
+        with self.assertRaises(Exception):
+            con.execute("SELECT 1")   # closed after the block
+
     def test_shops_list(self):
         code, body, headers = call("GET", "/shops")
         self.assertEqual(code, 200)

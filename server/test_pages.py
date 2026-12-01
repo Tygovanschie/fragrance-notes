@@ -265,8 +265,9 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(get("/database?show=48&page=2")[0], 200)
         self.assertEqual(get("/database?show=abc&page=x")[0], 200)
         self.assertTrue(all(n % 12 == 0 for n in pages.SHOW_STEPS))                       # full rows in 1-4 columns
-        self.assertEqual(pages.database_page(app.db(), None, "en", 7).count('class="pcard"'),
-                         min(24, len(pages.index(app.db())["perfumes"])))                 # unknown count: 24
+        with app.db() as con:
+            self.assertEqual(pages.database_page(con, None, "en", 7).count('class="pcard"'),
+                             min(24, len(pages.index(con)["perfumes"])))                  # unknown count: 24
         self.assertIn("← All perfumes", get("/note/tonka-bean")[1])
         # Page numbers: 30 perfumes in pages of 24 → 2 pages; 100 → 1 … around the current one … 5.
         self.assertEqual(pages.pager("en", 24, 1, 1), "")

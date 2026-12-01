@@ -25,6 +25,7 @@ Python standard library only. Runs behind a Cloudflare Tunnel (api.fragrancenote
 Privacy: no IP addresses are stored or logged. The install id is a random UUID made by the
 extension; only a salted hash of it is stored. Reports older than RETENTION_DAYS are deleted.
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -222,10 +223,18 @@ Reject: the page keeps its current version (a new perfume stays without a page) 
 {note}{head}{body}</main></body></html>"""
 
 
+@contextlib.contextmanager
 def db():
+    """`with db() as con:` commits on success, rolls back on an error, and always closes the connection.
+    (A plain sqlite3 connection's `with` only commits: before 2026-12-01 every request left one open, each with its
+    own page cache, until the 128 MB container limit killed the API several times a day.)"""
     con = sqlite3.connect(DB_PATH, timeout=5)
     con.row_factory = sqlite3.Row
-    return con
+    try:
+        with con:
+            yield con
+    finally:
+        con.close()
 
 
 def init_db():
