@@ -45,7 +45,7 @@
 
     h2 { font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-0.01em; line-height:1.2; margin:0 0 2px; }
     h3 { font-family:var(--display); font-size:14.5px; font-weight:700; letter-spacing:-0.01em; color:var(--fg); margin:16px 0 7px; overflow-wrap:break-word; }
-    h3::first-letter { text-transform:uppercase; }   /* Fragrantica writes some headings in lower case ("main accords") */
+    h3 { text-transform:lowercase; } h3::first-letter { text-transform:uppercase; }   /* Fragrantica writes some headings in lower case ("main accords") */
     a { color:var(--accent); text-decoration:none; }
     a:hover { text-decoration:underline; }
     .muted { color:var(--muted); font-size:12px; }
@@ -70,9 +70,9 @@
     .tier { margin:4px 0 8px; }
     .tier b { font-size:12px; display:block; margin-bottom:3px; }
     .chips { display:flex; flex-wrap:wrap; gap:4px; }
-    .chip { display:inline-flex; align-items:center; gap:5px; padding:2px 9px 2px 2px; border-radius:999px; background:var(--chip); font-size:12px; }
+    .chip { display:inline-flex; align-items:center; gap:5px; padding:2px 9px 2px 2px; border-radius:8px; background:var(--chip); font-size:12px; }
     .chip.noimg { padding:3px 9px; }
-    .chip img { width:22px; height:22px; border-radius:50%; object-fit:cover; background:#fff; flex:none; }
+    .chip img { width:22px; height:22px; border-radius:5px; object-fit:cover; background:#fff; flex:none; }
 
     .wear { display:grid; grid-template-columns:repeat(4, 1fr) 6px repeat(2, 1fr); gap:6px; align-items:end; }
     .wsep { align-self:stretch; width:1px; background:var(--border); margin:0 auto; }
@@ -218,7 +218,7 @@
     .tile b::first-letter { text-transform:uppercase; }
     .tile .ic { letter-spacing:3px; font-size:15px; line-height:1.1; }
     .tile span { text-transform:none; }
-    .tile span::first-letter { text-transform:uppercase; }
+    .tile span { text-transform:lowercase; } .tile span::first-letter { text-transform:uppercase; }
     .tile span { font-size:10px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
     /* 3. Accord strip. */
@@ -234,7 +234,7 @@
     /* Tier name as a quiet line above its notes, with a hairline running to the edge. */
     .pyr .tl { display:flex; align-items:center; gap:8px; margin-bottom:5px; font-size:11px; color:var(--muted); }
     .pyr .tl::after { content:''; flex:1; height:1px; background:var(--border); }
-    .pyr .tl span::first-letter { text-transform:uppercase; }
+    .pyr .tl span { text-transform:lowercase; } .pyr .tl span::first-letter { text-transform:uppercase; }
     .pyr .notepop { margin:6px 0 0; }
     .pyr .chips { align-content:center; }
     .pyr .chip { padding:2px 10px 2px 2px; font-size:12px; }
@@ -315,6 +315,8 @@
     .notepop { border:0; }
     .cand { border:0; }
     .top-info .photo { border:0; }
+    /* the photo frame of fragrancenotes.app: a white mat, rounded photo, thin edge, soft shadow */
+    .top-info .photo, .hero .photo { background:#fff; padding:5px; border:0; border-radius:10px; box-shadow:0 0 0 1px rgba(43,20,38,.12), 0 8px 18px -12px rgba(43,20,38,.5); }
     .foot { margin-top:20px; }
 
     .foot { margin-top:20px; display:flex; justify-content:space-between; gap:8px; }
@@ -523,7 +525,7 @@
     const dealLabel = verdict ? `<span class="deal ${verdict.k}" title="${esc(FN.t(S.lang, 'dealTip')
       .replace('{ml}', verdict.x.ml).replace('{here}', money(verdict.x.price, verdict.x.currency)).replace('{n}', verdict.n)
       .replace('{p}', money(verdict.mid * verdict.x.ml, verdict.x.currency)).replace('{min}', money(verdict.min.per * verdict.x.ml, verdict.x.currency)))}">${
-      esc(FN.t(S.lang, verdict.k))}${prices.length > 1 ? ` · ${esc(String(verdict.x.ml))} ml` : ''}</span>` : '';
+      esc(FN.t(S.lang, verdict.k))}${prices.length > 1 ? `, ${esc(String(verdict.x.ml))} ml` : ''}</span>` : '';
 
     // This shop's sizes: one card per size, with where its price sits among the other shops.
     const sizeCard = ({ x, j }) => {
@@ -540,7 +542,7 @@
             j.n > 1 ? ` title="${esc(FN.t(S.lang, 'typicalAt').replace('{p}', full(j.mid)).replace('{n}', j.n))}"` : ''}>${lowest
             ? esc(FN.t(S.lang, 'lowestKnown'))
             : esc(FN.t(S.lang, 'cheapestShort')).replace('{shop}', `<a href="${esc(shopUrl(j.min.shop))}" target="_blank" rel="noopener noreferrer">${esc(shopLabel(j.min))}</a>`).replace('{min}', esc(full(j.min.per)))}${
-            j.n > 1 ? ' · ' + esc(FN.t(S.lang, 'typicalShort').replace('{p}', full(j.mid))) : ''}</span></div>`;
+            j.n > 1 ? ', ' + esc(FN.t(S.lang, 'typicalShort').replace('{p}', full(j.mid))) : ''}</span></div>`;
       }
       // Lowest actual price for this size in the last 30 days, in this shop's country (this shop included),
       // to spot "discounts" that aren't. Only when the server sends per-shop lows for this size.
@@ -584,11 +586,11 @@
       const pick = g => { const max = Math.max(...g.map(x => x.n), 1); return g.filter(x => x.n >= max * 0.85); };
       const seasons = pick(w.slice(0, 4).map((x, i) => ({ ...x, icon: WEAR_ICONS[i] })));
       const time = pick(w.slice(4, 6).map((x, i) => ({ ...x, icon: WEAR_ICONS[4 + i] })));
-      return { icons: [...seasons, ...time].map(x => x.icon).join(''), text: [...seasons, ...time].map(x => x.label).join(' · ') };
+      return { icons: [...seasons, ...time].map(x => x.icon).join(''), text: [...seasons, ...time].map(x => x.label).join(', ') };
     })();
     const tile = (value, caption, title = '') => `<div class="tile" title="${esc(title || value)}"><b>${value}</b><span>${esc(caption)}</span></div>`;
     const summary = on.summary !== false ? [
-      d.rating && tile(`★ ${esc(d.rating)}`, `${T('rating')} · ${fmt(+d.ratingCount || 0)}`),
+      d.rating && tile(`★ ${esc(d.rating)}`, `${T('rating')}, ${fmt(+d.ratingCount || 0)}`),
       d.longevity && tile(esc(d.longevity.top), T('longevity')),
       d.sillage && tile(esc(d.sillage.top), T('sillage')),
       wearBest && (simple ? tile(esc(wearBest.text), T('wear')) : tile(`<span class="ic">${wearBest.icons}</span>`, T('wear'), wearBest.text))
@@ -610,7 +612,7 @@
     // Sits in the header under the name, so it's seen without scrolling.
     const rateBtn = opts.rate && /^https:\/\/fragrancenotes\.app\//.test(opts.rate)
       ? `<a class="rate" href="${esc(opts.rate)}" target="_blank" rel="noopener">★ ${esc(FN.t(S.lang, 'rateIt'))}</a>` : '';
-    const ownLine = opts.own ? `<div class="own">✓ ${esc(FN.t(S.lang, 'ownNotes'))} · ODbL</div>` : '';
+    const ownLine = opts.own ? `<div class="own">✓ ${esc(FN.t(S.lang, 'ownNotes'))} (ODbL)</div>` : '';
     const notesHtml = !on.notes ? '' : `<h3>${esc(FN.t(S.lang, 'notes'))}</h3>${d.notes?.length
       ? `<div class="pyr${multi ? '' : ' flat'}">${d.notes.map((t, i) =>
           `<div class="tier lv${i}">${multi && t.label ? `<div class="tl"><span>${esc(t.label)}</span></div>` : ''}<div class="chips">${t.names.map(noteChip).join('')}</div></div>`).join('')}</div>${ownLine}`
@@ -622,11 +624,11 @@
           ${photo}
           <div class="ti">
             <h2><a href="${esc(d.url)}" target="_blank">${esc(d.title || opts.query || '')}</a></h2>
-            ${on.meta || dealLabel ? `<div class="meta">${[
+            ${on.meta || dealLabel ? `<div class="meta">${(line => line ? `<span>${line}</span>` : '')([
               on.meta && d.year && esc(d.year),
               on.meta && d.audience && esc(d.audience),
               on.meta && !summary && d.rating && `★ ${esc(d.rating)} (${fmt(+d.ratingCount || 0)})`
-            ].filter(Boolean).join('<span>·</span>')}${dealLabel}</div>` : ''}
+            ].filter(Boolean).join(', '))}${dealLabel}</div>` : ''}
             ${rateBtn}
           </div>
           ${opts.fav ? `<button class="fav${opts.fav.on ? ' on' : ''}" type="button" aria-pressed="${opts.fav.on}" title="${esc(FN.t(S.lang, opts.fav.on ? 'faved' : 'fav'))}" aria-label="${esc(FN.t(S.lang, 'fav'))}">${heartIcon}</button>` : ''}
@@ -650,7 +652,7 @@
       ${on.dupes && d.dupes?.length ? `<h3>${esc(FN.t(S.lang, 'dupes'))}</h3><div class="sims row3 dupes">${d.dupes.slice(0, 3).map(s => simCard(s, false)).join('')}</div>` : ''}
 
       <div class="foot">
-        <span class="muted">${esc(FN.t(S.lang, 'data'))} · ${esc(FN.t(S.lang, 'notAffiliated'))}${opts.cached ? ' · ' + esc(FN.t(S.lang, 'cached')) : ''}</span>
+        <span class="muted">${esc(FN.t(S.lang, 'data'))}. ${esc(FN.t(S.lang, 'notAffiliated'))}${opts.cached ? '. ' + esc(FN.t(S.lang, 'cached')) : ''}</span>
         ${opts.noRefresh ? '' : `<button class="linkbtn refresh">${esc(FN.t(S.lang, 'refresh'))}</button>`}
       </div>`;
   }
