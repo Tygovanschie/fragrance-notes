@@ -100,7 +100,8 @@ def write_list(name, title, intro, header, rows):
 
 
 # ---------- 1. note names ----------
-NOTE_PROMPT = """You normalise perfume note names (often Dutch) for a perfume database. Be careful and honest.
+NOTE_PROMPT = """You normalise perfume note names (in any language or script: Dutch, French, Swedish, Russian, Greek,
+Japanese …) for a perfume database. Be careful and honest.
 
 Reply in JSON: {{"english": ..., "same_as": ..., "sure": ...}}
 - "english": the usual English perfumery name, lowercase. Translate word by word; never replace a note by a
@@ -113,6 +114,8 @@ Reply in JSON: {{"english": ..., "same_as": ..., "sure": ...}}
 
 Examples:
 "Roze peper" -> {{"english": "pink pepper", "same_as": "pink pepper", "sure": true}}
+"Бергамот" -> {{"english": "bergamot", "same_as": "bergamot", "sure": true}}
+"essence de sauge sclarée" -> {{"english": "clary sage", "same_as": "clary sage", "sure": true}}
 "Geglazuurde kastanje" -> {{"english": "glazed chestnut", "same_as": null, "sure": true}}
 "Zibetone" -> {{"english": "zibetone", "same_as": null, "sure": false}}
 

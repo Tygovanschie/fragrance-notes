@@ -452,11 +452,30 @@ NOTE_DECOR = {"de", "d", "l", "du", "des", "la", "le", "di", "del", "della", "es
               "orpur", "naturel", "naturelle", "naturels"}
 
 
+def note_plain(s):
+    """plain() for a note name, but a name in another script (Cyrillic "Бергамот", Greek "Βανίλια", "バニラ") is kept in
+    that script instead of becoming "" and being dropped: it stays a note of its own until the nightly job
+    (llm_review.py) maps it to the known note. Latin names are cleaned exactly as plain() does."""
+    s = str(s or "")
+    if not any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in s):
+        return plain(s)
+    # Accents go in Greek and Cyrillic ("Βανίλια" = "Βανιλια"); in Japanese the marks change the sound (バ is not ハ).
+    out, base = [], ""
+    for c in unicodedata.normalize("NFKD", s):
+        if unicodedata.combining(c) and base.startswith(("GREEK", "CYRILLIC", "LATIN")):
+            continue
+        if not unicodedata.combining(c):
+            base = unicodedata.name(c, "")
+        out.append(c)
+    s = unicodedata.normalize("NFC", "".join(out)).lower()
+    return " ".join(re.sub(r"[\W_]+", " ", s).split())
+
+
 def note_key(note):
     """The note as one key across shops and languages: "Rum Akkoord" = "rum", "Kastanjes" = "chestnut",
     "Tuberoos (Nachthyacint)" = "tuberose", "Indiase Patchouli" = "patchouli". "" for things that aren't a note
     ("Bovenlichaam", a lone "Noot")."""
-    p = NOTE_PREFIX.sub("", plain(re.sub(r"\([^)]*\)", " ", str(note or ""))))
+    p = NOTE_PREFIX.sub("", note_plain(re.sub(r"\([^)]*\)", " ", str(note or ""))))
     if re.match(r"(?:een|de|het|a|an|the|ein|eine|un|une|una)\b", p):   # a piece of a sentence: "Een intrigerende"
         return ""
     key = " ".join(unglue(w) for w in p.split() if w not in NOTE_FILLER)

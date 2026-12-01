@@ -203,6 +203,31 @@
     base: /^(base notes?|basis ?no(ot|ten?|tes)|note(s)? de fond|notas? de fondo|notas? de base|notas? de fundo|note di fondo|note di base|nuty bazy|nuty g[łl][ęe]bi)$/i,
     family: /^(fragrance famil(y|ies)|olfactory famil(y|ies)|scent famil(y|ies)|geurfamilie|geursoort|geurnoot|duftfamilie|duftnote|duftrichtung|famille olfactive|familia olfativa|famiglia olfattiva|fam[ií]lia olfativa|rodzina zapach[óo]w|rodzina zapachowa|nuta zapachowa)$/i
   };
+  // The same three labels in the other languages of the shops in the list (Scandinavian, Finnish, Baltic, Central and
+  // Eastern European, Greek, Turkish, Russian/Ukrainian/Bulgarian, Japanese, Chinese, Korean, Arabic, Hebrew), lower
+  // case. The notes under them are sent as the shop writes them; the server keeps any script and its nightly job maps
+  // them to the known notes, so a new language needs no work by hand once the label is found.
+  const TIER_WORDS = {
+    top: ['toppnoter', 'toppnot', 'topnoter', 'topnote', 'lähtötuoksu', 'alkutuoksu', 'ylänuotit', 'vrchní tóny',
+      'hlavové tóny', 'vrchné tóny', 'note de vârf', 'note de top', 'note de cap', 'fejjegyek', 'fej jegyek', 'felső jegyek',
+      'üst notalar', 'üst nota', 'baş notalar', 'верхние ноты', 'верхняя нота', 'начальные ноты', 'верхні ноти',
+      'връхни ноти', 'горни ноти', 'gornje note', 'note glave', 'zgornje note', 'viršutinės natos', 'pradinės natos',
+      'augšējās notis', 'tippnoodid', 'peanoodid', 'νότες κορυφής', 'トップノート', '前调', '前調', '头香', '탑 노트', '탑노트',
+      'النفحات العليا', 'المقدمة', 'תווי ראש', 'תווים עליונים'],
+    heart: ['hjärtnoter', 'mellannoter', 'hjertenoter', 'mellemnoter', 'sydäntuoksu', 'sydännuotit', 'srdeční tóny',
+      'srdcové tóny', 'note de mijloc', 'note de inimă', 'szívjegyek', 'szív jegyek', 'középjegyek', 'orta notalar',
+      'kalp notaları', 'ноты сердца', 'средние ноты', 'ноти серця', 'середні ноти', 'средни ноти', 'srednje note',
+      'note srca', 'srčne note', 'vidurinės natos', 'širdies natos', 'vidējās notis', 'sirds notis', 'südamenoodid',
+      'keskmised noodid', 'νότες καρδιάς', 'ミドルノート', 'ハートノート', '中调', '中調', '미들 노트', '미들노트', '하트 노트',
+      'النفحات الوسطى', 'قلب العطر', 'תווי לב'],
+    base: ['basnoter', 'basenoter', 'bundnoter', 'pohjatuoksu', 'pohjanuotit', 'základní tóny', 'základné tóny',
+      'note de bază', 'alapjegyek', 'alap jegyek', 'alt notalar', 'dip notalar', 'baz notalar', 'базовые ноты', 'ноты базы',
+      'базові ноти', 'базови ноти', 'bazne note', 'osnovne note', 'bazinės natos', 'bāzes notis', 'põhinoodid',
+      'baasnoodid', 'νότες βάσης', 'ベースノート', 'ラストノート', '后调', '後調', '基调', '베이스 노트', '베이스노트',
+      'النفحات الأساسية', 'القاعدة', 'תווי בסיס']
+  };
+  const normLabel = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const wordTier = label => Object.keys(TIER_WORDS).find(k => TIER_WORDS[k].includes(normLabel(label))) || null;
   const SHORT_LABELS = {
     top: /^(top|head|t[êe]te|kop|kopf|testa|salida)$/i,
     heart: /^(heart|middle|c(œ|oe)ur|hart|herz|cuore|coraz[óo]n)$/i,
@@ -210,7 +235,8 @@
   };
   // Separators: commas, semicolons, slashes, "&", "+", " - " ("Zwarte Peper - Mandarijn - Bergamot") and "and".
   // "Ceder- Amberhout" (parfumwebshop.nl) is two notes too.
-  const splitNotes = v => String(v || '').split(/\s*(?:,|;|\/|\s&\s|\s\+\s|\s[-–]\s|(?<=\w)-\s|\s(?:and|en|und|et|y|e|i|и)\s)\s*/i)
+  // Also the East Asian commas (、，) and "and" in the other shop languages (och, og, ja, și, és, ve, і, και).
+  const splitNotes = v => String(v || '').split(/\s*(?:,|;|\/|、|，|・|\s&\s|\s\+\s|\s[-–]\s|(?<=\w)-\s|\s(?:and|en|und|et|y|e|i|и|och|og|ja|si|și|és|ve|і|και)\s)\s*/iu)
     .map(x => x.replace(/^[\s\-–•·.:]+|[\s.]+$/g, '').trim())
     .filter(x => x.length >= 2 && x.length <= 40 && !/\d{3,}/.test(x)).slice(0, 15);
   function readNotes() {
@@ -221,11 +247,12 @@
       const own = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!own || own.length > 400) continue;
       // "Label: value" in one element, or a label element followed by its value.
-      const m = own.match(/^([^:]{3,32}):\s*(.+)$/);
-      const label = (m ? m[1] : own).replace(/:$/, '').trim();   // "Top noten:" (Parfumwebshop) is a label too
+      // Two characters is enough for a label ("前调：" in Chinese); "：" is the full-width colon of East Asian text.
+      const m = own.match(/^([^:：]{2,32})[:：]\s*(.+)$/);
+      const label = (m ? m[1] : own).replace(/[:：]$/, '').trim();   // "Top noten:" (Parfumwebshop) is a label too
       for (const [k, re] of Object.entries(NOTE_LABELS)) {
         // Short labels ("Cœur : fleur de géranium", "Base : bois de cèdre", versace.com) only as "Label: value".
-        if (found[k] || !(re.test(label) || (m && SHORT_LABELS[k]?.test(label)))) continue;
+        if (found[k] || !(re.test(label) || (m && SHORT_LABELS[k]?.test(label)) || wordTier(label) === k)) continue;
         let value = m ? m[2] : '';
         if (!value && own.length <= 32) {
           // The value is the next element; when the label sits alone in a wrapper (<th><span>Topnoten</span></th>),
@@ -280,12 +307,21 @@
   };
   // A part that starts with a tier label and a colon ("Cœur : fleur de géranium", "Base : bois de cèdre").
   const LABEL_TIER = s => {
+    const low = normLabel(s);
+    for (const [k, words] of Object.entries(TIER_WORDS)) {
+      if (words.some(w => low.startsWith(w) && /^\s*[:：]/.test(low.slice(w.length)))) return k;
+    }
     const m = String(s).trim().match(/^(?:(?:notes?|notas?|note|nuty)\s+(?:de\s+|di\s+)?)?(t[eê]te|c(?:oe|œ)ur|fond|top|head|heart|middle|base|kop|hart|basis|testa|cuore|fondo|salida|coraz[oó]n|kopf|herz|g[łl]owy|serca|bazy)(?:\s?(?:notes?|noten|noot))?\s*:/iu);
     if (!m) return null;
     const w = m[1].toLowerCase();
     return /^(t[eê]te|top|head|kop|testa|salida|kopf|g[łl]owy)$/.test(w) ? 'top'
       : /^(c(oe|œ)ur|heart|middle|hart|cuore|coraz[oó]n|herz|serca)$/.test(w) ? 'heart' : 'base';
   };
+  // Where a running text starts a new tier: before "Cœur :", "Base :", "Ноты сердца:" …, so one run of text can hold
+  // all three; and TIER_WORDS cleaned like the text (plainText) for labels without a colon.
+  const LABEL_SPLIT = new RegExp('(?<=[.!?])\\s+|\\n+|(?=\\b(?:(?:notes?|notas?|note|nuty)\\s+(?:de\\s+|di\\s+)?)?(?:t[eê]te|c(?:oe|œ)ur|fond|top|head|heart|middle|base|kop|hart|basis|testa|cuore|fondo|salida|coraz[oó]n|kopf|herz|g[łl]owy|serca|bazy)(?:\\s?(?:notes?|noten|noot))?\\s*:)'
+    + '|(?=(?:' + Object.values(TIER_WORDS).flat().map(escRe).join('|') + ')\\s*[:：])', 'iu');
+  const TIER_PLAIN = Object.fromEntries(Object.entries(TIER_WORDS).map(([k, ws]) => [k, ws.map(w => plainText(w)).filter(Boolean)]));
   function textNotes() {
     const found = {};
     const blocks = [...document.querySelectorAll('p, li, div, section, article, span, dd, td')].filter(el => {
@@ -297,10 +333,11 @@
       // Words glued together by removed line breaks ("pomme d'amourCœur : fleur…", versace.com) are split first, and
       // each "Label :" starts its own part, so one run of text can hold all three tiers.
       const text = (el.textContent || '').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2');
-      for (const sentence of text.split(/(?<=[.!?])\s+|\n+|(?=\b(?:(?:notes?|notas?|note|nuty)\s+(?:de\s+|di\s+)?)?(?:t[eê]te|c(?:oe|œ)ur|fond|top|head|heart|middle|base|kop|hart|basis|testa|cuore|fondo|salida|coraz[oó]n|kopf|herz|g[łl]owy|serca|bazy)(?:\s?(?:notes?|noten|noot))?\s*:)/iu)) {
+      for (const sentence of text.split(LABEL_SPLIT)) {
         const p = plainText(sentence);
         let tier = LABEL_TIER(sentence), at = -1;
         if (!tier) for (const [k, re] of TIER_CUES) { const m = p.match(re); if (m && (at < 0 || m.index < at)) { tier = k; at = m.index; } }
+        if (!tier) tier = Object.keys(TIER_PLAIN).find(k => TIER_PLAIN[k].some(w => ` ${p} `.includes(` ${w} `))) || null;
         if (!tier) continue;
         const list = found[tier] || (found[tier] = []);
         // Everyday words that are also note names ("sale" is Italian salt, "sea", "room") only count in a notes list.

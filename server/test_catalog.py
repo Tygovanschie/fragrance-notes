@@ -80,6 +80,17 @@ class Keys(unittest.TestCase):
         self.assertNotEqual(catalog.note_key("Geglazuurde kastanje"), catalog.note_key("Kastanje"))
         self.assertNotEqual(catalog.note_key("Peper"), catalog.note_key("Roze Peper"))
         self.assertEqual(catalog.note_key("Maanstof Hout"), "maanstof hout")
+        # A note in another script is kept as written (it used to become "" and vanish), and what the nightly job
+        # learned maps it to the known note; Latin names are cleaned as before.
+        self.assertEqual(catalog.note_key("Бергамот"), "бергамот")
+        self.assertEqual(catalog.note_key("Βανίλια"), "βανιλια")
+        self.assertEqual(catalog.note_key("バニラ"), "バニラ")
+        self.assertEqual(catalog.note_key("Słodka Wanilia"), catalog.plain("Słodka Wanilia"))
+        catalog.LEARNED["бергамот"] = "bergamot"
+        try:
+            self.assertEqual(catalog.note_key("Бергамот"), "bergamot")
+        finally:
+            del catalog.LEARNED["бергамот"]
         # Brand sites decorate their notes (versace.com): the known note inside the name.
         for raw, want in (("essence de sauge sclarée", "clary sage"), ("bois de cèdre de l'Atlas", "cedar"),
                           ("huile de menthe", "mint"), ("mandarine italiens", "mandarin"), ("fleur de géranium", "geranium"),
