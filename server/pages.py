@@ -129,7 +129,7 @@ T = {
                         "{n} more perfumes in the database match, but don't have enough confirmed notes for a page yet."),
         "nfH": "Not here (yet)",
         "voteH": "What do people think?", "yourVoteH": "Your vote",
-        "voteIntro": "Own it or have you worn it? Share how it performs for you. No account needed.",
+        "voteIntro": "Own it or have you worn it? Share how it performs for you.",
         "owns": "I own this perfume or have worn it", "send": "Send my vote",
         "voteNote": 'One vote per browser; vote again to change it. We keep a random code in a cookie and nothing about you (<a href="https://fragrancenotes.app/privacy">privacy</a>).',
         "q": {"rating": "Overall", "longevity": "How long does it last?", "sillage": "Sillage: how far can others smell it?",
@@ -214,7 +214,7 @@ T = {
                         "Er passen nog {n} parfums in de database, maar die hebben te weinig bevestigde noten voor een pagina."),
         "nfH": "(Nog) niet hier",
         "voteH": "Wat vinden mensen ervan?", "yourVoteH": "Jouw stem",
-        "voteIntro": "Heb je hem, of heb je hem gedragen? Deel hoe hij bij jou presteert. Geen account nodig.",
+        "voteIntro": "Heb je hem, of heb je hem gedragen? Deel hoe hij bij jou presteert.",
         "owns": "Ik heb dit parfum of heb het gedragen", "send": "Stem versturen",
         "voteNote": 'Eén stem per browser; stem opnieuw om hem te wijzigen. We bewaren een willekeurige code in een cookie en verder niets over jou (<a href="https://fragrancenotes.app/privacy">privacy</a>).',
         "r": {"longevity": "Hoe lang hij blijft", "sillage": "Sillage", "value": "Prijs-kwaliteit", "gender": "Voor wie"},
@@ -989,12 +989,12 @@ body{background:var(--paper)}
 /* the top of a perfume page as one soft block, the photo on the right in a thin frame (mockup D) */
 .head{grid-template-columns:minmax(0,1fr) 280px;gap:40px;background:linear-gradient(180deg,#fbf6f9 0,var(--white) 100%);border:1px solid var(--line);border-radius:16px;padding:30px 32px;margin-bottom:24px;align-items:center}
 .head h1{margin-bottom:16px}.head .tags{margin-bottom:16px}.head .hacts{margin:16px 0 0}
-.photo{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:7px;box-shadow:0 14px 34px -26px rgba(74,26,59,.55)}
-.photo img{border:0;border-radius:8px;padding:0;background:var(--white);box-shadow:none;height:auto}
-.photo figcaption{margin:6px 2px 0}
+.photo .frame{display:block;background:var(--white);padding:12px;border-radius:18px;box-shadow:0 0 0 1px var(--line),0 16px 36px -24px rgba(74,26,59,.45)}
+.photo img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:0;border-radius:10px;padding:0;background:var(--paper);box-shadow:none}
+.photo figcaption{margin:8px 4px 0}
 .lowbox{display:flex;justify-content:space-between;align-items:baseline;gap:16px;max-width:460px;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.9375rem}
 .lowbox b{font:700 1.125rem/1 var(--display);color:var(--plum)}.lowbox:hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mauve)}
-@media (max-width:900px){.head{grid-template-columns:minmax(0,1fr) 120px;gap:18px;padding:20px 18px;align-items:start}.photo{padding:5px}}
+@media (max-width:900px){.head{grid-template-columns:minmax(0,1fr) 120px;gap:18px;padding:20px 18px;align-items:start}.photo .frame{padding:8px;border-radius:14px}}
 @media (max-width:600px){.head{grid-template-columns:minmax(0,1fr);gap:16px}.head>.photo{order:-1;width:min(240px,70%);justify-self:center}.lowbox{flex-direction:column;gap:6px}}
 .tags li,.pcard li{border-radius:6px;background:var(--frame);border-color:var(--line)}
 .nimg{border-radius:8px}.notegrid .nimg{border-radius:10px}.mosaic a{border-radius:14px}
@@ -1007,7 +1007,7 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .ph svg{height:86%;width:auto;display:block}
 .ph text{font-family:var(--display);font-weight:700;fill:#2b1426;text-anchor:middle}
 .plist .ph text,.pimg .ph text{display:none}
-.ccol{border-radius:16px}.photo .ph{border-radius:8px;box-shadow:none}.chead .ph{border-radius:10px}.plist .ph{border-radius:8px}.pimg .ph{border-radius:10px}
+.ccol{border-radius:16px}.photo .ph{border-radius:10px;box-shadow:none}.chead .ph{border-radius:10px}.plist .ph{border-radius:8px}.pimg .ph{border-radius:10px}
 /* Smells similar: a row of bottles instead of a list (the mockups) */
 .plist.simgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .plist.simgrid li{border-top:0}
@@ -1264,8 +1264,8 @@ def rate_page(con, pid, lang="en", state=None, voter=None):
         return None
     vote_html, _ = vote_section(con, p, lang, state, voter)
     ph = photo(con, p)
-    photo_html = (f'<figure class="photo"><img src="/photo/{e(ph[0])}" alt="" width="400" height="400">'
-                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo">{placeholder(p)}</figure>'
+    photo_html = (f'<figure class="photo"><span class="frame"><img src="/photo/{e(ph[0])}" alt="" width="400" height="400"></span>'
+                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     tags = [conc_name(p), t["gender"].get(p.get("gender") or "", "")]
     body = f"""{back(lang)}
 <section class="head"><div>
@@ -1316,8 +1316,8 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     if sizes:
         tags.append(ml(sizes[0]) if len(sizes) == 1 else f"{sizes[0]:g} – {sizes[-1]:g} ml")
     ph = photo(con, p)
-    photo_html = (f'<figure class="photo"><img src="/photo/{e(ph[0])}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400">'
-                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo">{placeholder(p)}</figure>'
+    photo_html = (f'<figure class="photo"><span class="frame"><img src="/photo/{e(ph[0])}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400"></span>'
+                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     full = t["by"].format(name=p["name"], brand=p["brand"])
 
     # The pyramid shows the confirmed notes only (2+ shops agree). Notes a single shop names often come from that
@@ -1421,7 +1421,8 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
         facts.append((t["family"], e(" · ".join(fams))))
     if sizes:
         facts.append((t["sizes"], e(", ".join(f"{s:g}" for s in sizes) + " ml")))
-    facts.append((t["describedBy"], e(", ".join(srcs))))
+    # Where the facts come from: a small line under the notes (it also credits Open Beauty Facts, as its licence asks).
+    sources_html = f'<p class="src">{t["describedBy"]}: {e(", ".join(srcs))}</p>' if srcs else ""
     if p.get("gtins"):
         facts.append((t["barcodes"], f'<span class="codes">{"<br>".join(e(g) for g in p["gtins"][:8])}</span>'))
     q = urllib.parse.quote(f"{p['brand']} {p['name']}")
@@ -1460,6 +1461,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <p class="sub">{t["notesSub"]}</p>{official_html}
 {"".join(tiers)}
 {single_html}
+{sources_html}
 </section>
 {vote_html}
 {similar_html}
