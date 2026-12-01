@@ -43,6 +43,11 @@ The extension reads the perfume name and prices on shop product pages, looks the
 
 Price sharing is off until you turn it on. Then only the perfume, size, price and shop are sent to the Fragrance Notes price server, with a random install ID and nothing about you. See the [privacy policy](PRIVACY.md).
 
+## What's new in 1.4.1
+
+- In Google Chrome, Fragrantica pages are read in a background tab instead of a minimized window, which Chrome briefly showed as a black window.
+- Brand websites: notes listed as "Cœur : …" or "Base : …" and notes in text that appears a few seconds after the page loads are now read too.
+
 ## What's new in 1.4
 
 - **Own database first:** the panel asks the open [Fragrance Notes database](https://fragrancenotes.app) about the perfume on the page (anonymously: no install ID, nothing stored). Notes confirmed by two or more shops get a ✓, and when it knows enough notes the accord line comes from the database, in the panel's language.

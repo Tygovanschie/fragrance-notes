@@ -80,6 +80,11 @@ class Keys(unittest.TestCase):
         self.assertNotEqual(catalog.note_key("Geglazuurde kastanje"), catalog.note_key("Kastanje"))
         self.assertNotEqual(catalog.note_key("Peper"), catalog.note_key("Roze Peper"))
         self.assertEqual(catalog.note_key("Maanstof Hout"), "maanstof hout")
+        # Brand sites decorate their notes (versace.com): the known note inside the name.
+        for raw, want in (("essence de sauge sclarée", "clary sage"), ("bois de cèdre de l'Atlas", "cedar"),
+                          ("huile de menthe", "mint"), ("mandarine italiens", "mandarin"), ("fleur de géranium", "geranium"),
+                          ("essence de vétiver Orpur®", "vetiver"), ("fleur d'oranger", "orange blossom"), ("de Virginie", "")):
+            self.assertEqual(catalog.note_key(raw), want, raw)
         self.assertEqual(catalog.note_key("Belambra Hout"), "belambre")    # Givaudan's woody amber, as shops misspell it
 
     def test_display_name(self):

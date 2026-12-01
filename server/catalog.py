@@ -444,6 +444,14 @@ def strip_brand(name, brand):
     return rest if left else name
 
 
+# How brand sites dress up a note name (French mostly): connecting words, "essence/huile/fleur/bois de", origins and
+# trade names. Only used to find the note inside such a name (note_key), never on their own.
+NOTE_DECOR = {"de", "d", "l", "du", "des", "la", "le", "di", "del", "della", "essence", "essences", "huile", "fleur",
+              "fleurs", "bois", "absolue", "absolu", "extrait", "coeur", "italiens", "italienne", "italiennes", "italien",
+              "calabre", "sicile", "siciliens", "sicilienne", "atlas", "virginie", "haiti", "indonesie", "madagascar",
+              "orpur", "naturel", "naturelle", "naturels"}
+
+
 def note_key(note):
     """The note as one key across shops and languages: "Rum Akkoord" = "rum", "Kastanjes" = "chestnut",
     "Tuberoos (Nachthyacint)" = "tuberose", "Indiase Patchouli" = "patchouli". "" for things that aren't a note
@@ -467,6 +475,23 @@ def note_key(note):
     # "Ceder Hout", "Vetiver Hout": the material's wood is the note itself.
     if key.endswith(" hout") and key[:-5] in NOTE_CANON:
         return NOTE_CANON[key[:-5]]
+    # Brand sites decorate their notes: "essence de sauge sclarée", "bois de cèdre de l'Atlas", "huile de menthe",
+    # "mandarine italiens" (versace.com). Only when such decoration is there (so "Crème brûlée" and "Maanstof Hout"
+    # stay notes of their own): without it, the known note that's left, else the longest known note inside, the
+    # last one when two are as long (the material comes after "bois de", "fleur de", "huile de").
+    words = key.split()
+    if not set(words) & NOTE_DECOR:
+        return key
+    plain_words = [w for w in words if w not in NOTE_DECOR]
+    if not plain_words:   # "de Virginie" from "bois de cèdre de l'Atlas et de Virginie": only decoration
+        return ""
+    if " ".join(plain_words) in NOTE_CANON:
+        return NOTE_CANON[" ".join(plain_words)]
+    for n in range(len(words) - 1, 0, -1):
+        hits = [" ".join(words[i:i + n]) for i in range(len(words) - n + 1)]
+        hits = [h for h in hits if h in NOTE_CANON and h not in NOTE_JUNK]
+        if hits:
+            return NOTE_CANON[hits[-1]]
     return key
 
 

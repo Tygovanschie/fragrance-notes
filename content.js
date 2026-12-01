@@ -203,6 +203,11 @@
     base: /^(base notes?|basis ?no(ot|ten?|tes)|note(s)? de fond|notas? de fondo|notas? de base|notas? de fundo|note di fondo|note di base|nuty bazy|nuty g[łl][ęe]bi)$/i,
     family: /^(fragrance famil(y|ies)|olfactory famil(y|ies)|scent famil(y|ies)|geurfamilie|geursoort|geurnoot|duftfamilie|duftnote|duftrichtung|famille olfactive|familia olfativa|famiglia olfattiva|fam[ií]lia olfativa|rodzina zapach[óo]w|rodzina zapachowa|nuta zapachowa)$/i
   };
+  const SHORT_LABELS = {
+    top: /^(top|head|t[êe]te|kop|kopf|testa|salida)$/i,
+    heart: /^(heart|middle|c(œ|oe)ur|hart|herz|cuore|coraz[óo]n)$/i,
+    base: /^(base|basis|fond|fondo)$/i
+  };
   // Separators: commas, semicolons, slashes, "&", "+", " - " ("Zwarte Peper - Mandarijn - Bergamot") and "and".
   // "Ceder- Amberhout" (parfumwebshop.nl) is two notes too.
   const splitNotes = v => String(v || '').split(/\s*(?:,|;|\/|\s&\s|\s\+\s|\s[-–]\s|(?<=\w)-\s|\s(?:and|en|und|et|y|e|i|и)\s)\s*/i)
@@ -219,7 +224,8 @@
       const m = own.match(/^([^:]{3,32}):\s*(.+)$/);
       const label = (m ? m[1] : own).replace(/:$/, '').trim();   // "Top noten:" (Parfumwebshop) is a label too
       for (const [k, re] of Object.entries(NOTE_LABELS)) {
-        if (found[k] || !re.test(label)) continue;
+        // Short labels ("Cœur : fleur de géranium", "Base : bois de cèdre", versace.com) only as "Label: value".
+        if (found[k] || !(re.test(label) || (m && SHORT_LABELS[k]?.test(label)))) continue;
         let value = m ? m[2] : '';
         if (!value && own.length <= 32) {
           // The value is the next element; when the label sits alone in a wrapper (<th><span>Topnoten</span></th>),
@@ -256,7 +262,7 @@
   const KNOWN_NOTES = [...NOTE_GROUPS.keys()];   // longest first
   const plainText = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const TIER_CUES = [
-    ['top', /\b(?:top|kop|hoofd)\s?no(?:ot|ten|te|tes)\b|\btop notes?\b|\bhead notes?\b|\bopening\b|\bopent\b|\bopens\b|\beerste\b|\bfirst\b|\bbegint\b|\bkopfnoten?\b|\bnotes? de tete\b|\bnotas? de salida\b|\bnote di testa\b/],
+    ['top', /\b(?:top|kop|hoofd)\s?no(?:ot|ten|te|tes)\b|\btop notes?\b|\bhead notes?\b|\bopening\b(?! hours?| times?| tijden| uren)|\bopent\b|\bopens\b|\beerste\b|\bfirst\b|\bbegint\b|\bkopfnoten?\b|\bnotes? de tete\b|\bnotas? de salida\b|\bnote di testa\b/],
     ['heart', /\bhart\s?no(?:ot|ten|te|tes)\b|\bheart\b|\bhart\b|\bmidden\b|\bmiddle\b|\bherznoten?\b|\bnotes? de c(?:oe|œ)?ur\b|\bnotas? de corazon\b|\bnote di cuore\b/],
     ['base', /\bbasis\s?no(?:ot|ten|te|tes)\b|\bbase notes?\b|\bdroogt\b|\bdry ?down\b|\bonderlaag\b|\bbasisnoten?\b|\bnotes? de fond\b|\bnotas? de fondo\b|\bnote di fondo\b/]
   ];
@@ -272,6 +278,14 @@
     }
     return hits.sort((a, b) => a[0] - b[0]).map(([, w]) => w.charAt(0).toUpperCase() + w.slice(1));
   };
+  // A part that starts with a tier label and a colon ("Cœur : fleur de géranium", "Base : bois de cèdre").
+  const LABEL_TIER = s => {
+    const m = String(s).trim().match(/^(?:(?:notes?|notas?|note|nuty)\s+(?:de\s+|di\s+)?)?(t[eê]te|c(?:oe|œ)ur|fond|top|head|heart|middle|base|kop|hart|basis|testa|cuore|fondo|salida|coraz[oó]n|kopf|herz|g[łl]owy|serca|bazy)(?:\s?(?:notes?|noten|noot))?\s*:/iu);
+    if (!m) return null;
+    const w = m[1].toLowerCase();
+    return /^(t[eê]te|top|head|kop|testa|salida|kopf|g[łl]owy)$/.test(w) ? 'top'
+      : /^(c(oe|œ)ur|heart|middle|hart|cuore|coraz[oó]n|herz|serca)$/.test(w) ? 'heart' : 'base';
+  };
   function textNotes() {
     const found = {};
     const blocks = [...document.querySelectorAll('p, li, div, section, article, span, dd, td')].filter(el => {
@@ -280,13 +294,17 @@
         !el.closest('[data-fn-host]') && !el.closest(OTHER_PRODUCTS_SEL) && !el.closest('[class*="review" i],[id*="review" i]');
     });
     for (const el of blocks.slice(0, 200)) {
-      for (const sentence of (el.textContent || '').split(/(?<=[.!?])\s+|\n+/)) {
+      // Words glued together by removed line breaks ("pomme d'amourCœur : fleur…", versace.com) are split first, and
+      // each "Label :" starts its own part, so one run of text can hold all three tiers.
+      const text = (el.textContent || '').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2');
+      for (const sentence of text.split(/(?<=[.!?])\s+|\n+|(?=\b(?:(?:notes?|notas?|note|nuty)\s+(?:de\s+|di\s+)?)?(?:t[eê]te|c(?:oe|œ)ur|fond|top|head|heart|middle|base|kop|hart|basis|testa|cuore|fondo|salida|coraz[oó]n|kopf|herz|g[łl]owy|serca|bazy)(?:\s?(?:notes?|noten|noot))?\s*:)/iu)) {
         const p = plainText(sentence);
-        let tier = null, at = Infinity;
-        for (const [k, re] of TIER_CUES) { const m = p.match(re); if (m && m.index < at) { tier = k; at = m.index; } }
+        let tier = LABEL_TIER(sentence), at = -1;
+        if (!tier) for (const [k, re] of TIER_CUES) { const m = p.match(re); if (m && (at < 0 || m.index < at)) { tier = k; at = m.index; } }
         if (!tier) continue;
         const list = found[tier] || (found[tier] = []);
-        for (const n of knownIn(p)) if (!list.includes(n) && list.length < 15) list.push(n);
+        // Everyday words that are also note names ("sale" is Italian salt, "sea", "room") only count in a notes list.
+        for (const n of knownIn(p)) if (!PROSE_NOISE.has(n.toLowerCase()) && !list.includes(n) && list.length < 15) list.push(n);
       }
     }
     for (const k of Object.keys(found)) if (!found[k].length) delete found[k];
@@ -892,8 +910,23 @@
       if (location.pathname !== path || factsSent.has(path) || !S.shareFacts || !current.isProduct || current.isSet
         || !sendsFrom()) return;
       factsSent.add(path);
-      try { chrome.runtime.sendMessage({ type: 'facts', perfumeId: '', facts: readFacts(current, readPrices()) }).catch(() => {}); } catch {}
+      sendFacts('', readPrices());
     }, 5000);
+  }
+  // Pages built by script (armani.com) or with notes in a section that opens later can show more a few seconds on:
+  // the page is read again twice, and background.js only sends a reading that says more than the one before.
+  function sendFacts(pid, prices) {
+    const path = location.pathname;
+    let best = -1;   // only a reading with more notes or barcodes than the last one sent goes out
+    const send = p => {
+      const facts = readFacts(current, p);
+      const n = Object.values(facts.notes).reduce((s, l) => s + l.length, 0) + facts.gtins.length;
+      if (n <= best) return;
+      best = n;
+      try { chrome.runtime.sendMessage({ type: 'facts', perfumeId: pid, facts }).catch(() => {}); } catch {}
+    };
+    send(prices);
+    for (const ms of [6000, 15000]) setTimeout(() => { if (location.pathname === path && S.shareFacts) send(readPrices()); }, ms);
   }
   const perfumeId = url => (String(url || '').match(/-(\d+)\.html/) || [])[1];
 
@@ -1062,7 +1095,7 @@
     // "Help build the open perfume database" (off by default): the facts this shop shows about the perfume.
     if (S.shareFacts && current.isProduct && !current.isSet && sendsFrom() && !factsSent.has(location.pathname)) {
       factsSent.add(location.pathname);
-      try { chrome.runtime.sendMessage({ type: 'facts', perfumeId: perfumeId(d.url) || '', facts: readFacts(current, prices) }).catch(() => {}); } catch {}
+      sendFacts(perfumeId(d.url) || '', prices);
     }
 
     // "Share prices anonymously" (off by default): first get other users' prices for this perfume,

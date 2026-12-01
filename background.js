@@ -163,7 +163,13 @@ function hiddenWinId() {
     .catch(() => null);
   return hiddenWin;
 }
+// Google Chrome itself (not Brave, Edge or other Chromium browsers): there even a minimized window flashes black when
+// it's made, so Chrome reads the page in a background tab at the end of the current window instead (Tygo's choice,
+// 2026-12-01): no flash, a tab in the tab bar for a few seconds.
+const IS_GOOGLE_CHROME = !FN.IS_FIREFOX && !navigator.brave &&
+  (navigator.userAgentData?.brands || []).some(b => b.brand === 'Google Chrome');
 async function openHidden(url) {
+  if (IS_GOOGLE_CHROME) return chrome.tabs.create({ url, active: false });
   chrome.alarms?.create('fnHiddenIdle', { delayInMinutes: HIDDEN_IDLE_MIN });   // replaces the earlier one
   const id = await hiddenWinId();
   if (id) {
