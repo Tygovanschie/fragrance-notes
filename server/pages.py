@@ -17,6 +17,7 @@ forwards these paths to the API; <link rel="canonical"> and the hreflang links u
 no scripts (the JSON-LD block is data).
 """
 import hashlib
+import itertools
 import html
 import json
 import os
@@ -977,6 +978,34 @@ background:var(--paper);color:var(--ink);text-decoration:none}.cpick a:hover{box
 @media (max-width:760px){.cgrid.n2,.cgrid.n3{grid-template-columns:minmax(0,1fr)}.cjump{display:flex}}
 """
 
+CSS += """
+/* The lighter look (Tygo picked "D in plum", 2026-12-01): a white page with a faint plum glow at the top, smaller
+   roundings, photos in a thin frame, chips with soft corners, labels in sentence case. Later rules win. */
+:root{--paper:#f7f1f5;--line:#ebe0e8;--frame:#fbf8fa}
+body{background:#fff linear-gradient(180deg,#f8f0f5 0,#fff 560px) no-repeat}
+.card,.pcard,.door,.steps li,.stats{border-radius:16px;border-color:var(--line)}.card+.card{margin-top:22px}
+.photo img{border-radius:12px;padding:8px;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px -22px rgba(74,26,59,.5)}
+.tags li,.pcard li{border-radius:6px;background:var(--frame);border-color:var(--line)}
+.nimg{border-radius:8px}.notegrid .nimg{border-radius:10px}.mosaic a{border-radius:14px}
+.pimg{border-radius:10px;background:var(--frame);box-shadow:inset 0 0 0 1px var(--line)}
+.plist img,.plist i{border-radius:8px;background:var(--frame);box-shadow:inset 0 0 0 1px var(--line)}
+th,dl.facts dt,.kicker,.ccol h4{text-transform:none;letter-spacing:0}
+th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
+.trust .lowp{color:var(--plum);text-decoration:none}.trust .lowp b{color:var(--plum);font-weight:700}.trust .lowp:hover b{text-decoration:underline}
+/* the drawn bottle for perfumes without a photo (placeholder()) */
+.ph{background:var(--frame)!important;box-shadow:inset 0 0 0 1px var(--line);text-shadow:none;overflow:hidden}
+.ph svg{height:86%;width:auto;display:block}
+.ph text{font-family:var(--display);font-weight:700;fill:#2b1426;text-anchor:middle}
+.plist .ph text,.pimg .ph text{display:none}
+.ccol{border-radius:16px}.photo .ph{border-radius:12px}.chead .ph{border-radius:10px}.plist .ph{border-radius:8px}.pimg .ph{border-radius:10px}
+/* Smells similar: a row of bottles instead of a list (the mockups) */
+.plist.simgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plist.simgrid li{border-top:0}
+.plist.simgrid a{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0}
+.plist.simgrid img,.plist.simgrid .ph{width:100%;height:auto;aspect-ratio:1;padding:8px}
+.plist.simgrid .ph{padding:0;display:grid;place-items:center}.plist.simgrid .ph text{display:inline}
+@media (max-width:560px){.plist.simgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+"""
 CSS_VERSION = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 
 # The only script on the site (CSP: script-src 'self'): live search in the perfume list. While you type it asks the
@@ -1042,13 +1071,37 @@ def img_tag(con, p, cls="", size=400):
     return f'<img{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} src="/photo/{e(ph[0])}" alt="" width="{size}" height="{size}" loading="lazy">'
 
 
+_ph_ids = itertools.count()
+
+
+def _label_lines(name):
+    """The perfume's name on the bottle label: one line, or two split at the word nearest the middle."""
+    words = name.split()
+    if len(name) <= 11 or len(words) == 1:
+        return [name[:22]]
+    best = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))))
+    return [" ".join(words[:best])[:22], " ".join(words[best:])[:22]]
+
+
 def placeholder(p):
-    """Where a perfume has no photo: a square in its own accord colours with its initial, so every layout keeps the
-    shape it has with a photo (cards, the perfume page, lists, the compare columns). Sized by the place it's in."""
+    """Where a perfume has no photo: a drawn bottle in its own accord colours with its name on the label, so every
+    layout keeps the shape it has with a photo (cards, the perfume page, lists, the compare columns). The label text
+    is hidden where the bottle is too small to read it (CSS .ph text)."""
     cols = [accords.COLOURS[a][0] for a, _ in shares(accords.main_accords(p))[:3]] or ["#c58bb0", "#7e2f63"]
     cols = cols * 2 if len(cols) == 1 else cols
-    return (f'<span class="ph" style="background:linear-gradient(140deg,{",".join(cols)})" aria-hidden="true">'
-            f'{e(p["name"][:1].upper())}</span>')
+    gid = f"phg{next(_ph_ids)}"
+    stops = "".join(f'<stop offset="{i / (len(cols) - 1):.2f}" stop-color="{c}"/>' for i, c in enumerate(cols))
+    lines = _label_lines(p["name"])
+    size = min(11.5, 58 / (0.56 * max(len(x) for x in lines)))   # fits the 64-wide label
+    y0 = 104 - (len(lines) - 1) * size * 0.6
+    text = "".join(f'<text x="50" y="{y0 + i * size * 1.15:.1f}" font-size="{size:.1f}">{e(x)}</text>' for i, x in enumerate(lines))
+    return (f'<span class="ph" aria-hidden="true"><svg viewBox="0 0 100 150" focusable="false">'
+            f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1">{stops}</linearGradient></defs>'
+            f'<rect x="39" y="8" width="22" height="20" rx="4" fill="#2b1426"/><rect x="33" y="27" width="34" height="9" rx="2" fill="#4a1a3b"/>'
+            f'<rect x="14" y="36" width="72" height="106" rx="12" fill="url(#{gid})"/>'
+            f'<rect x="14" y="36" width="72" height="106" rx="12" fill="#fff" opacity=".18"/>'
+            f'<rect x="18" y="{y0 - size - 6:.1f}" width="64" height="{len(lines) * size * 1.15 + 12:.1f}" rx="3" fill="#fff" opacity=".92"/>'
+            f'{text}</svg></span>')
 
 
 def pic(con, p, size):
@@ -1293,6 +1346,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     official_html = (f'<p class="official">✓ {OFFICIAL[lang].format(site=e(", ".join(sites)))}</p>') if sites else ""
 
     price_html, offers = "", None
+    low_html = ""   # the lowest price next to the name, linking to the price card
     st = prices(p["fragrantica"][0]) if prices and p.get("fragrantica") else None
     rows = best_prices(st)
     if rows:
@@ -1331,6 +1385,9 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <table><thead><tr><th>{t["size"]}</th><th class="num">{t["lowest"]}</th><th>{t["at"]}</th><th class="num hide-sm">{t["perMl"]}</th><th class="num hide-sm">{t["range"]}</th></tr></thead>
 <tbody>{trs}</tbody></table>
 <div class="sizes">{inputs}{picker}{"".join(panels)}</div></section>"""
+        cheapest = rows[start]   # the size most shops sell (a 10 ml sample is no "lowest price")
+        low_html = (f'<span><a class="lowp" href="#prices">{t["lowest"]} <b>{e(money(cheapest[1], cur, lang))}</b> '
+                    f'({ml(cheapest[0])})</a></span>')
         offers = {"@type": "AggregateOffer", "priceCurrency": cur, "lowPrice": f"{min(r[1] for r in rows):.2f}",
                   "highPrice": f"{max(r[3] for r in rows):.2f}", "offerCount": shops_n}
     elif st and (st.get("region") or {}).get("kind") == "none" and st["region"].get("available"):
@@ -1375,7 +1432,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     versions_html = (f'<section class="card" aria-labelledby="ver-h"><h2 id="ver-h">{t["versionsH"]}</h2><ul class="plist">'
                      + "".join(plist_item(q, conc_name(q) or t["perfume"]) for q in vers) + "</ul></section>") if vers else ""
     sims = [(idx["byId"][i], shared) for i, _, shared in idx.get("similar", {}).get(p["id"], []) if i in idx["byId"]]
-    similar_html = (f'<section class="card" aria-labelledby="sim-h"><h2 id="sim-h">{t["similarH"]}</h2><p class="sub">{t["similarSub"]}</p><ul class="plist">'
+    similar_html = (f'<section class="card" aria-labelledby="sim-h"><h2 id="sim-h">{t["similarH"]}</h2><p class="sub">{t["similarSub"]}</p><ul class="plist simgrid">'
                     + "".join(plist_item(q, (f'{t["sharesNotes"]}: ' + ", ".join(note_name(k, lang) for k in shared[:4])) if shared else "") for q, shared in sims)
                     + "</ul>" + vs_links(idx, p, [q for q, _ in sims], lang) + "</section>") if sims else ""
 
@@ -1384,7 +1441,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <p class="house"><a href="{P(lang, brand_path(p['brand']))}" style="color:inherit;text-decoration:none">{e(p["brand"])}</a></p>
 <h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
-<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span></p>
+<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span>{low_html}</p>
 <p class="hacts"><a class="btn ghost" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
 </div></section>
 <div class="grid"><div>

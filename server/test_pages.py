@@ -244,7 +244,9 @@ class PagesTest(unittest.TestCase):
         self.assertLess(body.index('class="stats"'), body.index('class="part how"'))
         self.assertIn('class="astrip mini"', body)                                      # accord strip on each card
         self.assertEqual(body.count('class="pcard"'), body.count('<div class="pimg">'))              # every card has its square
-        self.assertIn('<span class="ph" style="background:linear-gradient(140deg,', body)              # no photo: accord colours
+        self.assertIn('<span class="ph" aria-hidden="true"><svg viewBox="0 0 100 150"', body)          # no photo: a drawn bottle
+        self.assertRegex(body, r'<linearGradient id="phg\d+"')                                         # in its accord colours
+
         self.assertNotIn('class="pcard soon"', body)                                     # no card left alone in a row
         self.assertIn('<form class="listsearch" role="search" action="/database">', body)    # search under "All perfumes"
         self.assertIn('<form class="hsearch" role="search" action="/database/search">', body)  # same header everywhere
@@ -307,6 +309,17 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn("text/css", h["Content-Type"])
 
+    def test_placeholder_bottle(self):
+        p = {"name": "Stronger With You Intensely", "notes": {"top": [], "heart": [], "base": []}, "families": []}
+        svg = pages.placeholder(p)
+        self.assertEqual(svg.count("<text "), 2)                                   # a long name on two lines
+        self.assertIn(">Stronger With<", svg)
+        self.assertIn(">You Intensely<", svg)
+        self.assertEqual(pages.placeholder({**p, "name": "Y"}).count("<text "), 1)
+        self.assertIn("&lt;b&gt;", pages.placeholder({**p, "name": "<b>"}))       # escaped
+        a, b = pages.placeholder(p), pages.placeholder(p)
+        self.assertNotEqual(re.search(r'id="(phg\d+)"', a)[1], re.search(r'id="(phg\d+)"', b)[1])   # unique gradient ids
+
     def test_prices_on_the_page(self):
         now = int(time.time() * 1000)
         with app.db() as con:
@@ -320,6 +333,8 @@ class PagesTest(unittest.TestCase):
         self.assertIn("100 ml at each shop", body)
         self.assertIn("€68.95", get("/database")[1])
         self.assertNotIn('class="szpick"', body)   # one size: nothing to pick
+        self.assertIn('<a class="lowp" href="#prices">Lowest <b>€68.95</b> (100 ml)</a>', body)   # next to the name
+        self.assertIn('class="plist simgrid"', body) if "sim-h" in body else None
 
     def test_prices_per_country(self):
         import regions
