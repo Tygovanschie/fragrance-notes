@@ -989,12 +989,13 @@ body{background:var(--paper)}
 /* the top of a perfume page as one soft block, the photo on the right in a thin frame (mockup D) */
 .head{grid-template-columns:minmax(0,1fr) 280px;gap:40px;background:linear-gradient(180deg,#fbf6f9 0,var(--white) 100%);border:1px solid var(--line);border-radius:16px;padding:30px 32px;margin-bottom:24px;align-items:center}
 .head h1{margin-bottom:16px}.head .tags{margin-bottom:16px}.head .hacts{margin:16px 0 0}
-.photo .frame{display:block;background:var(--white);padding:12px;border-radius:18px;box-shadow:0 0 0 1px var(--line),0 16px 36px -24px rgba(74,26,59,.45)}
+.photo .frame,.notephoto .frame{display:block;background:var(--white);padding:12px;border-radius:18px;box-shadow:0 0 0 1px var(--line),0 16px 36px -24px rgba(74,26,59,.45)}
 .photo img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:0;border-radius:10px;padding:0;background:var(--paper);box-shadow:none}
 .photo figcaption{margin:8px 4px 0}
+.notephoto img{border-radius:10px;height:auto}.notephoto figcaption{margin:8px 4px 0}
 .lowbox{display:flex;justify-content:space-between;align-items:baseline;gap:16px;max-width:460px;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.9375rem}
 .lowbox b{font:700 1.125rem/1 var(--display);color:var(--plum)}.lowbox:hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mauve)}
-@media (max-width:900px){.head{grid-template-columns:minmax(0,1fr) 120px;gap:18px;padding:20px 18px;align-items:start}.photo .frame{padding:8px;border-radius:14px}}
+@media (max-width:900px){.head{grid-template-columns:minmax(0,1fr) 120px;gap:18px;padding:20px 18px;align-items:start}.photo .frame,.notephoto .frame{padding:8px;border-radius:14px}}
 @media (max-width:600px){.head{grid-template-columns:minmax(0,1fr);gap:16px}.head>.photo{order:-1;width:min(240px,70%);justify-self:center}.lowbox{flex-direction:column;gap:6px}}
 .tags li,.pcard li{border-radius:6px;background:var(--frame);border-color:var(--line)}
 .nimg{border-radius:8px}.notegrid .nimg{border-radius:10px}.mosaic a{border-radius:14px}
@@ -1544,7 +1545,7 @@ def note_page(con, slug_, lang="en"):
     if ph:
         lic = (f'<a href="{e(ph["license_url"])}" rel="nofollow">{e(ph["license"])}</a>' if ph["license_url"].startswith("https://")
                else e(ph["license"]))
-        visual = (f'<figure class="notephoto"><img src="{e(ph["url"])}" alt="{e(name)}" width="400" height="300">'
+        visual = (f'<figure class="notephoto"><span class="frame"><img src="{e(ph["url"])}" alt="{e(name)}" width="400" height="300"></span>'
                   f'<figcaption>{t["photo"]}: {e(ph["artist"])}, {lic}, '
                   f'<a href="{e(ph["page"])}" rel="nofollow">Wikimedia Commons</a></figcaption></figure>')
     elif accords.NOTES.get(key):   # no photo: the note's accords in the site's colour-strip style
