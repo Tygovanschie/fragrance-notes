@@ -859,10 +859,10 @@ A11Y = {
 
 # The site icon in every size browsers and search engines ask for (Google wants a square of 48px or more and also
 # tries /favicon.ico). site/extension.html and site/privacy.html carry the same lines.
-ICONS = (f'<link rel="icon" href="{SITE}favicon.ico" sizes="48x48">'
-         f'<link rel="icon" href="{SITE}img/icon.svg" type="image/svg+xml">'
-         f'<link rel="icon" href="{SITE}img/icon-192.png" type="image/png" sizes="192x192">'
-         f'<link rel="apple-touch-icon" href="{SITE}apple-touch-icon.png">')
+ICONS = (f'<link rel="icon" href="{SITE}favicon.ico?v=2" sizes="48x48">'
+         f'<link rel="icon" href="{SITE}img/icon.svg?v=2" type="image/svg+xml">'
+         f'<link rel="icon" href="{SITE}img/icon-192.png?v=2" type="image/png" sizes="192x192">'
+         f'<link rel="apple-touch-icon" href="{SITE}apple-touch-icon.png?v=2">')
 
 
 def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None, foot="", search=True, script=False):
@@ -892,7 +892,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 {head}
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="{e(image or SITE + 'img/og.png')}">
+<meta property="og:image" content="{e(image or SITE + 'img/og-2.png')}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{e(BASE + P(lang, path))}">
 <meta name="twitter:card" content="{'summary' if image else 'summary_large_image'}">
@@ -905,7 +905,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 <body>
 <a class="skip" href="#content">{skip}</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="{P(lang, '/')}"><img src="{SITE}img/icon-96.png" width="30" height="30" alt="">Fragrance Notes</a>
+<a class="brand" href="{P(lang, '/')}"><img src="{SITE}img/icon-96.png?v=2" width="30" height="30" alt="">Fragrance Notes</a>
 {main_nav(lang, path)}
 {search_form(lang, "hsearch", P(lang, "/database/search"))}
 <div class="hside">{menu}

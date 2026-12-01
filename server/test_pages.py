@@ -479,7 +479,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn('<nav class="mainnav" aria-label="Menu">', body)
         self.assertIn('<form class="listsearch bigsearch" role="search" action="/database/search">', body)
         self.assertIn('class="hsearch"', body)                          # same header on every page
-        self.assertIn('href="https://fragrancenotes.app/favicon.ico"', body)
+        self.assertIn('href="https://fragrancenotes.app/favicon.ico?v=2"', body)
         # Accessibility (Modern Web Guidance): a skip link to the main content, the language button named "Language: EN"
         # (it shows EN), one <nav> in the header, and the words in every language.
         self.assertIn('<a class="skip" href="#content">Skip to content</a>', body)
