@@ -555,7 +555,7 @@
     };
     const perMl = judged.length ? `<div class="sizes">${judged.map(sizeCard).join('')}</div>` : '';
     const ask = opts.askShare && on.perMl && prices.length ? `<div class="ask"><b>${esc(FN.t(S.lang, 'shareAsk'))}</b>
-      <p>${esc(FN.t(S.lang, 'shareAskD'))} <a href="https://fragrancenotes.app/privacy.html" target="_blank" rel="noopener">${esc(FN.t(S.lang, 'privacy'))}</a></p>
+      <p>${esc(FN.t(S.lang, 'shareAskD'))} <a href="https://fragrancenotes.app/privacy" target="_blank" rel="noopener">${esc(FN.t(S.lang, 'privacy'))}</a></p>
       <div class="ask-btns"><button type="button" class="ask-on">${esc(FN.t(S.lang, 'shareOn'))}</button><button type="button" class="ask-no">${esc(FN.t(S.lang, 'shareNo'))}</button></div></div>` : '';
     // Without sharing: a quiet link to what sharing gives (it brings back the card above, with its explanation).
     const teaser = !ask && opts.teaser && on.perMl && prices.length

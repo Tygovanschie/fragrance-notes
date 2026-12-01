@@ -221,9 +221,31 @@ async function digest(env) {
   await mail(env, `Fragrance Notes: ${review.length} waiting for your OK, ${changes.length} fixed, ${todo.length} to check`, text);
   await env.STATE.put("digestSent", today);
 }
+// Every answer: browsers only use https for this site from now on (HSTS, one year).
+async function secure(response) {
+  const r = new Response(response.body, response);
+  r.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  return r;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Plain http served the same pages (duplicates for search engines, nothing encrypted): one redirect to https.
+    if (url.protocol === "http:") {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    return secure(await route(request, url, env, ctx));
+  },
+
+  async scheduled(event, env, ctx) {
+    return scheduled(event, env, ctx);
+  },
+};
+
+async function route(request, url, env, ctx) {
+  {
     if (request.method === "POST" && VOTE.test(url.pathname)) {
       return sendVote(request, url);
     }
@@ -234,9 +256,11 @@ export default {
       return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
     }
     return fromServer(request, url, ctx);
-  },
+  }
+}
 
-  async scheduled(event, env, ctx) {
+async function scheduled(event, env, ctx) {
+  {
     if (!env.STATE) return;
     ctx.waitUntil(digest(env));
     ctx.waitUntil(brakeAlert(env));
@@ -255,5 +279,5 @@ export default {
       await mail(env, "Fragrance Notes API is back",
         `api.fragrancenotes.app answers again (${now}). It was down since ${downSince}.`);
     }
-  },
-};
+  }
+}

@@ -301,6 +301,8 @@ class PagesTest(unittest.TestCase):
         self.assertIn("/perfume/", body)
         self.assertIn("/note/tonka-bean", body)
         self.assertNotIn(self.pid("Guilty"), body)
+        self.assertIn("<loc>https://fragrancenotes.app/extension</loc>", body)      # the install page, English only
+        self.assertNotIn("/privacy", get("/sitemap-nl.xml")[1])
         code, body, h = get("/assets/pages.css")
         self.assertEqual(code, 200)
         self.assertIn("text/css", h["Content-Type"])

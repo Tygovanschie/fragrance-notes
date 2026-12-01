@@ -1,0 +1,21 @@
+# Fragrance Notes
+
+> An open perfume database and a free browser extension. Each perfume page lists the notes (top, heart, base) that several shops selling it confirmed, its main accords, similar perfumes and prices. The extension shows a perfume's notes, accords, longevity and similar scents on shop product pages.
+
+Notes on these pages count as confirmed only when at least two shops (or the brand's own website) list them. Pages are available in 23 languages; English is at the root, other languages under /{language code}/ (for example /nl/, /de/, /fr/).
+
+## Database
+
+- [All perfumes](https://fragrancenotes.app/database): search by name, brand or note
+- [All notes](https://fragrancenotes.app/notes): every note confirmed in at least one perfume, with what it smells like
+- [All brands](https://fragrancenotes.app/brands): every perfume house with a page
+- [Compare perfumes](https://fragrancenotes.app/compare): two or three perfumes side by side
+
+## Extension
+
+- [Fragrance Notes extension](https://fragrancenotes.app/extension): what it does and where to install it
+- [Privacy policy](https://fragrancenotes.app/privacy): what the extension and site send, and what they don't
+
+## Optional
+
+- [Sitemap](https://fragrancenotes.app/sitemap.xml): every page, per language

@@ -1904,6 +1904,8 @@ def sitemap(con, lang=None):
         f"<url><loc>{e(BASE + P(lang, u))}</loc>"
         + "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{e(BASE + P(a, u))}"/>' for a in LANGS)
         + "</url>\n" for u in paths)
+    if lang == "en":   # the static English-only pages in site/ (no other languages, so no alternates)
+        urls += "".join(f"<url><loc>{BASE}{u}</loc></url>\n" for u in ("/extension", "/privacy"))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
 
