@@ -632,7 +632,11 @@ section.part{padding:80px 0 0}section.part h2{font-size:clamp(1.8rem,3.4vw,2.5re
 .ptop{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;height:100px;margin-bottom:12px}.pt{min-width:0}
 .pimg{width:84px;height:84px;border-radius:14px;background:var(--paper);overflow:hidden}
 .pimg img{width:100%;height:100%;object-fit:contain;padding:6px;display:block}
-.pimg .ph{display:grid;place-items:center;width:100%;height:100%;font:800 2.1rem/1 var(--display);color:#fff;text-shadow:0 1px 10px rgba(43,20,38,.35)}
+.ph{display:grid;place-items:center;font:800 2.1rem/1 var(--display);color:#fff;text-shadow:0 1px 10px rgba(43,20,38,.35)}
+.pimg .ph{width:100%;height:100%}
+.photo .ph{width:100%;aspect-ratio:1;border-radius:22px;font-size:clamp(3rem,9vw,5.5rem)}
+.plist .ph{width:56px;height:56px;border-radius:12px;flex:none;font-size:1.5rem}
+.chead .ph{width:96px;height:96px;border-radius:14px;margin-bottom:10px;font-size:2.6rem}
 .pcard .h{font:600 .9375rem/1 var(--display);color:var(--plum);margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .n{font:750 1.25rem/1.15 var(--display);margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .c{color:var(--ink-soft);font-size:.875rem;line-height:1.4;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1038,6 +1042,20 @@ def img_tag(con, p, cls="", size=400):
     return f'<img{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} src="/photo/{e(ph[0])}" alt="" width="{size}" height="{size}" loading="lazy">'
 
 
+def placeholder(p):
+    """Where a perfume has no photo: a square in its own accord colours with its initial, so every layout keeps the
+    shape it has with a photo (cards, the perfume page, lists, the compare columns). Sized by the place it's in."""
+    cols = [accords.COLOURS[a][0] for a, _ in shares(accords.main_accords(p))[:3]] or ["#c58bb0", "#7e2f63"]
+    cols = cols * 2 if len(cols) == 1 else cols
+    return (f'<span class="ph" style="background:linear-gradient(140deg,{",".join(cols)})" aria-hidden="true">'
+            f'{e(p["name"][:1].upper())}</span>')
+
+
+def pic(con, p, size):
+    """The perfume's photo, or its placeholder."""
+    return img_tag(con, p, "", size) or placeholder(p)
+
+
 # The country menu on the price card (regions.py): (summary word, eurozone, "no prices for X yet", "fallback to the
 # eurozone" note).
 REGION_T = {
@@ -1184,10 +1202,10 @@ def rate_page(con, pid, lang="en", state=None, voter=None):
     vote_html, _ = vote_section(con, p, lang, state, voter)
     ph = photo(con, p)
     photo_html = (f'<figure class="photo"><img src="/photo/{e(ph[0])}" alt="" width="400" height="400">'
-                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else ""
+                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo">{placeholder(p)}</figure>'
     tags = [conc_name(p), t["gender"].get(p.get("gender") or "", "")]
     body = f"""{back(lang)}
-<section class="head{'' if ph else ' nophoto'}">{photo_html}<div>
+<section class="head">{photo_html}<div>
 <p class="house">{e(p["brand"])}</p><h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
 <p class="trust">{t["rateLead"]}</p></div></section>
@@ -1236,7 +1254,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
         tags.append(ml(sizes[0]) if len(sizes) == 1 else f"{sizes[0]:g} – {sizes[-1]:g} ml")
     ph = photo(con, p)
     photo_html = (f'<figure class="photo"><img src="/photo/{e(ph[0])}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400">'
-                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else ""
+                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo">{placeholder(p)}</figure>'
     full = t["by"].format(name=p["name"], brand=p["brand"])
 
     # The pyramid shows the confirmed notes only (2+ shops agree). Notes a single shop names often come from that
@@ -1350,7 +1368,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
                 + "</section>") if acc else ""
 
     def plist_item(q, extra):
-        im = img_tag(con, q, size=56) or "<i></i>"
+        im = pic(con, q, 56)
         return (f'<li><a href="{P(lang, perfume_path(q))}">{im}<span><b>{e(q["name"])}</b>'
                 f'<small>{e(q["brand"])}{" · " + e(extra) if extra else ""}</small></span></a></li>')
     vers = [idx["byId"][i] for i in idx.get("versions", {}).get(p["id"], []) if i in idx["byId"]]
@@ -1362,7 +1380,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
                     + "</ul>" + vs_links(idx, p, [q for q, _ in sims], lang) + "</section>") if sims else ""
 
     body = f"""{back(lang)}
-<section class="head{'' if ph else ' nophoto'}">{photo_html}<div>
+<section class="head">{photo_html}<div>
 <p class="house"><a href="{P(lang, brand_path(p['brand']))}" style="color:inherit;text-decoration:none">{e(p["brand"])}</a></p>
 <h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
@@ -1443,7 +1461,7 @@ def note_page(con, slug_, lang="en"):
 {f'<h2>{t["comesFrom"]}</h2><p>{e(origin)}</p>' if origin else ""}{credit}</section>"""
     items = []
     for p, shops in sorted(x["perfumes"], key=lambda q: (-q[1], q[0]["name"])):
-        im = img_tag(con, p, size=56) or "<i></i>"
+        im = pic(con, p, 56)
         items.append(f'<li><a href="{P(lang, perfume_path(p))}">{im}<span><b>{e(p["name"])}</b>'
                      f'<small>{e(p["brand"])} · {e(conc_name(p) or t["perfume"])} · {BY_BRAND[lang] if shops == 1 else t["confirmedBy"].format(n=shops)}</small></span></a></li>')
     total = sum(x["tiers"].values()) or 1
@@ -1577,12 +1595,7 @@ def card(con, p, prices=None, lang="en", href=None, rate=""):
     acc = shares(accords.main_accords(p))
     # Every card has the same shape: a text block of fixed height with a square on the right (the bottle photo, or
     # without one a field in the perfume's own accord colours with its initial), so the accord strips line up.
-    ph = img_tag(con, p, "", 84)
-    if not ph:
-        cols = [accords.COLOURS[a][0] for a, _ in acc[:3]] or ["#c58bb0", "#7e2f63"]
-        cols = cols * 2 if len(cols) == 1 else cols
-        ph = (f'<span class="ph" style="background:linear-gradient(140deg,{",".join(cols)})" aria-hidden="true">'
-              f'{e(p["name"][:1].upper())}</span>')
+    ph = pic(con, p, 84)
     return (f'<a class="pcard" href="{href or P(lang, perfume_path(p))}"><div class="ptop"><div class="pt">'
             f'<p class="h">{e(p["brand"])}</p><p class="n">{e(p["name"])}</p><p class="c">{e(" · ".join(b for b in bits if b))}</p>'
             f'</div><div class="pimg">{ph}</div></div>'
@@ -2053,7 +2066,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
             phtml = f'<p class="muted">{c["noPrice"]}</p>'
         accs = "".join(f'<li><i style="--c:{accords.COLOURS[a][0]}"></i>{e(accords.name(a, lang))} <small>{v}%</small></li>' for a, v in acc[:5])
         return (f'<article class="ccol"><a class="cx" href="{compare_path(lang, rest)}" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</a>'
-                f'<a class="chead" href="{P(lang, perfume_path(p))}">{img_tag(con, p, "", 120) or ""}<span class="h">{e(p["brand"])}</span>'
+                f'<a class="chead" href="{P(lang, perfume_path(p))}">{pic(con, p, 120)}<span class="h">{e(p["brand"])}</span>'
                 f'<span class="n">{e(p["name"])}</span><span class="c">{e(conc_name(p))}</span></a>'
                 f'{accord_strip(acc) if acc else ""}'
                 f'<section><h3>{c["accords"]}</h3><ul class="cacc">{accs}</ul></section>'
