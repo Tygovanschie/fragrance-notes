@@ -25,7 +25,7 @@
 "barcodes": "Čárové kódy (EAN)", "more": "Více o něm", "moreFrag": "Akordy, recenze a hlasy na {link}", "details": "Podrobnosti",
 "helpT": "Uvidíte to na každé stránce obchodu", "helpD": "Bezplatné rozšíření Fragrance Notes ukazuje noty, akordy a ceny přímo na stránce produktu. Zapněte „Pomoci ostatním milovníkům parfémů“ a obchody, které navštívíte, pomohou tyto noty potvrdit.",
 "getFN": "Získat Fragrance Notes",
-"perfumeDesc": "Noty parfému {full} ({conc}), potvrzené několika obchody: {notes}.", "perfumeTitle": "{full} – noty a ceny | Fragrance Notes",
+"perfumeDesc": "Noty parfému {full} ({conc}), potvrzené několika obchody: {notes}.", "perfumeTitle": "{full} – noty, podobné parfémy a ceny | Fragrance Notes",
 "smellsLike": "Jak voní", "comesFrom": "Odkud pochází", "aiNote": "Napsal náš vlastní model AI podle zdrojového textu, před zveřejněním ručně zkontrolováno.",
 "sourceWord": "Zdroj", "confirmedBy": "potvrzeno {n} obchody", "perfumeNote": "Parfémová nota", "alsoWrite": "Obchody píšou také",
 "perfumesWith": "Parfémy s notou {note}", "whereSits": "Kde se nachází", "pairedWith": "Často v kombinaci s",

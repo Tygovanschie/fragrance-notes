@@ -90,7 +90,7 @@ T = {
         "helpD": "The free Fragrance Notes extension shows the notes, accords and prices right on the product page. Turn on “Help other perfume lovers” and the shops you visit help confirm these notes.",
         "getFN": "Get Fragrance Notes",
         "perfumeDesc": "Notes of {full} ({conc}), confirmed by several shops: {notes}.",
-        "perfumeTitle": "{full} – notes and prices | Fragrance Notes",
+        "perfumeTitle": "{full} – notes, similar perfumes and prices | Fragrance Notes",
         "smellsLike": "What it smells like", "comesFrom": "Where it comes from",
         "aiNote": "Written by our own AI model from the source text, checked by hand before it went online.",
         "sourceWord": "Source", "confirmedBy": "confirmed by {n} shops", "perfumeNote": "Perfume note",
@@ -175,7 +175,7 @@ T = {
         "helpD": "De gratis extensie Fragrance Notes toont de geurnoten, accoorden en prijzen direct op de productpagina. Zet “Help andere parfumliefhebbers” aan en de winkels die je bezoekt helpen deze noten bevestigen.",
         "getFN": "Installeer Fragrance Notes",
         "perfumeDesc": "Geurnoten van {full} ({conc}), bevestigd door meerdere winkels: {notes}.",
-        "perfumeTitle": "{full} – geurnoten en prijzen | Fragrance Notes",
+        "perfumeTitle": "{full} – geurnoten, vergelijkbare parfums en prijzen | Fragrance Notes",
         "smellsLike": "Hoe het ruikt", "comesFrom": "Waar het vandaan komt",
         "aiNote": "Geschreven door ons eigen AI-model op basis van de brontekst, met de hand gecontroleerd voordat het online ging.",
         "sourceWord": "Bron", "confirmedBy": "bevestigd door {n} winkels", "perfumeNote": "Geurnoot",
@@ -806,6 +806,14 @@ def ld_json(obj):
     return s.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
+def crumbs(lang, items):
+    """Breadcrumbs for search engines (Home › Armani › Stronger With You): [(name, path without language)], home first."""
+    trail = [("Fragrance Notes", "/")] + list(items)
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + P(lang, u)}
+                                for i, (n, u) in enumerate(trail)]}
+
+
 def search_form(lang, cls, action, value="", hidden=""):
     """The round search field with its magnifier button: in the header ("hsearch"), and under "All perfumes"
     ("listsearch", filtered live as you type by /assets/live.js)."""
@@ -846,7 +854,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
     alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(BASE + P(l, path))}">' for l in LANGS)
     head = ('<meta name="robots" content="noindex">' if noindex else
             f'<link rel="canonical" href="{e(BASE + P(lang, path))}">{alt}<link rel="alternate" hreflang="x-default" href="{e(BASE + path)}">')
-    ld = f'<script type="application/ld+json">{ld_json(jsonld)}</script>' if jsonld else ""
+    ld = "".join(f'<script type="application/ld+json">{ld_json(x)}</script>' for x in (jsonld if isinstance(jsonld, list) else [jsonld] if jsonld else []))
     # Language menu: a <details> list (no script), every language's version of this same page.
     langs = "".join(f'<li><a href="{e(P(l, path))}" hreflang="{l}" lang="{l}"{" aria-current=" + chr(34) + "true" + chr(34) if l == lang else ""}>'
                     f'{T[l]["langName"]}</a></li>' for l in LANGS)
@@ -909,6 +917,7 @@ CSS += """
 .btn.ghost:hover{color:var(--plum-deep);box-shadow:inset 0 0 0 2px var(--plum)}
 .cshared{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 18px}
 .cshared b{color:var(--plum)}
+.vslinks{margin:14px 0 0;font-size:.9375rem;line-height:1.8}.vslinks a{color:var(--plum)}
 .cgrid{display:grid;gap:16px;margin:0 0 24px}.cgrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cgrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ccol{position:relative;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:20px 18px;min-width:0}
@@ -1328,7 +1337,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     sims = [(idx["byId"][i], shared) for i, _, shared in idx.get("similar", {}).get(p["id"], []) if i in idx["byId"]]
     similar_html = (f'<section class="card" aria-labelledby="sim-h"><h2 id="sim-h">{t["similarH"]}</h2><p class="sub">{t["similarSub"]}</p><ul class="plist">'
                     + "".join(plist_item(q, (f'{t["sharesNotes"]}: ' + ", ".join(note_name(k, lang) for k in shared[:4])) if shared else "") for q, shared in sims)
-                    + "</ul></section>") if sims else ""
+                    + "</ul>" + vs_links(idx, p, [q for q, _ in sims], lang) + "</section>") if sims else ""
 
     body = f"""{back(lang)}
 <section class="head{'' if ph else ' nophoto'}">{photo_html}<div>
@@ -1370,7 +1379,8 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     if offers:
         ld["offers"] = offers
     foot = f'<p class="credit"><a href="{P(lang, "/notes")}">{t["notePhotos"]}</a></p>' if shown else ""
-    return path, frame(lang, t["perfumeTitle"].format(full=full), desc, path, body, image=image, jsonld=ld, foot=foot)
+    trail = crumbs(lang, [(p["brand"], brand_path(p["brand"])), (p["name"], path)])
+    return path, frame(lang, t["perfumeTitle"].format(full=full), desc, path, body, image=image, jsonld=[ld, trail], foot=foot)
 
 
 # ---------- /note/<slug> and /notes ----------
@@ -1449,7 +1459,8 @@ def note_page(con, slug_, lang="en"):
         desc = (text.get(f"smell_{lang}") or text["smell"])[:155]
     else:
         desc = t["noteDesc"].format(note=note_lower(name, lang))
-    return path, frame(lang, t["noteTitle"].format(name=name), desc, path, body)
+    return path, frame(lang, t["noteTitle"].format(name=name), desc, path, body,
+                       jsonld=crumbs(lang, [(t["allNotes"], "/notes"), (name, path)]))
 
 
 def note_info(con, key, lang="en"):
@@ -1523,7 +1534,7 @@ def brand_page(con, slug_, lang="en"):
     path = brand_path(b["name"])
     ld = {"@context": "https://schema.org", "@type": "Brand", "name": b["name"], "url": BASE + P(lang, path)}
     return path, frame(lang, t["brandTitle"].format(brand=b["name"]), t["brandLead"].format(brand=b["name"], n=t["perfumes"](len(b["perfumes"]))),
-                       path, body, jsonld=ld)
+                       path, body, jsonld=[ld, crumbs(lang, [(HOME[lang]["allBrands"], "/brands"), (b["name"], path)])])
 
 
 # ---------- /database and /database/search ----------
@@ -1824,7 +1835,9 @@ def home_page(con, prices=None, lang="en"):
           "inLanguage": lang,
           "potentialAction": {"@type": "SearchAction", "target": BASE + P(lang, "/database/search") + "?q={q}",
                               "query-input": "required name=q"}}
-    return frame(lang, h["homeTitle"], h["homeDesc"], "/", body, jsonld=ld, search=False)
+    org = {"@context": "https://schema.org", "@type": "Organization", "name": "Fragrance Notes", "url": SITE,
+           "logo": SITE + "img/icon-512.png", "sameAs": [STORE, "https://github.com/Tygovanschie/fragrance-notes"]}
+    return frame(lang, h["homeTitle"], h["homeDesc"], "/", body, jsonld=[ld, org], search=False)
 
 
 def brands_page(con, lang="en"):
@@ -1842,16 +1855,79 @@ def brands_page(con, lang="en"):
     return frame(lang, h["brandsTitle"], h["brandsLead"], "/brands", body)
 
 
-def sitemap(con):
+def sitemap(con, lang=None):
+    """/sitemap.xml: an index of one sitemap per language (/sitemap-de.xml …), so no file nears the 50 MB limit."""
+    if lang is None:
+        maps = "".join(f"<sitemap><loc>{BASE}/sitemap-{l}.xml</loc></sitemap>\n" for l in LANGS)
+        return ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + maps + "</sitemapindex>\n")
     idx = index(con)
     paths = (["/", "/database", "/notes", "/brands"] + [perfume_path(p) for p in idx["perfumes"]]
-             + [note_path(k) for k in sorted(idx["notes"])] + [brand_path(b["name"]) for b in idx["brands"].values()])
+             + [note_path(k) for k in sorted(idx["notes"])] + [brand_path(b["name"]) for b in idx["brands"].values()]
+             + [vs_path(idx["byId"][a], idx["byId"][b]) for a, b in sorted(vs_pairs(idx))])
     urls = "".join(
-        f"<url><loc>{e(BASE + P(l, u))}</loc>"
+        f"<url><loc>{e(BASE + P(lang, u))}</loc>"
         + "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{e(BASE + P(a, u))}"/>' for a in LANGS)
-        + "</url>\n" for u in paths for l in LANGS)
+        + "</url>\n" for u in paths)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
+
+
+# ---------- /vs: fixed pages for perfumes that smell alike ("Sauvage vs Bleu de Chanel"), for search engines ----------
+VS_PER = 3   # each perfume with its 3 closest matches from "Smells similar"
+
+
+def vs_pairs(idx):
+    """The pairs that get a /vs page: (smaller id, larger id). Kept on the cached index, so worked out once an hour."""
+    if "vs" not in idx:
+        idx["vs"] = {tuple(sorted((p["id"], j))) for p in idx["perfumes"]
+                     for j, *_ in idx["similar"].get(p["id"], [])[:VS_PER] if j in idx["byId"]}
+    return idx["vs"]
+
+
+# Texts of the /vs pages, all languages here (test_pages checks every language has them, with the same placeholders).
+VS_T = {
+    "en": ("{a} vs {b}: notes and prices compared", "{a} or {b}? Their notes, main accords, votes and prices side by side. Notes they share are highlighted.", "Compare with another perfume", "Side by side"),
+    "nl": ("{a} vs {b}: geurnoten en prijzen vergeleken", "{a} of {b}? Hun geurnoten, hoofdakkoorden, stemmen en prijzen naast elkaar. Gedeelde noten zijn gemarkeerd.", "Vergelijk met een ander parfum", "Naast elkaar"),
+    "de": ("{a} vs {b}: Duftnoten und Preise im Vergleich", "{a} oder {b}? Duftnoten, Hauptakkorde, Stimmen und Preise nebeneinander. Gemeinsame Noten sind hervorgehoben.", "Mit einem anderen Duft vergleichen", "Im Vergleich"),
+    "fr": ("{a} vs {b} : notes et prix comparés", "{a} ou {b} ? Leurs notes, accords principaux, votes et prix côte à côte. Les notes communes sont mises en avant.", "Comparer avec un autre parfum", "Côte à côte"),
+    "es": ("{a} vs {b}: notas y precios comparados", "¿{a} o {b}? Sus notas, acordes principales, votos y precios lado a lado. Las notas que comparten se destacan.", "Comparar con otro perfume", "Lado a lado"),
+    "it": ("{a} vs {b}: note e prezzi a confronto", "{a} o {b}? Note, accordi principali, voti e prezzi uno accanto all’altro. Le note in comune sono evidenziate.", "Confronta con un altro profumo", "A confronto"),
+    "pt": ("{a} vs {b}: notas e preços comparados", "{a} ou {b}? As notas, acordes principais, votos e preços lado a lado. As notas em comum ficam destacadas.", "Comparar com outro perfume", "Lado a lado"),
+    "pl": ("{a} vs {b}: porównanie nut i cen", "{a} czy {b}? Nuty, główne akordy, głosy i ceny obok siebie. Wspólne nuty są wyróżnione.", "Porównaj z innymi perfumami", "Obok siebie"),
+    "cs": ("{a} vs {b}: srovnání not a cen", "{a}, nebo {b}? Noty, hlavní akordy, hlasy a ceny vedle sebe. Společné noty jsou zvýrazněné.", "Porovnat s jiným parfémem", "Vedle sebe"),
+    "ro": ("{a} vs {b}: note și prețuri comparate", "{a} sau {b}? Notele, acordurile principale, voturile și prețurile alăturate. Notele comune sunt evidențiate.", "Compară cu alt parfum", "Alăturate"),
+    "hu": ("{a} vs {b}: jegyek és árak összehasonlítva", "{a} vagy {b}? Jegyeik, fő akkordjaik, szavazataik és áraik egymás mellett. A közös jegyek ki vannak emelve.", "Összehasonlítás egy másik parfümmel", "Egymás mellett"),
+    "sv": ("{a} vs {b}: noter och priser jämförda", "{a} eller {b}? Noter, huvudackord, röster och priser sida vid sida. Gemensamma noter är markerade.", "Jämför med en annan parfym", "Sida vid sida"),
+    "el": ("{a} vs {b}: σύγκριση νοτών και τιμών", "{a} ή {b}; Νότες, κύρια ακόρντα, ψήφοι και τιμές δίπλα δίπλα. Οι κοινές νότες επισημαίνονται.", "Σύγκριση με άλλο άρωμα", "Δίπλα δίπλα"),
+    "tr": ("{a} vs {b}: notalar ve fiyatlar karşılaştırması", "{a} mı {b} mi? Notalar, ana akorlar, oylar ve fiyatlar yan yana. Ortak notalar vurgulanır.", "Başka bir parfümle karşılaştır", "Yan yana"),
+    "ru": ("{a} vs {b}: сравнение нот и цен", "{a} или {b}? Ноты, основные аккорды, голоса и цены рядом. Общие ноты выделены.", "Сравнить с другим ароматом", "Рядом"),
+    "uk": ("{a} vs {b}: порівняння нот і цін", "{a} чи {b}? Ноти, основні акорди, голоси та ціни поруч. Спільні ноти виділено.", "Порівняти з іншим ароматом", "Поруч"),
+    "sr": ("{a} vs {b}: poređenje nota i cena", "{a} ili {b}? Note, glavni akordi, glasovi i cene jedni pored drugih. Zajedničke note su istaknute.", "Uporedi sa drugim parfemom", "Jedan pored drugog"),
+    "mn": ("{a} vs {b}: нот ба үнийн харьцуулалт", "{a} уу, {b} уу? Нот, гол аккорд, санал болон үнийг зэрэгцүүлэв. Нийтлэг нотуудыг тодруулсан.", "Өөр үнэртэнтэй харьцуулах", "Зэрэгцүүлэн"),
+    "ar": ("{a} مقابل {b}: مقارنة النوتات والأسعار", "{a} أم {b}؟ النوتات والأكوردات الرئيسية والأصوات والأسعار جنبًا إلى جنب. النوتات المشتركة مميزة.", "قارن بعطر آخر", "جنبًا إلى جنب"),
+    "he": ("{a} מול {b}: השוואת תווים ומחירים", "{a} או {b}? התווים, האקורדים העיקריים, ההצבעות והמחירים זה לצד זה. תווים משותפים מודגשים.", "השוו לבושם אחר", "זה לצד זה"),
+    "zh": ("{a} vs {b}：香调与价格对比", "{a} 还是 {b}？并排查看它们的香调、主要香调、投票和价格。共同的香调已高亮。", "与另一款香水比较", "并排对比"),
+    "ja": ("{a} vs {b}：ノートと価格を比較", "{a}と{b}、どちら？ノート、メインアコード、投票、価格を並べて比較。共通のノートは強調表示。", "別の香水と比較", "並べて比較"),
+    "ko": ("{a} vs {b}: 노트와 가격 비교", "{a}, {b} 중 어느 쪽? 노트, 주요 어코드, 투표, 가격을 나란히 비교합니다. 공통 노트는 강조됩니다.", "다른 향수와 비교", "나란히 비교"),
+}
+
+
+def vs_text(lang):
+    return dict(zip(("vsTitle", "vsLead", "vsMore", "vsCmp"), VS_T.get(lang, VS_T["en"])))
+
+
+def vs_links(idx, p, others, lang):
+    """Under "Smells similar": links to the /vs pages of this perfume with the similar ones that have one."""
+    pairs = vs_pairs(idx)
+    links = [f'<a href="{P(lang, vs_path(p, q))}">{e(p["name"])} vs {e(q["name"])}</a>'
+             for q in others if tuple(sorted((p["id"], q["id"]))) in pairs]
+    return f'<p class="vslinks"><b>{vs_text(lang)["vsCmp"]}:</b> {" · ".join(links)}</p>' if links else ""
+
+
+def vs_path(a, b):
+    a, b = sorted((a, b), key=lambda p: p["id"])
+    return f"/vs/{a['id']}-{b['id']}-{slug(a['brand'] + ' ' + a['name'])}-vs-{slug(b['brand'] + ' ' + b['name'])}"
 
 # ---------- /compare: up to three published perfumes side by side ----------
 CMP_MAX = 3
@@ -1906,13 +1982,14 @@ def compare_path(lang, ids, q=""):
     return P(lang, "/compare") + ("?" + "&amp;".join(qs) if qs else "")
 
 
-def compare_page(con, query, lang="en", prices=None):
+def compare_page(con, query, lang="en", prices=None, fixed=None):
     """Up to CMP_MAX published perfumes side by side (?p=id,id,id), with a search to add one (?q=). Only perfumes
-    with a page: their notes are confirmed, so the comparison means something."""
+    with a page: their notes are confirmed, so the comparison means something. `fixed` (two ids) makes it a /vs page:
+    the same columns, its own title and address, open to search engines, and a link to the free compare page."""
     t, c = T[lang], CMP.get(lang, CMP["en"])
-    qs = urllib.parse.parse_qs(query)
+    qs = urllib.parse.parse_qs("" if fixed else query)
     idx = index(con)
-    ids = []
+    ids = list(fixed or [])
     for i in (qs.get("p") or [""])[0].split(","):
         i = i.strip().lower()
         if i in idx["byId"] and i not in ids:
@@ -1963,7 +2040,7 @@ def compare_page(con, query, lang="en", prices=None):
                 f'<section><h3>{c["price"]}</h3>{phtml}</section></article>')
 
     add = ""
-    if len(ps) < CMP_MAX:
+    if len(ps) < CMP_MAX and not fixed:
         hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
         form = (f'<form class="listsearch bigsearch" role="search" action="{P(lang, "/compare")}">{hidden}<input type="search" name="q" value="{e(q)}" '
                 f'placeholder="{c["ph"]}" aria-label="{c["ph"]}" maxlength="100" autocomplete="off">'
@@ -1991,14 +2068,34 @@ def compare_page(con, query, lang="en", prices=None):
                          + ", ".join(e(note_name(k, lang)) for k in sorted(shared, key=lambda k: note_name(k, lang))) + "</p>")
         slot = f'<section class="ccol cadd cslot" id="add">{add}</section>' if add else ""
         parts.append(f'<div class="cgrid n{len(ps) + bool(add)}">{"".join(col(p) for p in ps)}{slot}</div>')
-        if not add:
+        if fixed:
+            parts.append(f'<p class="hacts"><a class="btn ghost" href="{compare_path(lang, ids)}">⇄ {vs_text(lang)["vsMore"]}</a></p>')
+        elif not add:
             parts.append(f'<p class="muted">{c["full"]}</p>')
     else:
         parts.append(f'<p class="muted">{c["none"]}</p>')
         parts.append(f'<section class="card cadd" id="add">{add}</section>')
+    if fixed:
+        a, b = ps
+        by = lambda p: t["by"].format(name=p["name"], brand=p["brand"])
+        h1, path = f'{a["name"]} vs {b["name"]}', vs_path(a, b)
+        lead = vs_text(lang)["vsLead"].format(a=by(a), b=by(b))
+        body = f'{back(lang)}<h1>{e(h1)}</h1><p class="lead">{e(lead)}</p>{"".join(parts)}'
+        trail = crumbs(lang, [(a["brand"], brand_path(a["brand"])), (a["name"], perfume_path(a)), (h1, path)])
+        return frame(lang, vs_text(lang)["vsTitle"].format(a=a["name"], b=b["name"]) + " | Fragrance Notes", lead, path, body,
+                     jsonld=trail)
     title = c["h"] + (": " + " · ".join(p["name"] for p in ps) if ps else "")
     body = f'{back(lang)}<h1>{e(c["h"])}</h1><p class="lead">{c["lead"]}</p>{"".join(parts)}'
     return frame(lang, f"{title} | Fragrance Notes", c["lead"], "/compare", body, noindex=True)
+
+
+def vs_page(con, a_id, b_id, lang="en", prices=None):
+    """(path, html) for a /vs pair, or None when the two aren't a listed pair (any two can still go to /compare)."""
+    idx = index(con)
+    pair = tuple(sorted((a_id, b_id)))
+    if pair not in vs_pairs(idx):
+        return None
+    return vs_path(idx["byId"][pair[0]], idx["byId"][pair[1]]), compare_page(con, "", lang, prices, fixed=pair)
 
 
 
@@ -2038,6 +2135,15 @@ def route(con, path, query, prices, voter=None):
         return 200, compare_page(con, query, lang, prices), None
     if path in ("/notes", "/notes/"):
         return 200, notes_page(con, lang), None
+    m = re.fullmatch(r"/vs/([0-9a-f]{12})-([0-9a-f]{12})(?:-[a-z0-9-]*)?", path)
+    if m:
+        r = vs_page(con, m.group(1), m.group(2), lang, prices)
+        if r:
+            return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)
+        idx = index(con)
+        if m.group(1) in idx["byId"] and m.group(2) in idx["byId"]:   # no longer a pair: the free compare page
+            return 301, None, P(lang, f"/compare?p={m.group(1)},{m.group(2)}")
+        return 404, not_found(lang), None
     m = re.fullmatch(r"/perfume/([0-9a-f]{12})(?:-[a-z0-9-]*)?", path)
     if m and (r := perfume_page(con, m.group(1), prices, lang, state, voter)):
         return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)

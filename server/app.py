@@ -793,7 +793,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, facts_stats(), [("Cache-Control", "public, max-age=60")])
         if u.path.startswith("/catalog/"):
             return self.catalog_get(u)
-        if u.path.split("/")[1] in ("", "database", "perfume", "note", "notes", "brand", "brands", "compare", "photo", "assets", "sitemap.xml") or u.path.split("/")[1] in pages.LANGS:
+        if u.path.split("/")[1] in ("", "database", "perfume", "note", "notes", "brand", "brands", "compare", "vs", "photo", "assets", "sitemap.xml") or u.path.split("/")[1] in pages.LANGS \
+                or re.fullmatch(r"/sitemap-[a-z]{2}\.xml", u.path):
             return self.page_get(u)
         m = re.fullmatch(r"/prices/([0-9]+)", u.path)
         if not m or not ID_RE.match(m.group(1)):
@@ -841,6 +842,11 @@ class Handler(BaseHTTPRequestHandler):
         with db() as con:
             if path == "/sitemap.xml":
                 return self.send(200, pages.sitemap(con), "application/xml; charset=utf-8", "public, max-age=3600")
+            m = re.fullmatch(r"/sitemap-([a-z]{2})\.xml", path)
+            if m:
+                if m.group(1) not in pages.LANGS:
+                    return self.send(404, "not found", "text/plain; charset=utf-8")
+                return self.send(200, pages.sitemap(con, m.group(1)), "application/xml; charset=utf-8", "public, max-age=3600")
             # Someone who voted before (fn_voter cookie) gets the page with their own vote filled in: never cached.
             token = self.voter_token()
             # Prices for the visitor's country: the Worker adds Cloudflare's country of the request as ?vc=NL (and

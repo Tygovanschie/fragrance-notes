@@ -15,9 +15,9 @@ const API = "https://api.fragrancenotes.app";
 // the sitemap. /perfume/<id>/rate is the rating page the extension links to.
 const LANG = "(?:nl|de|fr|es|it|pt|pl|cs|ro|hu|sv|el|tr|ru|uk|sr|mn|ar|he|zh|ja|ko)";   // pages.LANGS without English
 const PAGES = new RegExp(
-  `^(?:/${LANG})?/(?:database(?:/.*)?|perfume/[^/]+(?:/rate)?|note/[^/]+|notes|brands|brand/[^/]+|compare)$` +
+  `^(?:/${LANG})?/(?:database(?:/.*)?|perfume/[^/]+(?:/rate)?|note/[^/]+|notes|brands|brand/[^/]+|compare|vs/[^/]+)$` +
   `|^/(?:${LANG}/?)?$` +
-  "|^/(?:photo/(?:n/)?[^/]+|assets/pages\\.css|assets/live\\.js|sitemap\\.xml)$");   // photo/n/: note photos
+  "|^/(?:photo/(?:n/)?[^/]+|assets/pages\\.css|assets/live\\.js|sitemap(?:-[a-z]{2})?\\.xml)$");   // photo/n/: note photos
 const STALE_DAYS = 14;
 const FROM = "alerts@fragrancenotes.app";
 
@@ -30,7 +30,7 @@ function staleKey(url, country = "") {
 // ?vc=NL, so Cloudflare's cache (keyed by that URL) and the saved copies keep one version per country. Photos, the
 // stylesheet and the sitemap are the same for everyone. Nothing about the visitor is stored.
 function visitorCountry(request, url) {
-  if (/^\/(photo|assets)\//.test(url.pathname) || url.pathname === "/sitemap.xml") return "";
+  if (/^\/(photo|assets)\//.test(url.pathname) || /^\/sitemap(-[a-z]{2})?\.xml$/.test(url.pathname)) return "";
   const c = request.cf && request.cf.country;
   return typeof c === "string" && /^[A-Z]{2}$/.test(c) && c !== "XX" && c !== "T1" ? c : "";
 }

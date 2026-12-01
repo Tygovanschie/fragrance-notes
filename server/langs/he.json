@@ -25,7 +25,7 @@
 "barcodes": "ברקודים (EAN)", "more": "עוד עליו", "moreFrag": "אקורדים, ביקורות והצבעות ב-{link}", "details": "פרטים",
 "helpT": "לראות את זה בכל דף חנות", "helpD": "התוסף החינמי Fragrance Notes מציג תווים, אקורדים ומחירים ישירות בדף המוצר. הפעילו את „לעזור לחובבי בשמים אחרים” והחנויות שאתם מבקרים בהן יעזרו לאמת את התווים האלה.",
 "getFN": "להתקנת Fragrance Notes",
-"perfumeDesc": "התווים של {full} ({conc}), מאומתים על ידי כמה חנויות: {notes}.", "perfumeTitle": "{full} – תווים ומחירים | Fragrance Notes",
+"perfumeDesc": "התווים של {full} ({conc}), מאומתים על ידי כמה חנויות: {notes}.", "perfumeTitle": "{full} – תווים, בשמים דומים ומחירים | Fragrance Notes",
 "smellsLike": "איך זה מריח", "comesFrom": "מאיפה זה מגיע", "aiNote": "נכתב על ידי מודל ה-AI שלנו על סמך טקסט המקור, ונבדק ידנית לפני הפרסום.",
 "sourceWord": "מקור", "confirmedBy": "אומת על ידי {n} חנויות", "perfumeNote": "תו בושם", "alsoWrite": "חנויות כותבות גם",
 "perfumesWith": "בשמים עם {note}", "whereSits": "איפה הוא נמצא", "pairedWith": "משולב לעיתים קרובות עם",

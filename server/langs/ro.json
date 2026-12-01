@@ -25,7 +25,7 @@
 "barcodes": "Coduri de bare (EAN)", "more": "Mai multe despre el", "moreFrag": "Acorduri, recenzii și voturi pe {link}", "details": "Detalii",
 "helpT": "Vezi asta pe fiecare pagină de magazin", "helpD": "Extensia gratuită Fragrance Notes arată notele, acordurile și prețurile direct pe pagina produsului. Activează „Ajută alți iubitori de parfum” și magazinele pe care le vizitezi ajută la confirmarea acestor note.",
 "getFN": "Instalează Fragrance Notes",
-"perfumeDesc": "Notele lui {full} ({conc}), confirmate de mai multe magazine: {notes}.", "perfumeTitle": "{full} – note și prețuri | Fragrance Notes",
+"perfumeDesc": "Notele lui {full} ({conc}), confirmate de mai multe magazine: {notes}.", "perfumeTitle": "{full} – note, parfumuri similare și prețuri | Fragrance Notes",
 "smellsLike": "Cum miroase", "comesFrom": "De unde provine", "aiNote": "Scris de propriul nostru model AI pe baza textului sursă, verificat manual înainte de publicare.",
 "sourceWord": "Sursă", "confirmedBy": "confirmat de {n} magazine", "perfumeNote": "Notă de parfum", "alsoWrite": "Magazinele scriu și",
 "perfumesWith": "Parfumuri cu {note}", "whereSits": "Unde se află", "pairedWith": "Des combinat cu",

@@ -25,7 +25,7 @@
 "barcodes": "Barkodlar (EAN)", "more": "Daha fazlası", "moreFrag": "Akorlar, yorumlar ve oylar: {link}", "details": "Ayrıntılar",
 "helpT": "Bunu her mağaza sayfasında görün", "helpD": "Ücretsiz Fragrance Notes eklentisi notaları, akorları ve fiyatları doğrudan ürün sayfasında gösterir. “Diğer parfüm severlere yardım et”i açın; ziyaret ettiğiniz mağazalar bu notaların onaylanmasına yardımcı olur.",
 "getFN": "Fragrance Notes’u edinin",
-"perfumeDesc": "{full} ({conc}) notaları, birden çok mağaza tarafından onaylandı: {notes}.", "perfumeTitle": "{full} – notalar ve fiyatlar | Fragrance Notes",
+"perfumeDesc": "{full} ({conc}) notaları, birden çok mağaza tarafından onaylandı: {notes}.", "perfumeTitle": "{full} – notalar, benzer parfümler ve fiyatlar | Fragrance Notes",
 "smellsLike": "Nasıl kokuyor", "comesFrom": "Nereden geliyor", "aiNote": "Kendi yapay zekâ modelimiz kaynak metinden yazdı, yayınlanmadan önce elle kontrol edildi.",
 "sourceWord": "Kaynak", "confirmedBy": "{n} mağaza onayladı", "perfumeNote": "Parfüm notası", "alsoWrite": "Mağazalar ayrıca şöyle yazıyor",
 "perfumesWith": "{note} içeren parfümler", "whereSits": "Nerede yer alır", "pairedWith": "Sıklıkla birlikte",

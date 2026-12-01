@@ -22,7 +22,7 @@
 "barcodes": "条形码（EAN）", "more": "了解更多", "moreFrag": "在 {link} 查看香调、评论和投票", "details": "详情",
 "helpT": "在每个商店页面上查看", "helpD": "免费的 Fragrance Notes 扩展程序会直接在商品页面上显示香调、主调和价格。开启“帮助其他香水爱好者”，你访问的商店就能帮助确认这些香调。",
 "getFN": "获取 Fragrance Notes",
-"perfumeDesc": "{full}（{conc}）的香调，已由多家商店确认：{notes}。", "perfumeTitle": "{full} – 香调与价格 | Fragrance Notes",
+"perfumeDesc": "{full}（{conc}）的香调，已由多家商店确认：{notes}。", "perfumeTitle": "{full} – 香调、相似香水与价格 | Fragrance Notes",
 "smellsLike": "闻起来像什么", "comesFrom": "来源", "aiNote": "由我们自己的 AI 模型根据原文撰写，发布前经过人工检查。",
 "sourceWord": "来源", "confirmedBy": "已由 {n} 家商店确认", "perfumeNote": "香水香调", "alsoWrite": "商店也写作",
 "perfumesWith": "含有{note}的香水", "whereSits": "所在位置", "pairedWith": "常与之搭配",

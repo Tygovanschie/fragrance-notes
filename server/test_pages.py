@@ -158,6 +158,43 @@ class PagesTest(unittest.TestCase):
         self.assertIn(f'href="/compare?p={a}"', page)                       # the button on the perfume page
         self.assertLess(page.index('id="vote-h"'), page.index("</main>"))
 
+    def test_vs_pages_for_similar_perfumes(self):
+        fake = {"perfumes": [{"id": "a"}, {"id": "b"}, {"id": "c"}], "byId": {"a": 1, "b": 1, "c": 1},
+                "similar": {"a": [("b", .5, []), ("x", .4, [])], "b": [("a", .5, [])]}}
+        self.assertEqual(pages.vs_pairs(fake), {("a", "b")})                  # once per pair, only published ones
+        # The test perfumes don't smell alike, so this test makes Stronger With You Intensely and the other one a pair.
+        with app.db() as con:
+            idx = pages.index(con)
+        a, b = idx["byId"][self.pid("Intensely")], idx["byId"][self.pid("script")]
+        saved, idx["vs"] = idx.get("vs"), {tuple(sorted((a["id"], b["id"])))}
+        self.addCleanup(lambda: idx.pop("vs", None) if saved is None else idx.update(vs=saved))
+        path = pages.vs_path(a, b)
+        self.assertEqual(path, pages.vs_path(b, a))                           # one address whatever the order
+        self.assertIn(f'href="{path}"', pages.vs_links(idx, a, [b], "en"))    # the link under "Smells similar"
+        a, b = sorted((a, b), key=lambda p: p["id"])
+        code, body, _ = get(path)
+        self.assertEqual(code, 200)
+        self.assertNotIn("noindex", body)                                     # for search engines, unlike /compare
+        self.assertIn(f'<link rel="canonical" href="https://fragrancenotes.app{path}">', body)
+        self.assertIn(f"<h1>{pages.e(a['name'])} vs {pages.e(b['name'])}</h1>", body)
+        self.assertEqual(body.count('class="ccol"'), 2)
+        self.assertNotIn('id="add"', body)                                    # no add column, a link to /compare instead
+        self.assertIn(f'href="/compare?p={a["id"]},{b["id"]}"', body)
+        self.assertIn('"@type": "BreadcrumbList"', body)
+        self.assertIn("vergeleken", get("/nl" + path)[1])
+        code, _, h = get(f"/vs/{b['id']}-{a['id']}")                           # other order, no words: to the address
+        self.assertEqual((code, h["Location"]), (301, path))
+        self.assertIn(path, get("/sitemap-en.xml")[1])
+        code, index_, _ = get("/sitemap.xml")
+        self.assertIn("<sitemapindex", index_)
+        self.assertIn("<loc>https://fragrancenotes.app/sitemap-de.xml</loc>", index_)
+        self.assertEqual(get("/sitemap-xx.xml")[0], 404)
+        self.assertEqual(get("/vs/000000000000-111111111111")[0], 404)
+        for lang in pages.LANGS:                                              # every language has the texts
+            v, en = pages.vs_text(lang), pages.vs_text("en")
+            self.assertEqual(sorted(v), sorted(en))
+            self.assertTrue(all("{a}" in v[k] and "{b}" in v[k] for k in ("vsTitle", "vsLead")), lang)
+
     def test_wrong_slug_redirects_to_the_canonical_path(self):
         pid = self.pid("Intensely")
         code, _, h = get(f"/perfume/{pid}")
@@ -258,7 +295,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn('class="tries"', body)
         _, body, _ = get("/database/search?q=%3Cscript%3E")
         self.assertNotIn("<script>", body)
-        code, body, h = get("/sitemap.xml")
+        code, body, h = get("/sitemap-en.xml")
         self.assertEqual(code, 200)
         self.assertIn("/perfume/", body)
         self.assertIn("/note/tonka-bean", body)
@@ -411,7 +448,7 @@ class PagesTest(unittest.TestCase):
         _, body, _ = get("/database")
         self.assertIn('href="/brand/armani"', body)
         self.assertIn('"@type": "Dataset"', body)
-        _, body, _ = get("/sitemap.xml")
+        _, body, _ = get("/sitemap-en.xml")
         self.assertIn("/nl/perfume/", body)
         self.assertIn("/brand/armani", body)
         self.assertIn('hreflang="nl"', body)
@@ -447,7 +484,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn('href="/brand/armani"', body)
         self.assertIn('<a href="/brands" aria-current="page">Brands</a>', body)
         self.assertEqual(get("/de/brands")[0], 200)
-        self.assertIn("<loc>https://fragrancenotes.app/brands</loc>", get("/sitemap.xml")[1])
+        self.assertIn("<loc>https://fragrancenotes.app/brands</loc>", get("/sitemap-en.xml")[1])
 
     def test_price_chart(self):
         now = int(time.time() * 1000)

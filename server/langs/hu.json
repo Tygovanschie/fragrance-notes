@@ -25,7 +25,7 @@
 "barcodes": "Vonalkódok (EAN)", "more": "Bővebben", "moreFrag": "Akkordok, vélemények és szavazatok: {link}", "details": "Részletek",
 "helpT": "Lásd ezt minden bolt oldalán", "helpD": "Az ingyenes Fragrance Notes bővítmény a jegyeket, akkordokat és árakat közvetlenül a termékoldalon mutatja. Kapcsold be a „Segíts más parfümkedvelőknek” opciót, és a meglátogatott boltok segítenek megerősíteni ezeket a jegyeket.",
 "getFN": "Fragrance Notes letöltése",
-"perfumeDesc": "A(z) {full} ({conc}) jegyei, több bolt által megerősítve: {notes}.", "perfumeTitle": "{full} – jegyek és árak | Fragrance Notes",
+"perfumeDesc": "A(z) {full} ({conc}) jegyei, több bolt által megerősítve: {notes}.", "perfumeTitle": "{full} – jegyek, hasonló parfümök és árak | Fragrance Notes",
 "smellsLike": "Milyen az illata", "comesFrom": "Honnan származik", "aiNote": "Saját MI-modellünk írta a forrásszöveg alapján, megjelenés előtt kézzel ellenőrizve.",
 "sourceWord": "Forrás", "confirmedBy": "{n} bolt megerősítette", "perfumeNote": "Parfümjegy", "alsoWrite": "A boltok így is írják",
 "perfumesWith": "Parfümök ezzel: {note}", "whereSits": "Hol helyezkedik el", "pairedWith": "Gyakran párosítják ezzel",

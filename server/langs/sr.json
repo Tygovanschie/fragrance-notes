@@ -25,7 +25,7 @@
 "barcodes": "Bar-kodovi (EAN)", "more": "Više o njemu", "moreFrag": "Akordi, recenzije i glasovi na {link}", "details": "Detalji",
 "helpT": "Vidite ovo na svakoj stranici prodavnice", "helpD": "Besplatna ekstenzija Fragrance Notes prikazuje note, akorde i cene direktno na stranici proizvoda. Uključite „Pomozi drugim ljubiteljima parfema” i prodavnice koje posećujete pomažu da se ove note potvrde.",
 "getFN": "Preuzmi Fragrance Notes",
-"perfumeDesc": "Note parfema {full} ({conc}), potvrđene u više prodavnica: {notes}.", "perfumeTitle": "{full} – note i cene | Fragrance Notes",
+"perfumeDesc": "Note parfema {full} ({conc}), potvrđene u više prodavnica: {notes}.", "perfumeTitle": "{full} – note, slični parfemi i cene | Fragrance Notes",
 "smellsLike": "Kako miriše", "comesFrom": "Odakle potiče", "aiNote": "Napisao naš sopstveni AI model na osnovu izvornog teksta, ručno provereno pre objave.",
 "sourceWord": "Izvor", "confirmedBy": "potvrdilo {n} prodavnica", "perfumeNote": "Parfemska nota", "alsoWrite": "Prodavnice pišu i",
 "perfumesWith": "Parfemi sa notom {note}", "whereSits": "Gde se nalazi", "pairedWith": "Često u kombinaciji sa",

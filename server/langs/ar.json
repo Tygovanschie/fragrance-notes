@@ -25,7 +25,7 @@
 "barcodes": "الرموز الشريطية (EAN)", "more": "المزيد عنه", "moreFrag": "الأكوردات والمراجعات والأصوات على {link}", "details": "التفاصيل",
 "helpT": "شاهد هذا في كل صفحة متجر", "helpD": "تعرض إضافة Fragrance Notes المجانية النوتات والأكوردات والأسعار مباشرة على صفحة المنتج. فعّل «ساعد محبي العطور الآخرين» وستساعد المتاجر التي تزورها في تأكيد هذه النوتات.",
 "getFN": "احصل على Fragrance Notes",
-"perfumeDesc": "نوتات {full} ({conc})، مؤكدة من عدة متاجر: {notes}.", "perfumeTitle": "{full} – النوتات والأسعار | Fragrance Notes",
+"perfumeDesc": "نوتات {full} ({conc})، مؤكدة من عدة متاجر: {notes}.", "perfumeTitle": "{full} – النوتات والعطور المشابهة والأسعار | Fragrance Notes",
 "smellsLike": "ما رائحته", "comesFrom": "من أين يأتي", "aiNote": "كتبه نموذج الذكاء الاصطناعي الخاص بنا من النص المصدر، وتمت مراجعته يدويًا قبل النشر.",
 "sourceWord": "المصدر", "confirmedBy": "أكدته {n} متاجر", "perfumeNote": "نوتة عطرية", "alsoWrite": "تكتبها المتاجر أيضًا",
 "perfumesWith": "عطور تحتوي على {note}", "whereSits": "أين تقع", "pairedWith": "غالبًا مع",
