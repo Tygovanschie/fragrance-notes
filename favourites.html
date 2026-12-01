@@ -14,7 +14,7 @@
 
   /* The list. */
   .grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
-  .card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:16px; display:flex; gap:14px; align-items:center; }
+  .card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; gap:14px; align-items:center; }
   .card.sel { border-color:var(--accent); box-shadow:0 0 0 1.5px var(--accent); }
   .card img { width:56px; height:70px; object-fit:contain; flex:none; border-radius:10px; background:#fff; }
   .card .l { flex:1; min-width:0; }
@@ -24,7 +24,7 @@
   .linkbtn:hover { text-decoration:underline; }
   .linkbtn.rm { color:var(--muted); }
   .pick { position:absolute; top:12px; inset-inline-end:12px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; }
-  .empty { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:28px; color:var(--muted); }
+  .empty { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; color:var(--muted); }
 
   /* Compare bar, stays at the bottom of the window. */
   .bar-cmp { position:sticky; bottom:16px; margin-top:24px; display:flex; align-items:center; gap:16px; justify-content:space-between;
@@ -49,7 +49,7 @@
   select.add:hover { border-color:var(--accent); }
 
   .cmp-wrap { overflow-x:auto; }
-  .cmp { width:100%; min-width:640px; border-collapse:separate; border-spacing:0; background:var(--card); border:1px solid var(--line); border-radius:22px; overflow:hidden; table-layout:fixed; }
+  .cmp { width:100%; min-width:640px; border-collapse:separate; border-spacing:0; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; table-layout:fixed; }
   .cmp col.lab { width:170px; }
   .cmp col.slotcol { width:0; }
   .cmp.cols2 col.slotcol { width:24%; }
@@ -110,7 +110,7 @@
   .wl .abar { height:8px; margin:0; }
   .wl.hi { color:var(--fg); font-weight:600; }
 
-  @media (max-width:760px) { .cmp th { width:110px; } .bar-cmp { border-radius:22px; flex-direction:column; align-items:stretch; padding:14px; } }
+  @media (max-width:760px) { .cmp th { width:110px; } .bar-cmp { border-radius:16px; flex-direction:column; align-items:stretch; padding:14px; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>

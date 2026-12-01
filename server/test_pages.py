@@ -289,7 +289,7 @@ class PagesTest(unittest.TestCase):
         code, body, _ = get("/database/search?q=guilty")
         self.assertIn("In the database, no page yet", body)                      # no page yet: to its rating page
         self.assertIn(f'href="/perfume/{self.pid("Guilty")}/rate"', body)
-        self.assertIn("Rate it →", body)
+        self.assertIn("Rate it<", body)
         _, body, _ = get("/database/search?q=tonka")
         self.assertIn('href="/note/tonka-bean"', body)                           # the note as a tile
         self.assertIn("Stronger With You Intensely", body)                       # and the perfumes that have it

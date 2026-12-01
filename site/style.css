@@ -72,7 +72,7 @@ a:hover { color: var(--plum-deep); }
 .shot {
   justify-self: center;
   width: min(100%, 420px);
-  border-radius: 22px;
+  border-radius: 16px;
   box-shadow: 0 30px 60px -22px rgba(74, 26, 59, .45), 0 0 0 1px rgba(74, 26, 59, .08);
 }
 
@@ -181,3 +181,10 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
 .skip:focus-visible{transform:none}main:focus{outline:none}
 .hsearch:focus-within,.listsearch:focus-within{border-color:var(--plum)}
 :root{color-scheme:light}
+
+/* Same look as the database pages (server/pages.py, "The lighter look", 2026-12-01): white header bar, softer lines,
+   smaller roundings. */
+:root { --line: #e8dce5; }
+.top { background: var(--white); border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.mainnav a:hover { background: var(--paper); }
+.privacy { border-radius: 22px; }

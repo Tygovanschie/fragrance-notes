@@ -1419,7 +1419,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
         srcs.append(t["otherSites"](unlisted))
     facts = []
     if fams:
-        facts.append((t["family"], e(" · ".join(fams))))
+        facts.append((t["family"], e(", ".join(fams))))
     if sizes:
         facts.append((t["sizes"], e(", ".join(f"{s:g}" for s in sizes) + " ml")))
     # Where the facts come from: a small line under the notes (it also credits Open Beauty Facts, as its licence asks).
@@ -1439,7 +1439,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     def plist_item(q, extra):
         im = pic(con, q, 56)
         return (f'<li><a href="{P(lang, perfume_path(q))}">{im}<span><b>{e(q["name"])}</b>'
-                f'<small>{e(q["brand"])}{" · " + e(extra) if extra else ""}</small></span></a></li>')
+                f'<small>{e(q["brand"])}</small>{"<small>" + e(extra) + "</small>" if extra else ""}</span></a></li>')
     vers = [idx["byId"][i] for i in idx.get("versions", {}).get(p["id"], []) if i in idx["byId"]]
     versions_html = (f'<section class="card" aria-labelledby="ver-h"><h2 id="ver-h">{t["versionsH"]}</h2><ul class="plist">'
                      + "".join(plist_item(q, conc_name(q) or t["perfume"]) for q in vers) + "</ul></section>") if vers else ""
@@ -1533,7 +1533,7 @@ def note_page(con, slug_, lang="en"):
     for p, shops in sorted(x["perfumes"], key=lambda q: (-q[1], q[0]["name"])):
         im = pic(con, p, 56)
         items.append(f'<li><a href="{P(lang, perfume_path(p))}">{im}<span><b>{e(p["name"])}</b>'
-                     f'<small>{e(p["brand"])} · {e(conc_name(p) or t["perfume"])} · {BY_BRAND[lang] if shops == 1 else t["confirmedBy"].format(n=shops)}</small></span></a></li>')
+                     f'<small>{e(p["brand"])}, {e(conc_name(p) or t["perfume"])}, {BY_BRAND[lang] if shops == 1 else t["confirmedBy"].format(n=shops)}</small></span></a></li>')
     total = sum(x["tiers"].values()) or 1
     where = "".join(f'<div class="{"on" if x["tiers"][tr] * 2 >= total and x["tiers"][tr] else ""}"><b>{label}</b>'
                     f'{t["perfumes"](x["tiers"][tr])}</div>' for tr, label, _ in t["tiers"])
@@ -1667,7 +1667,7 @@ def card(con, p, prices=None, lang="en", href=None, rate=""):
     # without one a field in the perfume's own accord colours with its initial), so the accord strips line up.
     ph = pic(con, p, 84)
     return (f'<a class="pcard" href="{href or P(lang, perfume_path(p))}"><div class="ptop"><div class="pt">'
-            f'<p class="h">{e(p["brand"])}</p><p class="n">{e(p["name"])}</p><p class="c">{e(" · ".join(b for b in bits if b))}</p>'
+            f'<p class="h">{e(p["brand"])}</p><p class="n">{e(p["name"])}</p><p class="c">{e(", ".join(b for b in bits if b))}</p>'
             f'</div><div class="pimg">{ph}</div></div>'
             f'{accord_strip(acc, "mini") if acc else "<div class=" + chr(34) + "astrip mini none" + chr(34) + "></div>"}'
             f'<ul>{"".join(f"<li>{e(c)}</li>" for c in conf[:8])}</ul>{tail}</a>')
@@ -1771,7 +1771,7 @@ def database_page(con, prices=None, lang="en", show=24, page=1, q=""):
 <li><h3>{t["step3T"]}</h3><p>{t["step3D"]}</p></li>
 </ol></section>
 {f'<section class="part"><h2>{t["brandsH"]}</h2><ul class="chips">{brands}</ul></section>' if brands else ""}
-{f'<section class="part"><h2>{t["notesH"]}</h2><ul class="chips">{notes}</ul><p class="asof"><a href="{P(lang, "/notes")}">{t["allNotes"]} →</a></p></section>' if notes else ""}
+{f'<section class="part"><h2>{t["notesH"]}</h2><ul class="chips">{notes}</ul><p class="asof"><a href="{P(lang, "/notes")}">{t["allNotes"]}</a></p></section>' if notes else ""}
 <section class="open"><div><h2>{t["openH"]}</h2>
 <p>{t["openD1"]}</p>
 <p>{t["openD2"]}</p></div>
@@ -1904,7 +1904,7 @@ def home_page(con, prices=None, lang="en"):
              (P(lang, "/brands"), h["navBrands"], h["nBrands"].format(n=num(len(brands), lang)), h["doorBrands"]),
              ("/extension", h["navExt"], h["nShops"].format(n=num(shops, lang)) if shops else "Chrome", h["doorExt"])]
     doors_html = "".join(f'<li><a class="door" href="{e(u)}"><b>{e(name)}</b><span class="dn">{e(count)}</span>'
-                         f'<span class="dd">{e(d)}</span><span class="go" aria-hidden="true">→</span></a></li>'
+                         f'<span class="dd">{e(d)}</span></a></li>'
                          for u, name, count, d in doors)
     cards = "".join(card(con, p, prices, lang) for p in popular(idx)[:6])
     tiles = "".join(note_tile(con, idx, k, lang) for k in notes[:12])
@@ -1919,9 +1919,9 @@ def home_page(con, prices=None, lang="en"):
 {f'<div class="mosaic">{"".join(mosaic)}</div>' if len(mosaic) >= 4 else ""}
 </section>
 <ul class="doors">{doors_html}</ul>
-{f'''<section class="part hp"><div class="parthead"><h2>{h["popularH"]}</h2><a class="more" href="{P(lang, "/database")}">{h["allPerfumes"]} →</a></div>
+{f'''<section class="part hp"><div class="parthead"><h2>{h["popularH"]}</h2><a class="more" href="{P(lang, "/database")}">{h["allPerfumes"]}</a></div>
 <div class="cards">{cards}</div></section>''' if cards else ""}
-{f'''<section class="part hp"><div class="parthead"><h2>{h["notesH"]}</h2><a class="more" href="{P(lang, "/notes")}">{t["allNotes"]} →</a></div>
+{f'''<section class="part hp"><div class="parthead"><h2>{h["notesH"]}</h2><a class="more" href="{P(lang, "/notes")}">{t["allNotes"]}</a></div>
 <p class="intro">{h["notesD"]}</p><ul class="tiles notegrid">{tiles}</ul></section>''' if tiles else ""}
 <section class="extband">
 <img src="{SITE}img/1-overview.webp" width="360" height="590" loading="lazy" alt="">
@@ -2029,7 +2029,7 @@ def vs_links(idx, p, others, lang):
     pairs = vs_pairs(idx)
     links = [f'<a href="{P(lang, vs_path(p, q))}">{e(p["name"])} vs {e(q["name"])}</a>'
              for q in others if tuple(sorted((p["id"], q["id"]))) in pairs]
-    return f'<p class="vslinks"><b>{vs_text(lang)["vsCmp"]}:</b> {" · ".join(links)}</p>' if links else ""
+    return f'<p class="vslinks"><b>{vs_text(lang)["vsCmp"]}:</b> {", ".join(links)}</p>' if links else ""
 
 
 def vs_path(a, b):
