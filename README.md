@@ -43,6 +43,10 @@ The extension reads the perfume name and prices on shop product pages, looks the
 
 Price sharing is off until you turn it on. Then only the perfume, size, price and shop are sent to the Fragrance Notes price server, with a random install ID and nothing about you. See the [privacy policy](PRIVACY.md).
 
+## What's new in 1.4.2
+
+- Fix: the "Help other perfume lovers" switch showed on for settings from before 1.3 that only shared prices, so notes were never sent. A half-on setting now counts as off; turning the switch on shares both.
+
 ## What's new in 1.4.1
 
 - In Google Chrome, Fragrantica pages are read in a background tab instead of a minimized window, which Chrome briefly showed as a black window.
