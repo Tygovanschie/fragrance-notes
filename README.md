@@ -1,6 +1,6 @@
 # Fragrance Notes
 
-A browser extension that shows what a perfume smells like while you shop. On a perfume product page it adds a small 🌸 button; click it for the perfume's notes, accords, longevity, sillage, when to wear it, pros & cons and similar perfumes — all from [Fragrantica](https://www.fragrantica.com).
+A browser extension that shows what a perfume smells like while you shop. On a perfume product page it adds a small button with the Fragrance Notes logo (fn); click it for the perfume's notes, accords, longevity, sillage, when to wear it, pros & cons and similar perfumes — all from [Fragrantica](https://www.fragrantica.com).
 
 Website: https://fragrancenotes.app
 
@@ -16,7 +16,7 @@ Works in Chrome, Edge, Brave, Opera, Vivaldi and Arc (version 102 or newer).
 ## Using it
 
 1. Open a perfume on a shop such as Douglas, Notino, Sephora, Skins or De Bijenkorf.
-2. A 🌸 button appears in the corner. A green dot on it means the results are ready.
+2. The Fragrance Notes button (the fn logo) appears in the corner. A green dot on it means the results are ready.
 3. Click it to open the panel:
    - **Summary:** rating, longevity, sillage and the best seasons.
    - **Main accords** and the **notes pyramid** (click a note for its scent description).
@@ -49,6 +49,8 @@ Price sharing is off until you turn it on. Then only the perfume, size, price an
 - Brand websites: notes listed as "Cœur : …" or "Base : …" and notes in text that appears a few seconds after the page loads are now read too.
 - Note lists are recognised in about 30 languages (Scandinavian, Central and Eastern European, Greek, Turkish, Russian, Japanese, Chinese, Korean, Arabic, Hebrew and more), in any script.
 - Shops added after your version arrive without an extension update: the toolbar icon shows "NEW" and the menu offers to turn them on with one click (also in Settings → Shops). Updates no longer need new permissions for new shops.
+
+- New logo: the "fn" monogram, as the extension icon and as the button on shop pages (it was a flower).
 
 ## What's new in 1.4
 

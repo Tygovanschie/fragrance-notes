@@ -9,7 +9,7 @@
     * { box-sizing: border-box; font-family: 'FN Figtree', 'Figtree', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
     .pill { width:44px; height:44px; display:grid; place-items:center; padding:0;
-      border-radius:50%; border:0; background:var(--head); line-height:0; cursor:pointer;
+      border-radius:14px; border:0; background:none; line-height:0; cursor:pointer;
       box-shadow:0 6px 20px rgba(0,0,0,.25); transition:transform .15s; }
     .pill:hover { transform:scale(1.08); }
     .pill svg, .head svg { display:block; flex:none; }
@@ -291,7 +291,7 @@
 
     /* "Results ready" dot on the flower button. */
     .pill { position:relative; }
-    .pill.ready::after { content:''; position:absolute; top:3px; right:3px; width:11px; height:11px; border-radius:50%;
+    .pill.ready::after { content:''; position:absolute; top:-3px; right:-3px; width:11px; height:11px; border-radius:50%;
       background:#4cc38a; box-shadow:0 0 0 2px var(--head); animation:pop .25s ease-out; }
     @keyframes pop { from { transform:scale(0); } }
 
@@ -326,7 +326,10 @@
     @keyframes s { to { transform:rotate(360deg); } }
   `;
 
-  const flower = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><g fill="#f58fb8">${[0, 72, 144, 216, 288].map(r => `<ellipse cx="12" cy="6.6" rx="3.9" ry="5.2" transform="rotate(${r} 12 12)"/>`).join('')}</g><circle cx="12" cy="12" r="3" fill="#ffd36e"/></svg>`;
+  // The Fragrance Notes logo (fn monogram, the same as the extension icon): the button on shop pages, the panel header.
+  // Small sizes use the version with bigger letters. Kept under the old name flower() for the callers.
+  const logo = FN.logo;   // settings.js
+  const flower = logo;
   const heartIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`;
   const closeIcon = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
   const gearIcon = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;

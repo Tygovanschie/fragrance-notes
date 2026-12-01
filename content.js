@@ -624,7 +624,7 @@
   root.innerHTML = `
     <style>${CSS}</style>
     <style class="theme"></style>
-    <button class="pill" title="Show / hide fragrance notes" hidden>${flower(24)}</button>
+    <button class="pill" title="Show / hide fragrance notes" hidden>${flower(44)}</button>
     <div class="panel" hidden>${panelHtml}</div>`;
   document.documentElement.appendChild(host);
 

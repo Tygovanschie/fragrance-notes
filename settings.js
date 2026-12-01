@@ -208,6 +208,30 @@
   // "Own database first": the panel shows the Fragrance Notes database's notes instead of Fragrantica's when
   // at least this many of them are confirmed (two or more shops agree). Fewer: Fragrantica's notes, as before.
   const OWN_MIN_CONFIRMED = 3;
+  // The Fragrance Notes logo (fn monogram, as the extension icon; source in fragrance-notes-mockups/logo-source).
+  // Small sizes use the version with bigger letters. size: pixels, or a CSS length such as "1.2em".
+  const LOGO = { main: 'M23.60 46.92L17.32 46.92L17.32 33.84L14.08 33.84L14.08 29.16L19.84 29.40L19.84 28.64Q18.32 28.36 17.34 27.62Q16.36 26.88 15.92 25.88Q15.48 24.88 15.48 23.72L15.48 23.72Q15.48 21.96 16.40 20.70Q17.32 19.44 19 18.76Q20.68 18.08 22.92 18.08L22.92 18.08Q24.88 18.08 26.48 18.54Q28.08 19 29.04 19.68L29.04 19.68L28.68 25.48Q27.68 24.80 26.42 24.36Q25.16 23.92 24.08 23.92L24.08 23.92Q22.96 23.92 22.20 24.50Q21.44 25.08 21.44 26.40L21.44 26.40Q21.44 27.44 21.90 27.96Q22.36 28.48 23.04 28.66Q23.72 28.84 24.40 28.84L24.40 28.84L29.04 28.84L29.04 33.84L23.60 33.84L23.60 46.92ZM35.28 46.92L28.84 46.92L28.84 34.20L28.84 25.80L34.04 25.80L34.12 32L34.92 32Q35.44 29.76 36.40 28.24Q37.36 26.72 38.84 25.98Q40.32 25.24 42.32 25.24L42.32 25.24Q46.04 25.24 47.98 27.84Q49.92 30.44 49.92 36.12L49.92 36.12L49.92 46.92L43.44 46.92L43.44 36.84Q43.44 33.56 42.50 32.06Q41.56 30.56 39.72 30.56L39.72 30.56Q38.20 30.56 37.22 31.48Q36.24 32.40 35.76 33.92Q35.28 35.44 35.28 37.32L35.28 37.32L35.28 46.92Z', small: 'M22.30 49.08L15.08 49.08L15.08 34.04L11.35 34.04L11.35 28.66L17.98 28.93L17.98 28.06Q16.23 27.74 15.10 26.89Q13.97 26.04 13.47 24.89Q12.96 23.74 12.96 22.40L12.96 22.40Q12.96 20.38 14.02 18.93Q15.08 17.48 17.01 16.70Q18.94 15.92 21.52 15.92L21.52 15.92Q23.77 15.92 25.61 16.45Q27.45 16.98 28.56 17.76L28.56 17.76L28.14 24.43Q26.99 23.64 25.54 23.14Q24.09 22.63 22.85 22.63L22.85 22.63Q21.56 22.63 20.69 23.30Q19.82 23.97 19.82 25.48L19.82 25.48Q19.82 26.68 20.34 27.28Q20.87 27.88 21.66 28.08Q22.44 28.29 23.22 28.29L23.22 28.29L28.56 28.29L28.56 34.04L22.30 34.04L22.30 49.08ZM35.81 49.08L28.41 49.08L28.41 34.45L28.41 24.79L34.39 24.79L34.48 31.92L35.40 31.92Q36.00 29.35 37.10 27.60Q38.20 25.85 39.91 25.00Q41.61 24.15 43.91 24.15L43.91 24.15Q48.19 24.15 50.42 27.14Q52.65 30.13 52.65 36.66L52.65 36.66L52.65 49.08L45.20 49.08L45.20 37.49Q45.20 33.72 44.12 31.99Q43.03 30.27 40.92 30.27L40.92 30.27Q39.17 30.27 38.04 31.33Q36.92 32.38 36.36 34.13Q35.81 35.88 35.81 38.04L35.81 38.04L35.81 49.08Z' };
+  const logo = size => { const small = typeof size !== "number" || size <= 32;
+    return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><rect width="64" height="64" rx="${small ? 13 : 15}" fill="#7e2f63"/><path d="${small ? LOGO.small : LOGO.main}" fill="#fff"/></svg>`; };
+  // On the extension's own pages, texts that name the button by its old look ("Click the 🌸") show the logo instead,
+  // so the wording stays as translated in every language. Not in content scripts, and not inside shadow roots
+  // (the settings preview has a 🌸 for spring in "When to wear").
+  const swapFlower = root => {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.includes("🌸") ? 1 : 3 });
+    const hits = []; while (walk.nextNode()) hits.push(walk.currentNode);
+    for (const t of hits) {
+      const parts = t.nodeValue.split("🌸"), frag = document.createDocumentFragment();
+      parts.forEach((x, i) => { if (i) { const s = document.createElement("span"); s.className = "fnlogo"; s.setAttribute("role", "img"); s.setAttribute("aria-label", "Fragrance Notes");
+        s.style.cssText = "display:inline-block;vertical-align:-.2em;line-height:0"; s.innerHTML = logo("1.15em"); frag.append(s); } if (x) frag.append(x); });
+      t.replaceWith(frag);
+    }
+  };
+  if (typeof document !== "undefined" && /^(chrome|moz)-extension:$/.test(location.protocol)) {
+    const start = () => { swapFlower(document.body); new MutationObserver(ms => ms.forEach(m => swapFlower(m.target.nodeType === 3 ? m.target.parentNode : m.target)))
+      .observe(document.body, { childList: true, subtree: true, characterData: true }); };
+    document.body ? start() : document.addEventListener("DOMContentLoaded", start);
+  }
+
   // The shops in manifest.json. This list is frozen since 1.4.1: a new site there would make Chrome disable the
   // extension for every user until they accept the new permission. Newer shops come from the server instead.
   let builtIn = null;
@@ -414,5 +438,5 @@
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, loadSettings: load };
+  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, loadSettings: load };
 })();

@@ -24,7 +24,7 @@
     </style>
     <style class="theme"></style>
     <div class="stage">
-      <button class="pill" title="🌸">${FN_UI.flower(24)}</button>
+      <button class="pill" title="Fragrance Notes">${FN_UI.flower(44)}</button>
       <div class="panel">${FN_UI.panelHtml}</div>
     </div>`;
   const pr = s => previewRoot.querySelector(s);
