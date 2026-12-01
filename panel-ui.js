@@ -652,7 +652,7 @@
       ${on.dupes && d.dupes?.length ? `<h3>${esc(FN.t(S.lang, 'dupes'))}</h3><div class="sims row3 dupes">${d.dupes.slice(0, 3).map(s => simCard(s, false)).join('')}</div>` : ''}
 
       <div class="foot">
-        <span class="muted">${esc(FN.t(S.lang, 'data'))}. ${esc(FN.t(S.lang, 'notAffiliated'))}${opts.cached ? '. ' + esc(FN.t(S.lang, 'cached')) : ''}</span>
+        <span class="muted">${esc(FN.t(S.lang, 'data'))}, ${esc(FN.t(S.lang, 'notAffiliated'))}${opts.cached ? ', ' + esc(FN.t(S.lang, 'cached')) : ''}</span>
         ${opts.noRefresh ? '' : `<button class="linkbtn refresh">${esc(FN.t(S.lang, 'refresh'))}</button>`}
       </div>`;
   }
