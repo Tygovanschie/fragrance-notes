@@ -3,7 +3,7 @@
   "name": "Fragrance Notes",
   "version": "1.4.1",
   "homepage_url": "https://fragrancenotes.app",
-  "description": "See a perfume's notes, accords, longevity and similar scents from Fragrantica while you shop. Not affiliated with Fragrantica.",
+  "description": "See a perfume's notes, accords, longevity and similar scents while you shop, right on the product page.",
   "permissions": [
     "storage",
     "scripting",
