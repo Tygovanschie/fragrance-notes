@@ -8,6 +8,7 @@ Python standard library only. Runs behind a Cloudflare Tunnel (api.fragrancenote
   GET  /facts/stats         how the collection is growing
   GET  /facts/mine          header X-Install-Id: what this install's shared facts helped confirm (popup)
   POST /shops/suggest       {domains: [...]} shops this install added itself (opt-in, domain only), for review
+  GET  /shops               every supported shop (shops.txt) and brand site (anonymous), for the extension
   GET  /catalog/stats       the combined open perfume database (see catalog.py; includes Open Beauty Facts, obf.py)
   GET  /catalog/search?q=   find perfumes in it
   GET  /catalog/perfume/{id}
@@ -791,6 +792,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, contribution(key), [("Cache-Control", "private, max-age=300")])
         if u.path == "/facts/stats":
             return self.reply(200, facts_stats(), [("Cache-Control", "public, max-age=60")])
+        if u.path == "/shops":
+            # Asked once a day by every install (anonymous: nothing in the request, nothing stored). The extension
+            # offers the shops that aren't in its own frozen manifest list (settings.js manifestShops).
+            return self.reply(200, {"shops": sorted(SHOPS), "official": sorted(catalog.OFFICIAL_SITES)},
+                              [("Cache-Control", "public, max-age=3600")])
         if u.path.startswith("/catalog/"):
             return self.catalog_get(u)
         if u.path.split("/")[1] in ("", "database", "perfume", "note", "notes", "brand", "brands", "compare", "vs", "photo", "assets", "sitemap.xml") or u.path.split("/")[1] in pages.LANGS \

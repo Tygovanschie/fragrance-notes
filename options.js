@@ -60,6 +60,7 @@
     $('shortcut').placeholder = st('shortcutPh');
     buildGroups();
     renderCustomShops();
+    renderExtraShops();
   }
 
   // ---------- controls ----------
@@ -186,6 +187,28 @@
   $('builtinShops').innerHTML = BUILT_IN.map(d => `<div>${d}</div>`).join('');
   let customShops = (await chrome.storage.sync.get('customShops')).customShops || [];
 
+  // Shops supported after this version was published (background.js refreshShops): allowed with one click.
+  let extraOff = [];
+  async function renderExtraShops() {
+    const { on, off } = await FN.extraShopState().catch(() => ({ on: [], off: [] }));
+    extraOff = off;
+    $('extraRow').hidden = !(on.length + off.length);
+    $('extraD').textContent = st('extraD', { on: on.length, n: on.length + off.length });
+    $('extraGo').hidden = !off.length;
+  }
+  $('extraGo').addEventListener('click', async () => {
+    // Straight from the click, so Chrome shows its permission prompt.
+    const ok = await chrome.permissions.request({ origins: extraOff.flatMap(FN.shopPatterns) }).catch(() => false);
+    if (!ok) return toast(st('shopDenied'));
+    await chrome.storage.local.set({ 'fn:shopsSeen': [...new Set([...((await chrome.storage.local.get('fn:shopsSeen'))['fn:shopsSeen'] || []), ...extraOff])] });
+    toast(st('p_shopsOn', { n: extraOff.length }));
+    renderExtraShops();
+  });
+  renderExtraShops();
+  chrome.permissions.onAdded.addListener(renderExtraShops);
+  chrome.permissions.onRemoved.addListener(renderExtraShops);
+  chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes['fn:shops']) renderExtraShops(); });
+
   function renderCustomShops() {
     const box = $('customShops');
     box.innerHTML = customShops.length
@@ -212,6 +235,7 @@
     await chrome.storage.sync.set({ customShops });
     $('shopInput').value = '';
     renderCustomShops();
+    renderExtraShops();
     toast(st('shopAdded'));
   });
 

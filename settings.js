@@ -208,15 +208,37 @@
   // "Own database first": the panel shows the Fragrance Notes database's notes instead of Fragrantica's when
   // at least this many of them are confirmed (two or more shops agree). Fewer: Fragrantica's notes, as before.
   const OWN_MIN_CONFIRMED = 3;
-  // The built-in shop a host belongs to ("nl.zalando.nl" → "zalando.nl"), or '' for shops the user added.
+  // The shops in manifest.json. This list is frozen since 1.4.1: a new site there would make Chrome disable the
+  // extension for every user until they accept the new permission. Newer shops come from the server instead.
   let builtIn = null;
+  const manifestShops = () => (builtIn ||= new Set(chrome.runtime.getManifest().content_scripts[0].matches
+    .map(m => m.replace(/^https?:\/\/\*\./, '').replace(/\/\*$/, ''))));
+  // Shops supported after this version was published: GET /shops (background.js refreshShops), kept in
+  // storage.local "fn:shops". They work once the user allows them (one click in the toolbar menu or Settings);
+  // they need no store update, so the extension is never disabled for them.
+  let extraShops = new Set(), extraOfficial = new Set();
+  const setExtraShops = (list, official) => { extraShops = new Set(list || []); extraOfficial = new Set(official || []); };
+  try { chrome.storage?.local?.get('fn:shops').then(o => { const s = o['fn:shops']; if (s) setExtraShops(s.list, s.official); }).catch(() => {}); } catch {}
+  // The built-in shop a host belongs to ("nl.zalando.nl" → "zalando.nl"), or '' for shops the user added.
   const builtInShop = host => {
-    builtIn ||= new Set(chrome.runtime.getManifest().content_scripts[0].matches
-      .map(m => m.replace(/^https?:\/\/\*\./, '').replace(/\/\*$/, '')));
+    const known = manifestShops();
     const parts = String(host || '').toLowerCase().replace(/^www\./, '').split('.');
-    for (let i = 0; i < parts.length - 1; i++) if (builtIn.has(parts.slice(i).join('.'))) return parts.slice(i).join('.');
+    for (let i = 0; i < parts.length - 1; i++) {
+      const d = parts.slice(i).join('.');
+      if (known.has(d) || extraShops.has(d)) return d;
+    }
     return '';
   };
+  // The newer shops split into allowed ("on") and not yet allowed ("off").
+  async function extraShopState() {
+    const { 'fn:shops': s } = await chrome.storage.local.get('fn:shops');
+    const list = s?.list || [];
+    const granted = new Set((await chrome.permissions.getAll()).origins || []);
+    const all = granted.has('https://*/*') || granted.has('<all_urls>');
+    const on = [], off = [];
+    for (const d of list) (all || granted.has(`https://*.${d}/*`) ? on : off).push(d);
+    return { on, off };
+  }
 
   // The country a shop sells to, from its domain ("douglas.de" → "DE"). Used to compare prices only with
   // shops in the same country. '' when unknown (international .com shops not in the list below).
@@ -378,7 +400,7 @@
     'victoriassecret.co.uk',
     'creedfragrance.com'
   ]);
-  const officialSite = host => OFFICIAL_SITES.has(builtInShop(host));
+  const officialSite = host => { const b = builtInShop(host); return OFFICIAL_SITES.has(b) || extraOfficial.has(b); };
   // The site a host belongs to, as the server stores it (app.py site_domain): "nl.example.com" → "example.com",
   // "www.example.co.uk" → "example.co.uk". For data from sites outside the built-in list.
   const TWO_PART = new Set(['co', 'com', 'net', 'org', 'ac', 'gov', 'ne', 'or'].flatMap(a => ['uk', 'au', 'nz', 'jp', 'kr', 'il',
@@ -392,5 +414,5 @@
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, loadSettings: load };
+  globalThis.FN = { manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, loadSettings: load };
 })();

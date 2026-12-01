@@ -74,6 +74,14 @@ class ApiTest(unittest.TestCase):
     def test_health(self):
         self.assertEqual(call("GET", "/health")[0], 200)
 
+    def test_shops_list(self):
+        code, body, headers = call("GET", "/shops")
+        self.assertEqual(code, 200)
+        self.assertEqual(set(body["shops"]), app.SHOPS)
+        self.assertIn("armani.com", body["official"])
+        self.assertTrue(all(app.HOST_RE.match(d) for d in body["shops"] + body["official"]))
+        self.assertIn("max-age", headers["Cache-Control"])
+
     def test_review_page_needs_the_key(self):
         import gate
         page = lambda path: urllib.request.urlopen(BASE + path, timeout=5)

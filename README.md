@@ -48,6 +48,7 @@ Price sharing is off until you turn it on. Then only the perfume, size, price an
 - In Google Chrome, Fragrantica pages are read in a background tab instead of a minimized window, which Chrome briefly showed as a black window.
 - Brand websites: notes listed as "Cœur : …" or "Base : …" and notes in text that appears a few seconds after the page loads are now read too.
 - Note lists are recognised in about 30 languages (Scandinavian, Central and Eastern European, Greek, Turkish, Russian, Japanese, Chinese, Korean, Arabic, Hebrew and more), in any script.
+- Shops added after your version arrive without an extension update: the toolbar icon shows "NEW" and the menu offers to turn them on with one click (also in Settings → Shops). Updates no longer need new permissions for new shops.
 
 ## What's new in 1.4
 

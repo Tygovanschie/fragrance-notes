@@ -54,6 +54,29 @@
     }).catch(() => {});
   }
 
+  // ---------- newer supported shops ----------
+  // Shops added to Fragrance Notes after this version (background.js refreshShops). Offered once per batch; the
+  // toolbar badge says "NEW" until then. Either button marks them as offered.
+  FN.extraShopState().then(async ({ off }) => {
+    const { 'fn:shopsSeen': seen = [] } = await chrome.storage.local.get('fn:shopsSeen');
+    const s = new Set(seen);
+    if (!off.some(d => !s.has(d))) return;
+    const offered = () => chrome.storage.local.set({ 'fn:shopsSeen': [...new Set([...seen, ...off])] });
+    $('shopsText').textContent = st('p_shopsT', { n: off.length });
+    $('shopsGo').textContent = st('p_shopsGo');
+    $('shopsNo').textContent = st('p_shopsNo');
+    $('shopsGo').addEventListener('click', async () => {
+      // Chrome may close this menu while its prompt is open; background.js registers the shops once allowed.
+      const req = chrome.permissions.request({ origins: off.flatMap(FN.shopPatterns) }).catch(() => false);
+      offered();
+      if (!await req) return;
+      $('shopsText').textContent = st('p_shopsOn', { n: off.length });
+      $('shopsGo').hidden = $('shopsNo').hidden = true;
+    });
+    $('shopsNo').addEventListener('click', () => { offered(); $('shopsCard').hidden = true; });
+    $('shopsCard').hidden = false;
+  }).catch(() => {});
+
   // ---------- review request ----------
   // Once, after 10 perfumes looked up (counted in content.js). Clicking either button hides it for good.
   chrome.storage.local.get(['fn:lookups', 'fn:reviewAsked', 'fn:shareReminded', 'fn:shareDeclined']).then(({
@@ -131,8 +154,9 @@
   try { if (/^https?:/.test(tab?.url || '')) domain = FN.cleanDomain(tab.url); } catch {}
   if (!domain) return;
 
-  const builtIn = [...new Set(chrome.runtime.getManifest().content_scripts[0].matches
-    .map(m => m.replace(/^https?:\/\/\*\./, '').replace(/\/\*$/, '')))];
+  // Built in: in manifest.json, or a newer supported shop (GET /shops) the user allowed.
+  const { on: extraOn } = await FN.extraShopState().catch(() => ({ on: [] }));
+  const builtIn = [...FN.manifestShops(), ...extraOn];
   const isBuiltIn = builtIn.some(b => domain === b || domain.endsWith('.' + b));
   let { customShops = [] } = await chrome.storage.sync.get('customShops');
   const isCustom = () => customShops.some(c => domain === c || domain.endsWith('.' + c));

@@ -754,8 +754,8 @@ def job_shops(con, seen):
     if not new:
         return f"shops: nothing new ({len(rows)} domains)", []
     path = write_list("shops", "Shops people added themselves",
-                      "Domains only, from users who share. Popular ones can go into manifest.json (content_scripts\n"
-                      "matches) and server/shops.txt; check first that it sells perfume and shows product data.",
+                      "Domains only, from users who share. Popular ones can go into server/shops.txt (the extension\n"
+                      "offers them without an update; manifest.json stays frozen); check first that it sells perfume and shows product data.",
                       ["Domain", "Installs"], new)
     return f"shops: {len(new)} new or grown -> {path}", [f"{d}:{n}" for d, n in new]
 

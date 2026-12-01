@@ -828,6 +828,11 @@ async function syncCustomShops() {
         if (await chrome.permissions.contains({ origins: [pattern] })) granted.push(pattern);
       }
     }
+    // Newer supported shops (GET /shops) the user allowed. With "every website" on, fn-all already covers them.
+    if (!(settings?.allSites && await chrome.permissions.contains({ origins: ALL }))) {
+      const { on } = await FN.extraShopState();
+      for (const d of on) if (!customShops.includes(d)) granted.push(...FN.shopPatterns(d));
+    }
     if (granted.length) {
       await chrome.scripting.registerContentScripts([{
         id: 'fn-custom', matches: granted, js: ['settings.js', 'i18n-panel.js', 'panel-ui.js', 'content.js'], runAt: 'document_idle'
@@ -866,10 +871,51 @@ async function updateBadge() {
   try {
     const { settings } = await chrome.storage.sync.get('settings');
     const off = settings && settings.enabled === false;
-    await chrome.action.setBadgeText({ text: off ? 'OFF' : '' });
-    await chrome.action.setBadgeBackgroundColor({ color: '#6b6b6b' });
+    // "NEW": newer supported shops the user hasn't been told about yet (the toolbar menu offers them).
+    const fresh = !off && (await newShopsToOffer()).length > 0;
+    await chrome.action.setBadgeText({ text: off ? 'OFF' : fresh ? 'NEW' : '' });
+    await chrome.action.setBadgeBackgroundColor({ color: fresh ? '#7e2f63' : '#6b6b6b' });
   } catch {}
 }
+
+// ---------- shops supported after this version was published ----------
+// manifest.json's shop list is frozen (a new site there would disable the extension for everyone until they accept
+// it). Newer shops come from GET /shops once a day: an anonymous request (no install id, nothing about the user),
+// answered with the server's shop list. They start working once the user allows them in one click.
+async function refreshShops() {
+  try {
+    const r = await fetch(`${FN.API_BASE}/shops`, { credentials: 'omit', signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const j = await r.json();
+      const ok = d => typeof d === 'string' && d.length <= 100 && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d);
+      const known = FN.manifestShops();
+      const list = [...new Set((j.shops || []).filter(ok))].filter(d => !known.has(d)).slice(0, 5000);
+      const official = [...new Set((j.official || []).filter(ok))].slice(0, 5000);
+      await chrome.storage.local.set({ 'fn:shops': { list, official, t: Date.now() } });
+      FN.setExtraShops(list, official);
+    }
+  } catch {}
+  await syncCustomShops();
+  await updateBadge();
+}
+// Not yet allowed and not yet offered in the toolbar menu ("fn:shopsSeen" = the ones already offered).
+async function newShopsToOffer() {
+  const { off } = await FN.extraShopState();
+  const { 'fn:shopsSeen': seen = [] } = await chrome.storage.local.get('fn:shopsSeen');
+  const s = new Set(seen);
+  return off.filter(d => !s.has(d));
+}
+chrome.runtime.onInstalled.addListener(() => {
+  refreshShops();
+  chrome.alarms?.create('fnShops', { periodInMinutes: 24 * 60, delayInMinutes: 24 * 60 });
+});
+chrome.runtime.onStartup.addListener(() => {
+  chrome.alarms?.get('fnShops').then(a => { if (!a) chrome.alarms.create('fnShops', { periodInMinutes: 24 * 60, delayInMinutes: 5 }); }).catch(() => {});
+});
+chrome.alarms?.onAlarm.addListener(a => { if (a.name === 'fnShops') refreshShops(); });
+chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes['fn:shopsSeen']) updateBadge(); });
+chrome.permissions.onAdded.addListener(updateBadge);
+chrome.permissions.onRemoved.addListener(updateBadge);
 chrome.storage.onChanged.addListener((changes, area) => { if (area === 'sync' && changes.settings) updateBadge(); });
 chrome.runtime.onStartup.addListener(updateBadge);
 chrome.runtime.onInstalled.addListener(updateBadge);
