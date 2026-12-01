@@ -69,11 +69,14 @@ def html_page(con, key, page_min=catalog.PAGE_CONFIRMED):
         return (f'<li><p><b>{E(it["brand"])}</b> {E(it["name"])} <span class="muted">{E(it["conc"])}</span><br>'
                 f'<span class="muted">{E(state)}{seen}</span></p><div class="b">{links}</div></li>')
 
+    def a(cls, url, text):
+        return f'<a class="{cls}" href="{E(url)}" target="_blank" rel="noreferrer">{text}</a>'
+
     def brand_links(it):
-        return f'<a class="go" href="{E(brand_link(it))}" target="_blank" rel="noreferrer">Brand site</a>'
+        return a("go", brand_link(it), "Brand site") + a("alt", brand_search(it), "search")
 
     def shops_html(it):
-        return "".join(f'<a class="go" href="{E(u)}" target="_blank" rel="noreferrer">{n}</a>' for n, u in shop_links(it))
+        return "".join(a("go", u, n) + a("alt", s, "search") for n, u, s in shop_links(it, search=True))
 
     def block(title, sub, items, links):
         if not items:
@@ -83,8 +86,9 @@ def html_page(con, key, page_min=catalog.PAGE_CONFIRMED):
                 f'<ul>{"".join(row(it, links(it)) for it in items[:SHOW])}</ul>{more}')
 
     body = (block("One visit to the brand site is enough",
-                  "Notes on the brand's own product page count as confirmed straight away. Open the product page "
-                  "(the link searches the brand's site), wait for the panel, done.", brand, brand_links)
+                  "Notes on the brand's own product page count as confirmed straight away. Open the product page, "
+                  "wait for the panel, done. The button jumps to the first web result on the brand's site; if that's "
+                  "the wrong page, \"search\" lists all results.", brand, brand_links)
             + block("Needs a second shop",
                     "No brand site in the list, so a note needs two different shops. Pick a shop that isn't under "
                     "\"seen at\".", shops, shops_html)) or "<p>Every perfume in the catalog has a page.</p>"
@@ -95,7 +99,7 @@ h1{{font-size:1.8rem;margin:0 0 4px}}h2{{font-size:1.15rem;margin:28px 0 4px}}ul
 li{{background:#fff;border:1px solid #e3d6e0;border-radius:14px;padding:12px 14px;margin:0 0 10px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}}
 li p{{margin:0;flex:1 1 380px;overflow-wrap:anywhere}}.b{{display:flex;gap:8px;flex-wrap:wrap}}a{{color:#7e2f63}}
 .go{{background:#7e2f63;color:#fff;border-radius:999px;padding:8px 14px;font:600 .9rem system-ui;text-decoration:none}}
-.muted{{color:#5e4a59;font-size:.9rem}}</style></head><body><main>
+.alt{{align-self:center;font-size:.85rem;margin:0 6px 0 -2px}}.muted{{color:#5e4a59;font-size:.9rem}}</style></head><body><main>
 <p><a href="/review?key={E(quote_plus(key))}">← Review</a></p>
 <h1>Missing notes</h1><p class="muted">Perfumes in the database without a page yet: a page needs {page_min} confirmed notes.
 The extension reads the notes in your browser when "Help build the open perfume database" is on (Settings → Data).
@@ -103,15 +107,33 @@ The catalog rebuilds every hour, so a perfume leaves this list within the hour a
 {body}</main></body></html>"""
 
 
+def jump(domain, words):
+    """A link that opens the first web result on `domain` straight away (DuckDuckGo's "\\" query), so a click lands on
+    the product page itself rather than on a list of results. The server still keeps no page addresses."""
+    return "https://duckduckgo.com/?q=" + quote_plus(f"\\ site:{domain} {words}")
+
+
+def brand_domain(it):
+    """The brand's main site: a .com one first, else the first in the list."""
+    return next((d for d in it["sites"] if d.endswith(".com")), it["sites"][0])
+
+
 def brand_link(it):
+    return jump(brand_domain(it), _query(it))
+
+
+def brand_search(it):
     q = " OR ".join(f"site:{d}" for d in it["sites"][:4]) + f' {it["name"]}'
     return "https://www.google.com/search?q=" + quote_plus(q)
 
 
-def shop_links(it):
-    q = quote_plus(_query(it))
+def shop_links(it, search=False):
+    """[(shop, link to the product page)]; with search=True [(shop, product link, the shop's own search)]."""
+    q = _query(it)
+    # The brand in quotes: without it "Van Gils Strictly" jumped to Jil Sander's Strictly.
+    exact = f'"{it["brand"]}" ' + f'{it["name"]} {CONC.get(it["conc"], "")}'.strip()
     new = [s for s in SHOPS if s[1] not in it["seen"]] or SHOPS   # a shop that already sent facts adds nothing
-    return [(n, u + q) for n, _, u in new]
+    return [(n, jump(d, exact), u + quote_plus(q)) if search else (n, jump(d, exact)) for n, d, u in new]
 
 
 def top(con, n=10, page_min=catalog.PAGE_CONFIRMED):

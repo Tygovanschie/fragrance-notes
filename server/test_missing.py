@@ -61,6 +61,11 @@ class Todo(unittest.TestCase):
         page = missing.html_page(con, "k" * 30, page_min=3)
         self.assertNotIn("<script>x", page)
         self.assertIn("site%3Adior.com", page)
+        # The buttons open the product page itself (first result on that site); the search stays as a second link.
+        self.assertIn("https://duckduckgo.com/?q=%5C+site%3Anotino.nl+%22Van+Gils%22+Strictly+Eau+de+Parfum", page)
+        self.assertIn('href="https://duckduckgo.com/?q=%5C+site%3Adior.com+Dior+Addict', page)
+        self.assertTrue(all(l[1].startswith("https://duckduckgo.com/?q=%5C+site%3A")
+                            for x in missing.top(con, 5, page_min=3) for l in x["links"]))
         self.assertIn("notino.nl/search.asp?exps=Van+Gils+Strictly+Eau+de+Parfum", page)
         self.assertIn("/review?key=" + "k" * 30, page)
 
