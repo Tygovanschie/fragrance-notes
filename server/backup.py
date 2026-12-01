@@ -27,6 +27,11 @@ KEEP = int(os.environ.get("BACKUP_KEEP", "7"))
 MIRROR = os.environ.get("BACKUP_MIRROR", "/mnt/hdd1tb/fragrance-backups")
 MIRROR_MOUNT = os.environ.get("BACKUP_MIRROR_MOUNT", "/mnt/hdd1tb")
 NAME = re.compile(r"^prices-\d{4}-\d{2}-\d{2}\.db$")
+# Copies made right before a deploy (backups/before-<tag>.db): kept DEPLOY_KEEP_DAYS days (Tygo, 2026-12-01), but
+# never fewer than the newest DEPLOY_KEEP_MIN, so a deploy after a quiet month can still be rolled back.
+DEPLOY_NAME = re.compile(r"^before-[A-Za-z0-9._-]+\.db$")
+DEPLOY_KEEP_DAYS = int(os.environ.get("DEPLOY_KEEP_DAYS", "14"))
+DEPLOY_KEEP_MIN = max(1, int(os.environ.get("DEPLOY_KEEP_MIN", "3")))
 
 
 def check(path):
@@ -49,6 +54,16 @@ def prune(folder):
     for f in removed:
         os.remove(os.path.join(folder, f))
     return len(backups) - len(removed), len(removed)
+
+
+def prune_deploys(folder, now=None):
+    """Remove deploy copies older than DEPLOY_KEEP_DAYS, keeping at least the newest DEPLOY_KEEP_MIN. Returns the count."""
+    now = now or datetime.datetime.now().timestamp()
+    files = sorted((os.path.getmtime(os.path.join(folder, f)), f) for f in os.listdir(folder) if DEPLOY_NAME.match(f))
+    old = [f for t, f in files[:-DEPLOY_KEEP_MIN] if now - t > DEPLOY_KEEP_DAYS * 86400]
+    for f in old:
+        os.remove(os.path.join(folder, f))
+    return len(old)
 
 
 def mirror(src):
@@ -99,8 +114,9 @@ def main():
     os.chmod(dest, 0o600)
 
     kept, removed = prune(DIR)
+    deploys = prune_deploys(DIR)
     print(f"backup ok: {os.path.basename(dest)} rows={rows} perfumes={perfumes} "
-          f"bytes={os.path.getsize(dest)} kept={kept} removed={removed}", flush=True)
+          f"bytes={os.path.getsize(dest)} kept={kept} removed={removed} old_deploy_copies_removed={deploys}", flush=True)
     if MIRROR:
         mirror(dest)
 
