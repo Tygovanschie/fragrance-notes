@@ -333,7 +333,8 @@ class PagesTest(unittest.TestCase):
         self.assertIn("100 ml at each shop", body)
         self.assertIn("€68.95", get("/database")[1])
         self.assertNotIn('class="szpick"', body)   # one size: nothing to pick
-        self.assertIn('<a class="lowp" href="#prices">Lowest <b>€68.95</b> (100 ml)</a>', body)   # next to the name
+        self.assertIn('<a class="lowbox" href="#prices"><span>Lowest: zalando.nl, 100 ml</span><b>€68.95</b></a>', body)
+        self.assertLess(body.index('<h1>'), body.index('<figure class="photo">'))   # photo on the right, after the name
         self.assertIn('class="plist simgrid"', body) if "sim-h" in body else None
 
     def test_prices_per_country(self):

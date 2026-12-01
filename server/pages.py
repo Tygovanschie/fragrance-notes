@@ -981,23 +981,33 @@ background:var(--paper);color:var(--ink);text-decoration:none}.cpick a:hover{box
 CSS += """
 /* The lighter look (Tygo picked "D in plum", 2026-12-01): a white page with a faint plum glow at the top, smaller
    roundings, photos in a thin frame, chips with soft corners, labels in sentence case. Later rules win. */
-:root{--paper:#f7f1f5;--line:#ebe0e8;--frame:#fbf8fa}
-body{background:#fff linear-gradient(180deg,#f8f0f5 0,#fff 560px) no-repeat}
+:root{--line:#e8dce5;--frame:#fbf8fa}
+/* Tygo, 2026-12-01: the white page was too white; back to the soft plum-grey page, with white blocks on it */
+body{background:var(--paper)}
+.top{background:var(--white);border-bottom:1px solid var(--line);margin-bottom:24px}.mainnav a:hover{background:var(--paper)}
 .card,.pcard,.door,.steps li,.stats{border-radius:16px;border-color:var(--line)}.card+.card{margin-top:22px}
-.photo img{border-radius:12px;padding:8px;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px -22px rgba(74,26,59,.5)}
+/* the top of a perfume page as one soft block, the photo on the right in a thin frame (mockup D) */
+.head{grid-template-columns:minmax(0,1fr) 280px;gap:40px;background:linear-gradient(180deg,#fbf6f9 0,var(--white) 100%);border:1px solid var(--line);border-radius:16px;padding:30px 32px;margin-bottom:24px;align-items:center}
+.head h1{margin-bottom:16px}.head .tags{margin-bottom:16px}.head .hacts{margin:16px 0 0}
+.photo{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:7px;box-shadow:0 14px 34px -26px rgba(74,26,59,.55)}
+.photo img{border:0;border-radius:8px;padding:0;background:var(--white);box-shadow:none;height:auto}
+.photo figcaption{margin:6px 2px 0}
+.lowbox{display:flex;justify-content:space-between;align-items:baseline;gap:16px;max-width:460px;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.9375rem}
+.lowbox b{font:700 1.125rem/1 var(--display);color:var(--plum)}.lowbox:hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mauve)}
+@media (max-width:900px){.head{grid-template-columns:minmax(0,1fr) 120px;gap:18px;padding:20px 18px;align-items:start}.photo{padding:5px}}
+@media (max-width:600px){.head{grid-template-columns:minmax(0,1fr);gap:16px}.head>.photo{order:-1;width:min(240px,70%);justify-self:center}.lowbox{flex-direction:column;gap:6px}}
 .tags li,.pcard li{border-radius:6px;background:var(--frame);border-color:var(--line)}
 .nimg{border-radius:8px}.notegrid .nimg{border-radius:10px}.mosaic a{border-radius:14px}
 .pimg{border-radius:10px;background:var(--frame);box-shadow:inset 0 0 0 1px var(--line)}
 .plist img,.plist i{border-radius:8px;background:var(--frame);box-shadow:inset 0 0 0 1px var(--line)}
 th,dl.facts dt,.kicker,.ccol h4{text-transform:none;letter-spacing:0}
 th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
-.trust .lowp{color:var(--plum);text-decoration:none}.trust .lowp b{color:var(--plum);font-weight:700}.trust .lowp:hover b{text-decoration:underline}
 /* the drawn bottle for perfumes without a photo (placeholder()) */
 .ph{background:var(--frame)!important;box-shadow:inset 0 0 0 1px var(--line);text-shadow:none;overflow:hidden}
 .ph svg{height:86%;width:auto;display:block}
 .ph text{font-family:var(--display);font-weight:700;fill:#2b1426;text-anchor:middle}
 .plist .ph text,.pimg .ph text{display:none}
-.ccol{border-radius:16px}.photo .ph{border-radius:12px}.chead .ph{border-radius:10px}.plist .ph{border-radius:8px}.pimg .ph{border-radius:10px}
+.ccol{border-radius:16px}.photo .ph{border-radius:8px;box-shadow:none}.chead .ph{border-radius:10px}.plist .ph{border-radius:8px}.pimg .ph{border-radius:10px}
 /* Smells similar: a row of bottles instead of a list (the mockups) */
 .plist.simgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .plist.simgrid li{border-top:0}
@@ -1258,10 +1268,10 @@ def rate_page(con, pid, lang="en", state=None, voter=None):
                   f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo">{placeholder(p)}</figure>'
     tags = [conc_name(p), t["gender"].get(p.get("gender") or "", "")]
     body = f"""{back(lang)}
-<section class="head">{photo_html}<div>
+<section class="head"><div>
 <p class="house">{e(p["brand"])}</p><h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
-<p class="trust">{t["rateLead"]}</p></div></section>
+<p class="trust">{t["rateLead"]}</p></div>{photo_html}</section>
 <div class="grid"><div>{vote_html}</div></div>"""
     return None, frame(lang, t["rateTitle"].format(full=t["by"].format(name=p["name"], brand=p["brand"])),
                        t["voteIntro"], f"/perfume/{pid}/rate", body, noindex=True)
@@ -1386,8 +1396,8 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <tbody>{trs}</tbody></table>
 <div class="sizes">{inputs}{picker}{"".join(panels)}</div></section>"""
         cheapest = rows[start]   # the size most shops sell (a 10 ml sample is no "lowest price")
-        low_html = (f'<span><a class="lowp" href="#prices">{t["lowest"]} <b>{e(money(cheapest[1], cur, lang))}</b> '
-                    f'({ml(cheapest[0])})</a></span>')
+        low_html = (f'<a class="lowbox" href="#prices"><span>{t["lowest"]}: {e(cheapest[2])}, {ml(cheapest[0])}</span>'
+                    f'<b>{e(money(cheapest[1], cur, lang))}</b></a>')
         offers = {"@type": "AggregateOffer", "priceCurrency": cur, "lowPrice": f"{min(r[1] for r in rows):.2f}",
                   "highPrice": f"{max(r[3] for r in rows):.2f}", "offerCount": shops_n}
     elif st and (st.get("region") or {}).get("kind") == "none" and st["region"].get("available"):
@@ -1437,13 +1447,13 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
                     + "</ul>" + vs_links(idx, p, [q for q, _ in sims], lang) + "</section>") if sims else ""
 
     body = f"""{back(lang)}
-<section class="head">{photo_html}<div>
+<section class="head"><div>
 <p class="house"><a href="{P(lang, brand_path(p['brand']))}" style="color:inherit;text-decoration:none">{e(p["brand"])}</a></p>
 <h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
-<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span>{low_html}</p>
+{low_html}<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span></p>
 <p class="hacts"><a class="btn ghost" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
-</div></section>
+</div>{photo_html}</section>
 <div class="grid"><div>
 {acc_html}
 <section class="card" aria-labelledby="notes-h"><h2 id="notes-h">{t["notes"]}</h2>
