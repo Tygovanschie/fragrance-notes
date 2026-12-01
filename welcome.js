@@ -16,7 +16,7 @@
   const btns = document.getElementById('choiceBtns');
   const showState = () => {
     if (!S.shareAsked) return;
-    const on = S.sharePrices || S.shareFacts;
+    const on = S.sharePrices && S.shareFacts;
     state.textContent = st(on ? 'wel_saidYes' : 'wel_saidNo');
     state.hidden = false;
     btns.hidden = true;

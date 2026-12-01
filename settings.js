@@ -140,6 +140,9 @@
       out.theme = ({ ocean: 'iris', oceanDark: 'irisDark', sage: 'amber', sageDark: 'amberDark' })[out.theme] || out.theme;
       if (!THEMES[out.theme]) out.theme = 'plum';
       if (!LANGS[out.lang]) out.lang = 'en';
+      // "Help other perfume lovers" is one switch for both. Settings from before 1.3 (two switches) can have only one
+      // on: that counts as off, so nothing is shared that the one switch doesn't show (turning it on sets both).
+      if (!out.sharePrices !== !out.shareFacts) out.sharePrices = out.shareFacts = false;
       return out;
     } catch {
       return structuredClone(DEFAULTS);

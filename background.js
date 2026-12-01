@@ -585,7 +585,9 @@ async function inlineImages(data) {
 // price, currency and the shop's domain (built-in shops only), plus a random install id that is
 // deleted when sharing is turned off. No page URLs, no account, nothing else.
 const PID_RE = /^[1-9]\d{0,8}$/;
-const sharing = async () => !!(await chrome.storage.sync.get('settings')).settings?.sharePrices;
+// Sharing is on only when both halves of the one switch are (settings.js load: a half-on setting from before 1.3 is off).
+const sharingOn = s => !!(s?.sharePrices && s?.shareFacts);
+const sharing = async () => sharingOn((await chrome.storage.sync.get('settings')).settings);
 async function installId() {
   let { 'fn:installId': id } = await chrome.storage.local.get('fn:installId');
   if (!id) { id = crypto.randomUUID(); await chrome.storage.local.set({ 'fn:installId': id }); }
@@ -640,7 +642,7 @@ async function sharePrices(perfumeId, prices, pageUrl) {
 // the random install id only lets the server limit how much one install sends.
 const strList = (a, max, len) => (Array.isArray(a) ? a : []).map(x => String(x).trim().slice(0, len)).filter(Boolean).slice(0, max);
 async function shareFacts(perfumeId, f, pageUrl) {
-  if (!f || typeof f !== 'object' || !(await chrome.storage.sync.get('settings')).settings?.shareFacts) return;
+  if (!f || typeof f !== 'object' || !await sharing()) return;
   let host;
   try { host = new URL(pageUrl).hostname; } catch { return; }
   const shop = FN.builtInShop(host) || FN.siteDomain(host);   // as in sharePrices
