@@ -1724,6 +1724,20 @@ def pager(lang, show, page, pages, q=""):
     return f'<nav class="pager" aria-label="{label}">{prev}{"".join(out)}{nxt}</nav>'
 
 
+def dataset_desc(lang):
+    """The Dataset description for search engines. Google wants 50 to 5000 characters; Chinese, Japanese and Korean say
+    the same in far fewer (Search Console, 2026-12-02: /zh/database was 'Invalid string length'), so short ones get the
+    page's meta description added, and if that's still too short the English text too."""
+    t = T[lang]
+    desc = t["dbLead"]
+    for extra in (t["dbDesc"], T["en"]["dbLead"]):
+        if len(desc) >= 50:
+            break
+        if extra not in desc:
+            desc = f"{desc} {extra}"
+    return desc[:5000]
+
+
 def database_page(con, prices=None, lang="en", show=24, page=1, q=""):
     t = T[lang]
     idx = index(con)
@@ -1778,7 +1792,7 @@ def database_page(con, prices=None, lang="en", show=24, page=1, q=""):
 <div><ul><li>{t["apiSearch"]}: <code>api.fragrancenotes.app/catalog/search?q=</code></li><li>{t["apiOne"]}: <code>api.fragrancenotes.app/catalog/perfume/{{id}}</code></li>
 <li>{t["apiStats"]}: <code>api.fragrancenotes.app/catalog/stats</code></li></ul>
 <a class="btn" href="{STORE}">{t["growBtn"]}</a></div></section>"""
-    ld = {"@context": "https://schema.org", "@type": "Dataset", "name": t["dsName"], "description": t["dbLead"],
+    ld = {"@context": "https://schema.org", "@type": "Dataset", "name": t["dsName"], "description": dataset_desc(lang),
           "url": BASE + P(lang, "/database"), "license": "https://opendatacommons.org/licenses/odbl/1-0/",
           "creator": {"@type": "Organization", "name": "Fragrance Notes", "url": SITE},
           "isAccessibleForFree": True,

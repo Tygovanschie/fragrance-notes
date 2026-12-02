@@ -309,6 +309,13 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn("text/css", h["Content-Type"])
 
+    def test_dataset_description_length(self):
+        # Google's Dataset rule: description 50-5000 characters, in every language (zh was too short, 2026-12-02).
+        for lang in pages.LANGS:
+            d = pages.dataset_desc(lang)
+            self.assertTrue(50 <= len(d) <= 5000, (lang, len(d), d))
+        self.assertEqual(pages.dataset_desc("en"), pages.T["en"]["dbLead"])   # long enough: unchanged
+
     def test_placeholder_bottle(self):
         p = {"name": "Stronger With You Intensely", "notes": {"top": [], "heart": [], "base": []}, "families": []}
         svg = pages.placeholder(p)
