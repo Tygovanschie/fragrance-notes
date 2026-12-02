@@ -18,6 +18,10 @@ grep -q '^org.gradle.jvmargs' $props && sed -i 's/^org.gradle.jvmargs=.*/org.gra
 # Version: VERSION_CODE (a whole number that must go up for every APK you install over the old one) and VERSION_NAME.
 sed -i "s/versionCode [0-9]*/versionCode ${VERSION_CODE}/; s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" android/app/build.gradle
 
+# Only 64-bit ARM (every phone of the last years, all Samsungs): the scanner and text recognition carry native code
+# for four processor types, which made the APK 70 MB instead of about 25.
+grep -q abiFilters android/app/build.gradle || sed -i "s/^\(\s*\)versionName \(.*\)$/&\n\1ndk { abiFilters 'arm64-v8a' }/" android/app/build.gradle
+
 (cd android && ./gradlew --no-daemon -q assembleRelease)
 
 # Sign: the key is made once, with a random password kept next to it (owner-only files).
