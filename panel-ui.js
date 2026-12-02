@@ -396,7 +396,7 @@
     };
     // When to wear: seasons and day/night as two groups. Each bar shows its share of that group's votes;
     // the favourites are highlighted, so the answer is clear at a glance.
-    const WEAR_ICONS = simple ? ['', '', '', '', '', ''] : ['❄️', '🌸', '☀️', '🍂', '🌞', '🌙'];
+    const WEAR_ICONS = simple ? ['', '', '', '', '', ''] : ['❄️', '🌱', '☀️', '🍂', '🌞', '🌙'];
     const wearBlock = w => {
       if (!w || !w.some(x => x.n)) return '';
       const groups = [w.slice(0, 4).map((x, i) => ({ ...x, icon: WEAR_ICONS[i] })), w.slice(4, 6).map((x, i) => ({ ...x, icon: WEAR_ICONS[4 + i] }))];

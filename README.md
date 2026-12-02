@@ -49,6 +49,7 @@ Price sharing is off until you turn it on. Then only the perfume, size, price an
 - Fix: on a brand's own website (initioparfums.com and others) the notes were not shared when the page doesn't name the brand in the way the extension expected; the brand is now taken from the site.
 - Fix: "No perfume found" on shops whose product data names the brand only by reference and puts "Eau de Parfum" in a short description (lancome.nl). The page's own brand tag and that short description now count.
 - Fix: on brand sites whose product data has the wrong brand (jomalone.co.uk says "United Kingdom - English"), perfumes weren't found. The site's own name is now used as the brand when the page title shows it.
+- The toolbar menu shows the new logo (it still had the old flower), and spring in "When to wear" is now 🌱 so nothing looks like the old logo. Loading animations follow the logo's rounded-square shape.
 
 ## What's new in 1.4.1
 

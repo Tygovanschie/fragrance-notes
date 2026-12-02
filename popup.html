@@ -16,7 +16,7 @@
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
   header { display:flex; align-items:center; gap:10px; padding:14px 12px 12px 16px; }
-  header svg.fl { flex:none; }
+  header .fl { flex:none; line-height:0; }
   header .t { flex:1; min-width:0; }
   header b { font:700 16px/1.15 var(--display); letter-spacing:-0.01em; display:block; }
   header .t span { display:block; font-size:12.5px; color:var(--muted); }
@@ -80,7 +80,7 @@
 </head>
 <body>
 <header>
-  <svg class="fl" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="#f58fb8"><ellipse cx="12" cy="6.6" rx="3.9" ry="5.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="6.6" rx="3.9" ry="5.2" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.6" rx="3.9" ry="5.2" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.6" rx="3.9" ry="5.2" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.6" rx="3.9" ry="5.2" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="3" fill="#ffd36e"/></svg>
+  <span class="fl" id="logo" role="img" aria-label="Fragrance Notes"></span>
   <div class="t"><b>Fragrance Notes</b><span id="state"></span></div>
   <button class="iconbtn" id="settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </header>

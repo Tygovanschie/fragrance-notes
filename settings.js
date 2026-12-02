@@ -218,7 +218,7 @@
     return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><rect width="64" height="64" rx="${small ? 13 : 15}" fill="#7e2f63"/><path d="${small ? LOGO.small : LOGO.main}" fill="#fff"/></svg>`; };
   // On the extension's own pages, texts that name the button by its old look ("Click the 🌸") show the logo instead,
   // so the wording stays as translated in every language. Not in content scripts, and not inside shadow roots
-  // (the settings preview has a 🌸 for spring in "When to wear").
+  // (the settings preview is a shadow root; spring in "When to wear" is 🌱, so nothing looks like the old logo).
   const swapFlower = root => {
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.includes("🌸") ? 1 : 3 });
     const hits = []; while (walk.nextNode()) hits.push(walk.currentNode);

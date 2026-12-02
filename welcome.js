@@ -1,4 +1,4 @@
-// Welcome page: opens once after installing (see background.js). Explains the 🌸 and offers price sharing.
+// Welcome page: opens once after installing (see background.js). Explains the button and offers price sharing.
 (async () => {
   let S = await FN.loadSettings();
   const st = key => FN_st(S.lang, key);

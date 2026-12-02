@@ -1,5 +1,6 @@
 // Toolbar menu: the perfume on this page, a quick search, on/off and this site's status.
 (async () => {
+  document.getElementById('logo').innerHTML = FN.logo(22);   // before the settings load, so the header never shows empty
   let S = await FN.loadSettings();
   const $ = id => document.getElementById(id);
   const st = (k, v) => FN_st(S.lang, k, v);
@@ -197,7 +198,7 @@
   site.addEventListener('click', async () => {
     if (site.disabled) return;
     // Chrome may close this menu while its permission prompt is open, so the background
-    // script finishes the job (saves the shop and shows the 🌸 on this tab) once allowed.
+    // script finishes the job (saves the shop and shows the button on this tab) once allowed.
     chrome.storage.local.set({ 'fn:pendingShop': { domain, tabId: tab.id } });
     const ok = await chrome.permissions.request({ origins: FN.shopPatterns(domain) }).catch(() => false);
     if (!ok) return;
