@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+# The compare page makes a new address for every combination of perfumes (in every language): billions of
+# them, none indexed. /vs/ pairs stay open.
+Disallow: /compare
+Disallow: /*/compare
 
 Sitemap: https://fragrancenotes.app/sitemap.xml

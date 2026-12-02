@@ -6,7 +6,9 @@ stored, and log_request writes only the path, never the query (search words and 
   GET /app/search?q=         perfumes by brand, name or note
   GET /app/perfume/{id}      one perfume: photo, accords, notes per tier, sizes, lowest prices per size
   GET /app/barcode?gtin=     the perfume with this barcode: {found, id} (id None: known, but no page yet)
+  GET /app/match?text=       the perfumes named in text the phone read from a photo of a box or bottle
 """
+import difflib
 import re
 
 import accords
@@ -24,7 +26,7 @@ def _hex(c):
 
 def _photo(con, p, shown):
     ph = pages.photo(con, p)
-    return SITE + pages.photo_src(f"/photo/{ph[0]}", shown) if ph else None
+    return pages.photo_src(f"/photo/{ph[0]}", shown) if ph else None
 
 
 def _accords(p):
@@ -72,7 +74,7 @@ def perfume(con, pid, prices=None):
             ph = notephotos.get(con, k) if k else None
             acc = accords.NOTES.get(k or "")
             notes.append({"key": k, "name": pages.note_name(k) if k else n["name"],
-                          "photo": SITE + pages.photo_src(ph["url"], 72) if ph else None,
+                          "photo": pages.photo_src(ph["url"], 72) if ph else None,
                           "color": _hex(accords.COLOURS[max(acc, key=acc.get)][0]) if acc else None,
                           "hasPage": bool(k and k in idx["notes"])})
         if notes:
@@ -91,6 +93,53 @@ def perfume(con, pid, prices=None):
         if sizes:
             out["prices"] = {"currency": st["currency"], "sizes": sizes}
     return out
+
+
+# Words on a box or bottle that say nothing about which perfume it is.
+_FILLER = set("""eau de du des la le les of the for and pour et for men women man woman him her homme femme parfum
+perfume profumo toilette cologne spray vaporisateur natural naturel vapo ml fl oz edp edt edc made in france italy
+paris london new york""".split())
+_CONC = {"parfum", "toilette", "cologne", "intense", "extrait", "elixir", "absolu", "edp", "edt"}
+
+
+def _close(w, words):
+    """w is in the photo's words, or (for longer words) one differs from it by a letter or two: text recognition
+    misreads a letter now and then (0 for O, l for I)."""
+    if w in words:
+        return True
+    if len(w) < 5:
+        return False
+    return any(abs(len(x) - len(w)) <= 2 and difflib.SequenceMatcher(None, w, x).ratio() >= 0.84 for x in words)
+
+
+def match(con, text):
+    """The perfumes whose brand and name are in the text read from a photo of a box or bottle (on the phone, by the
+    app), best first: {"perfumes": [...], "sure": bool}. sure: the first is clearly the one (its whole name found)."""
+    words = set(catalog.plain(str(text or "")[:3000]).split())
+    joined = "".join(sorted(words))
+    if not words:
+        return {"perfumes": [], "sure": False}
+    scored = []
+    for p in pages.popular(pages.index(con)):
+        name = [w for w in catalog.plain(p["name"]).split() if w not in _FILLER] or catalog.plain(p["name"]).split()
+        brand = catalog.plain(p["brand"]).split()
+        hit = [w for w in name if _close(w, words) or (len(w) >= 6 and w in joined)]
+        if not hit:
+            continue
+        b = sum(1 for w in brand if _close(w, words)) / len(brand)
+        if b == 0 and len(hit) < len(name):   # neither the brand nor the whole name: a word they share by chance
+            continue
+        # The concentration: the box's (Elixir, Eau de Toilette...) must be this perfume's, or it's a sibling.
+        conc = {w for w in catalog.plain(pages.conc_name(p) or "").split() if w in _CONC}
+        on_box = (words & _CONC) - {"parfum"} | ({"parfum"} if "parfum" in words and not words & {"toilette", "cologne"} else set())
+        own = conc | set(catalog.plain(p["name"]).split())
+        other = bool(on_box - own) or bool(conc and on_box and not conc <= words)
+        score = 3 * len(hit) / len(name) + 2 * b + 0.3 * len(hit) + (0.5 if conc and conc <= words else 0) - (1 if other else 0)
+        scored.append((score, len(hit) == len(name) and b > 0 and not other, p))
+    scored.sort(key=lambda x: -x[0])
+    top = scored[:6]
+    sure = bool(top) and top[0][1] and (len(top) == 1 or top[0][0] - top[1][0] >= 0.5)
+    return {"perfumes": [summary(con, p) for _, _, p in top], "sure": sure}
 
 
 def barcode(con, gtin):

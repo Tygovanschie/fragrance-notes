@@ -156,6 +156,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn("Geen parfum in de database past bij", body)
         _, page, _ = get(f"/perfume/{a}-armani-stronger-with-you-intensely")
         self.assertIn(f'href="/compare?p={a}"', page)                       # the button on the perfume page
+        self.assertIn(f'rel="nofollow" href="/compare?p={a}"', page)                # crawlers: no endless compare combinations
         self.assertLess(page.index('id="vote-h"'), page.index("</main>"))
 
     def test_vs_pages_for_similar_perfumes(self):
@@ -408,7 +409,7 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(any("3614272225695" in c for c in fake.calls))
         self.assertFalse(any("8005610298900" in c for c in fake.calls))   # unpublished: never looked up
         code, body, _ = get(f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
-        self.assertIn('src="/photo/3614272225695.jpg?w=400"', body)
+        self.assertIn('src="https://api.fragrancenotes.app/photo/3614272225695.jpg?w=400"', body)
         self.assertIn("Open Beauty Facts</a>, CC BY-SA", body)
         with urllib.request.urlopen(BASE + "/photo/3614272225695.jpg", timeout=5) as r:
             self.assertEqual(r.headers["Content-Type"], "image/jpeg")
@@ -448,6 +449,16 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(js("/app/barcode?gtin=8005610298900")[1]["found"])
         self.assertEqual(js("/app/barcode?gtin=1111111111116")[1], {"found": False, "id": None})
         self.assertEqual(js("/app/barcode?gtin=abc")[0], 400)
+        # Text read from a photo of the box, with line breaks, other words and a misread letter.
+        box = urllib.parse.quote("GIORGIO\nARMANI\nSTR0NGER WITH YOU\nINTENSELY\neau de parfum\n50 ml 1.7 FL.OZ")
+        m = js(f"/app/match?text={box}")[1]
+        self.assertEqual(m["perfumes"][0]["id"], pid)
+        self.assertTrue(m["sure"])
+        # Another concentration on the box (an Elixir of it, not in the database): offered, but not "this is it".
+        self.assertFalse(js("/app/match?text=" + urllib.parse.quote("ARMANI STRONGER WITH YOU INTENSELY ELIXIR"))[1]["sure"])
+        self.assertEqual(js("/app/match?text=" + urllib.parse.quote("eau de parfum 100 ml made in france"))[1],
+                         {"perfumes": [], "sure": False})
+        self.assertEqual(js("/app/match?text=")[1], {"perfumes": [], "sure": False})
 
     def test_photos_are_sent_small_as_webp(self):
         # Pages ask for ?w=<size>: a WebP whose shorter side is that size (never larger than the original), kept on
@@ -469,9 +480,9 @@ class PagesTest(unittest.TestCase):
         with urllib.request.urlopen(f"{BASE}/photo/1234567890123.jpg?w=193", timeout=5) as r:
             self.assertEqual((r.headers["Content-Type"], r.read()), ("image/jpeg", real))
         self.assertEqual(pages.small_image((JPEG, "image/jpeg"), "192"), (JPEG, "image/jpeg"))
-        self.assertEqual(pages.photo_src("/photo/n/rose.jpg?v=1", 96), "/photo/n/rose.jpg?v=1&w=192")
-        self.assertEqual(pages.photo_src("/photo/1.jpg", 72), "/photo/1.jpg?w=144")
-        self.assertEqual(pages.photo_src("/photo/1.jpg", 400), "/photo/1.jpg?w=400")
+        self.assertEqual(pages.photo_src("/photo/n/rose.jpg?v=1", 96), "https://api.fragrancenotes.app/photo/n/rose.jpg?v=1&w=192")
+        self.assertEqual(pages.photo_src("/photo/1.jpg", 72), "https://api.fragrancenotes.app/photo/1.jpg?w=144")
+        self.assertEqual(pages.photo_src("/photo/1.jpg", 400), "https://api.fragrancenotes.app/photo/1.jpg?w=400")
 
     def test_no_photo_or_not_an_image(self):
         with app.db() as con:
@@ -746,7 +757,7 @@ class PagesTest(unittest.TestCase):
             con.execute("DELETE FROM page_images")
             self.assertEqual(pages.refresh_images(con, opener=commons, approved={pid: "Bottle.jpg"}), 1)
         _, body, _ = get(f"/perfume/{pid}-armani-stronger-with-you-intensely")
-        self.assertIn(f'src="/photo/c-{pid}.jpg?w=400"', body)
+        self.assertIn(f'src="https://api.fragrancenotes.app/photo/c-{pid}.jpg?w=400"', body)
         self.assertIn("Sam Photo", body)
         self.assertIn('Wikimedia Commons</a>', body)
         with urllib.request.urlopen(f"{BASE}/photo/c-{pid}.jpg", timeout=5) as r:
@@ -839,12 +850,12 @@ class PagesTest(unittest.TestCase):
             ph = notephotos.get(con, "tonka bean")
         self.assertEqual((ph["file"], ph["artist"], ph["license"]), ("tonka-bean.jpg", "Jane Doe", "CC BY-SA 4.0"))
         _, body, _ = get("/note/tonka-bean")
-        self.assertRegex(body, r'src="/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
+        self.assertRegex(body, r'src="https://api.fragrancenotes.app/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
         self.assertIn("Jane Doe", body)
         self.assertIn("Wikimedia Commons</a>", body)
         self.assertNotIn('class="swatch"', body)
         _, body, _ = get(f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
-        self.assertRegex(body, r'<span class="nimg"><img src="/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
+        self.assertRegex(body, r'<span class="nimg"><img src="https://api.fragrancenotes.app/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
         v1 = re.search(r'/photo/n/tonka-bean\.jpg\?v=([0-9a-f]+)', body).group(1)
         self.assertIn("Note photos: Wikimedia Commons", body)
         with urllib.request.urlopen(BASE + "/photo/n/tonka-bean.jpg?v=1", timeout=5) as r:

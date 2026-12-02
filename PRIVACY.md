@@ -1,6 +1,6 @@
 # Fragrance Notes – Privacy policy
 
-Last updated: 1 December 2026 (version 1.4.1)
+Last updated: 2 December 2026 (version 1.4.1; Android app added)
 
 Fragrance Notes is a browser extension that shows information from Fragrantica about the perfume you are looking at in a web shop. This policy explains what the extension reads, where it sends it and what it stores.
 
@@ -44,6 +44,16 @@ While **Help other perfume lovers** is on, on a perfume product page of a shop o
 - **What you see back:** the toolbar menu shows how many notes your shared facts helped confirm. To count them, it sends the install ID to the server, which only reads the facts you shared in the last 90 days and stores nothing about this request.
 - **Connection:** the same as for price sharing (through Cloudflare, see above).
 - **Turning the setting off** stops this too (see above).
+
+## The Android app (in testing)
+
+The Fragrance Notes app for Android shows the same open database as the website. It has no account and no install ID, and it sends nothing about you.
+
+- **Scanning a barcode:** the camera view is Google's code scanner, which runs on the phone. The app sends only the barcode number to api.fragrancenotes.app to ask which perfume it is.
+- **A photo of the name:** the photo stays on the phone. Google's text recognition (ML Kit) reads the words on it on the phone itself, and the app sends only those words, to ask which perfume they name. Neither the photo nor the words are stored.
+- **Searching:** your search words are sent in the same way to find matching perfumes.
+- **Saved perfumes** are kept only on your phone. Uninstalling the app deletes them.
+- The server answers these questions without storing or logging them. Cloudflare handles the connection, as described under Connection above.
 
 ## Prices for your country on fragrancenotes.app (website only)
 

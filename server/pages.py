@@ -552,15 +552,19 @@ def photo_credit(ph, t):
 # sharp on phone screens. Made once and kept in SMALL_DIR (named after the original's contents, so a replaced photo
 # gets new ones). Without Pillow, for a size not in the list or a file Pillow can't read, the original is sent.
 PHOTO_WIDTHS = (144, 192, 400)
+# Photos are linked from the API address, not the site's: there Cloudflare's cache answers them without running the
+# Worker, whose free plan stops the whole site after 100,000 requests a day (every thumbnail on a page counted).
+PHOTO_HOST = "https://api.fragrancenotes.app"
 SMALL_DIR = os.environ.get("SMALL_IMG_DIR", os.path.join(os.path.dirname(IMG_DIR), "small"))
 
 
 def photo_src(url, shown):
-    """The address of a photo shown `shown` px wide: the smallest WebP of at least twice that (our own photos only)."""
+    """The full address of a photo shown `shown` px wide: the smallest WebP of at least twice that, on PHOTO_HOST
+    (our own photos only)."""
     if not url.startswith("/photo/"):
         return url
     w = next((w for w in PHOTO_WIDTHS if w >= 2 * shown), PHOTO_WIDTHS[-1])
-    return f"{url}{'&' if '?' in url else '?'}w={w}"
+    return f"{PHOTO_HOST}{url}{'&' if '?' in url else '?'}w={w}"
 
 
 def small_image(f, w):
@@ -1513,7 +1517,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
 {low_html}<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span></p>
-<p class="hacts"><a class="btn ghost" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
+<p class="hacts"><a class="btn ghost" rel="nofollow" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
 </div>{photo_html}</section>
 <div class="grid"><div>
 {acc_html}
@@ -1535,7 +1539,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 </aside></div>"""
     confirmed_names = [note_name(n["en"], lang) if n.get("en") else n["name"] for tr in p["notes"].values() for n in tr if n["confirmed"]]
     desc = t["perfumeDesc"].format(full=full, conc=conc_name(p) or t["perfume"], notes=", ".join(confirmed_names[:6]))
-    image = BASE + f"/photo/{ph[0]}" if ph else None
+    image = PHOTO_HOST + f"/photo/{ph[0]}" if ph else None
     ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "category": "Perfume",
           "brand": {"@type": "Brand", "name": p["brand"]}, "url": BASE + P(lang, path), "description": desc}
     if image:
@@ -2210,7 +2214,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         else:
             phtml = f'<p class="muted">{c["noPrice"]}</p>'
         accs = "".join(f'<li><i style="--c:{accords.COLOURS[a][0]}"></i>{e(accords.name(a, lang))} <small>{v}%</small></li>' for a, v in acc[:5])
-        return (f'<article class="ccol"><a class="cx" href="{compare_path(lang, rest)}" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</a>'
+        return (f'<article class="ccol"><a class="cx" rel="nofollow" href="{compare_path(lang, rest)}" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</a>'
                 f'<a class="chead" href="{P(lang, perfume_path(p))}">{pic(con, p, 120)}<span class="h">{e(p["brand"])}</span>'
                 f'<span class="n">{e(p["name"])}</span><span class="c">{e(conc_name(p))}</span></a>'
                 f'{accord_strip(acc) if acc else ""}'
@@ -2236,7 +2240,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
             sim = [idx["byId"][j] for j, *_ in idx["similar"].get(ids[0], []) if j in idx["byId"]] if ids else []
             hits = list({p["id"]: p for p in sim + popular(idx) if p["id"] not in ids}.values())[:6]
             sub = f'<h3>{c["suggest"]}</h3>'
-        adds = "".join(f'<li><a href="{compare_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
+        adds = "".join(f'<li><a rel="nofollow" href="{compare_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
                        f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></a></li>' for p in hits)
         add = f'<h2><span class="cplus" aria-hidden="true">+</span>{c["add"]}</h2>{form}{sub}<ul class="cpick">{adds}</ul>'
     parts = []

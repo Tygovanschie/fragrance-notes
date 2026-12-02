@@ -841,7 +841,7 @@ class Handler(BaseHTTPRequestHandler):
             # fonts (site/fonts, served by Cloudflare on the same address) and our own images.
             self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; "
                              "style-src 'self' 'unsafe-inline'; "
-                             "font-src 'self'; img-src 'self' https://fragrancenotes.app; form-action 'self'; "
+                             "font-src 'self'; img-src 'self' https://fragrancenotes.app https://api.fragrancenotes.app; form-action 'self'; "
                              "base-uri 'none'; frame-ancestors 'none'")
             if not any(k == "Referrer-Policy" for k, _ in headers):   # the review pages send no-referrer instead
                 self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -903,6 +903,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/app/barcode":
                 r = app_api.barcode(con, (q.get("gtin") or [""])[0])
                 return self.reply(200, r, cache) if r else self.reply(400, {"error": "gtin must be 8 to 14 digits"})
+            if u.path == "/app/match": return self.reply(200, app_api.match(con, (q.get("text") or [""])[0]), cache)
             m = re.fullmatch(r"/app/perfume/([0-9a-f]{12})", u.path)
             if m:
                 # Prices for the visitor's country (Cloudflare's guess, as on the site); nothing is stored.

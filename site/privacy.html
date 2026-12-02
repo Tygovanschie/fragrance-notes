@@ -35,7 +35,7 @@
     <div class="wrap">
       <article>
         <h1>Privacy policy</h1>
-        <p class="updated">Last updated: 1 December 2026 (version 1.4.1)</p>
+        <p class="updated">Last updated: 2 December 2026 (version 1.4.1; Android app added)</p>
         <p>Fragrance Notes is a browser extension that shows information from Fragrantica about the perfume you are looking at in a web shop. This policy explains what the extension reads, where it sends it and what it stores.</p>
 <h2>What the extension reads</h2>
 <p>On perfume product pages of supported shops (and shops you add yourself, or with <strong>Work on every website</strong> on, any site), the extension reads the product name, brand, concentration, barcode, whether it is for men or women, the sizes and prices, and the notes and fragrance family the shop lists. It does not read other pages, forms, passwords or payment details.</p>
@@ -71,6 +71,16 @@
 <li><strong>Connection:</strong> the same as for price sharing (through Cloudflare, see above).</li>
 <li><strong>Turning the setting off</strong> stops this too (see above).</li>
 </ul>
+<h2>The Android app (in testing)</h2>
+<p>The Fragrance Notes app for Android shows the same open database as the website. It has no account and no install ID, and it sends nothing about you.</p>
+<ul>
+<li><strong>Scanning a barcode:</strong> the camera view is Google’s code scanner, which runs on the phone. The app sends only the barcode number to api.fragrancenotes.app to ask which perfume it is.</li>
+<li><strong>A photo of the name:</strong> the photo stays on the phone. Google’s text recognition (ML Kit) reads the words on it on the phone itself, and the app sends only those words, to ask which perfume they name. Neither the photo nor the words are stored.</li>
+<li><strong>Searching:</strong> your search words are sent in the same way to find matching perfumes.</li>
+<li><strong>Saved perfumes</strong> are kept only on your phone. Uninstalling the app deletes them.</li>
+<li>The server answers these questions without storing or logging them. Cloudflare handles the connection, as described under Connection above.</li>
+</ul>
+
 <h2>Prices for your country on fragrancenotes.app (website only)</h2>
 <p>The perfume pages show shop prices for the country you visit from, so you only see prices you can actually buy at. That country comes from Cloudflare, which already knows it from the connection; the site passes only the two-letter country code (for example NL) to the server to pick the prices, and neither stores it nor links it to you. You can pick another country in the price menu.</p>
 
