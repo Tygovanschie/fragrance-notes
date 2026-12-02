@@ -841,7 +841,8 @@ def main():
     con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     failed = []
     try:
-        for name, job in (("notes", job_notes), ("obf", job_obf), ("names", job_names), ("texts", job_texts), ("shops", job_shops), ("photos", job_photos), ("gate", job_gate)):
+        # The gate's held names first: a few minutes, and they keep perfumes off the site. The note texts take hours.
+        for name, job in (("gate", job_gate), ("notes", job_notes), ("obf", job_obf), ("names", job_names), ("shops", job_shops), ("photos", job_photos), ("texts", job_texts)):
             try:
                 line, asked = job(con, set(seen.get(name, [])))
             except Exception as e:   # one job failing doesn't stop the others (what it fixed so far is kept)
