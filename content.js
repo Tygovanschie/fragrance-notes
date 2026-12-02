@@ -128,6 +128,13 @@
     const h1Text = h1 ? (h1.innerText || h1.textContent || '') : '';   // innerText keeps the line break between brand and name
     const visible = `${h1Text} ${document.title}`.toLowerCase();
     if (brand && !visible.includes(brand.toLowerCase())) brand = '';
+    // A brand's own site may fill the product data's brand with something else (jomalone.co.uk: "United Kingdom -
+    // English"): there the site's own name is the brand, when the title shows it too ("… | Jo Malone London").
+    // Only on brand sites: on a shop, the site name is the shop.
+    if (!brand && p && FN.officialSite(location.hostname)) {
+      const site = (document.querySelector('meta[property="og:site_name"]')?.content || '').replace(/\s+/g, ' ').trim();
+      if (site && visible.includes(site.toLowerCase())) brand = site;
+    }
     // Some shops (e.g. Douglas) put only the size ("90 ml") in the product data,
     // so try several sources and use the first that still has a real name after cleanup.
     const candidates = [
