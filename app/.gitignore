@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# Signing keys never belong in the repo
+*.jks
+*.keystore
+keystore.pass
+# Made by `npx cap add android` at build time (build/build.sh); icons come from scripts/icons.mjs
+android/
