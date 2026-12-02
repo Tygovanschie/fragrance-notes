@@ -380,6 +380,14 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(codes[60], 429)
         self.assertEqual(report()[0], 201)   # other installs are not affected
 
+    def test_facts_brand_site_without_brand(self):
+        # A brand's own site that doesn't name itself on the page: the house fills in the brand (Initio, 2026-12-02).
+        self.assertEqual(fact(shop="www.initioparfums.com", brand="", name="Oud for Greatness")[0], 201)
+        with app.db() as con:
+            row = con.execute("SELECT brand FROM facts WHERE shop='initioparfums.com'").fetchone()
+        self.assertEqual(row["brand"], "Initio")
+        self.assertEqual(fact(shop="douglas.nl", brand="")[0], 422)                 # an ordinary shop still needs one
+
     def test_facts_stored_and_counted(self):
         self.assertEqual(fact()[0], 201)
         self.assertEqual(fact(shop="www.notino.nl", name="Stronger With You Absolutely", gender=None)[0], 201)

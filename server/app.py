@@ -441,10 +441,15 @@ def validate_facts(body):
     mentioned = text_list(notes_in.get("mentioned"), "notes", 20, 40) if isinstance(notes_in := body.get("notes"), dict) else []
     if mentioned:
         notes["mentioned"] = mentioned
+    shop = shop_of(body.get("shop"))
+    # A brand's own site often doesn't name itself on the product page (or names itself differently from its page
+    # title, which the extension checks): there the brand is the house the site belongs to.
+    house = catalog.OFFICIAL_SITES.get(shop)
+    brand = text(body.get("brand"), "brand", 80, required=not house) or house
     return {
-        "shop": shop_of(body.get("shop")),
+        "shop": shop,
         "perfume_id": int(pid) if pid else None,
-        "brand": text(body.get("brand"), "brand", 80, required=True),
+        "brand": brand,
         "name": text(body.get("name"), "name", 120, required=True),
         "conc": conc or "",
         "gender": gender or "",

@@ -661,7 +661,8 @@ async function shareFacts(perfumeId, f, pageUrl) {
     families: strList(f.families, 6, 40),
     lang: /^[a-z]{2}(-[a-z]{2})?$/.test(f.lang || '') ? f.lang : null
   };
-  if (!body.name || !body.brand) return;
+  // A brand's own site often doesn't name itself on the product page: the server fills in its house (Initio, 2026-12-02).
+  if (!body.name || (!body.brand && !FN.officialSite(host))) return;
   // Once per perfume page and shop a day, unless the page now says more (a new extension version reads more notes,
   // or the page finished loading its notes): then the fuller facts replace the earlier ones on the server.
   const said = ['top', 'heart', 'base', 'mentioned'].map(t => body.notes[t].length).join('.') + '.' + body.gtins.length;
