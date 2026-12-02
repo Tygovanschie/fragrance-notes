@@ -13,6 +13,7 @@ Python standard library only. Runs behind a Cloudflare Tunnel (api.fragrancenote
   GET  /catalog/search?q=   find perfumes in it
   GET  /catalog/perfume/{id}
   GET  /catalog/lookup?gtin=&brand=&name=&conc=&gender=   the perfume on a shop page (anonymous, query not logged)
+  GET  /app/home, /app/search?q=, /app/perfume/{id}, /app/barcode?gtin=   JSON for the Android app (app_api.py)
   GET  /health
   GET  /maintenance/week   what the nightly job fixed and left for a person (maintenance.py), for the weekly email
   GET  /review?key=        the private review page: what the gate (gate.py) held, with Approve / Reject (POST /review)
@@ -37,6 +38,7 @@ import threading
 import time
 
 import accords
+import app_api
 import catalog
 import gate
 import hmac
@@ -813,6 +815,8 @@ class Handler(BaseHTTPRequestHandler):
                               [("Cache-Control", "public, max-age=3600")])
         if u.path.startswith("/catalog/"):
             return self.catalog_get(u)
+        if u.path.startswith("/app/"):
+            return self.app_get(u)
         if u.path.split("/")[1] in ("", "database", "perfume", "note", "notes", "brand", "brands", "compare", "vs", "photo", "assets", "sitemap.xml") or u.path.split("/")[1] in pages.LANGS \
                 or re.fullmatch(r"/sitemap-[a-z]{2}\.xml", u.path):
             return self.page_get(u)
@@ -886,6 +890,27 @@ class Handler(BaseHTTPRequestHandler):
         if "vote=" in u.query or token:   # right after voting, or with the voter's own answers: never cached
             cache = "private, no-store"
         return self.send(code, body, html_t, cache)
+
+    def app_get(self, u):
+        """JSON for the Android app (app_api.py): what the website shows. Anonymous; the query isn't logged."""
+        cache = [("Cache-Control", "public, max-age=300")]
+        q = parse_qs(u.query)
+        with db() as con:
+            if u.path == "/app/home":
+                return self.reply(200, app_api.home(con), cache)
+            if u.path == "/app/search":
+                return self.reply(200, app_api.search(con, (q.get("q") or [""])[0]), cache)
+            if u.path == "/app/barcode":
+                r = app_api.barcode(con, (q.get("gtin") or [""])[0])
+                return self.reply(200, r, cache) if r else self.reply(400, {"error": "gtin must be 8 to 14 digits"})
+            m = re.fullmatch(r"/app/perfume/([0-9a-f]{12})", u.path)
+            if m:
+                # Prices for the visitor's country (Cloudflare's guess, as on the site); nothing is stored.
+                country = self.headers.get("CF-IPCountry") or ""
+                country = country if re.fullmatch(r"[A-Z]{2}", country) else None
+                p = app_api.perfume(con, m.group(1), lambda fid: page_prices(fid, country))
+                return self.reply(200, p, cache) if p else self.reply(404, {"error": "not found"})
+        return self.reply(404, {"error": "not found"})
 
     def catalog_get(self, u):
         cache = [("Cache-Control", "public, max-age=300")]

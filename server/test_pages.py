@@ -416,6 +416,39 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(get("/photo/..%2Fpages.db")[0], 404)
         self.assertEqual(get("/photo/x.jpg")[0], 404)
 
+    def test_app_api(self):
+        # The Android app's JSON: only what the website shows (published perfumes, confirmed notes).
+        def js(path):
+            try:
+                with urllib.request.urlopen(BASE + path, timeout=5) as r:
+                    return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as err:
+                return err.code, json.loads(err.read() or b"{}")
+        pid = self.pid("Intensely")
+        code, home = js("/app/home")
+        self.assertEqual(code, 200)
+        self.assertIn(pid, [p["id"] for p in home["perfumes"]])
+        self.assertNotIn(self.pid("Guilty"), [p["id"] for p in home["perfumes"]])   # no page: not in the app either
+        _, res = js("/app/search?q=stronger")
+        self.assertEqual([p["id"] for p in res["perfumes"]], [pid])
+        self.assertEqual(js("/app/search?q=tonka")[1]["perfumes"][0]["id"], pid)      # by a note
+        self.assertEqual(js("/app/search?q=")[1]["perfumes"], [])
+        code, p = js(f"/app/perfume/{pid}")
+        self.assertEqual(code, 200)
+        self.assertEqual((p["brand"], p["name"]), ("Armani", "Stronger With You Intensely"))
+        names = [n["name"] for t in p["tiers"] for n in t["notes"]]
+        self.assertIn("Pink pepper", names)
+        self.assertNotIn("Vanilla", names)                       # one shop only: not confirmed, not shown
+        self.assertTrue(p["url"].startswith("https://fragrancenotes.app/perfume/"))
+        self.assertTrue(all(a["bg"].startswith("#") and len(a["bg"]) == 7 for a in p["accords"]))
+        self.assertEqual(js(f"/app/perfume/{self.pid('Guilty')}")[0], 404)
+        self.assertEqual(js("/app/barcode?gtin=3614272225695")[1], {"found": True, "id": pid})
+        self.assertEqual(js("/app/barcode?gtin=03614272225695")[1]["id"], pid)      # the same barcode as GTIN-14
+        self.assertEqual(js("/app/barcode?gtin=8005610298900")[1]["id"], None)       # known, no page
+        self.assertTrue(js("/app/barcode?gtin=8005610298900")[1]["found"])
+        self.assertEqual(js("/app/barcode?gtin=1111111111116")[1], {"found": False, "id": None})
+        self.assertEqual(js("/app/barcode?gtin=abc")[0], 400)
+
     def test_photos_are_sent_small_as_webp(self):
         # Pages ask for ?w=<size>: a WebP whose shorter side is that size (never larger than the original), kept on
         # disk. An unknown size or a file Pillow can't read gets the original.
