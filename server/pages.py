@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -546,6 +547,61 @@ def photo_credit(ph, t):
     return f'{t["photo"]}: <a href="https://world.{e(source)}/product/{e(product)}">{name}</a>, CC BY-SA'
 
 
+# Photos are stored as their source sent them (a JPG or PNG of about 400 px). Pages ask for ?w=<size> (photo_src) and
+# get a WebP whose shorter side is that size, never larger than the original: about twice the size shown, so it stays
+# sharp on phone screens. Made once and kept in SMALL_DIR (named after the original's contents, so a replaced photo
+# gets new ones). Without Pillow, for a size not in the list or a file Pillow can't read, the original is sent.
+PHOTO_WIDTHS = (144, 192, 400)
+SMALL_DIR = os.environ.get("SMALL_IMG_DIR", os.path.join(os.path.dirname(IMG_DIR), "small"))
+
+
+def photo_src(url, shown):
+    """The address of a photo shown `shown` px wide: the smallest WebP of at least twice that (our own photos only)."""
+    if not url.startswith("/photo/"):
+        return url
+    w = next((w for w in PHOTO_WIDTHS if w >= 2 * shown), PHOTO_WIDTHS[-1])
+    return f"{url}{'&' if '?' in url else '?'}w={w}"
+
+
+def small_image(f, w):
+    """(bytes, content type): the photo f = (bytes, type) as a WebP whose shorter side is w px, or f itself."""
+    try:
+        w = int(w)
+    except (TypeError, ValueError):
+        return f
+    if w not in PHOTO_WIDTHS:
+        return f
+    path = os.path.join(SMALL_DIR, f"{hashlib.sha1(f[0]).hexdigest()[:20]}-{w}.webp")
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(), "image/webp"
+    except OSError:
+        pass
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(f[0]))
+        im.load()
+        scale = min(1.0, w / min(im.size))
+        if scale < 1:
+            im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+        im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P", "PA") else "RGB")
+        out = io.BytesIO()
+        im.save(out, "WEBP", quality=80, method=5)
+        data = out.getvalue()
+    except Exception:   # not an image Pillow reads (or no Pillow): the original
+        return f
+    try:
+        os.makedirs(SMALL_DIR, exist_ok=True)
+        tmp = f"{path}.{os.getpid()}.{threading.get_ident()}"
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+    return data, "image/webp"
+
+
 def image_file(name):
     """(bytes, content type) of a cached photo, for GET /photo/<file>, or None."""
     if not re.fullmatch(r"(\d{8,14}|c-[0-9a-f]{12})\.(jpg|png)", name):   # barcode (Open Facts) or c-<id> (Commons)
@@ -897,8 +953,9 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 <meta property="og:url" content="{e(BASE + P(lang, path))}">
 <meta name="twitter:card" content="{'summary' if image else 'summary_large_image'}">
 {ICONS}
-<link rel="preconnect" href="https://fonts.bunny.net">
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,750,800|figtree:400,500,600&display=swap">
+<link rel="preload" href="/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="/assets/pages.css?v={CSS_VERSION}">
 {ld}{f'<script src="/assets/live.js?v={JS_VERSION}" defer></script>' if script else ""}
 </head>
@@ -1079,7 +1136,7 @@ def img_tag(con, p, cls="", size=400):
     ph = photo(con, p)
     if not ph:
         return ""
-    return f'<img{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} src="/photo/{e(ph[0])}" alt="" width="{size}" height="{size}" loading="lazy">'
+    return f'<img{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} src="{e(photo_src(f"/photo/{ph[0]}", size))}" alt="" width="{size}" height="{size}" loading="lazy">'
 
 
 _ph_ids = itertools.count()
@@ -1265,7 +1322,7 @@ def rate_page(con, pid, lang="en", state=None, voter=None):
         return None
     vote_html, _ = vote_section(con, p, lang, state, voter)
     ph = photo(con, p)
-    photo_html = (f'<figure class="photo"><span class="frame"><img src="/photo/{e(ph[0])}" alt="" width="400" height="400"></span>'
+    photo_html = (f'<figure class="photo"><span class="frame"><img src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="" width="400" height="400"></span>'
                   f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     tags = [conc_name(p), t["gender"].get(p.get("gender") or "", "")]
     body = f"""{back(lang)}
@@ -1317,7 +1374,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     if sizes:
         tags.append(ml(sizes[0]) if len(sizes) == 1 else f"{sizes[0]:g} – {sizes[-1]:g} ml")
     ph = photo(con, p)
-    photo_html = (f'<figure class="photo"><span class="frame"><img src="/photo/{e(ph[0])}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400"></span>'
+    photo_html = (f'<figure class="photo"><span class="frame"><img src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400"></span>'
                   f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     full = t["by"].format(name=p["name"], brand=p["brand"])
 
@@ -1330,7 +1387,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
         ph = notephotos.get(con, n.get("en") or "")
         if ph:
             shown.append(1)
-            return (f'<span class="nimg"><img src="{e(ph["url"])}" alt="" width="72" height="72" '
+            return (f'<span class="nimg"><img src="{e(photo_src(ph["url"], 72))}" alt="" width="72" height="72" '
                     f'loading="lazy"></span>')
         acc = accords.NOTES.get(n.get("en") or "")
         bg, fg = accords.COLOURS[max(acc, key=acc.get)] if acc else ("var(--paper)", "var(--ink-soft)")
@@ -1545,7 +1602,7 @@ def note_page(con, slug_, lang="en"):
     if ph:
         lic = (f'<a href="{e(ph["license_url"])}" rel="nofollow">{e(ph["license"])}</a>' if ph["license_url"].startswith("https://")
                else e(ph["license"]))
-        visual = (f'<figure class="notephoto"><span class="frame"><img src="{e(ph["url"])}" alt="{e(name)}" width="400" height="300"></span>'
+        visual = (f'<figure class="notephoto"><span class="frame"><img src="{e(photo_src(ph["url"], 400))}" alt="{e(name)}" width="400" height="300"></span>'
                   f'<figcaption>{t["photo"]}: {e(ph["artist"])}, {lic}, '
                   f'<a href="{e(ph["page"])}" rel="nofollow">Wikimedia Commons</a></figcaption></figure>')
     elif accords.NOTES.get(key):   # no photo: the note's accords in the site's colour-strip style
@@ -1594,7 +1651,7 @@ def note_tile(con, idx, k, lang):
     name = note_name(k, lang)
     ph = notephotos.get(con, k)
     if ph:
-        img = f'<span class="nimg"><img src="{e(ph["url"])}" alt="" width="96" height="96" loading="lazy"></span>'
+        img = f'<span class="nimg"><img src="{e(photo_src(ph["url"], 96))}" alt="" width="96" height="96" loading="lazy"></span>'
     else:
         acc = accords.NOTES.get(k)
         bg, fg = accords.COLOURS[max(acc, key=acc.get)] if acc else ("var(--paper)", "var(--ink-soft)")
@@ -1905,7 +1962,7 @@ def home_page(con, prices=None, lang="en"):
     for k in notes:
         ph = notephotos.get(con, k)
         if ph:
-            mosaic.append(f'<a href="{P(lang, note_path(k))}"><img src="{e(ph["url"])}" alt="" width="200" height="200">'
+            mosaic.append(f'<a href="{P(lang, note_path(k))}"><img src="{e(photo_src(ph["url"], 200))}" alt="" width="200" height="200">'
                           f'<span>{e(note_name(k, lang))}</span></a>')
         if len(mosaic) == 6:
             break

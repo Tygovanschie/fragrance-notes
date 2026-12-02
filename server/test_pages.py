@@ -403,13 +403,37 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(any("3614272225695" in c for c in fake.calls))
         self.assertFalse(any("8005610298900" in c for c in fake.calls))   # unpublished: never looked up
         code, body, _ = get(f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
-        self.assertIn('src="/photo/3614272225695.jpg"', body)
+        self.assertIn('src="/photo/3614272225695.jpg?w=400"', body)
         self.assertIn("Open Beauty Facts</a>, CC BY-SA", body)
         with urllib.request.urlopen(BASE + "/photo/3614272225695.jpg", timeout=5) as r:
             self.assertEqual(r.headers["Content-Type"], "image/jpeg")
             self.assertEqual(r.read(), JPEG)
         self.assertEqual(get("/photo/..%2Fpages.db")[0], 404)
         self.assertEqual(get("/photo/x.jpg")[0], 404)
+
+    def test_photos_are_sent_small_as_webp(self):
+        # Pages ask for ?w=<size>: a WebP whose shorter side is that size (never larger than the original), kept on
+        # disk. An unknown size or a file Pillow can't read gets the original.
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (400, 300), (126, 47, 99)).save(buf, "JPEG", quality=95)
+        real = buf.getvalue()
+        os.makedirs(pages.IMG_DIR, exist_ok=True)
+        with open(os.path.join(pages.IMG_DIR, "1234567890123.jpg"), "wb") as f:
+            f.write(real)
+        for w, size in (("192", (256, 192)), ("400", (400, 300))):
+            with urllib.request.urlopen(f"{BASE}/photo/1234567890123.jpg?w={w}", timeout=5) as r:
+                self.assertEqual(r.headers["Content-Type"], "image/webp")
+                data = r.read()
+            self.assertEqual(Image.open(io.BytesIO(data)).size, size)
+            self.assertLess(len(data), len(real))
+        self.assertTrue(os.listdir(pages.SMALL_DIR))   # made once, then read from disk
+        with urllib.request.urlopen(f"{BASE}/photo/1234567890123.jpg?w=193", timeout=5) as r:
+            self.assertEqual((r.headers["Content-Type"], r.read()), ("image/jpeg", real))
+        self.assertEqual(pages.small_image((JPEG, "image/jpeg"), "192"), (JPEG, "image/jpeg"))
+        self.assertEqual(pages.photo_src("/photo/n/rose.jpg?v=1", 96), "/photo/n/rose.jpg?v=1&w=192")
+        self.assertEqual(pages.photo_src("/photo/1.jpg", 72), "/photo/1.jpg?w=144")
+        self.assertEqual(pages.photo_src("/photo/1.jpg", 400), "/photo/1.jpg?w=400")
 
     def test_no_photo_or_not_an_image(self):
         with app.db() as con:
@@ -684,7 +708,7 @@ class PagesTest(unittest.TestCase):
             con.execute("DELETE FROM page_images")
             self.assertEqual(pages.refresh_images(con, opener=commons, approved={pid: "Bottle.jpg"}), 1)
         _, body, _ = get(f"/perfume/{pid}-armani-stronger-with-you-intensely")
-        self.assertIn(f'src="/photo/c-{pid}.jpg"', body)
+        self.assertIn(f'src="/photo/c-{pid}.jpg?w=400"', body)
         self.assertIn("Sam Photo", body)
         self.assertIn('Wikimedia Commons</a>', body)
         with urllib.request.urlopen(f"{BASE}/photo/c-{pid}.jpg", timeout=5) as r:
@@ -777,12 +801,12 @@ class PagesTest(unittest.TestCase):
             ph = notephotos.get(con, "tonka bean")
         self.assertEqual((ph["file"], ph["artist"], ph["license"]), ("tonka-bean.jpg", "Jane Doe", "CC BY-SA 4.0"))
         _, body, _ = get("/note/tonka-bean")
-        self.assertRegex(body, r'src="/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+"')
+        self.assertRegex(body, r'src="/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
         self.assertIn("Jane Doe", body)
         self.assertIn("Wikimedia Commons</a>", body)
         self.assertNotIn('class="swatch"', body)
         _, body, _ = get(f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
-        self.assertRegex(body, r'<span class="nimg"><img src="/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+"')
+        self.assertRegex(body, r'<span class="nimg"><img src="/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
         v1 = re.search(r'/photo/n/tonka-bean\.jpg\?v=([0-9a-f]+)', body).group(1)
         self.assertIn("Note photos: Wikimedia Commons", body)
         with urllib.request.urlopen(BASE + "/photo/n/tonka-bean.jpg?v=1", timeout=5) as r:

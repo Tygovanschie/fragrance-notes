@@ -833,11 +833,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", cache)
         if ctype.startswith("text/html"):
-            # Pages run only our own script (/assets/live.js, the live search) and no inline code: our CSS, the fonts
-            # and our own images.
+            # Pages run only our own script (/assets/live.js, the live search) and no inline code: our CSS, our own
+            # fonts (site/fonts, served by Cloudflare on the same address) and our own images.
             self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; "
-                             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net; "
-                             "font-src https://fonts.bunny.net; img-src 'self' https://fragrancenotes.app; form-action 'self'; "
+                             "style-src 'self' 'unsafe-inline'; "
+                             "font-src 'self'; img-src 'self' https://fragrancenotes.app; form-action 'self'; "
                              "base-uri 'none'; frame-ancestors 'none'")
             if not any(k == "Referrer-Policy" for k, _ in headers):   # the review pages send no-referrer instead
                 self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -858,6 +858,9 @@ class Handler(BaseHTTPRequestHandler):
             f = notephotos.image_file(path[9:]) if path.startswith("/photo/n/") else pages.image_file(path[7:])
             if not f:
                 return self.send(404, "not found", "text/plain; charset=utf-8")
+            w = (parse_qs(u.query).get("w") or [""])[0]
+            if w:   # a WebP of the size the page shows (pages.photo_src)
+                f = pages.small_image(f, w)
             return self.send(200, f[0], f[1], "public, max-age=2592000")
         with db() as con:
             if path == "/sitemap.xml":
