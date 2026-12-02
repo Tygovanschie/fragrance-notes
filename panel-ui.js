@@ -9,13 +9,15 @@
     * { box-sizing: border-box; font-family: 'FN Figtree', 'Figtree', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
     .pill { width:44px; height:44px; display:grid; place-items:center; padding:0;
-      border-radius:14px; border:0; background:none; line-height:0; cursor:pointer;
+      border-radius:calc(44px * 15 / 64); border:0; background:none; line-height:0; cursor:pointer;
       box-shadow:0 6px 20px rgba(0,0,0,.25); transition:transform .15s; }
     .pill:hover { transform:scale(1.08); }
     .pill svg, .head svg { display:block; flex:none; }
-    .pill.loading { animation:pulse 1.2s ease-in-out infinite; }
-    @keyframes pulse { 0%,100% { box-shadow:0 6px 20px rgba(0,0,0,.25), 0 0 0 0 rgba(245,143,184,.6); }
-                       50% { box-shadow:0 6px 20px rgba(0,0,0,.25), 0 0 0 6px rgba(245,143,184,0); } }
+    /* Loading: a plum ring in the logo's own rounded-square shape (the corners follow border-radius above). */
+    .pill.loading { animation:pulse 1.2s ease-out infinite; }
+    @keyframes pulse { 0% { box-shadow:0 6px 20px rgba(0,0,0,.25), 0 0 0 0 rgba(126,47,99,.55); }
+                       100% { box-shadow:0 6px 20px rgba(0,0,0,.25), 0 0 0 7px rgba(126,47,99,0); } }
+    @media (prefers-reduced-motion: reduce) { .pill.loading { animation:none; opacity:.75; } }
 
     .panel { position:relative; width:360px; height:auto; max-height:min(820px, calc(100vh - 90px));
       min-width:280px; min-height:220px; display:flex; flex-direction:column; animation:drop .18s ease-out;
@@ -323,9 +325,11 @@
     .linkbtn.back { display:block; margin-top:10px; text-align:start; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
     .linkbtn { background:none; border:0; color:var(--accent); font-size:12px; cursor:pointer; padding:0; }
     .msg { padding:6px 0; }
-    .spin { width:18px; height:18px; border:2px solid var(--chip); border-top-color:var(--accent); border-radius:50%;
-      animation:s .8s linear infinite; display:inline-block; vertical-align:middle; margin-right:8px; }
+    /* The spinner is the logo's rounded square (corners 15/64 of its size), turning. */
+    .spin { width:18px; height:18px; border:2px solid var(--chip); border-top-color:var(--accent); border-radius:23%;
+      animation:s .9s cubic-bezier(.6,.1,.4,.9) infinite; display:inline-block; vertical-align:middle; margin-right:8px; }
     @keyframes s { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spin { animation-duration:2.4s; } }
   `;
 
   // The Fragrance Notes logo (fn monogram, the same as the extension icon): the button on shop pages, the panel header.
