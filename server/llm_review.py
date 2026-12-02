@@ -533,10 +533,19 @@ def tier_words(counts):
     return f"mostly a {t} note in the perfumes on our site", f"usually a {t} note"
 
 
+LINKY = re.compile(r"https?:|www\.|\b[\w-]+\.(?:com|net|org|app|io|nl|de|co|ru|xyz)\b|@|<\s*[a-z/!]", re.I)
+
+
 def text_checks(k, smell, origin, source, a, counts, accord, others=()):
     """(problems with smell, problems with origin): a text goes online when smell has none; origin is shown only
     when it has none either (otherwise the page shows the smell alone, and the note is tried again for an origin)."""
     s, o = style_problems(k, smell, others), []
+    # Never a link, web or mail address or markup: the texts go online by themselves, and what reaches the prompt
+    # (note names) comes from shop pages, so a planted instruction can't put one on the site.
+    if (m := LINKY.search(smell or "")):
+        s.append(f"link or markup: \"{m.group(0)}\"")
+    if (m := LINKY.search(origin or "")):
+        o.append(f"link or markup: \"{m.group(0)}\"")
     if not smell or len(smell) > 400:
         s.append("empty or too long")
     if (m := FILLER.search(smell)):
