@@ -1,12 +1,13 @@
 // Fragrance Notes for Android. Screens: Discover (#/), a perfume (#/p/<id>), Saved (#/saved), a scan result
-// (#/scan/<barcode>). Data from api.fragrancenotes.app/app/* (server/app_api.py): only what the website shows.
+// (#/scan/<barcode>), a photo result (#/photo: the text on a box or bottle, read on the phone). Data from api.fragrancenotes.app/app/* (server/app_api.py): only what the website shows.
 // Saved perfumes stay on the phone (localStorage); nothing about the user is sent anywhere.
 import './style.css';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
-import { StatusBar, Style } from '@capacitor/status-bar';
+import { Camera, MediaTypeSelection } from '@capacitor/camera';
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
+import { TextRecognition } from '@capacitor-mlkit/text-recognition';
 
 const API = 'https://api.fragrancenotes.app/app';
 const NATIVE = Capacitor.isNativePlatform();
@@ -20,6 +21,7 @@ const I = {
   scan: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>',
   search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  camera: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
   heart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>',
 };
 
@@ -45,7 +47,10 @@ async function get(path, fresh = false) {
   return j;
 }
 const saved = {
-  all() { try { return JSON.parse(localStorage.getItem('fn:saved')) || []; } catch { return []; } },
+  all() {
+    let list; try { list = JSON.parse(localStorage.getItem('fn:saved')) || []; } catch { list = []; }
+    return list.map(p => ({ ...p, photo: p.photo && p.photo.replace('https://fragrancenotes.app/photo/', 'https://api.fragrancenotes.app/photo/') }));
+  },
   has(id) { return this.all().some(p => p.id === id); },
   toggle(p) {
     const list = this.all(), on = !list.some(x => x.id === p.id);
@@ -74,10 +79,12 @@ const offline = () => message('No connection', 'Fragrance Notes needs the intern
 async function home() {
   $app.innerHTML = `<header class="top">${logo(30)}Fragrance Notes</header>
     <section class="hero"><h1>What does it smell like?</h1><p>Scan a bottle in the shop and see the notes the shops confirm.</p></section>
-    <button class="scanbig" id="scanBig"><span class="ico">${I.scan}</span><span><b>Scan a bottle</b><small>Point the camera at the barcode</small></span></button>
+    <button class="scanbig" id="scanBig"><span class="ico">${I.scan}</span><span><b>Scan a barcode</b><small>On the box or under the bottle</small></span></button>
+    <button class="photobtn" id="photoBig"><span class="ico">${I.camera}</span><span><b>Take a photo of the name</b><small>Box or bottle without a barcode? Photograph the front.</small></span></button>
     <form class="search" id="sf" role="search"><span>${I.search}</span><input id="q" type="search" placeholder="Search a perfume, brand or note" autocomplete="off" enterkeyhint="search" aria-label="Search"></form>
     <div id="res">${spinner}</div>`;
   document.getElementById('scanBig').onclick = scan;
+  document.getElementById('photoBig').onclick = () => photo('camera');
   const q = document.getElementById('q'), res = document.getElementById('res');
   document.getElementById('sf').onsubmit = e => { e.preventDefault(); q.blur(); };
   const popular = async () => {
@@ -161,9 +168,11 @@ async function scanResult(code) {
   document.getElementById('again')?.addEventListener('click', scan);
 }
 const notFound = (code, why) => message('Not in the database yet', why || `No perfume has barcode ${code} yet. Try searching by name.`,
-  `<button class="btn" id="again">Scan again</button> <a class="btn ghost" href="#/">Search</a>
+  `<button class="btn" id="again">Scan again</button> <button class="btn ghost" id="byPhoto">Take a photo of the name</button>
    <form class="manual" id="manual"><input inputmode="numeric" pattern="[0-9]*" placeholder="Type a barcode" aria-label="Barcode"><button class="btn" type="submit">Go</button></form>`);
 function bindManual() {
+  const ph = document.getElementById('byPhoto');
+  if (ph) ph.onclick = () => photo('camera');
   const f = document.getElementById('manual');
   if (f) f.onsubmit = e => { e.preventDefault(); const v = f.querySelector('input').value.replace(/\D/g, ''); if (v) location.hash = '#/scan/' + v; };
 }
@@ -194,6 +203,47 @@ async function scan() {
   }
 }
 
+// ---------- a photo of the box or bottle: the phone reads the text (ML Kit, on the phone), the server finds the perfume ----------
+// Only the words read are sent (in the address, which the server never logs), never the photo.
+let lastPhoto = null;   // {read, perfumes} for #/photo
+async function photo(from) {
+  tap();
+  if (!NATIVE) { $app.innerHTML = message('Photos work in the app', 'On the phone, the app reads the name from a photo of the box or bottle.', '<a class="btn" href="#/">Back</a>'); return; }
+  let uri;
+  try {
+    uri = from === 'gallery'
+      ? (await Camera.chooseFromGallery({ mediaType: MediaTypeSelection.Photo, limit: 1 })).results?.[0]?.uri
+      : (await Camera.takePhoto({ quality: 85, targetWidth: 2000, targetHeight: 2000, correctOrientation: true })).uri;
+  } catch (e) { return; }   // cancelled: stay where we were
+  if (!uri) return;
+  $app.innerHTML = message('Reading the label', 'Looking for the brand and the name.') + spinner;
+  let read = '';
+  try { read = (await TextRecognition.processImage({ path: uri })).text || ''; }
+  catch { read = ''; }
+  let perfumes = [], sure = false;
+  if (read.trim()) {
+    try { ({ perfumes, sure } = await get('/match?text=' + encodeURIComponent(read.slice(0, 1500)), true)); }
+    catch { $app.innerHTML = offline(); return bindRetry(); }
+  }
+  if (sure) { Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {}); return location.replace('#/p/' + perfumes[0].id); }
+  lastPhoto = { read, perfumes };
+  if (location.hash === '#/photo') photoResult(); else location.hash = '#/photo';
+}
+function photoResult() {
+  if (!lastPhoto) return home();
+  const { read, perfumes } = lastPhoto;
+  const words = read.split(/\s+/).filter(Boolean).slice(0, 30).join(' ');
+  const again = '<div class="acts"><button class="btn" id="again">Take another photo</button> <button class="btn ghost" id="gallery">Choose a photo</button></div>';
+  $app.innerHTML = perfumes.length
+    ? `<div class="enter"><header class="top">${logo(30)}Is it one of these?</header>${list(perfumes)}
+       <p class="readtext">Read on the photo: <span>${esc(words)}</span></p>${again}</div>`
+    : message(read.trim() ? 'No perfume matches' : 'No text found',
+        read.trim() ? `We read “${words}”, but no perfume with a page matches it. Try the side with the name on it, or search by name.`
+          : 'Get close enough that the name fills most of the photo, in good light, without glare on the glass.', again);
+  document.getElementById('again').onclick = () => photo('camera');
+  document.getElementById('gallery').onclick = () => photo('gallery');
+}
+
 // ---------- routing ----------
 function render() {
   const h = location.hash || '#/';
@@ -202,6 +252,7 @@ function render() {
   let m;
   if ((m = h.match(/^#\/p\/([0-9a-f]{12})$/))) return perfume(m[1]);
   if (h === '#/saved') return savedScreen();
+  if (h === '#/photo') return photoResult();
   if (h === '#/scan/manual') { $app.innerHTML = message('Type a barcode', 'Scanning works in the Android app; here you can type the numbers under the stripes.', ''); $app.querySelector('.msg').insertAdjacentHTML('beforeend', '<form class="manual" id="manual"><input inputmode="numeric" placeholder="Barcode" aria-label="Barcode"><button class="btn" type="submit">Go</button></form>'); return bindManual(); }
   if ((m = h.match(/^#\/scan\/(\d{6,14})$/))) return scanResult(m[1]);
   return home();
@@ -213,8 +264,6 @@ async function start() {
   document.getElementById('scanTab').onclick = scan;
   window.addEventListener('hashchange', render);
   if (NATIVE) {
-    StatusBar.setStyle({ style: Style.Light }).catch(() => {});
-    StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => {});
     App.addListener('backButton', () => { if ((location.hash || '#/') !== '#/') history.back(); else App.exitApp(); });
   }
   render();

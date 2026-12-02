@@ -1,7 +1,7 @@
 {
   "name": "fragrance-notes-app",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Fragrance Notes for Android: scan a bottle, see its confirmed notes and prices (Capacitor).",
   "scripts": {
@@ -10,15 +10,16 @@
     "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
-    "@capacitor-mlkit/barcode-scanning": "^7.3.0",
-    "@capacitor/android": "^7.4.0",
-    "@capacitor/app": "^7.0.0",
-    "@capacitor/core": "^7.4.0",
-    "@capacitor/haptics": "^7.0.0",
-    "@capacitor/status-bar": "^7.0.0"
+    "@capacitor-mlkit/barcode-scanning": "^8.2.2",
+    "@capacitor-mlkit/text-recognition": "^8.2.2",
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/camera": "^8.2.7",
+    "@capacitor/core": "^8.3.7",
+    "@capacitor/haptics": "^8.0.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.0",
+    "@capacitor/cli": "^8.3.7",
     "sharp": "^0.34.0",
     "vite": "^6.3.0"
   }

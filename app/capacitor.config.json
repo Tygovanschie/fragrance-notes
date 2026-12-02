@@ -3,10 +3,12 @@
   "appName": "Fragrance Notes",
   "webDir": "dist",
   "android": {
-    "adjustMarginsForEdgeToEdge": "force",
     "backgroundColor": "#f4eef3"
   },
   "plugins": {
-    "StatusBar": { "overlaysWebView": false, "style": "LIGHT", "backgroundColor": "#ffffff" }
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "LIGHT"
+    }
   }
 }

@@ -12,6 +12,6 @@ RUN mkdir -p $ANDROID_HOME/cmdline-tools \
     && rm /tmp/tools.zip
 # The SDK licence is accepted here (Tygo agreed on 2026-12-02).
 RUN yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null \
-    && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null
-ENV PATH=$PATH:/opt/android/build-tools/35.0.0
+    && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "build-tools;35.0.0" > /dev/null
+ENV PATH=$PATH:/opt/android/build-tools/36.0.0
 WORKDIR /work/app
