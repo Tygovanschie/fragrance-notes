@@ -766,13 +766,16 @@ the perfume's own name: a colour or size option, packaging words, brackets, loos
 Brand: "{brand}". What our check found: {problems}.
 Remove only those leftovers. Never add, translate, respell or reorder words. Keep versions such as "Intense",
 "Elixir", "Absolu", "Le Parfum", "Pour Homme", "Night". If nothing should be removed, return the name unchanged.
+If the name is written in capitals, write it the way the brand writes it in running text ("OUD FOR GREATNESS" ->
+"Oud for Greatness"), changing only capital letters; keep real abbreviations (such as "XJ" or "EDP") in capitals.
 Reply in JSON: {{"clean": "the name without the leftovers"}}
 
 Name: "{name}\""""
 
 
 def job_gate(con, seen):
-    """Names the gate held: the model may leave words out (never others), and the result must pass the gate's own
+    """Names the gate held: the model may leave words out and write capitals normally (never other changes; gate.fix_ok),
+    and the result must pass the gate's own
     name check. Stored in auto.db name_fix; the gate checks it again before a page uses it."""
     import gate
     try:
@@ -791,9 +794,15 @@ def job_gate(con, seen):
             continue
         asked.append(f"gate:{pid}:{name}")
         a = ask(GATE_NAME_PROMPT.format(brand=brand, problems="; ".join(problems), name=name))
-        clean = gate.keep_words(name, str(a.get("clean") or ""))
+        if "two perfumes joined (×)" in problems:   # leaving one half out would make it the other perfume
+            todo("name the gate held", f"{brand} {name}", "; ".join(problems))
+            continue
+        answer = " ".join(str(a.get("clean") or "").split())
+        clean = gate.keep_words(name, answer)
+        if clean and answer.casefold() == clean.casefold():   # the model's capitals; the letters themselves stay the shop's
+            clean = answer
         removed = set(catalog.plain(name).split()) - set(catalog.plain(clean).split())
-        if (not clean or not gate.deletion_only(name, clean) or gate.name_problems(clean, brand)
+        if (not clean or not gate.fix_ok(name, clean) or gate.name_problems(clean, brand)
                 or removed & VERSION_WORDS):
             todo("name the gate held", f"{brand} {name}", "; ".join(problems) + (f" (the model suggested “{clean}”, not safe)" if clean else ""))
             continue

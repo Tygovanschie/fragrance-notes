@@ -642,6 +642,30 @@ class Gate(unittest.TestCase):
         self.assertTrue(self.gate.deletion_only("Bottled Parfum (Neutral Box)", "Bottled Parfum"))
         self.assertFalse(self.gate.deletion_only("Bottled", "Bottled Intense"))
 
+    def test_nightly_name_fix_may_recase_capitals(self):
+        # A brand site that writes every name in capitals (initioparfums.com): the nightly job may write it normally,
+        # but only by changing capital letters (and leaving words out); never other letters or new words.
+        self.perfume(self.con, "Initio", "OUD FOR GREATNESS", install="c")
+        catalog.build(self.con)
+        self.run_gate()
+        pid = self.gate.open_items(self.con)[0]["id"]
+        self.assertNotIn(pid, self.shown())
+        for bad in ("Oud for Grace", "Oud for Greatness Intense", "Oud fur Greatness", "OUD FOR GREATNESS"):
+            self.run_gate(fixes={pid: bad})
+            self.assertNotIn(pid, self.shown(), bad)
+        self.run_gate(fixes={pid: "Oud for Greatness"})
+        self.assertEqual(self.shown()[pid]["name"], "Oud for Greatness")
+        self.assertTrue(self.gate.fix_ok("SIDE EFFECT (100 ML)", "Side Effect"))
+        self.assertTrue(self.gate.fix_ok("CAN’T GET ENOUGH", "Can’t Get Enough"))
+        self.assertFalse(self.gate.fix_ok("IRIS D'ÉLITE", "Iris d'Elite"))      # an accent dropped is respelling
+
+    def test_two_perfumes_joined_are_held(self):
+        g = self.gate
+        self.assertIn("two perfumes joined (×)", g.name_problems("Can't Get Enough × Side Effect", "Initio"))
+        self.assertIn("two perfumes joined (×)", g.name_problems("Side Effect x Rehab", "Initio"))
+        self.assertEqual(g.name_problems("Oud for Greatness", "Initio"), [])
+        self.assertEqual(g.name_problems("XJ 1861 Naxos", "Xerjoff"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

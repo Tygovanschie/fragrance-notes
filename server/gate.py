@@ -12,7 +12,7 @@ shows; pages.index reads only the published table this keeps.
   A brand's own creative note names ("Nylon Accord") are fine: they just get no note page.
 - If one rebuild would hold far more than usual, or would lose many pages, nothing is updated at all until Tygo
   approves that rebuild (step 2, the safety brake): a mistake in the code can't reach the website by itself.
-- A name the nightly job cleaned (maintenance.name_fixes, words removed only) is used when it passes the same checks
+- A name the nightly job cleaned (maintenance.name_fixes: words removed and/or capitals written normally, see fix_ok) is used when it passes the same checks
   (step 4).
 - Decisions on the review page (approve / reject) are kept per perfume and value and applied at every run, so the same
   question never comes back (step 5).
@@ -64,6 +64,8 @@ def name_problems(name, brand=""):
         out.append("brackets or | in the name")
     if re.search(r"\s[-–—]\s|^[-–—]|[-–—]$", n):
         out.append("loose dash in the name")
+    if re.search(r"\s[×xX]\s", n):   # "Can't Get Enough × Side Effect": usually a set of two (a collab is decided by hand)
+        out.append("two perfumes joined (×)")
     if re.search(r"\d+(?:[.,]\d+)?\s?(ml|fl\.? ?oz|oz)\b", n, re.I):
         out.append("a size in the name")
     if NOT_PERFUME.search(n):
@@ -130,6 +132,19 @@ def deletion_only(before, after):
     return all(w in it for w in b)
 
 
+def fix_ok(before, after):
+    """True when the nightly job's name may replace `before`: words left out (deletion_only), and/or capitals written
+    normally ("OUD FOR GREATNESS" -> "Oud for Greatness"). Every word of `after` must be a word of `before` in the same
+    order, the same letters apart from capitals: nothing added, respelled or reordered."""
+    after = str(after or "").strip()
+    if not re.search(r"\w", after) or after == before:
+        return False
+    if deletion_only(before, after):
+        return True
+    it = iter(w.casefold() for w in str(before).split())
+    return all(w.casefold() in it for w in after.split())
+
+
 def keep_words(original, clean):
     """The original name with only the words left that `clean` keeps, in the original's own spelling (accents,
     capitals): a model's answer can leave words out, but never change or add one. '' when `clean` isn't that."""
@@ -168,7 +183,7 @@ def candidates(con, fixes=None):
         p = catalog.row_out(r, full=True)
         p["review"] = json.loads(r["review"] or "[]")
         fix = (fixes or {}).get(p["id"])
-        if fix and deletion_only(p["name"], fix) and not name_problems(fix, p["brand"]):
+        if fix and fix_ok(p["name"], fix) and not name_problems(fix, p["brand"]):
             p["name"], p["nameFrom"] = fix, p["name"]
         out[p["id"]] = p
     return out
