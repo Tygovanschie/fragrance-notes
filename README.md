@@ -47,6 +47,7 @@ Price sharing is off until you turn it on. Then only the perfume, size, price an
 
 - Fix: the "Help other perfume lovers" switch showed on for settings from before 1.3 that only shared prices, so notes were never sent. A half-on setting now counts as off; turning the switch on shares both.
 - Fix: on a brand's own website (initioparfums.com and others) the notes were not shared when the page doesn't name the brand in the way the extension expected; the brand is now taken from the site.
+- Fix: "No perfume found" on shops whose product data names the brand only by reference and puts "Eau de Parfum" in a short description (lancome.nl). The page's own brand tag and that short description now count.
 
 ## What's new in 1.4.1
 

@@ -20,11 +20,19 @@
   }
 
   function readJsonLd() {
-    const out = [];
+    const out = [], named = {};
+    const index = d => {   // every node with an @id and a name, to resolve references like {"@id": "…#brand"}
+      if (!d || typeof d !== 'object') return;
+      if (Array.isArray(d)) return d.forEach(index);
+      if (d['@id'] && d.name) named[d['@id']] = d;
+      if (d['@graph']) index(d['@graph']);
+    };
     document.querySelectorAll('script[type="application/ld+json"]').forEach(s => {
-      try { collectProducts(JSON.parse(s.textContent), out); } catch {}
+      try { const j = JSON.parse(s.textContent); collectProducts(j, out); index(j); } catch {}
     });
-    return out.find(p => p.name);
+    const p = out.find(p => p.name);
+    const ref = p && !Array.isArray(p.brand) && p.brand?.['@id'] && !p.brand.name ? named[p.brand['@id']] : null;
+    return ref ? { ...p, brand: ref } : p;
   }
 
   // Some shops (e.g. Sephora) mark products up with schema.org microdata instead of JSON-LD.
@@ -112,7 +120,9 @@
 
   function detect() {
     const p = readProduct();
-    let brand = p ? brandName(p.brand) : '';
+    // The brand from the product data; when that's missing or only a reference to nothing (lancome.nl: {"@id": "…#brand"}),
+    // the page's own product:brand tag.
+    let brand = (p ? brandName(p.brand) : '') || (p ? document.querySelector('meta[property="product:brand"]')?.content?.trim() || '' : '');
     // Guard against stale product data after in-page navigation: the brand must appear on the page.
     const h1 = document.querySelector('h1');
     const h1Text = h1 ? (h1.innerText || h1.textContent || '') : '';   // innerText keeps the line break between brand and name
@@ -131,8 +141,12 @@
       const cl = cleanName(c, brand);
       if (/\p{L}{2,}|[\p{L}\p{N}]{3,}/u.test(cl)) { name = c; cleaned = cl; break; }
     }
+    // A short product description is a subtitle ("EAU DE PARFUM" on lancome.nl), not marketing text: it counts for
+    // the concentration and as proof of a perfume. Longer descriptions don't (they mention perfume on lotions too).
+    const subtitle = [p?.description, ...[].concat(p?.hasVariant || []).map(v => v?.description)]
+      .find(d => typeof d === 'string' && d.trim() && d.length <= 60) || '';
     // Concentration: from the chosen name first, then the other sources (and the product's offers).
-    const concSources = [name, ...candidates, ...((p?.offers && [].concat(p.offers).map(o => o?.name)) || [])];
+    const concSources = [name, ...candidates, ...((p?.offers && [].concat(p.offers).map(o => o?.name)) || []), subtitle];
     let conc = '';
     let intense = false;   // "Eau de Toilette Intense": sometimes its own version (Gucci Guilty), see score()
     for (const s of concSources) {
@@ -170,12 +184,12 @@
     const crumbs = crumbEls.filter(e => !crumbEls.some(o => o !== e && o.contains(e)))
       .slice(0, 2).map(spacedText).join(' ').slice(0, 400);
     const path = decodeURIComponent(location.pathname).replace(/[-_/.]+/g, ' ');   // e.g. "/en/fruity-perfumes/…"
-    const blob = `${brand} ${candidates.join(' ')} ${p?.category || ''} ${offerNames} ${crumbs} ${path} ${document.title}`;
+    const blob = `${brand} ${candidates.join(' ')} ${p?.category || ''} ${offerNames} ${subtitle} ${crumbs} ${path} ${document.title}`;
     // Only real product pages count (not the homepage or category pages).
     const isProduct = !!p || !!document.querySelector('meta[property="og:type"][content*="product" i]');
     // Other products of a perfume line ("Boss Bottled Deodorant Spray", "Sauvage Shower Gel") are not the perfume:
     // no panel, and nothing is shared from them (their price is not the perfume's price).
-    const isFragrance = !!name && !!cleaned && FRAG_RE.test(blob) && !NOT_FRAG_RE.test(`${name} ${h1Text} ${document.title}`);
+    const isFragrance = !!name && !!cleaned && FRAG_RE.test(blob) && !NOT_FRAG_RE.test(`${name} ${h1Text} ${document.title} ${subtitle}`);
     // Keep "Pour Homme" / "Pour Femme" from the name: cleanName drops them, but they tell versions apart
     // (Gucci Guilty Pour Homme vs the women's Gucci Guilty). Only the explicit phrase, not descriptions.
     const gText = ` ${name} ${h1Text} `.toLowerCase();
