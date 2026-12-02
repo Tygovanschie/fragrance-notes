@@ -1071,7 +1071,8 @@ def obf_loop():
 
 
 def catalog_loop():
-    """Rebuild the open perfume database from the collected facts every CATALOG_EVERY seconds."""
+    """Rebuild the open perfume database from the collected facts: once at start, then on every whole CATALOG_EVERY
+    (default each full hour: 14:00, 15:00, ...), not counted from the last restart."""
     every = int(os.environ.get("CATALOG_EVERY", "3600"))
     while True:
         try:
@@ -1092,7 +1093,7 @@ def catalog_loop():
                     print(f"pages: {got} new note photos", flush=True)
         except Exception as e:  # keep serving even if a rebuild fails
             print("catalog rebuild failed:", e, flush=True)
-        time.sleep(every)
+        time.sleep(every - time.time() % every + 1)
 
 
 def make_server(port=PORT):
