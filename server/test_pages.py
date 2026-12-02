@@ -231,7 +231,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn(f"/perfume/{pid}-", body)
         code, body, _ = get("/note/juniper")
         self.assertEqual(code, 200)
-        self.assertNotIn("notesmell", body)     # no reviewed text: facts only
+        self.assertNotIn('class="card notesmell"', body)     # no reviewed text: facts only
         self.assertEqual(get("/note/vanilla")[0], 404)
         self.assertEqual(get("/note/mandarin")[0], 404)   # only in an unpublished perfume
 
@@ -308,6 +308,11 @@ class PagesTest(unittest.TestCase):
         code, body, h = get("/assets/pages.css")
         self.assertEqual(code, 200)
         self.assertIn("text/css", h["Content-Type"])
+        # The CSS and the font rules are in the page itself: no stylesheet blocks the first paint (PageSpeed).
+        body = get("/")[1]
+        self.assertNotIn('rel="stylesheet"', body)
+        self.assertIn("@font-face{font-family:'Figtree'", body)
+        self.assertIn("url(/fonts/figtree-latin-400-normal.woff2)", body)
 
     def test_dataset_description_length(self):
         # Google's Dataset rule: description 50-5000 characters, in every language (zh was too short, 2026-12-02).
