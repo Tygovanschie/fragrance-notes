@@ -1537,8 +1537,14 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <p>{t["helpD"]}</p>
 <a class="btn" href="{STORE}">{t["getFN"]}</a></section>
 </aside></div>"""
-    confirmed_names = [note_name(n["en"], lang) if n.get("en") else n["name"] for tr in p["notes"].values() for n in tr if n["confirmed"]]
-    desc = t["perfumeDesc"].format(full=full, conc=conc_name(p) or t["perfume"], notes=", ".join(confirmed_names[:6]))
+    # The notes per layer ("Top: Lavender; Heart: Leather; Base: Vanilla"): searches ask exactly that ("welche Duftnote
+    # bildet die Kopfnote von Armani I Will", Search Console 2026-12-03), and the snippet then answers it.
+    by_tier = []
+    for tier, label, _ in t["tiers"]:
+        ns = [note_name(n["en"], lang) if n.get("en") else n["name"] for n in p["notes"].get(tier, []) if n["confirmed"]]
+        if ns:
+            by_tier.append(f'{label}: {", ".join(ns[:4])}')
+    desc = t["perfumeDesc"].format(full=full, conc=conc_name(p) or t["perfume"], notes="; ".join(by_tier))
     image = PHOTO_HOST + f"/photo/{ph[0]}" if ph else None
     ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "category": "Perfume",
           "brand": {"@type": "Brand", "name": p["brand"]}, "url": BASE + P(lang, path), "description": desc}

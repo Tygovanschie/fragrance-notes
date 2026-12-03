@@ -131,6 +131,10 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(re.findall(r'<script(?! type="application/ld\+json")', body), [])   # only the JSON-LD data block
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', body).group(1))
         self.assertEqual((ld["@type"], ld["name"], ld["brand"]["name"]), ("Product", "Stronger With You Intensely", "Armani"))
+        # The search snippet answers "what are the top notes of …": the confirmed notes per layer.
+        self.assertIn("Top: Juniper, Pink pepper; Heart: Cinnamon; Base: Tonka bean", ld["description"])
+        _, de, _ = get(f"/de/perfume/{pid}-armani-stronger-with-you-intensely")
+        self.assertIn("Kopf: ", re.search(r'<meta name="description" content="([^"]*)"', de).group(1))
         self.assertIn('hreflang="nl"', body)
         code, body, _ = get(f"/perfume/{self.pid('Guilty')}")
         self.assertEqual(code, 404)
