@@ -837,6 +837,27 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(any("promotional" in p for p in llm_review.brand_checks(good.replace("French", "iconic French"), src + " Chanel No. 5.", ok)))
         self.assertTrue(any("link" in p for p in llm_review.brand_checks(good + " See www.example.com", src + " Chanel No. 5.", ok)))
         self.assertEqual(llm_review.brand_slug("Jean Paul Gaultier"), pages.slug("Jean Paul Gaultier"))
+        # The night's run: every house with a page is tried; a passing text goes into auto.db, a failing one is retried.
+        import maintenance
+        with tempfile.TemporaryDirectory() as d:
+            llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
+            llm_review.OUT = d
+            old = llm_review.brand_source, llm_review.ask
+            llm_review.brand_source = lambda brand: ("https://en.wikipedia.org/wiki/X", src) if brand == "Armani" else None
+            llm_review.ask = lambda prompt, model=None, attempt=0: (
+                {"ok": True} if prompt.startswith("Source text") else
+                {"is_house": True, "from_source": True, "about": "A French fashion house founded by Coco Chanel in Paris in 1910."})
+            try:
+                with app.db() as con:
+                    line = llm_review.job_brands(con, set())[0]
+                texts = dict(llm_review.AUTO.execute("SELECT key, about FROM brand_text"))
+                tries = dict(llm_review.AUTO.execute("SELECT key, nights FROM brand_tries"))
+            finally:
+                llm_review.brand_source, llm_review.ask = old
+                llm_review.AUTO.close()
+        self.assertIn("1 texts online", line)
+        self.assertEqual(list(texts), ["armani"])
+        self.assertNotIn("armani", tries)
 
     def test_nightly_maintenance(self):
         import maintenance

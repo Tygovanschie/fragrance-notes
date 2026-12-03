@@ -784,8 +784,8 @@ def job_brands(con, seen):
     TODO_AFTER failed nights it is mentioned in the email, and a house Wikipedia has no article on is left alone."""
     AUTO.execute("CREATE TABLE IF NOT EXISTS brand_tries (key TEXT PRIMARY KEY, nights INTEGER NOT NULL, last TEXT NOT NULL)")
     count, names = {}, {}
-    for (data,) in con.execute("SELECT data FROM catalog WHERE confirmed >= ?", (PAGE_MIN_CONFIRMED,)):
-        b = (json.loads(data).get("brand") or "").strip()
+    for (b,) in con.execute("SELECT brand FROM catalog WHERE confirmed >= ?", (PAGE_MIN_CONFIRMED,)):
+        b = (b or "").strip()
         if b and brand_slug(b):
             k = brand_slug(b)
             count[k] = count.get(k, 0) + 1
