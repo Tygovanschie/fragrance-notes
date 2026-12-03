@@ -228,6 +228,16 @@ class PagesTest(unittest.TestCase):
         self.assertIn("Tonka bean", body)
         self.assertIn("Tonkaboon", body)                  # how shops write it
         self.assertIn("Dipteryx odorata", body)           # the reviewed text from note_texts.json
+        self.assertIn('class="plist notelist"', body)
+        self.assertIn('<span class="ldot l3" title="Base">', body)   # tonka sits in the base of Intensely
+        self.assertNotIn('<details class="morelist">', body)        # one perfume: nothing folded
+        shown, pages.NOTE_LIST_SHOWN = pages.NOTE_LIST_SHOWN, 0   # with more perfumes than shown, the rest is folded
+        pages._cache["stamp"] = None
+        try:
+            body = get("/note/tonka-bean?x=fold")[1]
+        finally:
+            pages.NOTE_LIST_SHOWN = shown
+        self.assertIn('<details class="morelist"><summary>Show all 1 perfume</summary>', body)
         # The extension's note pop-up: found by any spelling a shop uses, the page in the panel's language.
         n = json.loads(get("/catalog/note?key=Tonkaboon&lang=nl")[1])["note"]
         self.assertEqual((n["key"], n["url"]), ("tonka bean", "https://fragrancenotes.app/nl/note/tonka-bean"))

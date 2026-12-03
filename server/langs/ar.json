@@ -28,7 +28,7 @@
 "perfumeDesc": "نوتات {full} ({conc})، مؤكدة من عدة متاجر: {notes}.", "perfumeTitle": "{full} – النوتات والعطور المشابهة والأسعار | Fragrance Notes",
 "smellsLike": "ما رائحته", "comesFrom": "من أين يأتي", "aiNote": "كتبه نموذج الذكاء الاصطناعي الخاص بنا من النص المصدر، وتمت مراجعته يدويًا قبل النشر.",
 "sourceWord": "المصدر", "confirmedBy": "أكدته {n} متاجر", "perfumeNote": "نوتة عطرية", "alsoWrite": "تكتبها المتاجر أيضًا",
-"perfumesWith": "عطور تحتوي على {note}", "whereSits": "أين تقع", "pairedWith": "غالبًا مع",
+"perfumesWith": "عطور تحتوي على {note}", "whereSits": "أين تقع", "showAllN": "عرض الكل: {n}", "pairedWith": "غالبًا مع",
 "noteDesc": "عطور تحتوي على نوتة {note} مؤكدة في قاعدة بيانات Fragrance Notes المفتوحة.",
 "noteTitle": "{name} – ما رائحتها، وعطور بهذه النوتة | Fragrance Notes",
 "notesLead": "كل نوتة مؤكدة في عطر واحد على الأقل، مع عدد العطور.", "notesTitle": "كل نوتات العطور | Fragrance Notes",

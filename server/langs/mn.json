@@ -28,7 +28,7 @@
 "perfumeDesc": "{full} ({conc})-ийн нотууд, хэд хэдэн дэлгүүр баталгаажуулсан: {notes}.", "perfumeTitle": "{full} – нот, төстэй үнэртэн ба үнэ | Fragrance Notes",
 "smellsLike": "Ямар үнэртэй вэ", "comesFrom": "Хаанаас гаралтай вэ", "aiNote": "Манай өөрийн AI загвар эх бичвэрээс бичсэн, нийтлэхийн өмнө гараар шалгасан.",
 "sourceWord": "Эх сурвалж", "confirmedBy": "{n} дэлгүүр баталгаажуулсан", "perfumeNote": "Үнэртний нот", "alsoWrite": "Дэлгүүрүүд мөн ингэж бичдэг",
-"perfumesWith": "{note} нотой үнэртнүүд", "whereSits": "Хаана байрладаг вэ", "pairedWith": "Ихэвчлэн хамт",
+"perfumesWith": "{note} нотой үнэртнүүд", "whereSits": "Хаана байрладаг вэ", "showAllN": "Бүгдийг харах: {n}", "pairedWith": "Ихэвчлэн хамт",
 "noteDesc": "Fragrance Notes нээлттэй сан дахь {note} нот нь баталгаажсан үнэртнүүд.",
 "noteTitle": "{name} – ямар үнэртэй, энэ нотой үнэртнүүд | Fragrance Notes",
 "notesLead": "Дор хаяж нэг үнэртэнд баталгаажсан нот бүр, үнэртний тоотой.", "notesTitle": "Бүх үнэртний нот | Fragrance Notes",

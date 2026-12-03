@@ -28,7 +28,7 @@
 "perfumeDesc": "Note parfema {full} ({conc}), potvrđene u više prodavnica: {notes}.", "perfumeTitle": "{full} – note, slični parfemi i cene | Fragrance Notes",
 "smellsLike": "Kako miriše", "comesFrom": "Odakle potiče", "aiNote": "Napisao naš sopstveni AI model na osnovu izvornog teksta, ručno provereno pre objave.",
 "sourceWord": "Izvor", "confirmedBy": "potvrdilo {n} prodavnica", "perfumeNote": "Parfemska nota", "alsoWrite": "Prodavnice pišu i",
-"perfumesWith": "Parfemi sa notom {note}", "whereSits": "Gde se nalazi", "pairedWith": "Često u kombinaciji sa",
+"perfumesWith": "Parfemi sa notom {note}", "whereSits": "Gde se nalazi", "showAllN": "Prikaži sve: {n}", "pairedWith": "Često u kombinaciji sa",
 "noteDesc": "Parfemi sa potvrđenom notom {note} u otvorenoj bazi Fragrance Notes.",
 "noteTitle": "{name} – kako miriše, parfemi sa ovom notom | Fragrance Notes",
 "notesLead": "Svaka nota potvrđena u najmanje jednom parfemu, sa brojem parfema.", "notesTitle": "Sve parfemske note | Fragrance Notes",

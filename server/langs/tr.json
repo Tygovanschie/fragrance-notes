@@ -28,7 +28,7 @@
 "perfumeDesc": "{full} ({conc}) notaları, birden çok mağaza tarafından onaylandı: {notes}.", "perfumeTitle": "{full} – notalar, benzer parfümler ve fiyatlar | Fragrance Notes",
 "smellsLike": "Nasıl kokuyor", "comesFrom": "Nereden geliyor", "aiNote": "Kendi yapay zekâ modelimiz kaynak metinden yazdı, yayınlanmadan önce elle kontrol edildi.",
 "sourceWord": "Kaynak", "confirmedBy": "{n} mağaza onayladı", "perfumeNote": "Parfüm notası", "alsoWrite": "Mağazalar ayrıca şöyle yazıyor",
-"perfumesWith": "{note} içeren parfümler", "whereSits": "Nerede yer alır", "pairedWith": "Sıklıkla birlikte",
+"perfumesWith": "{note} içeren parfümler", "whereSits": "Nerede yer alır", "showAllN": "Tümünü göster: {n}", "pairedWith": "Sıklıkla birlikte",
 "noteDesc": "Açık Fragrance Notes veritabanında onaylı {note} notası olan parfümler.",
 "noteTitle": "{name} – nasıl kokar, bu notayı içeren parfümler | Fragrance Notes",
 "notesLead": "En az bir parfümde onaylanmış her nota, parfüm sayısıyla.", "notesTitle": "Tüm parfüm notaları | Fragrance Notes",

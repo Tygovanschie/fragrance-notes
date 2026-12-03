@@ -25,7 +25,7 @@
 "perfumeDesc": "{full}（{conc}）のノート。複数のショップで確認済み：{notes}。", "perfumeTitle": "{full} – ノート、似た香水と価格 | Fragrance Notes",
 "smellsLike": "どんな香り？", "comesFrom": "由来", "aiNote": "元の文章をもとに独自の AI モデルが執筆し、公開前に人の手で確認しました。",
 "sourceWord": "出典", "confirmedBy": "{n} ショップで確認済み", "perfumeNote": "香水のノート", "alsoWrite": "ショップでの別表記",
-"perfumesWith": "{note}を含む香水", "whereSits": "香りの位置", "pairedWith": "よく組み合わされるノート",
+"perfumesWith": "{note}を含む香水", "whereSits": "香りの位置", "showAllN": "すべて表示（{n}）", "pairedWith": "よく組み合わされるノート",
 "noteDesc": "オープンな Fragrance Notes データベースで{note}のノートが確認済みの香水。",
 "noteTitle": "{name} – どんな香り？このノートを含む香水 | Fragrance Notes",
 "notesLead": "少なくとも1本の香水で確認されたすべてのノートと、その香水の数。", "notesTitle": "香水のノート一覧 | Fragrance Notes",

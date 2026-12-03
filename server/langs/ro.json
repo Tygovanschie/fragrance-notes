@@ -28,7 +28,7 @@
 "perfumeDesc": "Notele lui {full} ({conc}), confirmate de mai multe magazine: {notes}.", "perfumeTitle": "{full} – note, parfumuri similare și prețuri | Fragrance Notes",
 "smellsLike": "Cum miroase", "comesFrom": "De unde provine", "aiNote": "Scris de propriul nostru model AI pe baza textului sursă, verificat manual înainte de publicare.",
 "sourceWord": "Sursă", "confirmedBy": "confirmat de {n} magazine", "perfumeNote": "Notă de parfum", "alsoWrite": "Magazinele scriu și",
-"perfumesWith": "Parfumuri cu {note}", "whereSits": "Unde se află", "pairedWith": "Des combinat cu",
+"perfumesWith": "Parfumuri cu {note}", "whereSits": "Unde se află", "showAllN": "Arată toate: {n}", "pairedWith": "Des combinat cu",
 "noteDesc": "Parfumuri cu nota {note} confirmată în baza de date deschisă Fragrance Notes.",
 "noteTitle": "{name} – cum miroase, parfumuri cu această notă | Fragrance Notes",
 "notesLead": "Fiecare notă confirmată în cel puțin un parfum, cu numărul de parfumuri.", "notesTitle": "Toate notele de parfum | Fragrance Notes",

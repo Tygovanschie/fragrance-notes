@@ -97,7 +97,7 @@ T = {
         "smellsLike": "What it smells like", "comesFrom": "Where it comes from",
         "aiNote": "Written by our own AI model from the source text, checked by hand before it went online.",
         "sourceWord": "Source", "confirmedBy": "confirmed by {n} shops", "perfumeNote": "Perfume note",
-        "alsoWrite": "Shops also write", "perfumesWith": "Perfumes with {note}", "whereSits": "Where it sits",
+        "alsoWrite": "Shops also write", "perfumesWith": "Perfumes with {note}", "whereSits": "Where it sits", "showAllN": "Show all {n}",
         "pairedWith": "Often paired with", "noteDesc": "Perfumes with a confirmed {note} note in the open Fragrance Notes database.",
         "noteTitle": "{name} – what it smells like, perfumes with this note | Fragrance Notes",
         "notesLead": "Every note that is confirmed in at least one perfume, with the number of perfumes.",
@@ -183,7 +183,7 @@ T = {
         "smellsLike": "Hoe het ruikt", "comesFrom": "Waar het vandaan komt",
         "aiNote": "Geschreven door ons eigen AI-model op basis van de brontekst, met de hand gecontroleerd voordat het online ging.",
         "sourceWord": "Bron", "confirmedBy": "bevestigd door {n} winkels", "perfumeNote": "Geurnoot",
-        "alsoWrite": "Winkels schrijven ook", "perfumesWith": "Parfums met {note}", "whereSits": "Waar hij zit",
+        "alsoWrite": "Winkels schrijven ook", "perfumesWith": "Parfums met {note}", "whereSits": "Waar hij zit", "showAllN": "Toon alle {n}",
         "pairedWith": "Vaak samen met", "noteDesc": "Parfums met een bevestigde noot {note} in de open parfumdatabase van Fragrance Notes.",
         "noteTitle": "{name} – hoe het ruikt, parfums met deze geurnoot | Fragrance Notes",
         "notesLead": "Elke geurnoot die in minstens één parfum bevestigd is, met het aantal parfums.",
@@ -1103,6 +1103,21 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .votefold>summary::-webkit-details-marker{display:none}.votefold>summary::before{content:"★";font-size:1rem}
 .votefold>summary:hover,.votefold[open]>summary{background:var(--plum);color:var(--white)}
 .votefold form.vote{border-top:0;margin-top:6px;padding-top:0}
+/* Note pages (2026-12-04): the perfumes in two columns, the rest behind "Show all"; the layer dots in the rail's
+   colours, also on the "where it sits" blocks */
+.l1{--dot:#e2bcd5}.l2{--dot:#a4568a}.l3{--dot:#4a1a3b}
+.plist.notelist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.plist.notelist li:nth-child(2){border-top:0}
+.notelist a{grid-template-columns:56px 1fr 12px}
+.ldot{width:12px;height:12px;border-radius:50%;background:var(--dot);align-self:center}
+.morelist{margin-top:6px;border-top:1px solid var(--line);padding-top:16px}
+.morelist>summary{display:inline-flex;cursor:pointer;list-style:none;font:600 .9375rem/1 var(--text);color:var(--plum);border:1.5px solid var(--plum);border-radius:999px;padding:11px 20px}
+.morelist>summary::-webkit-details-marker{display:none}.morelist>summary:hover{background:var(--plum);color:var(--white)}
+.morelist[open]>summary{display:none}.morelist .notelist li:nth-child(-n+2){border-top:1px solid var(--line)}
+.where div{position:relative;padding-left:34px}.where div::before{content:"";position:absolute;left:14px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--dot)}
+.where div.on::before{box-shadow:0 0 0 2px var(--white)}
+.where{grid-template-columns:minmax(0,1fr);gap:6px}.where div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;padding-bottom:10px}.where div::before{top:50%;margin-top:-5.5px}.where b{display:inline}
+@media (max-width:700px){.plist.notelist{grid-template-columns:minmax(0,1fr)}.plist.notelist li:nth-child(2){border-top:1px solid var(--line)}}
 """
 # The fonts (site/fonts, served by Cloudflare): put in every page with the rest of the CSS, so nothing blocks the
 # first paint and the browser finds the font files at once (font-display:swap shows text before they arrive).
@@ -1620,6 +1635,9 @@ def clip(s, n):
     return cut[:cut.rfind(" ")].rstrip(",;:–-") + "…"
 
 
+NOTE_LIST_SHOWN = 12
+
+
 def note_page(con, slug_, lang="en"):
     t = T[lang]
     key = " ".join(slug_.split("-"))
@@ -1650,14 +1668,26 @@ def note_page(con, slug_, lang="en"):
         lead = f'<section class="card notesmell"{" lang=en" if english else ""}><h2>{t["smellsLike"]}</h2><p>{e(smell)}</p></section>'
         about = f"""<section class="card"{' lang="en"' if english else ""}>
 {f'<h2>{t["comesFrom"]}</h2><p>{e(origin)}</p>' if origin else ""}{credit}</section>"""
+    # The perfumes in two columns; the first NOTE_LIST_SHOWN show, the rest open with "Show all" (still in the page
+    # for search engines; Tygo 2026-12-04: the full list scrolled too long). A dot in the perfume page's rail colours
+    # says where the note sits in that perfume (top, heart, base).
+    tier_no = {tr: i for i, (tr, _, _) in enumerate(t["tiers"], 1)}
+    tier_label = {tr: label for tr, label, _ in t["tiers"]}
     items = []
     for p, shops in sorted(x["perfumes"], key=lambda q: (-q[1], q[0]["name"])):
         im = pic(con, p, 56)
+        sits = next((tr for tr in tier_no for n in p["notes"].get(tr, []) if n.get("en") == key and n["confirmed"]), None)
+        dot = (f'<span class="ldot l{tier_no[sits]}" title="{e(tier_label[sits])}"><span class="vh">{e(tier_label[sits])}</span></span>'
+               if sits else "")
         items.append(f'<li><a href="{P(lang, perfume_path(p))}">{im}<span><b>{e(p["name"])}</b>'
-                     f'<small>{e(p["brand"])}, {e(conc_name(p) or t["perfume"])}, {BY_BRAND[lang] if shops == 1 else t["confirmedBy"].format(n=shops)}</small></span></a></li>')
+                     f'<small>{e(p["brand"])}, {e(conc_name(p) or t["perfume"])}, {BY_BRAND[lang] if shops == 1 else t["confirmedBy"].format(n=shops)}</small></span>{dot}</a></li>')
+    list_html = f'<ul class="plist notelist">{"".join(items[:NOTE_LIST_SHOWN])}</ul>'
+    if len(items) > NOTE_LIST_SHOWN:
+        list_html += (f'<details class="morelist"><summary>{e(t["showAllN"].format(n=t["perfumes"](len(items))))}</summary>'
+                      f'<ul class="plist notelist">{"".join(items[NOTE_LIST_SHOWN:])}</ul></details>')
     total = sum(x["tiers"].values()) or 1
-    where = "".join(f'<div class="{"on" if x["tiers"][tr] * 2 >= total and x["tiers"][tr] else ""}"><b>{label}</b>'
-                    f'{t["perfumes"](x["tiers"][tr])}</div>' for tr, label, _ in t["tiers"])
+    where = "".join(f'<div class="l{i}{" on" if x["tiers"][tr] * 2 >= total and x["tiers"][tr] else ""}"><b>{label}</b>'
+                    f'{t["perfumes"](x["tiers"][tr])}</div>' for i, (tr, label, _) in enumerate(t["tiers"], 1))
     pairs = [k for k, _ in x["pairs"].most_common(8) if k in idx["notes"]]
     pairs_html = (f'<section class="card"><h2>{t["pairedWith"]}</h2><ul class="pairs">'
                   f'{"".join(f"<li><a href={chr(34)}{P(lang, note_path(k))}{chr(34)}>{e(note_name(k, lang))}</a></li>" for k in pairs)}</ul></section>') if pairs else ""
@@ -1681,7 +1711,7 @@ def note_page(con, slug_, lang="en"):
 </div>{visual}</section>
 <div class="grid"><div>
 {about}
-<section class="card"><h2>{t["perfumesWith"].format(note=e(note_lower(name, lang)))}</h2><ul class="plist">{"".join(items)}</ul></section>
+<section class="card"><h2>{t["perfumesWith"].format(note=e(note_lower(name, lang)))}</h2>{list_html}</section>
 </div><aside>
 <section class="card"><h2>{t["whereSits"]}</h2><div class="where">{where}</div></section>
 {pairs_html}

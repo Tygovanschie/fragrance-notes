@@ -28,7 +28,7 @@
 "perfumeDesc": "Νότες του {full} ({conc}), επιβεβαιωμένες από πολλά καταστήματα: {notes}.", "perfumeTitle": "{full} – νότες, παρόμοια αρώματα και τιμές | Fragrance Notes",
 "smellsLike": "Πώς μυρίζει", "comesFrom": "Από πού προέρχεται", "aiNote": "Γραμμένο από το δικό μας μοντέλο AI με βάση το κείμενο της πηγής, ελεγμένο με το χέρι πριν δημοσιευτεί.",
 "sourceWord": "Πηγή", "confirmedBy": "επιβεβαιωμένο από {n} καταστήματα", "perfumeNote": "Νότα αρώματος", "alsoWrite": "Τα καταστήματα γράφουν επίσης",
-"perfumesWith": "Αρώματα με {note}", "whereSits": "Πού βρίσκεται", "pairedWith": "Συχνά μαζί με",
+"perfumesWith": "Αρώματα με {note}", "whereSits": "Πού βρίσκεται", "showAllN": "Εμφάνιση όλων: {n}", "pairedWith": "Συχνά μαζί με",
 "noteDesc": "Αρώματα με επιβεβαιωμένη νότα {note} στην ανοιχτή βάση Fragrance Notes.",
 "noteTitle": "{name} – πώς μυρίζει, αρώματα με αυτή τη νότα | Fragrance Notes",
 "notesLead": "Κάθε νότα επιβεβαιωμένη σε τουλάχιστον ένα άρωμα, με τον αριθμό αρωμάτων.", "notesTitle": "Όλες οι νότες αρωμάτων | Fragrance Notes",

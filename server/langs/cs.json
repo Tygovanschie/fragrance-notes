@@ -28,7 +28,7 @@
 "perfumeDesc": "Noty parfému {full} ({conc}), potvrzené několika obchody: {notes}.", "perfumeTitle": "{full} – noty, podobné parfémy a ceny | Fragrance Notes",
 "smellsLike": "Jak voní", "comesFrom": "Odkud pochází", "aiNote": "Napsal náš vlastní model AI podle zdrojového textu, před zveřejněním ručně zkontrolováno.",
 "sourceWord": "Zdroj", "confirmedBy": "potvrzeno {n} obchody", "perfumeNote": "Parfémová nota", "alsoWrite": "Obchody píšou také",
-"perfumesWith": "Parfémy s notou {note}", "whereSits": "Kde se nachází", "pairedWith": "Často v kombinaci s",
+"perfumesWith": "Parfémy s notou {note}", "whereSits": "Kde se nachází", "showAllN": "Zobrazit vše: {n}", "pairedWith": "Často v kombinaci s",
 "noteDesc": "Parfémy s potvrzenou notou {note} v otevřené databázi Fragrance Notes.",
 "noteTitle": "{name} – jak voní, parfémy s touto notou | Fragrance Notes",
 "notesLead": "Každá nota potvrzená alespoň v jednom parfému, s počtem parfémů.", "notesTitle": "Všechny parfémové noty | Fragrance Notes",

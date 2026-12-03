@@ -28,7 +28,7 @@
 "perfumeDesc": "Ноти {full} ({conc}), підтверджені кількома магазинами: {notes}.", "perfumeTitle": "{full} – ноти, схожі аромати та ціни | Fragrance Notes",
 "smellsLike": "Як пахне", "comesFrom": "Звідки походить", "aiNote": "Написано нашою власною моделлю ШІ за вихідним текстом, перевірено вручну перед публікацією.",
 "sourceWord": "Джерело", "confirmedBy": "підтверджено магазинами: {n}", "perfumeNote": "Парфумерна нота", "alsoWrite": "Магазини також пишуть",
-"perfumesWith": "Аромати з нотою «{note}»", "whereSits": "Де знаходиться", "pairedWith": "Часто поєднується з",
+"perfumesWith": "Аромати з нотою «{note}»", "whereSits": "Де знаходиться", "showAllN": "Показати всі: {n}", "pairedWith": "Часто поєднується з",
 "noteDesc": "Аромати з підтвердженою нотою «{note}» у відкритій базі Fragrance Notes.",
 "noteTitle": "{name} – як пахне, аромати з цією нотою | Fragrance Notes",
 "notesLead": "Кожна нота, підтверджена хоча б в одному ароматі, з кількістю ароматів.", "notesTitle": "Усі парфумерні ноти | Fragrance Notes",

@@ -28,7 +28,7 @@
 "perfumeDesc": "A(z) {full} ({conc}) jegyei, több bolt által megerősítve: {notes}.", "perfumeTitle": "{full} – jegyek, hasonló parfümök és árak | Fragrance Notes",
 "smellsLike": "Milyen az illata", "comesFrom": "Honnan származik", "aiNote": "Saját MI-modellünk írta a forrásszöveg alapján, megjelenés előtt kézzel ellenőrizve.",
 "sourceWord": "Forrás", "confirmedBy": "{n} bolt megerősítette", "perfumeNote": "Parfümjegy", "alsoWrite": "A boltok így is írják",
-"perfumesWith": "Parfümök ezzel: {note}", "whereSits": "Hol helyezkedik el", "pairedWith": "Gyakran párosítják ezzel",
+"perfumesWith": "Parfümök ezzel: {note}", "whereSits": "Hol helyezkedik el", "showAllN": "Mind a(z) {n} mutatása", "pairedWith": "Gyakran párosítják ezzel",
 "noteDesc": "Parfümök megerősített {note} jeggyel a nyílt Fragrance Notes adatbázisban.",
 "noteTitle": "{name} – milyen az illata, parfümök ezzel a jeggyel | Fragrance Notes",
 "notesLead": "Minden jegy, amely legalább egy parfümben megerősített, a parfümök számával.", "notesTitle": "Összes parfümjegy | Fragrance Notes",

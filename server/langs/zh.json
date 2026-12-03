@@ -25,7 +25,7 @@
 "perfumeDesc": "{full}（{conc}）的香调，已由多家商店确认：{notes}。", "perfumeTitle": "{full} – 香调、相似香水与价格 | Fragrance Notes",
 "smellsLike": "闻起来像什么", "comesFrom": "来源", "aiNote": "由我们自己的 AI 模型根据原文撰写，发布前经过人工检查。",
 "sourceWord": "来源", "confirmedBy": "已由 {n} 家商店确认", "perfumeNote": "香水香调", "alsoWrite": "商店也写作",
-"perfumesWith": "含有{note}的香水", "whereSits": "所在位置", "pairedWith": "常与之搭配",
+"perfumesWith": "含有{note}的香水", "whereSits": "所在位置", "showAllN": "显示全部（{n}）", "pairedWith": "常与之搭配",
 "noteDesc": "开放的 Fragrance Notes 数据库中已确认含有{note}香调的香水。",
 "noteTitle": "{name} – 闻起来像什么，含此香调的香水 | Fragrance Notes",
 "notesLead": "在至少一款香水中已确认的所有香调，以及香水数量。", "notesTitle": "所有香水香调 | Fragrance Notes",

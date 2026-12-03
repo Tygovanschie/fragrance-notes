@@ -28,7 +28,7 @@
 "perfumeDesc": "התווים של {full} ({conc}), מאומתים על ידי כמה חנויות: {notes}.", "perfumeTitle": "{full} – תווים, בשמים דומים ומחירים | Fragrance Notes",
 "smellsLike": "איך זה מריח", "comesFrom": "מאיפה זה מגיע", "aiNote": "נכתב על ידי מודל ה-AI שלנו על סמך טקסט המקור, ונבדק ידנית לפני הפרסום.",
 "sourceWord": "מקור", "confirmedBy": "אומת על ידי {n} חנויות", "perfumeNote": "תו בושם", "alsoWrite": "חנויות כותבות גם",
-"perfumesWith": "בשמים עם {note}", "whereSits": "איפה הוא נמצא", "pairedWith": "משולב לעיתים קרובות עם",
+"perfumesWith": "בשמים עם {note}", "whereSits": "איפה הוא נמצא", "showAllN": "הצגת הכול: {n}", "pairedWith": "משולב לעיתים קרובות עם",
 "noteDesc": "בשמים עם תו {note} מאומת במאגר הפתוח Fragrance Notes.",
 "noteTitle": "{name} – איך זה מריח, בשמים עם התו הזה | Fragrance Notes",
 "notesLead": "כל תו שאומת בבושם אחד לפחות, עם מספר הבשמים.", "notesTitle": "כל תווי הבושם | Fragrance Notes",

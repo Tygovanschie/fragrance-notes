@@ -28,7 +28,7 @@
 "perfumeDesc": "Noter i {full} ({conc}), bekräftade av flera butiker: {notes}.", "perfumeTitle": "{full} – noter, liknande parfymer och priser | Fragrance Notes",
 "smellsLike": "Hur den doftar", "comesFrom": "Var den kommer ifrån", "aiNote": "Skriven av vår egen AI-modell utifrån källtexten, kontrollerad för hand innan publicering.",
 "sourceWord": "Källa", "confirmedBy": "bekräftad av {n} butiker", "perfumeNote": "Parfymnot", "alsoWrite": "Butiker skriver också",
-"perfumesWith": "Parfymer med {note}", "whereSits": "Var den sitter", "pairedWith": "Kombineras ofta med",
+"perfumesWith": "Parfymer med {note}", "whereSits": "Var den sitter", "showAllN": "Visa alla {n}", "pairedWith": "Kombineras ofta med",
 "noteDesc": "Parfymer med en bekräftad {note}-not i den öppna databasen Fragrance Notes.",
 "noteTitle": "{name} – hur den doftar, parfymer med noten | Fragrance Notes",
 "notesLead": "Varje not som är bekräftad i minst en parfym, med antalet parfymer.", "notesTitle": "Alla parfymnoter | Fragrance Notes",
