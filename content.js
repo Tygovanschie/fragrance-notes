@@ -75,7 +75,8 @@
     return (typeof b === 'string' ? b : b?.name || '').trim();
   };
   const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const withoutBrand = (name, brand) => brand ? (' ' + name + ' ').replace(new RegExp('\\s' + escRe(brand) + '\\s', 'i'), ' ') : name;
+  // Not when the house's name is part of the perfume's name: "Bleu de Chanel", "Eau de Rochas".
+  const withoutBrand = (name, brand) => brand ? (' ' + name + ' ').replace(new RegExp('(?<!\\s(?:de|du|des|di|del|della|von|of|pour|by))\\s' + escRe(brand) + '\\s', 'i'), ' ') : name;
 
   // Some shops (e.g. Sephora) put a description behind the name: "Sauvage - Eau de Parfum für Herren - Würzige Noten".
   // Keep the first part and any later part that isn't descriptive.

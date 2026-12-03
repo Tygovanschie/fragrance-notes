@@ -551,15 +551,48 @@ class Gate(unittest.TestCase):
         self.assertIn("Olfactories Compulsion", names)
 
     def test_new_perfume_with_a_problem_waits(self):
-        self.perfume(self.con, "Hugo Boss", "BOTTLED NIGHT", install="c")
+        self.perfume(self.con, "Hugo Boss", "Bottled Night × Bottled", install="c")
         catalog.build(self.con)
         self.run_gate()
-        self.assertNotIn("BOTTLED NIGHT", [p["name"] for p in self.shown().values()])
+        before = len(self.shown())
         item = self.gate.open_items(self.con)[0]
         self.assertEqual(item["kind"], "new")
-        self.assertIn("capitals", item["detail"])
+        self.assertNotIn(item["id"], self.shown())
         self.gate.decide(self.con, item["id"], "new", item["value"], "approve")
-        self.assertIn("BOTTLED NIGHT", [p["name"] for p in self.shown().values()])
+        self.assertEqual(len(self.shown()), before + 1)
+
+    def test_name_in_capitals_is_written_normally(self):
+        # 2026-12-03: chanel.com writes every name in capitals and the nightly model returned them unchanged, so they
+        # waited on the review page. Now written normally by rule; the nightly job's own spelling still wins.
+        self.perfume(self.con, "Chanel", "N°5 L'ÉCRIN D'HIVER", install="c")
+        catalog.build(self.con)
+        self.run_gate()
+        self.assertIn("N°5 L'Écrin d'Hiver", [p["name"] for p in self.shown().values()])
+        self.assertEqual(self.gate.open_items(self.con), [])
+        sc = catalog.smart_case
+        self.assertEqual(sc("OUD FOR GREATNESS"), "Oud for Greatness")
+        self.assertEqual(sc("BLEU DE CHANEL"), "Bleu de Chanel")
+        self.assertEqual(sc("XJ 1861 NAXOS"), "XJ 1861 Naxos")
+        self.assertEqual(sc("Y"), "Y")
+        self.assertEqual(sc("PARIS-DEAUVILLE"), "Paris-Deauville")
+
+    def test_brand_taken_out_of_the_name_comes_back(self):
+        # The extension took "CHANEL" out of chanel.com's "BLEU DE CHANEL" as if it were the brand in front.
+        self.assertEqual(catalog.restore_brand("BLEU DE", "Chanel"), "BLEU DE CHANEL")
+        self.assertEqual(catalog.restore_brand("Bleu de", "Chanel"), "Bleu de Chanel")
+        self.assertEqual(catalog.restore_brand("Coco Mademoiselle", "Chanel"), "Coco Mademoiselle")
+        self.perfume(self.con, "Chanel", "BLEU DE", install="c")
+        catalog.build(self.con)
+        self.run_gate()
+        self.assertIn("Bleu de Chanel", [p["name"] for p in self.shown().values()])
+
+    def test_co2_extract_is_a_note(self):
+        self.assertEqual(catalog.note_key("Pink Peppercorn CO2 Orpur"), "pink pepper")
+        self.assertEqual(catalog.note_key("pink pepper CO2"), "pink pepper")
+        p = {"notes": {"top": [{"name": "pink pepper CO2", "confirmed": True}]}}
+        self.assertEqual(self.gate.note_problems(p), [])
+        p = {"notes": {"top": [{"name": "Rose 2", "confirmed": True}]}}
+        self.assertTrue(self.gate.note_problems(p))
 
     def test_brand_site_colour_option_merges_and_keeps_the_published_id(self):
         # 2026-11-27: prada.com's "Paradigme - Neutral" (a page, official notes) and Douglas's "Paradigme" were two
@@ -648,13 +681,12 @@ class Gate(unittest.TestCase):
         self.perfume(self.con, "Initio", "OUD FOR GREATNESS", install="c")
         catalog.build(self.con)
         self.run_gate()
-        pid = self.gate.open_items(self.con)[0]["id"]
-        self.assertNotIn(pid, self.shown())
+        pid = next(i for i, p in self.shown().items() if p["brand"] == "Initio")
         for bad in ("Oud for Grace", "Oud for Greatness Intense", "Oud fur Greatness", "OUD FOR GREATNESS"):
             self.run_gate(fixes={pid: bad})
-            self.assertNotIn(pid, self.shown(), bad)
-        self.run_gate(fixes={pid: "Oud for Greatness"})
-        self.assertEqual(self.shown()[pid]["name"], "Oud for Greatness")
+            self.assertEqual(self.shown()[pid]["name"], "Oud for Greatness", bad)   # the rule's spelling, not the bad fix
+        self.run_gate(fixes={pid: "Oud For Greatness"})
+        self.assertEqual(self.shown()[pid]["name"], "Oud For Greatness")   # the nightly job's spelling wins
         self.assertTrue(self.gate.fix_ok("SIDE EFFECT (100 ML)", "Side Effect"))
         self.assertTrue(self.gate.fix_ok("CAN’T GET ENOUGH", "Can’t Get Enough"))
         self.assertFalse(self.gate.fix_ok("IRIS D'ÉLITE", "Iris d'Elite"))      # an accent dropped is respelling

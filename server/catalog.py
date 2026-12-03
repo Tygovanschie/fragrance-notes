@@ -449,7 +449,7 @@ def strip_brand(name, brand):
 NOTE_DECOR = {"de", "d", "l", "du", "des", "la", "le", "di", "del", "della", "essence", "essences", "huile", "fleur",
               "fleurs", "bois", "absolue", "absolu", "extrait", "coeur", "italiens", "italienne", "italiennes", "italien",
               "calabre", "sicile", "siciliens", "sicilienne", "atlas", "virginie", "haiti", "indonesie", "madagascar",
-              "orpur", "naturel", "naturelle", "naturels"}
+              "orpur", "naturel", "naturelle", "naturels", "co2"}   # "Pink Pepper CO2": the way it was extracted
 
 
 def note_plain(s):
@@ -848,6 +848,41 @@ def display_name(name, bkey=""):
     return rest if re.search(r"\w", rest) else name
 
 
+# Words a name can't end with: the house's name came after them and a shop (or the extension) took it out as if it were
+# the brand in front ("BLEU DE CHANEL" -> "BLEU DE").
+DANGLING = {"de", "du", "des", "di", "del", "della", "von", "of", "pour", "by"}
+
+
+def restore_brand(name, brand):
+    """"BLEU DE" by Chanel -> "BLEU DE CHANEL": the house's name back after a word a name can't end with."""
+    w = plain(name).split()
+    if not w or w[-1] not in DANGLING or not str(brand or "").strip():
+        return name
+    return f"{name} {brand.upper() if shouting(name) else brand}"
+
+
+# Written small inside a name, as brands do in running text ("Oud for Greatness", "Bleu de Chanel").
+SMALL_WORDS = {"de", "du", "des", "la", "le", "les", "di", "del", "della", "von", "van", "of", "the", "and", "et", "pour",
+               "for", "a", "à", "au", "aux", "en", "in", "on", "with", "y"}
+
+
+def smart_case(s):
+    """A name in capitals written as brands write it in running text: "N°5 L'ÉCRIN D'HIVER" -> "N°5 L'Écrin d'Hiver",
+    "OUD FOR GREATNESS" -> "Oud for Greatness". Words with digits (N°5, 1957), without a vowel (XJ, CK) and Roman
+    numerals stay as they are. Only for names no shop writes normally (the nightly job's own spelling wins)."""
+    def word(w, first):
+        if re.search(r"d", w) or not re.search(r"[aeiouyàâäéèêëîïôöùûüœ]", w, re.I) or re.fullmatch(r"[IVX]{1,4}", w):
+            return w
+        if not first and w.lower() in SMALL_WORDS:
+            return w.lower()
+        m = re.match(r"([DdLl])(['’])(.+)", w)   # d'Hiver, L'Écrin
+        if m:
+            head = m.group(1).lower() if m.group(1) in "Dd" and not first else m.group(1).upper()
+            return head + m.group(2) + word(m.group(3), True)
+        return "-".join(p[:1].upper() + p[1:].lower() for p in w.split("-"))
+    return " ".join(word(w, i == 0) for i, w in enumerate(str(s).split()))
+
+
 def shouting(s):
     """ALL CAPS ("STRONGER WITH YOU", "ARMANI"): only used when no shop writes it normally."""
     letters = [c for c in s if c.isalpha()]
@@ -957,7 +992,7 @@ def combine(rows, ids=None, brands=None):
     # Shops write the retail name ("Boss Bottled"); Open Beauty Facts often has the brand glued on, which
     # strip_brand removes too eagerly ("Hugo Boss Bottled" -> "Bottled"). So shop spellings win when there are any.
     named = [r for r in rows if r["shop"] != obf.SOURCE] or rows
-    names = Counter(n for _, n in {(r["shop"], display_name(r["name"], r.get("_bk", ""))) for r in named})   # one vote per shop
+    names = Counter(n for _, n in {(r["shop"], restore_brand(display_name(r["name"], r.get("_bk", "")), brand)) for r in named})   # one vote per shop
     top = names.most_common(1)[0][1]
     # The spelling most shops use (each shop counts once); on a tie the one not in capitals, then the shortest ("Boss Bottled" from two
     # shops beats "Bottled" and "BOTTLED" from one each).

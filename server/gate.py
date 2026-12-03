@@ -13,7 +13,7 @@ shows; pages.index reads only the published table this keeps.
 - If one rebuild would hold far more than usual, or would lose many pages, nothing is updated at all until Tygo
   approves that rebuild (step 2, the safety brake): a mistake in the code can't reach the website by itself.
 - A name the nightly job cleaned (maintenance.name_fixes: words removed and/or capitals written normally, see fix_ok) is used when it passes the same checks
-  (step 4).
+  (step 4). A name only in capitals without such a fix is written normally by catalog.smart_case.
 - Decisions on the review page (approve / reject) are kept per perfume and value and applied at every run, so the same
   question never comes back (step 5).
 Only perfume data: nothing about visitors or users.
@@ -81,7 +81,9 @@ def name_problems(name, brand=""):
 
 def note_problems(p):
     bad = [x["name"] for t in p["notes"].values() for x in t
-           if x.get("confirmed") and (re.search(r"\d|https?:|www\.|@", x["name"]) or len(x["name"]) > 40)]
+           # "Pink Pepper CO2": an ingredient extracted with CO2, not a stray number
+           if x.get("confirmed") and (re.search(r"\d|https?:|www\.|@", re.sub(r"\bCO2\b", "", x["name"], flags=re.I))
+                                      or len(x["name"]) > 40)]
     return [f"odd note names: {', '.join(bad[:3])}"] if bad else []
 
 
@@ -185,6 +187,8 @@ def candidates(con, fixes=None):
         fix = (fixes or {}).get(p["id"])
         if fix and fix_ok(p["name"], fix) and not name_problems(fix, p["brand"]):
             p["name"], p["nameFrom"] = fix, p["name"]
+        elif catalog.shouting(p["name"]):   # no shop writes it normally and the nightly job has no spelling (yet)
+            p["name"], p["nameFrom"] = catalog.smart_case(p["name"]), p["name"]
         out[p["id"]] = p
     return out
 
