@@ -16,6 +16,7 @@ All values are escaped with html.escape. Links are root-relative, so the pages w
 forwards these paths to the API; <link rel="canonical"> and the hreflang links use PAGES_BASE. The pages run
 no scripts (the JSON-LD block is data).
 """
+import difflib
 import hashlib
 import itertools
 import html
@@ -1575,6 +1576,18 @@ def swatch(key):
             f"linear-gradient(120deg,{c(4, 50, 90)},{c(5, 35, 62)} 60%,{c(6, 40, 40)})")
 
 
+def clip(s, n):
+    """At most n characters, ending after a whole sentence when one fits, else after a whole word (with "…")."""
+    s = " ".join(str(s or "").split())
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    if end >= n // 2:
+        return cut[:end + 1]
+    return cut[:cut.rfind(" ")].rstrip(",;:–-") + "…"
+
+
 def note_page(con, slug_, lang="en"):
     t = T[lang]
     key = " ".join(slug_.split("-"))
@@ -1585,6 +1598,13 @@ def note_page(con, slug_, lang="en"):
     path = note_path(key)
     name = note_name(key, lang)
     aka = [n for n, _ in x["names"].most_common() if catalog.plain(n) not in (key, catalog.plain(name))][:6]
+    # People search the English name too ("ambergris" from Germany, where the page says "Ambra": Search Console
+    # 2026-12-03, position 10, no clicks). When it looks quite different, it goes in the title and the "also" line.
+    en = note_name(key, "en")
+    other = lang != "en" and difflib.SequenceMatcher(None, catalog.plain(name).replace(" ", ""),
+                                                     catalog.plain(en).replace(" ", "")).ratio() < 0.6
+    if other and catalog.plain(en) not in map(catalog.plain, aka):
+        aka = [en] + aka[:5]
     text = note_text(key, lang)   # reviewed by hand first, then the nightly job's (translated where we have it)
     about = lead = ""
     if text:
@@ -1635,10 +1655,10 @@ def note_page(con, slug_, lang="en"):
 {pairs_html}
 </aside></div>"""
     if text:
-        desc = (text.get(f"smell_{lang}") or text["smell"])[:155]
+        desc = clip(text.get(f"smell_{lang}") or text["smell"], 155)
     else:
         desc = t["noteDesc"].format(note=note_lower(name, lang))
-    return path, frame(lang, t["noteTitle"].format(name=name), desc, path, body,
+    return path, frame(lang, t["noteTitle"].format(name=f"{name} ({en})" if other else name), desc, path, body,
                        jsonld=crumbs(lang, [(t["allNotes"], "/notes"), (name, path)]))
 
 

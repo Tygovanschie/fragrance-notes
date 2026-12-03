@@ -238,6 +238,15 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertNotIn('class="card notesmell"', body)     # no reviewed text: facts only
         self.assertEqual(get("/note/vanilla")[0], 404)
+        # Another language with a name quite unlike the English one: the English name in the title too.
+        title = lambda b: re.search(r"<title>(.*?)</title>", b).group(1)
+        self.assertIn("(Juniper)", title(get("/de/note/juniper")[1]))
+        self.assertNotIn("(Tonka bean)", title(get("/de/note/tonka-bean")[1]))     # Tonkabohne: close enough
+        self.assertNotIn("(", title(get("/note/juniper")[1]).split("–")[0])
+        clip = pages.clip
+        self.assertEqual(clip("One two. Three four five six seven.", 12), "One two.")
+        self.assertEqual(clip("Ambra riecht salzig und hautähnlich und lange", 30), "Ambra riecht salzig und…")
+        self.assertEqual(clip("Short.", 155), "Short.")
         self.assertEqual(get("/note/mandarin")[0], 404)   # only in an unpublished perfume
 
     def test_database_search_and_sitemap(self):
