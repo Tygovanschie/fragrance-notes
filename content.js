@@ -7,7 +7,7 @@
   const FRAG_RE = /\b(parfums?|perfumes?|perfumy|perfumy|profum[oi]|parf[ée]m|parf[üu]m|eau de|cologne|colonia|edp|edt|extrait|fragrances?|fragancia|fragranza|geur|duft|doft|tuoksu|illat|koku|vůně|zapach)\b|духи|парфюм|туалетн|парфум|άρωμα|香水|フレグランス|향수|عطر|בושם/i;
 
   // Parts of a page about other products, or the site's own chrome (same list as readPrices uses).
-  const OTHER_PRODUCTS_SEL = '[class*="related" i],[class*="recommend" i],[class*="carousel" i],[class*="slider" i],[class*="upsell" i],[class*="cross-sell" i],[class*="similar" i],[class*="product-tile" i],[class*="productcard" i],[class*="product-card" i],[class*="recently" i],header,footer,nav,aside';
+  const OTHER_PRODUCTS_SEL = '[class*="related" i]:not([class*="related-content" i]),[class*="recommend" i],[class*="carousel" i],[class*="slider" i],[class*="upsell" i],[class*="cross-sell" i],[class*="similar" i],[class*="product-tile" i],[class*="productcard" i],[class*="product-card" i],[class*="recently" i],header,footer,nav,aside';
 
   // ---------- product detection ----------
   function collectProducts(d, out) {
