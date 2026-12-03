@@ -54,7 +54,7 @@
 "dbDesc": "Pronađite parfeme po nazivu, brendu ili noti: note, akordi, cene u prodavnicama i šta misle oni koji ih nose.",
 "noMatch": "Nijedna stranica parfema se još ne poklapa.",
 "moreMatch": ["Još {n} parfem u bazi se poklapa, ali još nema dovoljno potvrđenih nota za stranicu.", "Još {n} parfema u bazi se poklapa, ali još nemaju dovoljno potvrđenih nota za stranicu.", "Još {n} parfema u bazi se poklapa, ali još nemaju dovoljno potvrđenih nota za stranicu."],
-"nfH": "Nije ovde (još)", "voteH": "Šta ljudi misle?", "yourVoteH": "Vaš glas",
+"nfH": "Nije ovde (još)", "voteH": "Šta ljudi misle?", "yourVoteH": "Vaš glas", "rateOpen": "Ocenite ovaj parfem",
 "voteIntro": "Imate ga ili ste ga nosili? Podelite kako se kod vas ponaša. Bez naloga.", "send": "Pošalji glas",
 "voteNote": "Jedan glas po pregledaču; glasajte ponovo da biste ga promenili. Čuvamo nasumičan kod u kolačiću i ništa o vama (<a href='https://fragrancenotes.app/privacy'>privatnost</a>).",
 "q": {"rating": "Ukupno", "longevity": "Koliko traje?", "sillage": "Sillage: sa koje udaljenosti ga drugi osećaju?", "value": "Odnos cene i kvaliteta", "gender": "Za koga je?"},

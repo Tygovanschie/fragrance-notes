@@ -54,7 +54,7 @@
 "dbDesc": "Hitta parfymer efter namn, märke eller not: noter, ackord, priser i butiker och vad de som bär dem tycker.",
 "noMatch": "Ingen parfymsida matchar det än.",
 "moreMatch": ["{n} parfym till i databasen matchar men har ännu inte tillräckligt många bekräftade noter för en sida.", "{n} parfymer till i databasen matchar men har ännu inte tillräckligt många bekräftade noter för en sida."],
-"nfH": "Inte här (än)", "voteH": "Vad tycker folk?", "yourVoteH": "Din röst",
+"nfH": "Inte här (än)", "voteH": "Vad tycker folk?", "yourVoteH": "Din röst", "rateOpen": "Betygsätt den här parfymen",
 "voteIntro": "Äger du den eller har du burit den? Berätta hur den fungerar för dig. Inget konto behövs.", "send": "Skicka min röst",
 "voteNote": "En röst per webbläsare; rösta igen för att ändra. Vi sparar en slumpkod i en cookie och inget om dig (<a href='https://fragrancenotes.app/privacy'>integritet</a>).",
 "q": {"rating": "Totalt", "longevity": "Hur länge håller den?", "sillage": "Sillage: hur långt bort känner andra den?", "value": "Prisvärdhet", "gender": "Vem är den för?"},

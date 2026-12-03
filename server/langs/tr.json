@@ -54,7 +54,7 @@
 "dbDesc": "Parfümleri ada, markaya veya notaya göre bulun: notalar, akorlar, mağaza fiyatları ve kullananların düşünceleri.",
 "noMatch": "Henüz buna uyan bir parfüm sayfası yok.",
 "moreMatch": ["Veritabanında {n} parfüm daha uyuyor, ancak henüz sayfa için yeterli onaylı notası yok.", "Veritabanında {n} parfüm daha uyuyor, ancak henüz sayfa için yeterli onaylı notaları yok."],
-"nfH": "(Henüz) burada değil", "voteH": "İnsanlar ne düşünüyor?", "yourVoteH": "Oyunuz",
+"nfH": "(Henüz) burada değil", "voteH": "İnsanlar ne düşünüyor?", "yourVoteH": "Oyunuz", "rateOpen": "Bu parfümü puanlayın",
 "voteIntro": "Sizde var mı veya kullandınız mı? Sizde nasıl performans gösterdiğini paylaşın. Hesap gerekmez.", "send": "Oyumu gönder",
 "voteNote": "Tarayıcı başına bir oy; değiştirmek için yeniden oy verin. Bir çerezde rastgele bir kod tutarız, sizinle ilgili hiçbir şey değil (<a href='https://fragrancenotes.app/privacy'>gizlilik</a>).",
 "q": {"rating": "Genel", "longevity": "Ne kadar kalıcı?", "sillage": "Sillage: başkaları ne kadar uzaktan alıyor?", "value": "Fiyat/performans", "gender": "Kimin için?"},

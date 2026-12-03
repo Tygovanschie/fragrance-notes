@@ -54,7 +54,7 @@
 "dbDesc": "Găsește parfumuri după nume, marcă sau notă: note, acorduri, prețuri în magazine și ce cred cei care le poartă.",
 "noMatch": "Încă nicio pagină de parfum nu se potrivește.",
 "moreMatch": ["Încă {n} parfum din baza de date se potrivește, dar nu are încă destule note confirmate pentru o pagină.", "Încă {n} parfumuri din baza de date se potrivesc, dar nu au încă destule note confirmate pentru o pagină.", "Încă {n} de parfumuri din baza de date se potrivesc, dar nu au încă destule note confirmate pentru o pagină."],
-"nfH": "Nu e aici (încă)", "voteH": "Ce cred oamenii?", "yourVoteH": "Votul tău",
+"nfH": "Nu e aici (încă)", "voteH": "Ce cred oamenii?", "yourVoteH": "Votul tău", "rateOpen": "Evaluează acest parfum",
 "voteIntro": "Îl ai sau l-ai purtat? Spune cum se comportă la tine. Fără cont.", "send": "Trimite votul",
 "voteNote": "Un vot per browser; votează din nou ca să-l schimbi. Păstrăm un cod aleator într-un cookie și nimic despre tine (<a href='https://fragrancenotes.app/privacy'>confidențialitate</a>).",
 "q": {"rating": "În general", "longevity": "Cât durează?", "sillage": "Sillage: de la ce distanță îl simt alții?", "value": "Raport calitate-preț", "gender": "Pentru cine este?"},

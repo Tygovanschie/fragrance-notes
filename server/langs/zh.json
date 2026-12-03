@@ -51,7 +51,7 @@
 "dbDesc": "按名称、品牌或香调查找香水：香调、主调、各商店价格以及使用者的看法。",
 "noMatch": "目前还没有匹配的香水页面。",
 "moreMatch": ["数据库中还有 {n} 款香水匹配，但已确认的香调尚不足以建立页面。"],
-"nfH": "（暂时）不在这里", "voteH": "大家怎么看？", "yourVoteH": "你的投票",
+"nfH": "（暂时）不在这里", "voteH": "大家怎么看？", "yourVoteH": "你的投票", "rateOpen": "为这款香水评分",
 "voteIntro": "你拥有或用过它吗？分享它在你身上的表现。无需账户。", "send": "提交投票",
 "voteNote": "每个浏览器一票；再次投票即可修改。我们只在 Cookie 中保存一个随机代码，不保存任何关于你的信息（<a href='https://fragrancenotes.app/privacy'>隐私</a>）。",
 "q": {"rating": "总体", "longevity": "能持续多久？", "sillage": "扩散：别人在多远能闻到？", "value": "性价比", "gender": "适合谁？"},

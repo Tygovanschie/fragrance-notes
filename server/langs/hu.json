@@ -54,7 +54,7 @@
 "dbDesc": "Keress parfümöt név, márka vagy jegy szerint: jegyek, akkordok, árak a boltokban és az, amit viselőik gondolnak.",
 "noMatch": "Ehhez még nem illik parfümoldal.",
 "moreMatch": ["Még {n} parfüm illik az adatbázisban, de még nincs elég megerősített jegye egy oldalhoz.", "Még {n} parfüm illik az adatbázisban, de még nincs elég megerősített jegyük egy oldalhoz."],
-"nfH": "(Még) nincs itt", "voteH": "Mit gondolnak az emberek?", "yourVoteH": "A szavazatod",
+"nfH": "(Még) nincs itt", "voteH": "Mit gondolnak az emberek?", "yourVoteH": "A szavazatod", "rateOpen": "Értékeld ezt a parfümöt",
 "voteIntro": "Megvan neked vagy hordtad? Oszd meg, hogyan teljesít nálad. Fiók nem kell.", "send": "Szavazat küldése",
 "voteNote": "Böngészőnként egy szavazat; szavazz újra a módosításhoz. Egy véletlen kódot tárolunk sütiben, rólad semmit (<a href='https://fragrancenotes.app/privacy'>adatvédelem</a>).",
 "q": {"rating": "Összességében", "longevity": "Meddig tart?", "sillage": "Sillage: milyen messziről érzik mások?", "value": "Ár-érték arány", "gender": "Kinek szól?"},

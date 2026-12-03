@@ -131,7 +131,7 @@ T = {
         "moreMatch": _n("{n} more perfume in the database matches, but doesn't have enough confirmed notes for a page yet.",
                         "{n} more perfumes in the database match, but don't have enough confirmed notes for a page yet."),
         "nfH": "Not here (yet)",
-        "voteH": "What do people think?", "yourVoteH": "Your vote",
+        "voteH": "What do people think?", "yourVoteH": "Your vote", "rateOpen": "Rate this perfume",
         "voteIntro": "Own it or have you worn it? Share how it performs for you.",
         "owns": "I own this perfume or have worn it", "send": "Send my vote",
         "voteNote": 'One vote per browser; vote again to change it. We keep a random code in a cookie and nothing about you (<a href="https://fragrancenotes.app/privacy">privacy</a>).',
@@ -217,7 +217,7 @@ T = {
         "moreMatch": _n("Er past nog {n} parfum in de database, maar die heeft te weinig bevestigde noten voor een pagina.",
                         "Er passen nog {n} parfums in de database, maar die hebben te weinig bevestigde noten voor een pagina."),
         "nfH": "(Nog) niet hier",
-        "voteH": "Wat vinden mensen ervan?", "yourVoteH": "Jouw stem",
+        "voteH": "Wat vinden mensen ervan?", "yourVoteH": "Jouw stem", "rateOpen": "Beoordeel dit parfum",
         "voteIntro": "Heb je hem, of heb je hem gedragen? Deel hoe hij bij jou presteert.",
         "owns": "Ik heb dit parfum of heb het gedragen", "send": "Stem versturen",
         "voteNote": 'Eén stem per browser; stem opnieuw om hem te wijzigen. We bewaren een willekeurige code in een cookie en verder niets over jou (<a href="https://fragrancenotes.app/privacy">privacy</a>).',
@@ -1081,6 +1081,28 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .plist.simgrid img,.plist.simgrid .ph{width:100%;height:auto;aspect-ratio:1;padding:8px}
 .plist.simgrid .ph{padding:0;display:grid;place-items:center}.plist.simgrid .ph text{display:inline}
 @media (max-width:560px){.plist.simgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+/* Perfume page refresh (2026-12-03): the notes block first, with the main accords at its top; the layers on a rail
+   from light (top notes, gone first) to deep plum (base notes, stay longest); prices before the rest; the vote form
+   folded behind a button; the side column stays in view while scrolling. */
+@media (min-width:901px){.grid>aside{position:sticky;top:20px}}
+.scentacc{margin:2px 0 22px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.scentacc h3{margin:0 0 2px;font:600 .9375rem/1.3 var(--text);color:var(--ink-soft)}
+.scentacc .muted{margin:10px 0 0;font-size:.8125rem}
+.scent>.sub{margin-bottom:6px}
+.pyr .tier{position:relative;margin-left:26px;border:0}
+.pyr .tier+.tier{border-top:1px dashed var(--line)}
+.pyr .t1{--dot:#e2bcd5;--next:#a4568a}.pyr .t2{--dot:#a4568a;--next:#4a1a3b}.pyr .t3{--dot:#4a1a3b;--next:#4a1a3b}
+.pyr .tier:not(:last-child)::before{content:"";position:absolute;left:-19px;top:32px;bottom:-32px;width:2px;border-radius:2px;background:linear-gradient(var(--dot),var(--next))}
+.pyr .tier h3{position:relative}
+.pyr .tier h3::before{content:"";position:absolute;z-index:1;left:-25px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 4px var(--white)}
+.pyr .tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 12px}
+.pyr .nimg{width:88px;height:88px;font-size:1.875rem}
+@media (max-width:560px){.pyr .tiles{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.pyr .nimg{width:76px;height:76px}}
+.votefold{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.votefold>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:600 .9375rem/1 var(--text);color:var(--plum);border:1.5px solid var(--plum);border-radius:999px;padding:11px 20px}
+.votefold>summary::-webkit-details-marker{display:none}.votefold>summary::before{content:"★";font-size:1rem}
+.votefold>summary:hover,.votefold[open]>summary{background:var(--plum);color:var(--white)}
+.votefold form.vote{border-top:0;margin-top:6px;padding-top:0}
 """
 # The fonts (site/fonts, served by Cloudflare): put in every page with the rest of the CSS, so nothing blocks the
 # first paint and the browser finds the font files at once (font-display:swap shows text before they arrive).
@@ -1232,8 +1254,9 @@ def best_prices(stats):
 
 
 def chart(points, cur, lang):
-    """An inline SVG line of the lowest price per day (no script); None with fewer than two days."""
-    if len(points) < 2:
+    """An inline SVG line of the lowest price per day (no script); None with fewer than three days (two dots only
+    draw a slope that says little)."""
+    if len(points) < 3:
         return None
     w, h, pad = 600, 140, 8
     lo, hi = min(v for _, v in points), max(v for _, v in points)
@@ -1284,9 +1307,11 @@ def vote_results(s, t):
     return "".join(out)
 
 
-def vote_section(con, p, lang, state=None, voter=None):
+def vote_section(con, p, lang, state=None, voter=None, fold=True):
     """Results plus the form. Someone who voted before (voter = hash of their cookie code) sees their answers
-    filled in and a "saved" note; the page is then never cached (app.page_get)."""
+    filled in and a "saved" note; the page is then never cached (app.page_get). On a perfume page (fold) the form
+    sits behind a "Rate this perfume" button (a <details>, no script), open when there is a message or an earlier
+    vote to show."""
     t = T[lang]
     s = votes.summary(con, p["id"])
     my = votes.mine(con, p["id"], voter) or {}
@@ -1308,6 +1333,8 @@ def vote_section(con, p, lang, state=None, voter=None):
 <div class="qgrid">{scales}</div>
 <button class="btn" type="submit">{t["update"] if my else t["send"]}</button>
 <p class="muted">{t["voteNote"]}</p></form>"""
+    if fold:
+        form = f'<details class="votefold"{" open" if my or msg else ""}><summary>{e(t["rateOpen"])}</summary>{form}</details>'
     return f'<section class="card" id="vote" aria-labelledby="vote-h"><h2 id="vote-h">{t["voteH"]}</h2>{vote_results(s, t)}{form}</section>', s
 
 
@@ -1331,7 +1358,7 @@ def rate_page(con, pid, lang="en", state=None, voter=None):
     p = catalog.perfume(con, pid)
     if not p:
         return None
-    vote_html, _ = vote_section(con, p, lang, state, voter)
+    vote_html, _ = vote_section(con, p, lang, state, voter, fold=False)
     ph = photo(con, p)
     photo_html = (f'<figure class="photo"><span class="frame"><img src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="" width="400" height="400"></span>'
                   f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
@@ -1417,7 +1444,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
             else:
                 chips.append(f'<li><span class="tile">{thumb(n, name)}<span>{e(name)}</span></span></li>')
         if chips:
-            tiers.append(f'<div class="tier"><h3>{label}<small>{hint}</small></h3><ul class="tiles">{"".join(chips)}</ul></div>')
+            tiers.append(f'<div class="tier t{len(tiers) + 1}"><h3>{label}<small>{hint}</small></h3><ul class="tiles">{"".join(chips)}</ul></div>')
     single_html = (f'<details class="single"><summary>{t["singleH"].format(n=len(single))}</summary><p class="muted">{t["singleSub"]}</p><ul>'
                    + "".join(f'<li><span class="muted">{e(lab)}</span> {e(nm)}{f" <small>({e(src)})</small>" if src else ""}</li>'
                              for lab, nm, src in single) + "</ul></details>") if single else ""
@@ -1499,10 +1526,11 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     facts_html = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
     vote_html, vs = vote_section(con, p, lang, vote, voter)
     acc = shares(accords.main_accords(p))
-    acc_html = (f'<section class="card" aria-labelledby="acc-h"><h2 id="acc-h">{t["accordsH"]}</h2><p class="sub">{t["accordsSub"]}</p>'
+    # The main accords open the notes block (one block for "how does it smell"), above the notes as Tygo likes.
+    acc_html = (f'<div class="scentacc"><h3>{t["accordsH"]}</h3>'
                 + accord_strip(acc)
                 + '<ul class="achips">' + "".join(f'<li><i style="--c:{accords.COLOURS[a][0]}"></i>{e(accords.name(a, lang))}<small>{v}%</small></li>' for a, v in acc) + "</ul>"
-                + "</section>") if acc else ""
+                + f'<p class="muted">{t["accordsSub"]}</p></div>') if acc else ""
 
     def plist_item(q, extra):
         im = pic(con, q, 56)
@@ -1525,17 +1553,17 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <p class="hacts"><a class="btn ghost" rel="nofollow" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
 </div>{photo_html}</section>
 <div class="grid"><div>
+<section class="card scent" aria-labelledby="notes-h"><h2 id="notes-h">{t["notes"]}</h2>
 {acc_html}
-<section class="card" aria-labelledby="notes-h"><h2 id="notes-h">{t["notes"]}</h2>
 <p class="sub">{t["notesSub"]}</p>{official_html}
-{"".join(tiers)}
+<div class="pyr">{"".join(tiers)}</div>
 {single_html}
 {sources_html}
 </section>
-{vote_html}
-{similar_html}
 {price_html}
+{similar_html}
 {versions_html}
+{vote_html}
 </div><aside>
 <section class="card" aria-label="{t["details"]}"><dl class="facts">{facts_html}</dl></section>
 <section class="card help"><h2>{t["helpT"]}</h2>

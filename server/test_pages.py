@@ -626,6 +626,23 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(get("/de/brands")[0], 200)
         self.assertIn("<loc>https://fragrancenotes.app/brands</loc>", get("/sitemap-en.xml")[1])
 
+    def test_perfume_page_order(self):
+        # the notes block (with the main accords at its top) comes first, then prices, the votes last; the vote
+        # form is folded behind a button on a perfume page, but open on the rate-only page
+        with app.db() as con:
+            con.execute("INSERT INTO reports VALUES (?,?,?,?,?,?,?,?)", (52802, 100, 70.0, "EUR", .7, "zalando.nl", "o-z", int(time.time() * 1000)))
+            con.commit()
+        _, body, _ = get(f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
+        notes, accs, price, vote = (body.index('id="notes-h"'), body.index('class="scentacc"'),
+                                    body.index('id="prices"'), body.index('id="vote"'))
+        self.assertLess(notes, accs)
+        self.assertLess(accs, price)
+        self.assertLess(price, vote)
+        self.assertIn('<details class="votefold"><summary>Rate this perfume</summary>', body)
+        self.assertIn('class="tier t1"', body)
+        _, body, _ = get(f"/de/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
+        self.assertIn("<summary>Dieses Parfum bewerten</summary>", body)
+
     def test_price_chart(self):
         now = int(time.time() * 1000)
         with app.db() as con:
@@ -720,6 +737,7 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn("noindex", body)
         self.assertIn(f'action="/perfume/{gid}/vote"', body)
+        self.assertNotIn("<details class=\"votefold", body)                           # the rate-only page shows the form open
         self.assertEqual(self.vote(gid, {"owns": "1", "rating": "2"})[1]["Location"], f"/perfume/{gid}/rate?vote=thanks#vote")
         code, _, h = get(f"/perfume/{pid}/rate")
         self.assertEqual((code, h["Location"]), (301, page + "#vote"))

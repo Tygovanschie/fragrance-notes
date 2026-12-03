@@ -54,7 +54,7 @@
 "dbDesc": "Hledejte parfémy podle názvu, značky nebo noty: noty, akordy, ceny v obchodech a co si myslí ti, kdo je nosí.",
 "noMatch": "Tomu zatím neodpovídá žádná stránka parfému.",
 "moreMatch": ["V databázi odpovídá ještě {n} parfém, ale zatím nemá dost potvrzených not pro stránku.", "V databázi odpovídají ještě {n} parfémy, ale zatím nemají dost potvrzených not pro stránku.", "V databázi odpovídá ještě {n} parfémů, ale zatím nemají dost potvrzených not pro stránku."],
-"nfH": "Zde (zatím) není", "voteH": "Co si myslí lidé?", "yourVoteH": "Váš hlas",
+"nfH": "Zde (zatím) není", "voteH": "Co si myslí lidé?", "yourVoteH": "Váš hlas", "rateOpen": "Ohodnotit tento parfém",
 "voteIntro": "Máte ho nebo jste ho nosili? Podělte se, jak se u vás chová. Bez účtu.", "send": "Odeslat hlas",
 "voteNote": "Jeden hlas na prohlížeč; hlasujte znovu a změníte ho. V cookie uchováváme náhodný kód a nic o vás (<a href='https://fragrancenotes.app/privacy'>soukromí</a>).",
 "q": {"rating": "Celkově", "longevity": "Jak dlouho vydrží?", "sillage": "Sillage: jak daleko ho ostatní cítí?", "value": "Poměr cena/výkon", "gender": "Pro koho je?"},
