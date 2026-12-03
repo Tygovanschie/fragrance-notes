@@ -1560,10 +1560,10 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 {single_html}
 {sources_html}
 </section>
+{vote_html}
 {price_html}
 {similar_html}
 {versions_html}
-{vote_html}
 </div><aside>
 <section class="card" aria-label="{t["details"]}"><dl class="facts">{facts_html}</dl></section>
 <section class="card help"><h2>{t["helpT"]}</h2>

@@ -627,7 +627,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn("<loc>https://fragrancenotes.app/brands</loc>", get("/sitemap-en.xml")[1])
 
     def test_perfume_page_order(self):
-        # the notes block (with the main accords at its top) comes first, then prices, the votes last; the vote
+        # the notes block (with the main accords at its top) comes first, then the votes, prices, similar perfumes; the vote
         # form is folded behind a button on a perfume page, but open on the rate-only page
         with app.db() as con:
             con.execute("INSERT INTO reports VALUES (?,?,?,?,?,?,?,?)", (52802, 100, 70.0, "EUR", .7, "zalando.nl", "o-z", int(time.time() * 1000)))
@@ -636,8 +636,10 @@ class PagesTest(unittest.TestCase):
         notes, accs, price, vote = (body.index('id="notes-h"'), body.index('class="scentacc"'),
                                     body.index('id="prices"'), body.index('id="vote"'))
         self.assertLess(notes, accs)
-        self.assertLess(accs, price)
-        self.assertLess(price, vote)
+        self.assertLess(accs, vote)
+        self.assertLess(vote, price)
+        if 'id="sim-h"' in body:
+            self.assertLess(price, body.index('id="sim-h"'))
         self.assertIn('<details class="votefold"><summary>Rate this perfume</summary>', body)
         self.assertIn('class="tier t1"', body)
         _, body, _ = get(f"/de/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
