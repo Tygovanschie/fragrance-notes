@@ -28,6 +28,10 @@ todo list for the weekly email (GET /maintenance/week, sent by the Worker). `--u
 7. (no list)      Names the gate (gate.py) held: the model may only leave words out, and the result must pass the
                   gate's own name check; it goes into auto.db name_fix (undo with --undo NIGHT), the rest to the todo list.
 
+8. brands-DATE.md  One or two sentences about each perfume house with a brand page (who founded it, when, where,
+                  what it is known for), written from its English Wikipedia intro. Online by itself (auto.db
+                  brand_text) when it passes every check against the source; undo with --undo NIGHT.
+
 6. photos-DATE.md  Free bottle photos on Wikimedia Commons for published perfumes without one; good ones go into
                   server/perfume_photos.json by hand. No model involved.
 
@@ -702,6 +706,146 @@ def job_texts(con, seen):
     return f"texts: {len(rows)} notes tried, {wrote} texts online -> {path}", []
 
 
+# ---------- 8. perfume houses ----------
+BRANDS_PER_NIGHT = int(os.environ.get("LLM_BRANDS", "40"))
+# Houses whose Wikipedia article has a title the guesses below don't find.
+BRAND_TITLES = {"dior": "Dior", "armani": "Giorgio Armani S.p.A.", "rabanne": "Rabanne", "jean paul gaultier": "Jean Paul Gaultier",
+                "hugo boss": "Hugo Boss", "yves saint laurent": "Yves Saint Laurent (brand)", "ysl": "Yves Saint Laurent (brand)",
+                "chanel": "Chanel", "guerlain": "Guerlain", "lancome": "Lancôme", "valentino": "Valentino (fashion house)"}
+HOUSE_WORDS = re.compile(r"perfum|fragrance|parfum|fashion|couture|luxury|cosmetic|designer|beauty", re.I)
+BRAND_PROMPT = """You write a short introduction to a perfume house for a perfume website. Plain English for shoppers.
+No marketing words.
+
+House: {brand}
+Source text (from Wikipedia):
+\"\"\"{source}\"\"\"
+
+Reply in JSON: {{"is_house": ..., "about": ..., "from_source": ...}}
+- "is_house": true only if the source is about this perfume or fashion house, or about the designer who founded it
+  and whose name it carries; false if it is about something else (a place, another company, someone else).
+- "about": 1 or 2 sentences: who founded it, when and where, and what it is known for, as far as the source says.
+  Use ONLY facts in the source. No prices, sales or staff numbers, no owners' deals, no claims such as "largest",
+  "leading", "most famous", "iconic". If "is_house" is false, write "".
+- "from_source": true if every fact in "about" is in the source text.
+
+An example of the tone we want:
+{{"is_house": true, "about": "A French fashion house founded by Coco Chanel in Paris in 1910. It is known for
+women's clothing, handbags and perfumes such as Chanel No. 5.", "from_source": true}}"""
+BRAND_CHECK_PROMPT = """Source text:
+\"\"\"{source}\"\"\"
+
+Text: "{about}"
+
+Is every fact in the text (names, places, years, what the house makes) stated in the source text?
+Reply in JSON: {{"ok": true or false, "problem": "..."}}"""
+BRAND_FILLER = re.compile(r"iconic|renowned|famous|prestigious|world-class|luxurious|exquisite|timeless|elegan|"
+                          r"\bleading\b|\blargest\b|\bmost\b|\bbest\b|billion|million|revenue|\bsales\b|employ", re.I)
+
+
+def brand_checks(about, source, a):
+    """Problems with a house text; it goes online only without any."""
+    p = []
+    if a.get("is_house") is not True:
+        p.append("source is not about this house")
+    if a.get("from_source") is not True:
+        p.append("model: not fully from the source")
+    if not about or not 40 <= len(about) <= 400:
+        p.append("empty, too short or too long")
+    if (m := LINKY.search(about or "")):
+        p.append(f"link or markup: \"{m.group(0)}\"")
+    if (m := BRAND_FILLER.search(about or "")):
+        p.append(f"empty or promotional word: \"{m.group(0)}\"")
+    if (extra := unsupported(about or "", source or "")):
+        p.append("not in source: " + ", ".join(extra))
+    if len(re.findall(r"[.!?](?:\s+[A-Z]|\s*$)", about or "")) > 2:   # "Chanel No. 5" is no sentence end
+        p.append("more than two sentences")
+    return p
+
+
+def brand_source(brand):
+    """(url, intro) of the house's English Wikipedia article, or None: the first guess whose intro is about
+    perfume, fashion or cosmetics (a brand name alone is often a person, a place or something else)."""
+    key = catalog.plain(brand)
+    guesses = ([BRAND_TITLES[key]] if key in BRAND_TITLES else []) + [
+        f"{brand} (fashion house)", f"{brand} (company)", f"{brand} (brand)", f"{brand} (perfume)", brand]
+    for title in guesses:
+        src = wiki_intro(title)
+        if src and HOUSE_WORDS.search(src[2][:1500]):
+            return src[1], src[2][:2500]
+    return None
+
+
+def brand_slug(brand):
+    return "-".join(catalog.plain(brand).split())[:80]   # as pages.slug: the brand page's address
+
+
+def job_brands(con, seen):
+    """Every house with a brand page gets a short text by itself: tried each night until one passes; after
+    TODO_AFTER failed nights it is mentioned in the email, and a house Wikipedia has no article on is left alone."""
+    AUTO.execute("CREATE TABLE IF NOT EXISTS brand_tries (key TEXT PRIMARY KEY, nights INTEGER NOT NULL, last TEXT NOT NULL)")
+    count, names = {}, {}
+    for (data,) in con.execute("SELECT data FROM catalog WHERE confirmed >= ?", (PAGE_MIN_CONFIRMED,)):
+        b = (json.loads(data).get("brand") or "").strip()
+        if b and brand_slug(b):
+            k = brand_slug(b)
+            count[k] = count.get(k, 0) + 1
+            names.setdefault(k, b)
+    have = {k for (k,) in AUTO.execute("SELECT key FROM brand_text")}
+    tries = dict(AUTO.execute("SELECT key, nights FROM brand_tries").fetchall())
+    new = [k for k in count if k not in have and tries.get(k, 0) < 2 * TODO_AFTER]
+    new = sorted(new, key=lambda k: (tries.get(k, 0), -count[k], k))[:BRANDS_PER_NIGHT]
+    if not new:
+        return f"brands: nothing new ({len(count)} houses with a page, {len(have & set(count))} have a text)", []
+    rows, wrote = [], 0
+    for k in new:
+        brand = names[k]
+        try:
+            src = brand_source(brand)
+        except Exception as err:   # Wikipedia not reachable: this house again next night
+            print(f"llm review brands: {brand} skipped ({err})", flush=True)
+            continue
+        problems, about, url = ["no Wikipedia article found"], "", ""
+        if src:
+            url, source = src
+            prompt, feedback = BRAND_PROMPT.format(brand=brand, source=source), ""
+            for attempt in range(TRIES_PER_NIGHT):
+                try:
+                    a = ask(prompt + feedback, attempt=attempt)
+                except Exception as err:
+                    print(f"llm review brands: {brand} attempt {attempt} failed ({err})", flush=True)
+                    continue
+                about = " ".join(str(a.get("about") or "").split())
+                problems = brand_checks(about, source, a)
+                if not problems:
+                    try:
+                        c = ask(BRAND_CHECK_PROMPT.format(source=source, about=about))
+                        if c.get("ok") is not True:
+                            problems = ["fact check: " + str(c.get("problem") or "not in source")[:150]]
+                    except Exception:
+                        problems = ["fact check failed to run"]
+                if not problems:
+                    break
+                feedback = ("\n\nA checker found problems in an earlier answer: " + "; ".join(problems)[:400]
+                            + ". Write it again without those mistakes.")
+        if not problems:
+            AUTO.execute("INSERT OR REPLACE INTO brand_text (key, name, about, source, night) VALUES (?,?,?,?,?)",
+                         (k, brand, about, url, DAY))
+            AUTO.execute("DELETE FROM brand_tries WHERE key=?", (k,))
+            changed("brand text", brand, about[:200])
+            wrote += 1
+        else:
+            n = tries.get(k, 0) + 1
+            AUTO.execute("INSERT OR REPLACE INTO brand_tries (key, nights, last) VALUES (?,?,?)", (k, n, DAY))
+            if n == TODO_AFTER and src:
+                todo("brand text", brand, f"no good text after {n} nights: " + "; ".join(problems))
+        AUTO.commit()   # saved per house
+        rows.append([brand, about, "; ".join(problems) or "ok", url])
+    path = write_list("brands", "Perfume house texts written tonight",
+                      "Online by themselves when they passed every check against the Wikipedia intro.",
+                      ["House", "Text", "Problems", "Source"], rows)
+    return f"brands: {len(rows)} houses tried, {wrote} texts online -> {path}", []
+
+
 # ---------- 6. bottle photos from Wikimedia Commons ----------
 def job_photos(con, seen):
     """No model needed: for published perfumes without a bottle photo, free photos on Wikimedia Commons that match
@@ -828,11 +972,12 @@ def undo(night):
     n = con.execute("DELETE FROM note_alias WHERE night=?", (night,)).rowcount
     t = con.execute("DELETE FROM note_text WHERE night=?", (night,)).rowcount
     f = con.execute("DELETE FROM name_fix WHERE night=?", (night,)).rowcount
+    b = con.execute("DELETE FROM brand_text WHERE night=?", (night,)).rowcount
     con.execute("INSERT INTO changes (night, kind, item, detail) VALUES (?,?,?,?)",
-                (DAY, "undo", night, f"{n} note names, {t} note texts and {f} perfume names taken back"))
+                (DAY, "undo", night, f"{n} note names, {t} note texts, {f} perfume names and {b} brand texts taken back"))
     con.commit()
     con.close()
-    print(f"llm review undo {night}: {n} note names, {t} note texts and {f} perfume names taken back", flush=True)
+    print(f"llm review undo {night}: {n} note names, {t} note texts, {f} perfume names and {b} brand texts taken back", flush=True)
 
 
 def main():
@@ -851,7 +996,7 @@ def main():
     failed = []
     try:
         # The gate's held names first: a few minutes, and they keep perfumes off the site. The note texts take hours.
-        for name, job in (("gate", job_gate), ("notes", job_notes), ("obf", job_obf), ("names", job_names), ("shops", job_shops), ("photos", job_photos), ("texts", job_texts)):
+        for name, job in (("gate", job_gate), ("notes", job_notes), ("obf", job_obf), ("names", job_names), ("shops", job_shops), ("photos", job_photos), ("brands", job_brands), ("texts", job_texts)):
             try:
                 line, asked = job(con, set(seen.get(name, [])))
             except Exception as e:   # one job failing doesn't stop the others (what it fixed so far is kept)

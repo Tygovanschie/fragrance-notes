@@ -826,6 +826,18 @@ class PagesTest(unittest.TestCase):
         with urllib.request.urlopen(f"{BASE}/photo/c-{pid}.jpg", timeout=5) as r:
             self.assertEqual(r.read(), JPEG)
 
+    def test_brand_text_checks(self):
+        import llm_review
+        src = "Chanel is a French luxury fashion house founded in Paris by Coco Chanel in 1910. It makes perfume."
+        ok = {"is_house": True, "from_source": True}
+        good = "A French fashion house founded by Coco Chanel in Paris in 1910. It is known for perfumes such as Chanel No. 5."
+        self.assertEqual(llm_review.brand_checks(good, src + " Chanel No. 5.", ok), [])
+        self.assertTrue(llm_review.brand_checks(good, src + " Chanel No. 5.", {"is_house": False, "from_source": True}))
+        self.assertIn("not in source: Milan", llm_review.brand_checks(good.replace("Paris", "Milan"), src + " Chanel No. 5.", ok))
+        self.assertTrue(any("promotional" in p for p in llm_review.brand_checks(good.replace("French", "iconic French"), src + " Chanel No. 5.", ok)))
+        self.assertTrue(any("link" in p for p in llm_review.brand_checks(good + " See www.example.com", src + " Chanel No. 5.", ok)))
+        self.assertEqual(llm_review.brand_slug("Jean Paul Gaultier"), pages.slug("Jean Paul Gaultier"))
+
     def test_nightly_maintenance(self):
         import maintenance
         old = maintenance.AUTO_DB
@@ -839,6 +851,8 @@ class PagesTest(unittest.TestCase):
                 con.execute("INSERT INTO note_alias VALUES ('kardemonn', 'cardamom', ?)", (day,))
                 con.execute("INSERT INTO note_text VALUES ('juniper', 'Warm, sweet and almondy.', 'Seeds of a tree.', "
                             "'https://en.wikipedia.org/wiki/Tonka_bean', ?)", (day,))
+                con.execute("INSERT INTO brand_text VALUES ('armani', 'Armani', 'An Italian fashion house founded by Giorgio Armani in Milan in 1975.', "
+                            "'https://en.wikipedia.org/wiki/Giorgio_Armani_S.p.A.', ?)", (day,))
                 con.execute("INSERT INTO changes VALUES (?, 'note name', 'Kardemonn', 'now read as cardamom')", (day,))
                 con.execute("INSERT INTO todo VALUES (?, 'same perfume?', 'Armani: A = B', 'edp')", (day,))
                 con.commit()
@@ -859,6 +873,12 @@ class PagesTest(unittest.TestCase):
                 self.assertIn("Warm, sweet and almondy.", body)
                 self.assertIn("checked against it automatically", body)          # honest: not checked by hand
                 self.assertNotIn("Warm, sweet and almondy.", get("/note/tonka-bean")[1] or "")   # hand-made text wins
+                # The house text on its brand page, with its source; in English (marked so) on other languages' pages.
+                _, body, _ = get("/brand/armani")
+                self.assertIn("founded by Giorgio Armani in Milan in 1975.", body)
+                self.assertIn('href="https://en.wikipedia.org/wiki/Giorgio_Armani_S.p.A."', body)
+                self.assertIn('"description": "An Italian fashion house', body)
+                self.assertIn('<div class="brandabout" lang=en>', get("/de/brand/armani")[1])
                 # A text without an origin (it failed its checks) or a source: only the smell, and an honest credit.
                 con = maintenance.open_rw()
                 con.execute("UPDATE note_text SET origin='', source='' WHERE key='juniper'")
@@ -877,7 +897,7 @@ class PagesTest(unittest.TestCase):
                 self.assertEqual([t["kind"] for t in w["todo"]], ["same perfume?"])
             finally:
                 maintenance.AUTO_DB = old
-                pages._auto.update(mtime=None, texts={})
+                pages._auto.update(mtime=None, texts={}, brands={})
                 with app.db() as db:
                     catalog.build(db)
                     db.commit()

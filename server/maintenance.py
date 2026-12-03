@@ -5,6 +5,8 @@ The job writes data/auto.db; the API only reads it:
   does know ("kardemon" -> cardamom). Only ever to an existing note; catalog.note_key uses them.
 - note_text:  a description for a note page, written from the Wikipedia intro and checked against it; note_texts.json
   (reviewed by hand) wins over it.
+- brand_text: one or two sentences about a perfume house for its brand page, written from its Wikipedia intro and
+  checked against it.
 - name_fix:   a cleaner displayed name for a perfume the gate (gate.py) held, with words left out only
   ("Olfactories - Compulsion - Neutral" -> "Olfactories Compulsion"); the gate checks it again before using it.
 - changes:    a log of every change, per night (llm_review.py --undo NIGHT takes a night back).
@@ -22,6 +24,8 @@ CREATE TABLE IF NOT EXISTS note_alias (word TEXT PRIMARY KEY, canon TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS note_text (key TEXT PRIMARY KEY, smell TEXT NOT NULL, origin TEXT NOT NULL,
     source TEXT NOT NULL, night TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS changes (night TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, detail TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS brand_text (key TEXT PRIMARY KEY, name TEXT NOT NULL, about TEXT NOT NULL, source TEXT NOT NULL,
+    night TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS name_fix (id TEXT PRIMARY KEY, name TEXT NOT NULL, before TEXT NOT NULL, night TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS todo (night TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, detail TEXT NOT NULL,
     PRIMARY KEY (kind, item));
@@ -79,6 +83,20 @@ def texts(path=None):
     try:
         return {k: {"smell": s, "origin": o, "source": src, "sourceName": "Wikipedia", "license": "CC BY-SA 4.0", "auto": True}
                 for k, s, o, src in con.execute("SELECT key, smell, origin, source FROM note_text")}
+    except sqlite3.Error:
+        return {}
+    finally:
+        con.close()
+
+
+def brand_texts(path=None):
+    """{brand slug: {about, source, sourceName, license}} written by the job."""
+    con = _ro(path)
+    if not con:
+        return {}
+    try:
+        return {k: {"about": a, "source": src, "sourceName": "Wikipedia", "license": "CC BY-SA 4.0"}
+                for k, a, src in con.execute("SELECT key, about, source FROM brand_text")}
     except sqlite3.Error:
         return {}
     finally:

@@ -262,7 +262,7 @@ def load_texts(path=TEXTS_FILE):
 
 
 TEXTS = load_texts()
-_auto = {"mtime": None, "texts": {}}
+_auto = {"mtime": None, "texts": {}, "brands": {}}
 
 
 # The credit under a note description the nightly job put online by itself (maintenance.py): checked against its
@@ -298,8 +298,14 @@ def auto_texts():
     except OSError:
         return {}
     if _auto["mtime"] != m:
-        _auto.update(mtime=m, texts=maintenance.texts())
+        _auto.update(mtime=m, texts=maintenance.texts(), brands=maintenance.brand_texts())
     return _auto["texts"]
+
+
+def brand_text(key):
+    """The nightly job's text about a perfume house (maintenance.brand_texts), or None."""
+    auto_texts()   # reads auto.db again when it changed
+    return _auto["brands"].get(key)
 
 
 e = html.escape
@@ -1103,6 +1109,8 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .votefold>summary::-webkit-details-marker{display:none}.votefold>summary::before{content:"★";font-size:1rem}
 .votefold>summary:hover,.votefold[open]>summary{background:var(--plum);color:var(--white)}
 .votefold form.vote{border-top:0;margin-top:6px;padding-top:0}
+.brandabout{max-width:40em;margin:0 0 10px}.brandabout p{margin:0;font-size:1.1875rem;line-height:1.55;color:var(--ink)}
+.brandabout .src{margin-top:6px;font-size:.8125rem;color:var(--ink-soft)}
 /* Note pages (2026-12-04): the perfumes in two columns, the rest behind "Show all"; the layer dots in the rail's
    colours, also on the "where it sits" blocks */
 .l1{--dot:#e2bcd5}.l2{--dot:#a4568a}.l3{--dot:#4a1a3b}
@@ -1815,11 +1823,22 @@ def brand_page(con, slug_, lang="en"):
     for r in con.execute("SELECT brand FROM catalog WHERE confirmed < ?", (PAGE_MIN_CONFIRMED,)):
         more += slug(r["brand"]) == slug_
     more_html = f'<p class="asof">{t["brandMore"].format(n=more, brand=e(b["name"]))}</p>' if more else ""
+    # Who founded the house, when and where (the nightly job, from Wikipedia; in English on every language's page).
+    bt = brand_text(slug_)
+    about_html = ""
+    if bt:
+        src = bt.get("source", "")
+        about_html = (f'<div class="brandabout"{" lang=en" if lang != "en" else ""}><p>{e(bt["about"])}</p>'
+                      f'<p class="src">{AI_AUTO[lang]} {t["sourceWord"]}: '
+                      + (f'<a href="{e(src)}" rel="nofollow">Wikipedia</a>' if src.startswith("https://") else "Wikipedia")
+                      + f' ({e(bt.get("license", ""))}).</p></div>')
     body = f"""{back(lang)}<p class="kind">{t["brandKind"]}</p><h1>{e(b["name"])}</h1>
-<p class="lead">{t["brandLead"].format(brand=e(b["name"]), n=t["perfumes"](len(b["perfumes"])))}</p>
+{about_html}<p class="lead">{t["brandLead"].format(brand=e(b["name"]), n=t["perfumes"](len(b["perfumes"])))}</p>
 <div class="brandintro">{intro}</div>{cards}{more_html}"""
     path = brand_path(b["name"])
     ld = {"@context": "https://schema.org", "@type": "Brand", "name": b["name"], "url": BASE + P(lang, path)}
+    if bt:
+        ld["description"] = bt["about"]
     return path, frame(lang, t["brandTitle"].format(brand=b["name"]), t["brandLead"].format(brand=b["name"], n=t["perfumes"](len(b["perfumes"]))),
                        path, body, jsonld=[ld, crumbs(lang, [(HOME[lang]["allBrands"], "/brands"), (b["name"], path)])])
 
