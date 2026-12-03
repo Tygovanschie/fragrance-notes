@@ -803,6 +803,20 @@
     pill.classList.add('loading');
     setReady(false);
     body.innerHTML = skeleton();
+    // Database first: on a shop's product page the Fragrance Notes database is asked at the same time as
+    // Fragrantica. When it has enough confirmed notes they show at once; Fragrantica's fuller result (photos,
+    // longevity, opinions) replaces them when it arrives, and they stay when Fragrantica has nothing.
+    if (current.isProduct && query === current.query) {
+      askOwn(current.isSet ? [] : readPrices()).then(p => {
+        const notes = ownPyramid(p);
+        if (!notes || loadedFor !== query || lastRender) return;
+        const d = { title: `${p.brand} ${p.name}`.trim(), url: '', notes, accords: [] };
+        ownByPage.set(d, p);
+        render(d, false, query);
+        setReady(true);
+        if (S.autoOpen && panel.hidden && !userClosed && current.show) open(false);
+      });
+    }
     let res;
     try {
       res = await chrome.runtime.sendMessage({ type: 'lookup', query, force, lang: S.lang, alias });
@@ -814,18 +828,9 @@
     if (loadedFor !== query) return; // a newer search started
     pill.classList.remove('loading');
     if (res.error) {
-      renderError(res, query);
-      // Fragrantica has nothing (or can't be reached): the database's confirmed notes, if it has them.
-      if (current.isProduct && query === current.query) {
-        askOwn(current.isProduct && !current.isSet ? readPrices() : []).then(p => {
-          const notes = ownPyramid(p);
-          if (!notes || loadedFor !== query || lastRender) return;
-          const d = { title: `${p.brand} ${p.name}`.trim(), url: '', notes, accords: [] };
-          ownByPage.set(d, p);
-          render(d, false, query);
-          setReady(true);
-        });
-      }
+      // Fragrantica has nothing (or can't be reached): the database's notes stay when they are showing (or replace
+      // this message when they arrive later, see above).
+      if (!lastRender) renderError(res, query);
       return;
     }
     render(res.data, !!res.cached, query);

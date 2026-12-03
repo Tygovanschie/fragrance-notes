@@ -43,6 +43,12 @@ The extension reads the perfume name and prices on shop product pages, looks the
 
 Price sharing is off until you turn it on. Then only the perfume, size, price and shop are sent to the Fragrance Notes price server, with a random install ID and nothing about you. See the [privacy policy](PRIVACY.md).
 
+## What's new in 1.5
+
+- Notes from the Fragrance Notes database first: on a shop's product page, a perfume the database knows (3 or more notes confirmed by several shops) shows its notes and accords at once. Fragrantica's fuller result, with photos and opinions, replaces them when it arrives; when Fragrantica has nothing, they stay.
+- Fix: perfumes whose name ends in the brand, like "Bleu de Chanel", were searched as "Bleu de". After "de", "of", "pour" and similar words the brand now stays in the name.
+- Fix: on jomalone.co.uk the notes sit in a block the extension skipped as "related products"; they are read again.
+
 ## What's new in 1.4.2
 
 - Fix: the "Help other perfume lovers" switch showed on for settings from before 1.3 that only shared prices, so notes were never sent. A half-on setting now counts as off; turning the switch on shares both.
