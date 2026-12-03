@@ -18,7 +18,8 @@ import obf
 
 SHOW = 60
 SHOPS = (("Douglas", "douglas.nl", "https://www.douglas.nl/nl/search?q="),
-         ("Notino", "notino.nl", "https://www.notino.nl/search.asp?exps="))
+         ("Notino", "notino.nl", "https://www.notino.nl/search.asp?exps="),
+         ("Parfumwebshop", "parfumwebshop.nl", "https://parfumwebshop.nl/catalogsearch/result/?q="))
 CONC = {"edp": "Eau de Parfum", "edt": "Eau de Toilette", "parfum": "Parfum", "edc": "Eau de Cologne",
         "extrait": "Extrait de Parfum", "elixir": "Elixir"}
 
@@ -42,7 +43,9 @@ def todo(con, page_min=catalog.PAGE_CONFIRMED):
         seen = [s for s in d.get("shopList", []) if s != obf.SOURCE]
         named = sum(len(t) for t in d.get("notes", {}).values())
         own = sites.get(catalog.brand_key(r["brand"]), [])
-        if set(own) & set(seen):   # the brand site already sent what it has: another visit adds nothing
+        # The brand site already sent what it has: another visit adds nothing. Unless that visit gave no notes at all:
+        # then the extension couldn't read them (jomalone.co.uk before 2026-12-03) and a visit after an update may.
+        if set(own) & set(seen) and named:
             own = []
         it = {"id": r["id"], "brand": r["brand"], "name": r["name"], "conc": r["conc"], "confirmed": r["confirmed"],
               "named": named, "seen": seen, "pop": r["shops"] + r["reports"],
@@ -85,13 +88,27 @@ def html_page(con, key, page_min=catalog.PAGE_CONFIRMED):
         return (f'<h2>{E(title)} ({len(items)})</h2><p class="muted">{sub}</p>'
                 f'<ul>{"".join(row(it, links(it)) for it in items[:SHOW])}</ul>{more}')
 
+    # The shop list in three: one visit gives these a page (notes from one shop, or some already confirmed); seen at a
+    # shop that gave no notes; and only a barcode from Open Beauty Facts (no shop has sent anything yet).
+    close = [it for it in shops if it["confirmed"] or (it["named"] and len(it["seen"]) == 1)]
+    bare = [it for it in shops if it not in close and it["seen"]]
+    barcode = [it for it in shops if it not in close and not it["seen"]]
+    pages = con.execute("SELECT COUNT(*) FROM catalog WHERE confirmed >= ?", (page_min,)).fetchone()[0]
+    summary = (f'<p class="sum"><b>{pages}</b> with a page · <b>{len(brand) + len(close)}</b> one visit away · '
+               f'<b>{len(bare)}</b> seen without notes · <b>{len(barcode)}</b> only a barcode</p>')
     body = (block("One visit to the brand site is enough",
                   "Notes on the brand's own product page count as confirmed straight away. Open the product page, "
                   "wait for the panel, done. The button jumps to the first web result on the brand's site; if that's "
                   "the wrong page, \"search\" lists all results.", brand, brand_links)
-            + block("Needs a second shop",
-                    "No brand site in the list, so a note needs two different shops. Pick a shop that isn't under "
-                    "\"seen at\".", shops, shops_html)) or "<p>Every perfume in the catalog has a page.</p>"
+            + block("One shop visit away",
+                    "One shop already named the notes; the same notes at a second shop confirm them. Only shops that "
+                    "haven't sent this perfume are offered.", close, shops_html)
+            + block("Seen at a shop, but no notes",
+                    "A shop sent the name but no notes (often a page without a notes list). Another shop usually has them.",
+                    bare, shops_html)
+            + block("Only a barcode so far",
+                    "From Open Beauty Facts: a name and barcode, no notes. Most popular first; two shop visits each.",
+                    barcode, shops_html)) or "<p>Every perfume in the catalog has a page.</p>"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Missing notes | Fragrance Notes</title><style>
 body{{margin:0;background:#f4eef3;color:#2b1426;font:16px/1.5 system-ui,sans-serif}}main{{max-width:860px;margin:0 auto;padding:24px 16px 60px}}
@@ -99,12 +116,14 @@ h1{{font-size:1.8rem;margin:0 0 4px}}h2{{font-size:1.15rem;margin:28px 0 4px}}ul
 li{{background:#fff;border:1px solid #e3d6e0;border-radius:14px;padding:12px 14px;margin:0 0 10px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}}
 li p{{margin:0;flex:1 1 380px;overflow-wrap:anywhere}}.b{{display:flex;gap:8px;flex-wrap:wrap}}a{{color:#7e2f63}}
 .go{{background:#7e2f63;color:#fff;border-radius:999px;padding:8px 14px;font:600 .9rem system-ui;text-decoration:none}}
-.alt{{align-self:center;font-size:.85rem;margin:0 6px 0 -2px}}.muted{{color:#5e4a59;font-size:.9rem}}</style></head><body><main>
+.alt{{align-self:center;font-size:.85rem;margin:0 6px 0 -2px}}.muted{{color:#5e4a59;font-size:.9rem}}
+.go:visited{{background:#c9b8c4}}.sum{{background:#fff;border:1px solid #e3d6e0;border-radius:14px;padding:10px 14px}}</style></head><body><main>
 <p><a href="/review?key={E(quote_plus(key))}">← Review</a></p>
 <h1>Missing notes</h1><p class="muted">Perfumes in the database without a page yet: a page needs {page_min} confirmed notes.
 The extension reads the notes in your browser when "Help build the open perfume database" is on (Settings → Data).
-The catalog rebuilds every hour, so a perfume leaves this list within the hour after it has enough.</p>
-{body}</main></body></html>"""
+The catalog rebuilds every hour, so a perfume leaves this list within the hour after it has enough. Buttons you
+already opened turn grey.</p>
+{summary}{body}</main></body></html>"""
 
 
 def jump(domain, words):

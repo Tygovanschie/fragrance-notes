@@ -48,13 +48,32 @@ class Todo(unittest.TestCase):
         self.assertIn("notino.nl/search", strictly)
         self.assertNotIn("douglas.nl/nl/search", strictly)
 
+    def test_brand_site_that_gave_no_notes_is_offered_again(self):
+        # jomalone.co.uk sent names but no notes until the extension could read its pyramid (2026-12-03).
+        con = db([("Jo Malone", "Wood Sage & Sea Salt", 0, ["jomalone.co.uk"], [])])
+        if "jomalone.co.uk" not in catalog.OFFICIAL_SITES:
+            self.skipTest("jomalone.co.uk not an official site")
+        brand, shops = missing.todo(con, page_min=3)
+        self.assertEqual([x["name"] for x in brand], ["Wood Sage & Sea Salt"])
+
+    def test_page_groups(self):
+        con = db(ROWS + [("Van Gils", "Between Sheets", 0, ["parfumwebshop.nl"], ["lemon", "lilac", "patchouli"])])
+        page = missing.html_page(con, "k" * 30, page_min=3)
+        self.assertIn("One shop visit away (2)", page)          # Strictly and Between Sheets
+        self.assertIn("Seen at a shop, but no notes (1)", page)  # Gisada Ambassador
+        self.assertIn("Only a barcode so far (1)", page)        # Enchanteur Romantic
+        self.assertIn("<b>1</b> with a page", page)
+        guilty = page[page.index("Between Sheets"):page.index("</li>", page.index("Between Sheets"))]
+        self.assertIn("douglas.nl", guilty)
+        self.assertNotIn("parfumwebshop.nl/catalogsearch", guilty)   # it came from there
+
     def test_top_for_the_email(self):
         con = db(ROWS + [("Tom Ford", "Azure Lime", 2, ["tomfordbeauty.com"], ["lime"])])
         t = missing.top(con, 3, page_min=3)
         self.assertEqual([x["item"] for x in t], ["Viktor&Rolf Spicebomb Extreme (edp)", "Tom Ford Azure Lime (edp)",
                                                   "Dior Addict (edp)"])                    # 2/3 first, brand before shop
         self.assertEqual(t[0]["links"][0][0], "Brand site")
-        self.assertEqual([l[0] for l in t[1]["links"]], ["Douglas", "Notino"])
+        self.assertEqual([l[0] for l in t[1]["links"]], ["Douglas", "Notino", "Parfumwebshop"])
 
     def test_page_escapes_and_links(self):
         con = db(ROWS + [("<b>Evil</b>", "<script>x</script>", 0, ["douglas.nl"], [])])
