@@ -102,6 +102,7 @@ T = {
         "noteTitle": "{name} – what it smells like, perfumes with this note | Fragrance Notes",
         "notesLead": "Every note that is confirmed in at least one perfume, with the number of perfumes.",
         "notesTitle": "All perfume notes | Fragrance Notes", "nothingYet": "Nothing here yet.",
+        "brandSig": "Notes that come back most", "brandFams": "By scent family", "brandOther": "Other",
         "brandKind": "Perfume house", "brandLead": "{n} by {brand} with notes confirmed by several shops.",
         "brandMore": "{n} more perfumes by {brand} are in the database, but don't have enough confirmed notes for a page yet.",
         "brandTitle": "{brand} perfumes – notes and prices | Fragrance Notes",
@@ -187,6 +188,7 @@ T = {
         "noteTitle": "{name} – hoe het ruikt, parfums met deze geurnoot | Fragrance Notes",
         "notesLead": "Elke geurnoot die in minstens één parfum bevestigd is, met het aantal parfums.",
         "notesTitle": "Alle geurnoten | Fragrance Notes", "nothingYet": "Nog niets te zien.",
+        "brandSig": "Geurnoten die het vaakst terugkomen", "brandFams": "Per geurfamilie", "brandOther": "Overig",
         "brandKind": "Parfumhuis", "brandLead": "{n} van {brand} met geurnoten die door meerdere winkels bevestigd zijn.",
         "brandMore": "Er staan nog {n} parfums van {brand} in de database, maar die hebben nog te weinig bevestigde noten voor een eigen pagina.",
         "brandTitle": "Parfums van {brand} – geurnoten en prijzen | Fragrance Notes",
@@ -722,6 +724,8 @@ section.part{padding:80px 0 0}section.part h2{font-size:clamp(1.8rem,3.4vw,2.5re
 .pairs{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .pairs a{display:inline-block;padding:7px 13px;border-radius:999px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.9375rem}
 .pairs a:hover{box-shadow:0 0 0 2px var(--plum)}
+.brandintro{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:0 0 8px;align-items:start}.brandintro .card,.brandintro .card+.card{margin:0}.pairs small{opacity:.6;margin-left:2px}
+.famh{margin:32px 0 12px;scroll-margin-top:16px}.famh small{font-weight:400;opacity:.55;font-size:.8em}
 .src{font-size:.875rem;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
 .results{margin:0;padding:0;list-style:none}.results li{border-top:1px solid var(--line);padding:14px 0}
 footer{padding:36px 0 56px;color:var(--ink-soft);font-size:.875rem;border-top:1px solid var(--line);margin-top:40px}footer p{margin:0 0 8px;max-width:75ch}
@@ -1721,7 +1725,33 @@ def brand_page(con, slug_, lang="en"):
     b = idx["brands"].get(slug_)
     if not b:
         return None
-    cards = "".join(card(con, p, None, lang) for p in b["perfumes"])
+    # The house in short: the confirmed notes most of its perfumes share, and its scent families (each perfume's
+    # strongest accord). Larger houses are listed per family, biggest first; families of one go under "Other".
+    ps = b["perfumes"]
+    counts = Counter(n["en"] for p in ps for tr in p["notes"].values() for n in tr if n["confirmed"] and n.get("en"))
+    sig = [k for k, c in counts.most_common() if c >= 2 and k in idx["notes"]][:6]
+    fams = defaultdict(list)
+    for p in ps:
+        acc = accords.main_accords(p)
+        fams[acc[0][0] if acc else ""].append(p)
+    groups = sorted(((a, l) for a, l in fams.items() if a and len(l) > 1), key=lambda x: (-len(x[1]), x[0]))
+    rest = [p for a, l in fams.items() if not a or len(l) == 1 for p in l]
+    cap = lambda s: s[:1].upper() + s[1:]
+    intro = ""
+    if sig:
+        intro += (f'<section class="card"><h2>{t["brandSig"]}</h2><ul class="pairs">'
+                  + "".join(f'<li><a href="{P(lang, note_path(k))}">{e(note_name(k, lang))}</a></li>' for k in sig)
+                  + "</ul></section>")
+    if len(ps) >= 6 and groups:
+        fam_list = groups + ([("", rest)] if rest else [])
+        name_of = lambda a: cap(accords.name(a, lang)) if a else t["brandOther"]
+        intro += (f'<section class="card"><h2>{t["brandFams"]}</h2><ul class="pairs">'
+                  + "".join(f'<li><a href="#f-{slug(a or "other")}">{e(name_of(a))} <small>{len(l)}</small></a></li>'
+                            for a, l in fam_list) + "</ul></section>")
+        cards = "".join(f'<h2 class="famh" id="f-{slug(a or "other")}">{e(name_of(a))} <small>{len(l)}</small></h2>'
+                        f'<div class="cards">{"".join(card(con, p, None, lang) for p in l)}</div>' for a, l in fam_list)
+    else:
+        cards = f'<div class="cards">{"".join(card(con, p, None, lang) for p in ps)}</div>'
     con.row_factory = sqlite3.Row
     more = 0
     for r in con.execute("SELECT brand FROM catalog WHERE confirmed < ?", (PAGE_MIN_CONFIRMED,)):
@@ -1729,7 +1759,7 @@ def brand_page(con, slug_, lang="en"):
     more_html = f'<p class="asof">{t["brandMore"].format(n=more, brand=e(b["name"]))}</p>' if more else ""
     body = f"""{back(lang)}<p class="kind">{t["brandKind"]}</p><h1>{e(b["name"])}</h1>
 <p class="lead">{t["brandLead"].format(brand=e(b["name"]), n=t["perfumes"](len(b["perfumes"])))}</p>
-<div class="cards">{cards}</div>{more_html}"""
+<div class="brandintro">{intro}</div>{cards}{more_html}"""
     path = brand_path(b["name"])
     ld = {"@context": "https://schema.org", "@type": "Brand", "name": b["name"], "url": BASE + P(lang, path)}
     return path, frame(lang, t["brandTitle"].format(brand=b["name"]), t["brandLead"].format(brand=b["name"], n=t["perfumes"](len(b["perfumes"]))),

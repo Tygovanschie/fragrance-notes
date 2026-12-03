@@ -29,7 +29,7 @@
 "noteDesc": "오픈 데이터베이스 Fragrance Notes에서 {note} 노트가 확인된 향수.",
 "noteTitle": "{name} – 어떤 향인지, 이 노트가 있는 향수 | Fragrance Notes",
 "notesLead": "향수 하나 이상에서 확인된 모든 노트와 향수 수.", "notesTitle": "모든 향수 노트 | Fragrance Notes",
-"nothingYet": "아직 아무것도 없습니다.", "brandKind": "향수 하우스",
+"nothingYet": "아직 아무것도 없습니다.", "brandSig": "가장 자주 쓰이는 노트", "brandFams": "향 계열별", "brandOther": "기타", "brandKind": "향수 하우스",
 "brandLead": "여러 매장에서 노트가 확인된 {brand}의 {n}.",
 "brandMore": "{brand}의 향수 {n}개가 더 데이터베이스에 있지만, 아직 페이지를 만들 만큼 확인된 노트가 없습니다.",
 "brandTitle": "{brand} 향수 – 노트와 가격 | Fragrance Notes", "from": "{size} 최저",

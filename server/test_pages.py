@@ -553,6 +553,26 @@ class PagesTest(unittest.TestCase):
         self.assertIn("Stronger With You Intensely", body)
         self.assertIn('"@type": "Brand"', body)
         self.assertEqual(get("/brand/gucci")[0], 404)          # no published perfume
+        self.assertNotIn('class="famh"', body)                 # one perfume: one list, no families
+        # A larger house: its shared notes on top, the perfumes per scent family (a family of one goes under Other).
+        with app.db() as con:
+            for i, (top, base) in enumerate([(["Citroen", "Bergamot"], ["Ceder"])] * 3 + [(["Vanille", "Tonkaboon"], ["Amber"])] * 2
+                                           + [(["Leer", "Rook"], ["Oud"])]):
+                for shop in ("douglas.nl", "notino.nl"):
+                    add(con, shop, "Armani", f"Test {i}", top=top, heart=["Lavendel"], base=base)
+            catalog.build(con)
+            con.commit()
+        pages._cache["stamp"] = None
+        code, body, _ = get("/brand/armani")
+        self.assertEqual(code, 200)
+        self.assertIn("Notes that come back most", body)
+        self.assertIn('href="/note/lavender"', body[body.index("Notes that come back most"):body.index("By scent family")])
+        heads = re.findall(r'<h2 class="famh" id="f-([a-z-]+)">', body)
+        self.assertEqual(heads[-1], "other")
+        self.assertGreaterEqual(len(heads), 2)
+        self.assertIn('href="#f-other"', body)
+        _, de, _ = get("/de/brand/armani")
+        self.assertIn("Nach Duftfamilie", de)
         code, body, _ = get("/notes")
         self.assertEqual(code, 200)
         self.assertIn('href="/note/tonka-bean"', body)

@@ -32,7 +32,7 @@
 "noteDesc": "عطور تحتوي على نوتة {note} مؤكدة في قاعدة بيانات Fragrance Notes المفتوحة.",
 "noteTitle": "{name} – ما رائحتها، وعطور بهذه النوتة | Fragrance Notes",
 "notesLead": "كل نوتة مؤكدة في عطر واحد على الأقل، مع عدد العطور.", "notesTitle": "كل نوتات العطور | Fragrance Notes",
-"nothingYet": "لا شيء هنا بعد.", "brandKind": "دار عطور",
+"nothingYet": "لا شيء هنا بعد.", "brandSig": "النفحات الأكثر تكرارًا", "brandFams": "حسب العائلة العطرية", "brandOther": "أخرى", "brandKind": "دار عطور",
 "brandLead": "{n} من {brand} بنوتات أكدتها عدة متاجر.",
 "brandMore": "يوجد {n} عطرًا آخر من {brand} في قاعدة البيانات، لكن ليس لديها نوتات مؤكدة كافية لصفحة بعد.",
 "brandTitle": "عطور {brand} – النوتات والأسعار | Fragrance Notes", "from": "{size} ابتداءً من",

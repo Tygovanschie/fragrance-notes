@@ -32,7 +32,7 @@
 "noteDesc": "Açık Fragrance Notes veritabanında onaylı {note} notası olan parfümler.",
 "noteTitle": "{name} – nasıl kokar, bu notayı içeren parfümler | Fragrance Notes",
 "notesLead": "En az bir parfümde onaylanmış her nota, parfüm sayısıyla.", "notesTitle": "Tüm parfüm notaları | Fragrance Notes",
-"nothingYet": "Burada henüz bir şey yok.", "brandKind": "Parfüm evi",
+"nothingYet": "Burada henüz bir şey yok.", "brandSig": "En sık tekrarlanan notalar", "brandFams": "Koku ailesine göre", "brandOther": "Diğer", "brandKind": "Parfüm evi",
 "brandLead": "{brand} markasından, birden çok mağazanın onayladığı notalara sahip {n}.",
 "brandMore": "{brand} markasının {n} parfümü daha veritabanında, ancak henüz bir sayfa için yeterli onaylı notaları yok.",
 "brandTitle": "{brand} parfümleri – notalar ve fiyatlar | Fragrance Notes", "from": "{size}, en düşük",

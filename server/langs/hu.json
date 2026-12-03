@@ -32,7 +32,7 @@
 "noteDesc": "Parfümök megerősített {note} jeggyel a nyílt Fragrance Notes adatbázisban.",
 "noteTitle": "{name} – milyen az illata, parfümök ezzel a jeggyel | Fragrance Notes",
 "notesLead": "Minden jegy, amely legalább egy parfümben megerősített, a parfümök számával.", "notesTitle": "Összes parfümjegy | Fragrance Notes",
-"nothingYet": "Itt még nincs semmi.", "brandKind": "Parfümház",
+"nothingYet": "Itt még nincs semmi.", "brandSig": "A leggyakrabban visszatérő jegyek", "brandFams": "Illatcsalád szerint", "brandOther": "Egyéb", "brandKind": "Parfümház",
 "brandLead": "{n} a(z) {brand} márkától, több bolt által megerősített jegyekkel.",
 "brandMore": "További {n} {brand} parfüm van az adatbázisban, de még nincs elég megerősített jegyük egy oldalhoz.",
 "brandTitle": "{brand} parfümök – jegyek és árak | Fragrance Notes", "from": "{size}: -tól",

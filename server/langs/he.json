@@ -32,7 +32,7 @@
 "noteDesc": "בשמים עם תו {note} מאומת במאגר הפתוח Fragrance Notes.",
 "noteTitle": "{name} – איך זה מריח, בשמים עם התו הזה | Fragrance Notes",
 "notesLead": "כל תו שאומת בבושם אחד לפחות, עם מספר הבשמים.", "notesTitle": "כל תווי הבושם | Fragrance Notes",
-"nothingYet": "אין כאן עדיין כלום.", "brandKind": "בית בשמים",
+"nothingYet": "אין כאן עדיין כלום.", "brandSig": "התווים שחוזרים הכי הרבה", "brandFams": "לפי משפחת ריח", "brandOther": "אחר", "brandKind": "בית בשמים",
 "brandLead": "{n} של {brand} עם תווים שאומתו על ידי כמה חנויות.",
 "brandMore": "עוד {n} בשמים של {brand} נמצאים במאגר, אבל עדיין אין להם מספיק תווים מאומתים לדף.",
 "brandTitle": "בשמים של {brand} – תווים ומחירים | Fragrance Notes", "from": "{size} החל מ-",

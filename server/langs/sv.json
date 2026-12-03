@@ -32,7 +32,7 @@
 "noteDesc": "Parfymer med en bekräftad {note}-not i den öppna databasen Fragrance Notes.",
 "noteTitle": "{name} – hur den doftar, parfymer med noten | Fragrance Notes",
 "notesLead": "Varje not som är bekräftad i minst en parfym, med antalet parfymer.", "notesTitle": "Alla parfymnoter | Fragrance Notes",
-"nothingYet": "Inget här än.", "brandKind": "Parfymhus",
+"nothingYet": "Inget här än.", "brandSig": "Noter som återkommer oftast", "brandFams": "Efter doftfamilj", "brandOther": "Övrigt", "brandKind": "Parfymhus",
 "brandLead": "{n} från {brand} med noter bekräftade av flera butiker.",
 "brandMore": "{n} parfymer till från {brand} finns i databasen men har ännu inte tillräckligt många bekräftade noter för en sida.",
 "brandTitle": "Parfymer från {brand} – noter och priser | Fragrance Notes", "from": "{size} från",

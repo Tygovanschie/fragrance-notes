@@ -29,7 +29,7 @@
 "noteDesc": "开放的 Fragrance Notes 数据库中已确认含有{note}香调的香水。",
 "noteTitle": "{name} – 闻起来像什么，含此香调的香水 | Fragrance Notes",
 "notesLead": "在至少一款香水中已确认的所有香调，以及香水数量。", "notesTitle": "所有香水香调 | Fragrance Notes",
-"nothingYet": "这里还没有内容。", "brandKind": "香水品牌",
+"nothingYet": "这里还没有内容。", "brandSig": "最常出现的香调", "brandFams": "按香调家族", "brandOther": "其他", "brandKind": "香水品牌",
 "brandLead": "{brand} 的 {n}，香调已由多家商店确认。",
 "brandMore": "数据库中还有 {brand} 的 {n} 款香水，但已确认的香调尚不足以建立页面。",
 "brandTitle": "{brand} 香水 – 香调与价格 | Fragrance Notes", "from": "{size} 起",

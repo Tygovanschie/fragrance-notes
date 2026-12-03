@@ -32,7 +32,7 @@
 "noteDesc": "Parfumuri cu nota {note} confirmată în baza de date deschisă Fragrance Notes.",
 "noteTitle": "{name} – cum miroase, parfumuri cu această notă | Fragrance Notes",
 "notesLead": "Fiecare notă confirmată în cel puțin un parfum, cu numărul de parfumuri.", "notesTitle": "Toate notele de parfum | Fragrance Notes",
-"nothingYet": "Încă nimic aici.", "brandKind": "Casă de parfumuri",
+"nothingYet": "Încă nimic aici.", "brandSig": "Notele care revin cel mai des", "brandFams": "După familia olfactivă", "brandOther": "Altele", "brandKind": "Casă de parfumuri",
 "brandLead": "{n} de {brand} cu note confirmate de mai multe magazine.",
 "brandMore": "Încă {n} parfumuri de {brand} sunt în baza de date, dar nu au încă destule note confirmate pentru o pagină.",
 "brandTitle": "Parfumuri {brand} – note și prețuri | Fragrance Notes", "from": "{size} de la",

@@ -29,7 +29,7 @@
 "noteDesc": "オープンな Fragrance Notes データベースで{note}のノートが確認済みの香水。",
 "noteTitle": "{name} – どんな香り？このノートを含む香水 | Fragrance Notes",
 "notesLead": "少なくとも1本の香水で確認されたすべてのノートと、その香水の数。", "notesTitle": "香水のノート一覧 | Fragrance Notes",
-"nothingYet": "まだ何もありません。", "brandKind": "香水ブランド",
+"nothingYet": "まだ何もありません。", "brandSig": "よく使われるノート", "brandFams": "香りのタイプ別", "brandOther": "その他", "brandKind": "香水ブランド",
 "brandLead": "複数のショップでノートが確認された {brand} の{n}。",
 "brandMore": "{brand} の香水がほかに {n} 本データベースにありますが、ページを作るには確認済みのノートがまだ足りません。",
 "brandTitle": "{brand} の香水 – ノートと価格 | Fragrance Notes", "from": "{size}：",

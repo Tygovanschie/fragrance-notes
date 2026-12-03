@@ -32,7 +32,7 @@
 "noteDesc": "Parfémy s potvrzenou notou {note} v otevřené databázi Fragrance Notes.",
 "noteTitle": "{name} – jak voní, parfémy s touto notou | Fragrance Notes",
 "notesLead": "Každá nota potvrzená alespoň v jednom parfému, s počtem parfémů.", "notesTitle": "Všechny parfémové noty | Fragrance Notes",
-"nothingYet": "Zatím tu nic není.", "brandKind": "Parfémový dům",
+"nothingYet": "Zatím tu nic není.", "brandSig": "Tóny, které se vracejí nejčastěji", "brandFams": "Podle vonné rodiny", "brandOther": "Ostatní", "brandKind": "Parfémový dům",
 "brandLead": "{n} od {brand} s notami potvrzenými několika obchody.",
 "brandMore": "V databázi je dalších {n} parfémů od {brand}, ale zatím nemají dost potvrzených not pro vlastní stránku.",
 "brandTitle": "Parfémy {brand} – noty a ceny | Fragrance Notes", "from": "{size} od",

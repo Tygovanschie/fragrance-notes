@@ -32,7 +32,7 @@
 "noteDesc": "Parfemi sa potvrđenom notom {note} u otvorenoj bazi Fragrance Notes.",
 "noteTitle": "{name} – kako miriše, parfemi sa ovom notom | Fragrance Notes",
 "notesLead": "Svaka nota potvrđena u najmanje jednom parfemu, sa brojem parfema.", "notesTitle": "Sve parfemske note | Fragrance Notes",
-"nothingYet": "Ovde još nema ništa.", "brandKind": "Parfemska kuća",
+"nothingYet": "Ovde još nema ništa.", "brandSig": "Note koje se najčešće ponavljaju", "brandFams": "Po mirisnoj porodici", "brandOther": "Ostalo", "brandKind": "Parfemska kuća",
 "brandLead": "{n} brenda {brand} sa notama potvrđenim u više prodavnica.",
 "brandMore": "Još {n} parfema brenda {brand} nalazi se u bazi, ali još nemaju dovoljno potvrđenih nota za stranicu.",
 "brandTitle": "Parfemi {brand} – note i cene | Fragrance Notes", "from": "{size} od",
