@@ -933,6 +933,26 @@ class PagesTest(unittest.TestCase):
         finally:
             llm_review.ask = old
         self.assertTrue(all(lang in llm_review.BRAND_TR_TERMS for lang in llm_review.BRAND_LANGS))
+        # Dutch adjective endings after "een", which the model doesn't hear.
+        nl = llm_review.nl_agreement
+        self.assertTrue(nl("Tom Ford is een Amerikaanse luxe modehuis."))
+        self.assertTrue(nl("Lancôme is een Frans parfum- en cosmeticaonderneming die geuren aanbiedt."))
+        self.assertTrue(nl("Het is een grote parfumhuis."))
+        for ok_ in ("Jean Paul Gaultier is een Frans modehuis.", "Tom Ford is een Amerikaans luxemodehuis.",
+                    "Het is een luxe modehuis.", "Lancôme is een Franse onderneming.", "Een groot bedrijf."):
+            self.assertEqual(nl(ok_), [], ok_)
+        self.assertTrue(llm_review.brand_tr_checks("A big house.", "Tom Ford is een Amerikaanse luxe modehuis.", "Tom Ford", "nl"))
+        # Proofreading: a fix of a few words is taken, a rewrite or an empty answer is not.
+        de = "Lancôme ist ein französisches Parfumhaus, die Düfte und Make-up anbietet."
+        try:
+            llm_review.ask = lambda prompt, model=None, attempt=0: {"text": de.replace(", die", ", das")}
+            self.assertIn(", das Düfte", llm_review.proofread(de, "German"))
+            llm_review.ask = lambda prompt, model=None, attempt=0: {"text": "Lancôme."}
+            self.assertEqual(llm_review.proofread(de, "German"), de)
+            llm_review.ask = lambda prompt, model=None, attempt=0: {}
+            self.assertEqual(llm_review.proofread(de, "German"), de)
+        finally:
+            llm_review.ask = old
         self.assertEqual(late_n, 0)
         self.assertNotIn("nothing new", late)
         self.assertEqual(len(tr), len(llm_review.BRAND_LANGS))   # the stand-in says the same in every language

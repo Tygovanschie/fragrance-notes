@@ -923,6 +923,28 @@ BRAND_TR_TERMS = {
 }
 
 
+# Proofreading its own translation: in a test (2026-12-04) qwen3:8b fixed German and Italian agreement errors this
+# way ("ein Parfumhaus, die" -> "das", "un azienda … fondato" -> "un'azienda … fondata") and left correct texts alone;
+# it fixed nothing in Dutch. LanguageTool 6.6 (open source) caught none of these errors and was not kept.
+BRAND_TR_PROOF = """Proofread this {language} text from a perfume website. Fix only real mistakes: grammar (articles,
+gender and agreement of adjectives, nouns and verbs), wrong or non-existent words, and word order. Keep names,
+numbers, meaning and style; change nothing that is already correct.
+
+Text: "{text}"
+
+Reply in JSON: {{"text": "the corrected text, or the same text when it was correct"}}"""
+
+
+def proofread(text, language):
+    """The model's corrected version of text, or text itself when the answer is unusable."""
+    try:
+        fixed = " ".join(str(ask(BRAND_TR_PROOF.format(language=language, text=text)).get("text") or "").split())
+    except Exception:
+        return text
+    # A correction changes a few words; anything that changes the length a lot is a rewrite, not a fix.
+    return fixed if fixed and 0.85 <= len(fixed) / max(len(text), 1) <= 1.15 else text
+
+
 def back_check(about, text, language):
     """Problems found by translating text back into English and comparing it with the original."""
     try:
@@ -1041,9 +1063,34 @@ def misspelled(text, lang, keep):
     return sorted(unknown)
 
 
-def brand_tr_checks(about, text, brand):
-    """Problems with a translated house text; it goes online only without any."""
+# Dutch adjective endings after "een", which neither qwen model hears (2026-12-04: "een Amerikaanse luxe modehuis",
+# "een Frans parfum- en cosmeticaonderneming"): no -e before a het-word, an -e before a de-word. Only the nouns and
+# adjectives these texts use; the noun is matched by its last part, so compounds count too.
+NL_HET = r"(?:huis|bedrijf|merk|label|concern|imperium|atelier)"
+NL_DE = r"(?:onderneming|firma|maatschappij|lijn|collectie|keten|groep|dochter)"
+NL_ADJ = (r"(?:Frans|Amerikaans|Italiaans|Brits|Engels|Spaans|Duits|Japans|Zwitsers|Nederlands|Belgisch|Libanees|"
+          r"Arabisch|Russisch|Zweeds|Deens|Portugees|Grieks|Indiaas|Koreaans|Chinees|Canadees|Australisch|Turks|"
+          r"Pools|groot|klein|bekend|onafhankelijk|internationaal|exclusief|oud|jong|nieuw|luxueus|beroemd)")
+# The forms with -e (spelling changes: groot -> grote, Libanees -> Libanese, exclusief -> exclusieve).
+NL_ADJ_E = (r"(?:Franse|Amerikaanse|Italiaanse|Britse|Engelse|Spaanse|Duitse|Japanse|Zwitserse|Nederlandse|Belgische|"
+            r"Libanese|Arabische|Russische|Zweedse|Deense|Portugese|Griekse|Indiase|Koreaanse|Chinese|Canadese|"
+            r"Australische|Turkse|Poolse|grote|kleine|bekende|onafhankelijke|internationale|exclusieve|oude|jonge|"
+            r"nieuwe|luxueuze|beroemde)")
+
+
+def nl_agreement(text):
     p = []
+    for m in re.finditer(rf"\been ((?:{NL_ADJ_E}|luxe)\s+(?:(?:luxe|{NL_ADJ_E})\s+)*[\w-]*{NL_HET})\b", text, re.I):
+        if re.match(rf"{NL_ADJ_E}\b", m.group(1), re.I):
+            p.append(f"Dutch: no -e before a het-word: een {m.group(1)}")
+    for m in re.finditer(rf"\been ({NL_ADJ}\s+(?:[\w]+-\s+en\s+)?[\w-]*{NL_DE})\b", text, re.I):
+        p.append(f"Dutch: -e before a de-word: een {m.group(1)}")
+    return p
+
+
+def brand_tr_checks(about, text, brand, lang=""):
+    """Problems with a translated house text; it goes online only without any."""
+    p = nl_agreement(text or "") if lang == "nl" else []
     if not text or text == about:
         p.append("empty or not translated")
     elif not 0.6 <= len(text) / max(len(about), 1) <= 1.9:
@@ -1074,7 +1121,7 @@ def job_brands_tr(con, seen):
     for (k, l), t in stored.items():
         en = next((a for kk, _, a in texts if kk == k), "")
         bad = misspelled(t, l, en + " " + names.get(k, ""))
-        if brand_tr_checks(en, t, names.get(k, "")) or bad is None or bad:
+        if brand_tr_checks(en, t, names.get(k, ""), l) or bad is None or bad:
             done.pop((k, l), None)
     todo_ = [(k, b, a, l) for k, b, a in texts for l in BRAND_LANGS if done.get((k, l)) != maintenance.brand_hash(a)]
     if not todo_:
@@ -1092,7 +1139,9 @@ def job_brands_tr(con, seen):
             except Exception as err:
                 problems = [f"model failed ({err})"]
                 continue
-            problems = brand_tr_checks(about, text, brand)
+            if text:
+                text = proofread(text, language)
+            problems = brand_tr_checks(about, text, brand, lang)
             if not problems:
                 bad = misspelled(text, lang, about + " " + brand)
                 if bad is None:
