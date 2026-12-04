@@ -891,8 +891,17 @@ class PagesTest(unittest.TestCase):
             llm_review.AUTO.execute("INSERT INTO brand_text VALUES ('chanel', 'Chanel', ?, 'https://x', '2026-12-04')", (en,))
             old, old_sp = llm_review.ask, llm_review.misspelled
             llm_review.misspelled = lambda text, lang, keep: []   # no dictionaries in the test image
-            llm_review.ask = lambda prompt, model=None, attempt=0: (
-                {"ok": True} if prompt.startswith("English:") else {"text": "Een Frans modehuis, in 1910 opgericht door Coco Chanel in Parijs."})
+            def fake_ask(prompt, model=None, attempt=0):
+                if prompt.startswith("English:"):
+                    return {"ok": True}
+                if prompt.startswith("Back-translate"):
+                    return {"english": "A French fashion house, founded in 1910 by Coco Chanel in Paris."}
+                if prompt.startswith("A:"):
+                    return {"same": True}
+                if "into Dutch" in prompt:   # the language's word list is in the prompt
+                    assert "modehuis (het" in prompt and "Never use: modehuishouden" in prompt, prompt
+                return {"text": "Een Frans modehuis, in 1910 opgericht door Coco Chanel in Parijs."}
+            llm_review.ask = fake_ask
             old_deadline = llm_review.DEADLINE
             try:
                 # Past the run's time limit nothing is started (the model stayed loaded for hours, 2026-12-04).
@@ -906,6 +915,24 @@ class PagesTest(unittest.TestCase):
             finally:
                 llm_review.ask, llm_review.misspelled, llm_review.DEADLINE = old, old_sp, old_deadline
                 llm_review.AUTO.close()
+        # The back-translation catches a wrong word the spelling check can't (Turkish "kokuşmaları" = rotting) and other numbers.
+        old = llm_review.ask
+        try:
+            llm_review.ask = lambda prompt, model=None, attempt=0: (
+                {"english": "A French fashion house founded in 1910, known for its rotting."} if prompt.startswith("Back-translate")
+                else {"same": False, "problem": "rotting"})
+            self.assertTrue(llm_review.back_check(en, "…", "Turkish"))
+            llm_review.ask = lambda prompt, model=None, attempt=0: (
+                {"english": "A French fashion house founded in 1911 by Coco Chanel in Paris."} if prompt.startswith("Back-translate")
+                else {"same": True})
+            self.assertIn("other numbers", llm_review.back_check(en, "…", "German")[0])
+            llm_review.ask = lambda prompt, model=None, attempt=0: (
+                {"english": "A French fashion house, founded in 1910 by Coco Chanel in Paris."} if prompt.startswith("Back-translate")
+                else {"same": True})
+            self.assertEqual(llm_review.back_check(en, "…", "German"), [])
+        finally:
+            llm_review.ask = old
+        self.assertTrue(all(lang in llm_review.BRAND_TR_TERMS for lang in llm_review.BRAND_LANGS))
         self.assertEqual(late_n, 0)
         self.assertNotIn("nothing new", late)
         self.assertEqual(len(tr), len(llm_review.BRAND_LANGS))   # the stand-in says the same in every language

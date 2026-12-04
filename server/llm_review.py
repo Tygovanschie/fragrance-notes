@@ -890,10 +890,79 @@ BRAND_TR_PROMPT = """Translate this short text about a perfume house for a perfu
 Natural, plain {language} for shoppers, as a native writer would put it. Translate everything; keep the names of
 people, houses and perfumes exactly as they are (place names in their usual {language} form), and every year and
 number. Add nothing, leave nothing out.
-
+{terms}
 Text: "{about}"
 
 Reply in JSON: {{"text": "..."}}"""
+# The usual words for this kind of text, per language, and wrong words the model used (2026-12-04 test with
+# qwen3:8b: Turkish "kokuşmaları" = "rotting" for fragrances, "modacık"; Dutch "modehuishouden", "een Frans
+# parfum- en cosmeticaonderneming"; Polish "perfumeryczna"; Portuguese "maquiagem" is Brazilian, the dictionary
+# is Portugal's).
+BRAND_TR_TERMS = {
+    "nl": ("parfumhuis, modehuis (het: 'een Frans modehuis'), cosmeticabedrijf (het: 'een Frans cosmeticabedrijf'), "
+           "onderneming (de: 'een Franse onderneming'), geur / geuren, parfumlijn, opgericht door, dochteronderneming, "
+           "cosmetica, make-up, huidverzorging, luxe-",
+           "modehuishouden, ondernehmen"),
+    "de": ("Parfumhaus, Modehaus, Kosmetikunternehmen, Duft / Düfte, Parfümlinie, gegründet von, Tochtergesellschaft, "
+           "Kosmetik, Make-up, Hautpflege, Luxus-", "Modengeschäft, Duftwässer"),
+    "fr": ("maison de parfum, maison de mode, entreprise de cosmétiques, parfum / parfums, ligne de parfums, fondée par, "
+           "filiale, cosmétiques, maquillage, soins de la peau, de luxe", ""),
+    "es": ("casa de perfumes, casa de moda, empresa de cosméticos, fragancia / fragancias, línea de fragancias, "
+           "fundada por, filial, cosméticos, maquillaje, cuidado de la piel, de lujo", ""),
+    "it": ("casa profumiera, casa di moda, azienda di cosmetici, fragranza / fragranze, linea di profumi, fondata da, "
+           "filiale, cosmetici, trucco, cura della pelle, di lusso", "maison"),
+    "pt": ("Portuguese as written in Portugal: casa de perfumes, casa de moda, empresa de cosméticos, fragrância / "
+           "fragrâncias, linha de fragrâncias, fundada por, filial, cosméticos, maquilhagem, cuidados de pele, de luxo",
+           "maquiagem (Brazilian)"),
+    "pl": ("dom perfumeryjny, dom mody, firma kosmetyczna, zapach / zapachy, perfumy, linia zapachów, założony przez / "
+           "założona przez (match the noun's gender), spółka zależna, kosmetyki, makijaż, pielęgnacja skóry, luksusowy",
+           "perfumeryczna, dominka"),
+    "tr": ("parfüm evi, moda evi, kozmetik şirketi, koku / kokular, parfüm / parfümler, parfüm serisi, ... tarafından "
+           "kurulan, yan kuruluşu, kozmetik, makyaj, cilt bakımı, lüks",
+           "kokuşma (means rotting), modacık, makeup"),
+}
+
+
+def back_check(about, text, language):
+    """Problems found by translating text back into English and comparing it with the original."""
+    try:
+        back = " ".join(str(ask(BRAND_TR_BACK.format(language=language, text=text)).get("english") or "").split())
+    except Exception:
+        return ["back-translation failed to run"]
+    if not back:
+        return ["back-translation empty"]
+    if sorted(re.findall(r"\d+", about)) != sorted(re.findall(r"\d+", back)):
+        return [f"back-translation has other numbers: {back[:120]}"]
+    try:
+        c = ask(BRAND_TR_SAME.format(about=about, back=back, language=language))
+    except Exception:
+        return ["back-translation check failed to run"]
+    if c.get("same") is not True:
+        return [f"back-translation differs: {str(c.get('problem') or '')[:100]} (back: {back[:120]})"]
+    return []
+
+
+def brand_tr_terms(lang):
+    use, avoid = BRAND_TR_TERMS.get(lang, ("", ""))
+    return ((f"Usual words for this in {BRAND_LANGS[lang]}: {use}.\n" if use else "")
+            + (f"Never use: {avoid}.\n" if avoid else ""))
+
+
+# A second opinion that doesn't need the model to judge grammar in a language it writes less well: it translates its
+# own text back into English without seeing the original, and then only compares two English texts.
+BRAND_TR_BACK = """Back-translate this {language} text into plain English. Translate what it really says, word by
+word in meaning; don't correct, improve or guess what was meant. An odd or wrong word stays odd or wrong in English.
+
+Text: "{text}"
+
+Reply in JSON: {{"english": "..."}}"""
+BRAND_TR_SAME = """A: "{about}"
+B: "{back}"
+
+B was translated back into English from a {language} translation of A. Do A and B say the same thing: the same kind of
+company, the same people, places, years and products, nothing added or missing? Different wording is fine; a different
+meaning, or an odd, wrong or insulting word (for example "rotting" for fragrances, "household" for a fashion house) is
+not. Reply in JSON: {{"same": true or false, "problem": "..."}}"""
 BRAND_TR_CHECK = """English: "{about}"
 {language}: "{text}"
 
@@ -908,6 +977,10 @@ HUNSPELL_DICT = {"nl": ("nl_NL", "nl"), "de": ("de_DE", "de_DE_frami"), "fr": ("
                  "it": ("it_IT",), "pt": ("pt_PT", "pt_BR"), "pl": ("pl_PL",), "tr": ("tr_TR",)}
 # Letters a translation into these languages may contain: Latin script only (the first run's Turkish text slid into Chinese).
 NOT_LATIN = re.compile(r"[^\x00-ɏ\s’‘“”„«»–—…]")
+
+
+# Good words the dictionaries lack (hunspell reports "Make-up" as "Make" and "up").
+SPELL_OK = {"de": {"Make", "up"}, "nl": {"make", "up"}}
 
 
 def hunspell_dict(lang):
@@ -947,6 +1020,24 @@ def misspelled(text, lang, keep):
         except (OSError, subprocess.SubprocessError):
             return None
         unknown.update(out2.split())
+    # German and Dutch glue words together ("Parfümlinie", "luxemodehuis"): hunspell lacks most such compounds, so a
+    # word counts as known when it splits into two known words (with a linking s or e allowed).
+    if lang in ("de", "nl") and unknown:
+        splits = {}
+        for w in unknown:
+            for i in range(3, len(w) - 2):
+                a, b = w[:i], w[i:]
+                b = b[:1].upper() + b[1:] if lang == "de" else b
+                cands = [(a, b)] + ([(a[:-1], b)] if a[-1:] in "se" and len(a) > 3 else [])
+                splits.setdefault(w, []).extend(cands)
+        parts = sorted({x for c in splits.values() for pair in c for x in pair})
+        try:
+            out3 = subprocess.run(["hunspell", "-d", d, "-l"], input="\n".join(parts), capture_output=True, text=True, timeout=30).stdout
+        except (OSError, subprocess.SubprocessError):
+            return None
+        bad = set(out3.split())
+        unknown = {w for w in unknown if not any(a not in bad and b not in bad for a, b in splits.get(w, []))}
+    unknown -= SPELL_OK.get(lang, set())
     return sorted(unknown)
 
 
@@ -996,7 +1087,8 @@ def job_brands_tr(con, seen):
         language, text, problems = BRAND_LANGS[lang], "", ["not tried"]
         for attempt in range(TRIES_PER_NIGHT):
             try:
-                text = " ".join(str(ask(BRAND_TR_PROMPT.format(language=language, about=about), attempt=attempt).get("text") or "").split())
+                text = " ".join(str(ask(BRAND_TR_PROMPT.format(language=language, about=about, terms=brand_tr_terms(lang)),
+                                        attempt=attempt).get("text") or "").split())
             except Exception as err:
                 problems = [f"model failed ({err})"]
                 continue
@@ -1007,6 +1099,8 @@ def job_brands_tr(con, seen):
                     problems = ["no spelling dictionary for this language on the server"]
                 elif bad:
                     problems = ["not in the dictionary: " + ", ".join(bad[:6])]
+            if not problems:
+                problems = back_check(about, text, language)
             if not problems:
                 try:
                     c = ask(BRAND_TR_CHECK.format(about=about, language=language, text=text))
