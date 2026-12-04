@@ -57,6 +57,20 @@ OUT = os.environ.get("REVIEW_DIR", os.path.join(BASE, "review"))
 OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 MODEL = os.environ.get("LLM_MODEL", "qwen2.5:14b")   # slower than 7b (partly on the CPU), but knows more and guesses less
 MAX_ITEMS = int(os.environ.get("LLM_MAX_ITEMS", "500"))   # per job and night
+# How long one run may keep the model busy. The 14b model is partly in RAM (about 10 GB) while it works; runs of
+# 2-6 hours filled the swap and the kernel killed the model (2026-12-02 and -04). The slow jobs (texts, brand texts,
+# translations) stop starting new items after this; what they didn't reach comes first next run.
+RUN_MINUTES = int(os.environ.get("LLM_MINUTES", "45"))
+DEADLINE = time.time() + RUN_MINUTES * 60
+
+
+def out_of_time(until=None):
+    return time.time() > min(DEADLINE, until or DEADLINE)
+
+
+def share(minutes):
+    """A slow job's own end time, so one job can't use the whole run and starve the ones after it."""
+    return time.time() + minutes * 60
 DAY = datetime.date.today().isoformat()
 import maintenance  # noqa: E402  (data/auto.db: what the job fixes itself)
 
@@ -85,6 +99,15 @@ def ask(prompt, model=None, attempt=0):
     req = urllib.request.Request(f"{OLLAMA}/api/generate", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:   # the bigger model is slow on this GPU, which is fine at night
         return json.loads(json.loads(r.read())["response"])
+
+
+def unload():
+    """Free the model's memory right away instead of after Ollama's 5 minutes."""
+    try:
+        body = json.dumps({"model": MODEL, "keep_alive": 0}).encode()
+        urllib.request.urlopen(urllib.request.Request(f"{OLLAMA}/api/generate", body, {"Content-Type": "application/json"}), timeout=60).read()
+    except Exception:
+        pass
 
 
 def cell(s):
@@ -631,6 +654,8 @@ def job_texts(con, seen):
         return f"texts: nothing new ({len(want)} notes with a page, {len(done & set(want)) + len(online)} have a text)", []
     rows, drafts, wrote = [], {}, 0
     for k in new:
+        if out_of_time():
+            break
         accord = k in accord_keys
         source, url = "", ""
         if not accord:
@@ -799,7 +824,10 @@ def job_brands(con, seen):
     if not new:
         return f"brands: nothing new ({len(count)} houses with a page, {len(have & set(count))} have a text)", []
     rows, wrote = [], 0
+    until = share(10)
     for k in new:
+        if out_of_time(until):
+            break
         brand = names[k]
         try:
             src = brand_source(brand)
@@ -939,7 +967,10 @@ def job_brands_tr(con, seen):
     if not todo_:
         return f"brand translations: nothing new ({len(texts)} texts)", []
     rows, wrote = [], 0
+    until = share(15)
     for k, brand, about, lang in todo_[:BRAND_TR_PER_NIGHT]:
+        if out_of_time(until):
+            break
         language, text, problems = BRAND_LANGS[lang], "", ["not tried"]
         for attempt in range(TRIES_PER_NIGHT):
             try:
@@ -1116,7 +1147,8 @@ def undo(night):
 
 
 def main():
-    global AUTO
+    global AUTO, DEADLINE
+    DEADLINE = time.time() + RUN_MINUTES * 60   # from the start of this run, not from when the module was loaded
     if not os.path.isfile(DB):
         raise RuntimeError(f"database not found: {DB}")
     auto_path = os.path.join(os.path.dirname(DB), "auto.db")
@@ -1144,9 +1176,12 @@ def main():
                 json.dump(seen, f)
             os.replace(seen_file + ".tmp", seen_file)
             print(f"llm review {line}", flush=True)
+        if out_of_time():
+            print(f"llm review: stopped at the {RUN_MINUTES}-minute limit; the rest comes first next run", flush=True)
     finally:
         con.close()
         AUTO.close()
+        unload()
     if failed:
         raise RuntimeError("; ".join(failed))
 

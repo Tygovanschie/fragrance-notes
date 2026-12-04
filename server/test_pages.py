@@ -879,13 +879,21 @@ class PagesTest(unittest.TestCase):
             llm_review.misspelled = lambda text, lang, keep: []   # no dictionaries in the test image
             llm_review.ask = lambda prompt, model=None, attempt=0: (
                 {"ok": True} if prompt.startswith("English:") else {"text": "Een Frans modehuis, in 1910 opgericht door Coco Chanel in Parijs."})
+            old_deadline = llm_review.DEADLINE
             try:
+                # Past the run's time limit nothing is started (the model stayed loaded for hours, 2026-12-04).
+                llm_review.DEADLINE = time.time() - 1
+                late = llm_review.job_brands_tr(None, set())[0]
+                late_n = llm_review.AUTO.execute("SELECT COUNT(*) FROM brand_text_tr").fetchone()[0]
+                llm_review.DEADLINE = time.time() + 600
                 line = llm_review.job_brands_tr(None, set())[0]
                 again = llm_review.job_brands_tr(None, set())[0]
                 tr = dict(llm_review.AUTO.execute("SELECT lang, about FROM brand_text_tr"))
             finally:
-                llm_review.ask, llm_review.misspelled = old, old_sp
+                llm_review.ask, llm_review.misspelled, llm_review.DEADLINE = old, old_sp, old_deadline
                 llm_review.AUTO.close()
+        self.assertEqual(late_n, 0)
+        self.assertNotIn("nothing new", late)
         self.assertEqual(len(tr), len(llm_review.BRAND_LANGS))   # the stand-in says the same in every language
         self.assertIn("nothing new", again)
 
