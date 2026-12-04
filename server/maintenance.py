@@ -7,6 +7,8 @@ The job writes data/auto.db; the API only reads it:
   (reviewed by hand) wins over it.
 - brand_text: one or two sentences about a perfume house for its brand page, written from its Wikipedia intro and
   checked against it.
+- brand_text_tr: that text in the site's other languages, translated by the job and checked; `h` is the hash of
+  the English it was made from (brand_hash), so a changed English text is shown in English until translated again.
 - name_fix:   a cleaner displayed name for a perfume the gate (gate.py) held, with words left out only
   ("Olfactories - Compulsion - Neutral" -> "Olfactories Compulsion"); the gate checks it again before using it.
 - changes:    a log of every change, per night (llm_review.py --undo NIGHT takes a night back).
@@ -14,6 +16,7 @@ The job writes data/auto.db; the API only reads it:
 Nothing here is personal: note names, perfume names and counts.
 """
 import datetime
+import hashlib
 import os
 import sqlite3
 
@@ -26,6 +29,8 @@ CREATE TABLE IF NOT EXISTS note_text (key TEXT PRIMARY KEY, smell TEXT NOT NULL,
 CREATE TABLE IF NOT EXISTS changes (night TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, detail TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS brand_text (key TEXT PRIMARY KEY, name TEXT NOT NULL, about TEXT NOT NULL, source TEXT NOT NULL,
     night TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS brand_text_tr (key TEXT NOT NULL, lang TEXT NOT NULL, about TEXT NOT NULL, h TEXT NOT NULL,
+    night TEXT NOT NULL, PRIMARY KEY (key, lang));
 CREATE TABLE IF NOT EXISTS name_fix (id TEXT PRIMARY KEY, name TEXT NOT NULL, before TEXT NOT NULL, night TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS todo (night TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, detail TEXT NOT NULL,
     PRIMARY KEY (kind, item));
@@ -89,14 +94,27 @@ def texts(path=None):
         con.close()
 
 
+def brand_hash(about):
+    """Which English house text a translation was made from."""
+    return hashlib.sha1((about or "").encode()).hexdigest()[:10]
+
+
 def brand_texts(path=None):
-    """{brand slug: {about, source, sourceName, license}} written by the job."""
+    """{brand slug: {about, source, sourceName, license, tr: {lang: text}}} written by the job; tr only holds
+    translations of the current English text."""
     con = _ro(path)
     if not con:
         return {}
     try:
-        return {k: {"about": a, "source": src, "sourceName": "Wikipedia", "license": "CC BY-SA 4.0"}
-                for k, a, src in con.execute("SELECT key, about, source FROM brand_text")}
+        out = {k: {"about": a, "source": src, "sourceName": "Wikipedia", "license": "CC BY-SA 4.0", "tr": {}}
+               for k, a, src in con.execute("SELECT key, about, source FROM brand_text")}
+        try:
+            for k, lang, a, h in con.execute("SELECT key, lang, about, h FROM brand_text_tr"):
+                if k in out and h == brand_hash(out[k]["about"]):
+                    out[k]["tr"][lang] = a
+        except sqlite3.Error:   # an auto.db from before the translations
+            pass
+        return out
     except sqlite3.Error:
         return {}
     finally:

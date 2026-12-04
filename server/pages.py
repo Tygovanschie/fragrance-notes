@@ -302,10 +302,15 @@ def auto_texts():
     return _auto["texts"]
 
 
-def brand_text(key):
-    """The nightly job's text about a perfume house (maintenance.brand_texts), or None."""
+def brand_text(key, lang="en"):
+    """The nightly job's text about a perfume house (maintenance.brand_texts), or None. "about" is in this language
+    when the job has translated the current English text (then "lang" is this language), else English."""
     auto_texts()   # reads auto.db again when it changed
-    return _auto["brands"].get(key)
+    bt = _auto["brands"].get(key)
+    if not bt:
+        return None
+    tr = (bt.get("tr") or {}).get(lang)
+    return {**bt, "about": tr, "lang": lang} if tr and lang != "en" else {**bt, "lang": "en"}
 
 
 e = html.escape
@@ -1111,6 +1116,43 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .votefold form.vote{border-top:0;margin-top:6px;padding-top:0}
 .brandabout{max-width:40em;margin:0 0 10px}.brandabout p{margin:0;font-size:1.1875rem;line-height:1.55;color:var(--ink)}
 .brandabout .src{margin-top:6px;font-size:.8125rem;color:var(--ink-soft)}
+/* Home page in the perfume page's style (2026-12-04): the hero shows a real perfume's notes on the layer rail, the
+   four parts of the site in one card, notes to explore by the layer they usually sit in */
+.specimen{display:block;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:24px 24px 18px;color:var(--ink);text-decoration:none;box-shadow:0 30px 60px -40px rgba(74,26,59,.45)}
+.specimen:hover{border-color:var(--mauve)}
+.specimen .house{margin:0;font:600 .875rem/1.2 var(--text);color:var(--plum)}
+.specimen h2{margin:2px 0 14px;font:750 1.75rem/1.05 var(--display);letter-spacing:-.01em}
+.specimen .astrip{margin-bottom:16px;height:14px;border-radius:7px}
+.specimen .pyr .tier{grid-template-columns:96px 1fr;padding:12px 0;gap:10px}
+.specimen .pyr .tier:not(:last-child)::before{top:26px;bottom:-26px}
+.specimen .tiles{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0;padding:0;list-style:none}
+.specimen .tiles li{display:flex;align-items:center;gap:8px;font-size:.875rem}
+.specimen .nimg{width:36px;height:36px;border-radius:8px;font-size:1rem}
+.specimen .foot{display:flex;justify-content:space-between;gap:12px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.875rem;color:var(--ink-soft)}
+.specimen .foot b{color:var(--plum);font-weight:600}
+.homehero .specimen{animation:specin .5s ease both .1s}.specimen .tier{animation:specin .45s ease both}
+.specimen .t1{animation-delay:.25s}.specimen .t2{animation-delay:.4s}.specimen .t3{animation-delay:.55s}
+@keyframes specin{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.homehero .specimen,.specimen .tier{animation:none}}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:6px;list-style:none;background:var(--white);border:1px solid var(--line);border-radius:16px}
+.parts li+li{border-left:1px solid var(--line)}
+.parts a{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px 18px;border-radius:12px;color:var(--ink);text-decoration:none}
+.parts a:hover{background:var(--paper)}
+.parts b{font:750 1.25rem/1.1 var(--display)}.parts .dn{font:600 .875rem/1.2 var(--text);color:var(--plum)}
+.parts .dd{margin-top:2px;color:var(--ink-soft);font-size:.875rem;line-height:1.45}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.layers>div{position:relative;padding-left:26px}
+.layers>div::before{content:"";position:absolute;left:5px;top:22px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(var(--dot),transparent)}
+.layers h3{position:relative;margin:0 0 10px;font:700 1.0625rem/1.2 var(--display)}
+.layers h3::before{content:"";position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--dot)}
+.layers h3 small{display:block;font:400 .8125rem/1.3 var(--text);color:var(--ink-soft);margin-top:2px}
+.layers ul{margin:0;padding:0;list-style:none}
+.layers a{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:7px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.layers li:first-child a{border-top:0}
+.layers a:hover{color:var(--plum)}.layers .nimg{width:44px;height:44px;font-size:1.125rem}
+.layers small{color:var(--ink-soft);font-size:.8125rem}
+@media (max-width:900px){.parts{grid-template-columns:1fr 1fr}.parts li:nth-child(3){border-left:0}.parts li:nth-child(n+3){border-top:1px solid var(--line)}.layers{grid-template-columns:1fr}}
+@media (max-width:560px){.parts{grid-template-columns:1fr}.parts li+li{border-left:0;border-top:1px solid var(--line)}.specimen{padding:18px 16px 14px}.specimen .pyr .tier{grid-template-columns:1fr}}
 /* Note pages (2026-12-04): the perfumes in two columns, the rest behind "Show all"; the layer dots in the rail's
    colours, also on the "where it sits" blocks */
 .l1{--dot:#e2bcd5}.l2{--dot:#a4568a}.l3{--dot:#4a1a3b}
@@ -1824,11 +1866,11 @@ def brand_page(con, slug_, lang="en"):
         more += slug(r["brand"]) == slug_
     more_html = f'<p class="asof">{t["brandMore"].format(n=more, brand=e(b["name"]))}</p>' if more else ""
     # Who founded the house, when and where (the nightly job, from Wikipedia; in English on every language's page).
-    bt = brand_text(slug_)
+    bt = brand_text(slug_, lang)
     about_html = ""
     if bt:
         src = bt.get("source", "")
-        about_html = (f'<div class="brandabout"{" lang=en" if lang != "en" else ""}><p>{e(bt["about"])}</p>'
+        about_html = (f'<div class="brandabout"{" lang=en" if bt["lang"] != lang else ""}><p>{e(bt["about"])}</p>'
                       f'<p class="src">{AI_AUTO[lang]} {t["sourceWord"]}: '
                       + (f'<a href="{e(src)}" rel="nofollow">Wikipedia</a>' if src.startswith("https://") else "Wikipedia")
                       + f' ({e(bt.get("license", ""))}).</p></div>')
@@ -2096,15 +2138,34 @@ def home_page(con, prices=None, lang="en"):
     notes = sorted(idx["notes"], key=lambda k: (-len(idx["notes"][k]["perfumes"]), k))
     brands = sorted(idx["brands"].values(), key=lambda b: (-len(b["perfumes"]), catalog.plain(b["name"])))
     shops = shop_count()
-    # The hero's picture: the photos of the most used notes, each a link to its page.
-    mosaic = []
-    for k in notes:
+    def thumb(k, size):   # the note's photo, else a square in its main accord's colour (as in the pyramid)
+        name = note_name(k, lang)
         ph = notephotos.get(con, k)
         if ph:
-            mosaic.append(f'<a href="{P(lang, note_path(k))}"><img src="{e(photo_src(ph["url"], 200))}" alt="" width="200" height="200">'
-                          f'<span>{e(note_name(k, lang))}</span></a>')
-        if len(mosaic) == 6:
-            break
+            return (f'<span class="nimg"><img src="{e(photo_src(ph["url"], 96))}" alt="" width="{size}" height="{size}" '
+                    f'loading="lazy"></span>')
+        acc = accords.NOTES.get(k)
+        bg, fg = accords.COLOURS[max(acc, key=acc.get)] if acc else ("var(--paper)", "var(--ink-soft)")
+        return f'<span class="nimg" style="--c:{bg};--f:{fg}" aria-hidden="true">{e(name[:1].upper())}</span>'
+
+    # The hero's picture: what the site does, shown on a real perfume. One of the popular ones with confirmed notes
+    # in all three layers (the most with a photo), as its notes block: the accord strip and the layer rail.
+    def layered(p):
+        return {tr: [n["en"] for n in p["notes"][tr] if n["confirmed"] and n.get("en")] for tr, _, _ in t["tiers"]}
+    picks = [p for p in popular(idx)[:12] if all(layered(p).values())]
+    specimen = ""
+    if picks:
+        sp = max(picks, key=lambda p: sum(bool(notephotos.get(con, k)) for ks in layered(p).values() for k in ks[:4]))
+        rows = []
+        for i, (tr, label, hint) in enumerate(t["tiers"], 1):
+            ks = layered(sp)[tr][:4]
+            rows.append(f'<div class="tier t{i}"><h3>{label}<small>{hint}</small></h3><ul class="tiles">'
+                        + "".join(f"<li>{thumb(k, 36)}{e(note_name(k, lang))}</li>" for k in ks) + "</ul></div>")
+        conf = sum(n["confirmed"] for tr in sp["notes"].values() for n in tr)
+        specimen = (f'<a class="specimen" href="{P(lang, perfume_path(sp))}"><p class="house">{e(sp["brand"])}</p>'
+                    f'<h2>{e(sp["name"])}</h2>{accord_strip(shares(accords.main_accords(sp)))}'
+                    f'<div class="pyr">{"".join(rows)}</div>'
+                    f'<p class="foot"><span>{t["trustNotes"](conf)}</span><b>{e(conc_name(sp))}</b></p></a>')
     tries = [(P(lang, note_path(k)), note_name(k, lang)) for k in notes[:3]]
     tries += [(P(lang, brand_path(b["name"])), b["name"]) for b in brands[:1]]
     try_html = (f'<p class="tries"><span>{h["try"]}:</span>'
@@ -2113,11 +2174,21 @@ def home_page(con, prices=None, lang="en"):
              (P(lang, "/notes"), h["navNotes"], h["nNotes"].format(n=num(len(notes), lang)), h["doorNotes"]),
              (P(lang, "/brands"), h["navBrands"], h["nBrands"].format(n=num(len(brands), lang)), h["doorBrands"]),
              ("/extension", h["navExt"], h["nShops"].format(n=num(shops, lang)) if shops else "Chrome", h["doorExt"])]
-    doors_html = "".join(f'<li><a class="door" href="{e(u)}"><b>{e(name)}</b><span class="dn">{e(count)}</span>'
+    doors_html = "".join(f'<li><a href="{e(u)}"><b>{e(name)}</b><span class="dn">{e(count)}</span>'
                          f'<span class="dd">{e(d)}</span></a></li>'
                          for u, name, count, d in doors)
     cards = "".join(card(con, p, prices, lang) for p in popular(idx)[:6])
-    tiles = "".join(note_tile(con, idx, k, lang) for k in notes[:12])
+    # Notes to explore, under the layer each one usually sits in (the rail's colours), the most used first.
+    by_layer = defaultdict(list)
+    for k in notes:
+        tiers_ = idx["notes"][k]["tiers"]
+        if tiers_:
+            by_layer[max(tiers_, key=lambda tr: (tiers_[tr], tr == "heart"))].append(k)
+    layers = "".join(
+        f'<div class="l{i}"><h3>{label}<small>{hint}</small></h3><ul>'
+        + "".join(f'<li><a href="{P(lang, note_path(k))}">{thumb(k, 44)}<span>{e(note_name(k, lang))}</span>'
+                  f'<small>{num(len(idx["notes"][k]["perfumes"]), lang)}</small></a></li>' for k in by_layer[tr][:6])
+        + "</ul></div>" for i, (tr, label, hint) in enumerate(t["tiers"], 1) if by_layer[tr])
     body = f"""<section class="homehero">
 <div class="hh">
 <p class="kicker">{h["kicker"]}</p>
@@ -2126,13 +2197,13 @@ def home_page(con, prices=None, lang="en"):
 {search_form(lang, "listsearch bigsearch", P(lang, "/database/search"))}
 {try_html}
 </div>
-{f'<div class="mosaic">{"".join(mosaic)}</div>' if len(mosaic) >= 4 else ""}
+{specimen}
 </section>
-<ul class="doors">{doors_html}</ul>
+<ul class="parts">{doors_html}</ul>
 {f'''<section class="part hp"><div class="parthead"><h2>{h["popularH"]}</h2><a class="more" href="{P(lang, "/database")}">{h["allPerfumes"]}</a></div>
 <div class="cards">{cards}</div></section>''' if cards else ""}
 {f'''<section class="part hp"><div class="parthead"><h2>{h["notesH"]}</h2><a class="more" href="{P(lang, "/notes")}">{t["allNotes"]}</a></div>
-<p class="intro">{h["notesD"]}</p><ul class="tiles notegrid">{tiles}</ul></section>''' if tiles else ""}
+<p class="intro">{h["notesD"]}</p><div class="card layers">{layers}</div></section>''' if layers else ""}
 <section class="extband">
 <img src="{SITE}img/1-overview.webp" width="360" height="590" loading="lazy" alt="">
 <div><p class="kicker">{h["extKicker"]}</p><h2>{h["extH"]}</h2><p>{h["extD"]}</p>

@@ -848,6 +848,86 @@ def job_brands(con, seen):
     return f"brands: {len(rows)} houses tried, {wrote} texts online -> {path}", []
 
 
+# ---------- 8b. perfume house texts in the site's other languages ----------
+# The languages the note descriptions have (langs/notes_<code>.json and Dutch); other languages show the English.
+BRAND_LANGS = {"nl": "Dutch", "de": "German", "fr": "French", "es": "Spanish", "it": "Italian", "pt": "Portuguese",
+               "pl": "Polish", "tr": "Turkish"}
+BRAND_TR_PER_NIGHT = int(os.environ.get("LLM_BRAND_TR", "120"))
+BRAND_TR_PROMPT = """Translate this short text about a perfume house for a perfume website into {language}.
+Natural, plain {language} for shoppers, as a native writer would put it. Translate everything; keep the names of
+people, houses and perfumes exactly as they are (place names in their usual {language} form), and every year and
+number. Add nothing, leave nothing out.
+
+Text: "{about}"
+
+Reply in JSON: {{"text": "..."}}"""
+BRAND_TR_CHECK = """English: "{about}"
+{language}: "{text}"
+
+Does the {language} text say exactly the same as the English: nothing added, nothing left out, no facts changed, and
+is it written fully in {language} (names aside)? Reply in JSON: {{"ok": true or false, "problem": "..."}}"""
+
+
+def brand_tr_checks(about, text, brand):
+    """Problems with a translated house text; it goes online only without any."""
+    p = []
+    if not text or text == about:
+        p.append("empty or not translated")
+    elif not 0.6 <= len(text) / max(len(about), 1) <= 1.9:
+        p.append("much shorter or longer than the English")
+    if sorted(re.findall(r"\d+", about)) != sorted(re.findall(r"\d+", text or "")):
+        p.append("years or numbers differ")
+    if brand.lower() not in (text or "").lower() and brand.lower() in about.lower():
+        p.append("house name missing")
+    # People's names stay as they are ("Coco Chanel", "Mario Prada"): two capitalised words in a row in the English.
+    for name in re.findall(r"\b[A-Z][a-zé]+(?: [A-Z][a-zé]+)+\b", about):
+        if name not in (text or "") and not re.match(r"(It|The|A|An) ", name):
+            p.append(f"name changed: {name}")
+    if (m := LINKY.search(text or "")):
+        p.append(f"link or markup: \"{m.group(0)}\"")
+    return p
+
+
+def job_brands_tr(con, seen):
+    """Each house text in BRAND_LANGS, translated by the model and checked (numbers, names, length, then a second
+    question whether it says the same); a translation of an older English text is redone."""
+    texts = list(AUTO.execute("SELECT key, name, about FROM brand_text"))
+    done = {(k, l): h for k, l, h in AUTO.execute("SELECT key, lang, h FROM brand_text_tr")}
+    todo_ = [(k, b, a, l) for k, b, a in texts for l in BRAND_LANGS if done.get((k, l)) != maintenance.brand_hash(a)]
+    if not todo_:
+        return f"brand translations: nothing new ({len(texts)} texts)", []
+    rows, wrote = [], 0
+    for k, brand, about, lang in todo_[:BRAND_TR_PER_NIGHT]:
+        language, text, problems = BRAND_LANGS[lang], "", ["not tried"]
+        for attempt in range(TRIES_PER_NIGHT):
+            try:
+                text = " ".join(str(ask(BRAND_TR_PROMPT.format(language=language, about=about), attempt=attempt).get("text") or "").split())
+            except Exception as err:
+                problems = [f"model failed ({err})"]
+                continue
+            problems = brand_tr_checks(about, text, brand)
+            if not problems:
+                try:
+                    c = ask(BRAND_TR_CHECK.format(about=about, language=language, text=text))
+                    if c.get("ok") is not True:
+                        problems = ["check: " + str(c.get("problem") or "not the same")[:150]]
+                except Exception:
+                    problems = ["check failed to run"]
+            if not problems:
+                break
+        if not problems:
+            AUTO.execute("INSERT OR REPLACE INTO brand_text_tr (key, lang, about, h, night) VALUES (?,?,?,?,?)",
+                         (k, lang, text, maintenance.brand_hash(about), DAY))
+            changed("brand text " + lang, brand, text[:200])
+            wrote += 1
+            AUTO.commit()
+        rows.append([brand, lang, text, "; ".join(problems) or "ok"])
+    path = write_list("brands-tr", "Perfume house texts translated tonight",
+                      "Online by themselves when they passed every check; the others show the English and are tried again.",
+                      ["House", "Language", "Text", "Problems"], rows)
+    return f"brand translations: {len(rows)} tried, {wrote} online -> {path}", []
+
+
 # ---------- 6. bottle photos from Wikimedia Commons ----------
 def job_photos(con, seen):
     """No model needed: for published perfumes without a bottle photo, free photos on Wikimedia Commons that match
@@ -975,6 +1055,7 @@ def undo(night):
     t = con.execute("DELETE FROM note_text WHERE night=?", (night,)).rowcount
     f = con.execute("DELETE FROM name_fix WHERE night=?", (night,)).rowcount
     b = con.execute("DELETE FROM brand_text WHERE night=?", (night,)).rowcount
+    b += con.execute("DELETE FROM brand_text_tr WHERE night=?", (night,)).rowcount
     con.execute("INSERT INTO changes (night, kind, item, detail) VALUES (?,?,?,?)",
                 (DAY, "undo", night, f"{n} note names, {t} note texts, {f} perfume names and {b} brand texts taken back"))
     con.commit()
@@ -998,7 +1079,7 @@ def main():
     failed = []
     try:
         # The gate's held names first: a few minutes, and they keep perfumes off the site. The note texts take hours.
-        for name, job in (("gate", job_gate), ("notes", job_notes), ("obf", job_obf), ("names", job_names), ("shops", job_shops), ("photos", job_photos), ("brands", job_brands), ("texts", job_texts)):
+        for name, job in (("gate", job_gate), ("notes", job_notes), ("obf", job_obf), ("names", job_names), ("shops", job_shops), ("photos", job_photos), ("brands", job_brands), ("brands_tr", job_brands_tr), ("texts", job_texts)):
             try:
                 line, asked = job(con, set(seen.get(name, [])))
             except Exception as e:   # one job failing doesn't stop the others (what it fixed so far is kept)

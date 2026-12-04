@@ -612,7 +612,11 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(sorted(pages.A11Y), sorted(pages.LANGS))
         self.assertIn("Naar de inhoud", get("/nl/")[1])
         self.assertIn('img/icon-96.png', body)
-        self.assertIn('class="doors"', body)
+        self.assertIn('<ul class="parts">', body)                    # the four parts of the site in one card
+        # The hero shows a real perfume's notes on the layer rail, and notes to explore come by layer.
+        self.assertIn('<a class="specimen" href="/perfume/', body)
+        self.assertIn('<div class="tier t3"><h3>Base', body.split('class="specimen"')[1])
+        self.assertIn('<div class="card layers">', body)
         self.assertIn('href="/brands"', body)
         self.assertIn('href="/extension"', body)
         self.assertIn("Stronger With You Intensely", body)             # the best-documented perfumes
@@ -858,6 +862,28 @@ class PagesTest(unittest.TestCase):
         self.assertIn("1 texts online", line)
         self.assertEqual(list(texts), ["armani"])
         self.assertNotIn("armani", tries)
+        # Translations of the house texts: numbers, people's names and the house's name stay; then a second question.
+        en = "A French fashion house founded by Coco Chanel in Paris in 1910."
+        self.assertEqual(llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Coco Chanel in Paris gegründet.", "Chanel"), [])
+        self.assertTrue(any("numbers" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1911 von Coco Chanel in Paris gegründet.", "Chanel")))
+        self.assertTrue(any("Coco Chanel" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Koko Schanel in Paris gegründet.", "Chanel")))
+        self.assertTrue(llm_review.brand_tr_checks(en, en, "Chanel"))                      # not translated
+        with tempfile.TemporaryDirectory() as d:
+            llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
+            llm_review.OUT = d
+            llm_review.AUTO.execute("INSERT INTO brand_text VALUES ('chanel', 'Chanel', ?, 'https://x', '2026-12-04')", (en,))
+            old = llm_review.ask
+            llm_review.ask = lambda prompt, model=None, attempt=0: (
+                {"ok": True} if prompt.startswith("English:") else {"text": "Een Frans modehuis, in 1910 opgericht door Coco Chanel in Parijs."})
+            try:
+                line = llm_review.job_brands_tr(None, set())[0]
+                again = llm_review.job_brands_tr(None, set())[0]
+                tr = dict(llm_review.AUTO.execute("SELECT lang, about FROM brand_text_tr"))
+            finally:
+                llm_review.ask = old
+                llm_review.AUTO.close()
+        self.assertEqual(len(tr), len(llm_review.BRAND_LANGS))   # the stand-in says the same in every language
+        self.assertIn("nothing new", again)
 
     def test_nightly_maintenance(self):
         import maintenance
@@ -900,6 +926,20 @@ class PagesTest(unittest.TestCase):
                 self.assertIn('href="https://en.wikipedia.org/wiki/Giorgio_Armani_S.p.A."', body)
                 self.assertIn('"description": "An Italian fashion house', body)
                 self.assertIn('<div class="brandabout" lang=en>', get("/de/brand/armani")[1])
+                # Translated by the job: shown in that language, only while it matches the current English text.
+                con = maintenance.open_rw()
+                about = "An Italian fashion house founded by Giorgio Armani in Milan in 1975."
+                con.execute("INSERT INTO brand_text_tr VALUES ('armani', 'de', 'Ein italienisches Modehaus, 1975 von Giorgio Armani in Mailand gegründet.', ?, ?)",
+                            (maintenance.brand_hash(about), day))
+                con.execute("INSERT INTO brand_text_tr VALUES ('armani', 'fr', 'Une ancienne traduction.', 'oldhash', ?)", (day,))
+                con.commit()
+                con.close()
+                os.utime(maintenance.AUTO_DB, (time.time() + 5, time.time() + 5))
+                de = get("/de/brand/armani")[1]
+                self.assertIn('<div class="brandabout"><p>Ein italienisches Modehaus', de)
+                fr = get("/fr/brand/armani")[1]
+                self.assertNotIn("ancienne", fr)
+                self.assertIn('<div class="brandabout" lang=en><p>An Italian', fr)
                 # A text without an origin (it failed its checks) or a source: only the smell, and an honest credit.
                 con = maintenance.open_rw()
                 con.execute("UPDATE note_text SET origin='', source='' WHERE key='juniper'")
