@@ -76,7 +76,7 @@
 "try": "Zkuste", "doorPerfumes": "Noty potvrzené obchody nebo značkou, s hlavními akordy, cenami a hlasy.",
 "doorNotes": "Jak voní každá nota, odkud pochází a které parfémy ji mají.", "doorBrands": "Všechny parfémové domy v databázi s jejich parfémy.",
 "doorExt": "Bezplatné rozšíření prohlížeče, které tohle vše ukáže na stránce obchodu.",
-"nPerfumes": "{n} parfémů", "nNotes": "{n} not", "nBrands": "{n} značek", "nShops": "{n} obchodů",
+"nPerfumes": "{n} parfémů", "nNotes": "{n} not", "nBrands": "{n} značek", "nShops": "{n} obchodů", "pulsePrices": "Ceny tento týden: {n}", "pulseShops": "Obchody: {n}, země: {c}", "pulseVotes": "Hodnocení: {n}",
 "topH": "Parfémy s nejvíce potvrzenými notami", "notesH": "Noty k objevování", "notesD": "Klikněte na notu a uvidíte, jak voní a které parfémy ji mají.",
 "extKicker": "Fragrance Notes pro Chrome", "extH": "To vše přímo na stránce obchodu",
 "extD": "Bezplatné rozšíření otevře malý panel na stránce produktu ve více než 400 obchodech s parfémy.",

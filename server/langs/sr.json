@@ -76,7 +76,7 @@
 "try": "Probajte", "doorPerfumes": "Note koje potvrđuju prodavnice ili brend, sa glavnim akordima, cenama i glasovima.",
 "doorNotes": "Kako miriše svaka nota, odakle potiče i koji parfemi je imaju.", "doorBrands": "Svaka parfemska kuća u bazi, sa svojim parfemima.",
 "doorExt": "Besplatna ekstenzija za pregledač koja sve ovo prikazuje na stranici prodavnice.",
-"nPerfumes": "{n} parfema", "nNotes": "{n} nota", "nBrands": "{n} brendova", "nShops": "{n} prodavnica",
+"nPerfumes": "{n} parfema", "nNotes": "{n} nota", "nBrands": "{n} brendova", "nShops": "{n} prodavnica", "pulsePrices": "Cene ove nedelje: {n}", "pulseShops": "Prodavnice: {n}, zemlje: {c}", "pulseVotes": "Ocene: {n}",
 "topH": "Parfemi sa najviše potvrđenih nota", "notesH": "Note za istraživanje", "notesD": "Kliknite na notu da vidite kako miriše i koji parfemi je imaju.",
 "extKicker": "Fragrance Notes za Chrome", "extH": "Sve ovo, direktno na stranici prodavnice",
 "extD": "Besplatna ekstenzija otvara mali panel na stranici proizvoda u više od 400 prodavnica parfema.",

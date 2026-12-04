@@ -1140,6 +1140,12 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .parts a:hover{background:var(--paper)}
 .parts b{font:750 1.25rem/1.1 var(--display)}.parts .dn{font:600 .875rem/1.2 var(--text);color:var(--plum)}
 .parts .dd{margin-top:2px;color:var(--ink-soft);font-size:.875rem;line-height:1.45}
+/* Live numbers under the strip (pulse()): what happened lately, not totals; the dot breathes like a live sign. */
+.pulse{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin:14px 6px 0;color:var(--ink-soft);font-size:.875rem;line-height:1.4}
+.pulse b{font-weight:700;color:var(--plum);font-variant-numeric:tabular-nums}
+.pulse .live{width:8px;height:8px;border-radius:50%;background:var(--plum);margin-right:-12px;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(126,47,99,.35)}50%{box-shadow:0 0 0 5px rgba(126,47,99,0)}}
+@media (prefers-reduced-motion:reduce){.pulse .live{animation:none}}
 .layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .layers>div{position:relative;padding-left:26px}
 .layers>div::before{content:"";position:absolute;left:5px;top:22px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(var(--dot),transparent)}
@@ -1919,7 +1925,7 @@ OFFICIAL = {"en": "Confirmed by the brand's own website: {site}", "nl": "Bevesti
 
 
 # Cards per page: multiples of 12, so the grid's 1, 2, 3 or 4 columns always end in a full row.
-SHOW_STEPS = (24, 48, 96)
+SHOW_STEPS = (12, 24, 48)   # cards per page on /database; 12 by default (Tygo, 2026-12-04: 24 was too many)
 SHOW = {"en": "Show {n}", "nl": "Toon {n}", "de": "{n} anzeigen", "fr": "Afficher {n}", "es": "Mostrar {n}",
         "it": "Mostra {n}", "pt": "Mostrar {n}", "pl": "Pokaż {n}"}
 PAGER = {"en": ("Previous", "Next", "Pages"), "nl": ("Vorige", "Volgende", "Pagina's"), "de": ("Zurück", "Weiter", "Seiten"),
@@ -1943,6 +1949,22 @@ def matches(p, words, lang):
                      for tier in p["notes"].values() for n in tier if n["confirmed"])
     hay = " " + catalog.plain(f'{p["brand"]} {p["name"]} {notes}')
     return all(f" {w}" in hay for w in words)
+
+
+def match_rank(p, words):
+    """How well a perfume found by matches() fits the search, lower is better: the name is the search, the name
+    starts with it, every word is in the name, every word is in brand + name, or (last) only the notes have them."""
+    name, q = catalog.plain(p["name"]), " ".join(words)
+    both = " " + catalog.plain(f'{p["brand"]} {p["name"]}')
+    if name == q or catalog.plain(f'{p["brand"]} {p["name"]}') == q:
+        return 0
+    if name.startswith(q):
+        return 1
+    if all(f" {w}" in " " + name for w in words):
+        return 2
+    if all(f" {w}" in both for w in words):
+        return 3
+    return 4
 
 
 def pager(lang, show, page, pages, q=""):
@@ -1976,7 +1998,7 @@ def dataset_desc(lang):
     return desc[:5000]
 
 
-def database_page(con, prices=None, lang="en", show=24, page=1, q=""):
+def database_page(con, prices=None, lang="en", show=12, page=1, q=""):
     t = T[lang]
     idx = index(con)
     s = catalog.stats(con)
@@ -1984,7 +2006,14 @@ def database_page(con, prices=None, lang="en", show=24, page=1, q=""):
     show = show if show in SHOW_STEPS else SHOW_STEPS[0]
     q = " ".join(str(q or "").split())[:100]
     words = catalog.plain(q).split()
-    found = [p for p in idx["perfumes"] if matches(p, words, lang)] if words else idx["perfumes"]
+    # All perfumes: the most popular first. While searching: the best name match first, popularity among equals
+    # (Tygo, 2026-12-04).
+    by_pop = popular(idx)
+    if words:
+        rank = {id(p): i for i, p in enumerate(by_pop)}
+        found = sorted((p for p in by_pop if matches(p, words, lang)), key=lambda p: (match_rank(p, words), rank[id(p)]))
+    else:
+        found = by_pop
     pages = max(1, -(-len(found) // show))
     page = min(max(1, page), pages)
     cards = "".join(card(con, p, prices, lang) for p in found[(page - 1) * show:page * show])
@@ -2049,7 +2078,8 @@ def search_page(con, q, lang="en", prices=None):
     idx = index(con)
     words = catalog.plain(q).split()
     # By name first, then perfumes that only match through a note ("vanilla" also finds perfumes with vanilla).
-    by_name = [p for p in popular(idx) if words and all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)]
+    by_name = sorted((p for p in popular(idx) if words and all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)),
+                     key=lambda p: match_rank(p, words))   # stable: popularity among equal matches
     by_note = [p for p in popular(idx) if words and p not in by_name and matches(p, words, lang)]
     hits = by_name + by_note
     notes = sorted((k for k in idx["notes"] if words and all(w in k or w in catalog.plain(note_name(k, lang)) for w in words)),
@@ -2115,6 +2145,21 @@ def listed_shops():
     return _listed
 
 
+def pulse(con):
+    """Live numbers for the home page: prices shared in the last 7 days, the shops and countries prices come from,
+    and ratings given. No visitor counts (Tygo, 2026-12-04: possible without accounts, but not something to show)."""
+    out = {"week": 0, "shops": 0, "countries": 0, "votes": 0}
+    if _has(con, "reports"):
+        since = (time.time() - 7 * 86400) * 1000   # reports.t is in milliseconds
+        out["week"] = con.execute("SELECT COUNT(*) FROM reports WHERE t > ?", (since,)).fetchone()[0]
+        pairs = con.execute("SELECT DISTINCT shop, currency FROM reports").fetchall()
+        out["shops"] = len({s for s, _ in pairs})
+        out["countries"] = len({c for c in (regions.country_of(s, cur) for s, cur in pairs) if c and c != "EU"})
+    if _has(con, "votes"):
+        out["votes"] = con.execute("SELECT COUNT(*) FROM votes").fetchone()[0]
+    return out
+
+
 def shop_count():
     """How many shops the extension works on (shops.txt, the same list as the manifest)."""
     try:
@@ -2177,6 +2222,13 @@ def home_page(con, prices=None, lang="en"):
     doors_html = "".join(f'<li><a href="{e(u)}"><b>{e(name)}</b><span class="dn">{e(count)}</span>'
                          f'<span class="dd">{e(d)}</span></a></li>'
                          for u, name, count, d in doors)
+    pl = pulse(con)
+    beats = [h["pulsePrices"].format(n=f'<b>{num(pl["week"], lang)}</b>') if pl["week"] else "",
+             h["pulseShops"].format(n=f'<b>{num(pl["shops"], lang)}</b>', c=f'<b>{num(pl["countries"], lang)}</b>')
+             if pl["shops"] and pl["countries"] else "",
+             h["pulseVotes"].format(n=f'<b>{num(pl["votes"], lang)}</b>') if pl["votes"] else ""]
+    pulse_html = (f'<p class="pulse"><span class="live" aria-hidden="true"></span>'
+                  + "".join(f"<span>{x}</span>" for x in beats if x) + "</p>") if any(beats) else ""
     cards = "".join(card(con, p, prices, lang) for p in popular(idx)[:6])
     # Notes to explore, under the layer each one usually sits in (the rail's colours), the most used first.
     by_layer = defaultdict(list)
@@ -2200,6 +2252,7 @@ def home_page(con, prices=None, lang="en"):
 {specimen}
 </section>
 <ul class="parts">{doors_html}</ul>
+{pulse_html}
 {f'''<section class="part hp"><div class="parthead"><h2>{h["popularH"]}</h2><a class="more" href="{P(lang, "/database")}">{h["allPerfumes"]}</a></div>
 <div class="cards">{cards}</div></section>''' if cards else ""}
 {f'''<section class="part hp"><div class="parthead"><h2>{h["notesH"]}</h2><a class="more" href="{P(lang, "/notes")}">{t["allNotes"]}</a></div>

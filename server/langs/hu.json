@@ -76,7 +76,7 @@
 "try": "Próbáld", "doorPerfumes": "Boltok vagy a márka által megerősített jegyek, fő akkordokkal, árakkal és szavazatokkal.",
 "doorNotes": "Milyen az egyes jegyek illata, honnan származnak és mely parfümökben vannak.", "doorBrands": "Az adatbázis minden parfümháza a parfümjeivel.",
 "doorExt": "Az ingyenes böngészőbővítmény, amely mindezt a bolt oldalán mutatja.",
-"nPerfumes": "{n} parfüm", "nNotes": "{n} jegy", "nBrands": "{n} márka", "nShops": "{n} bolt",
+"nPerfumes": "{n} parfüm", "nNotes": "{n} jegy", "nBrands": "{n} márka", "nShops": "{n} bolt", "pulsePrices": "{n} ár ezen a héten", "pulseShops": "{n} boltból, {c} országból", "pulseVotes": "{n} értékelés",
 "topH": "A legtöbb megerősített jeggyel rendelkező parfümök", "notesH": "Felfedezendő jegyek", "notesD": "Kattints egy jegyre, hogy lásd, milyen az illata és mely parfümökben van.",
 "extKicker": "Fragrance Notes Chrome-hoz", "extH": "Mindez közvetlenül a bolt oldalán",
 "extD": "Az ingyenes bővítmény egy kis panelt nyit több mint 400 parfümbolt termékoldalán.",

@@ -293,11 +293,23 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(all(n % 12 == 0 for n in pages.SHOW_STEPS))                       # full rows in 1-4 columns
         with app.db() as con:
             self.assertEqual(pages.database_page(con, None, "en", 7).count('class="pcard"'),
-                             min(24, len(pages.index(con)["perfumes"])))                  # unknown count: 24
+                             min(12, len(pages.index(con)["perfumes"])))                  # unknown count: 12
         self.assertIn("← All perfumes", get("/note/tonka-bean")[1])
-        # Page numbers: 30 perfumes in pages of 24 → 2 pages; 100 → 1 … around the current one … 5.
-        self.assertEqual(pages.pager("en", 24, 1, 1), "")
-        p = pages.pager("en", 24, 1, 2)
+        # While searching, the best name match first; without words, the most popular first.
+        mk = lambda brand, name: {"brand": brand, "name": name}
+        w = ["sauvage"]
+        ranks = [pages.match_rank(mk("Dior", n), w) for n in ("Sauvage", "Sauvage Elixir", "Eau Sauvage", "Fahrenheit")]
+        self.assertEqual(ranks, [0, 1, 2, 4])
+        self.assertEqual(pages.match_rank(mk("Dior", "Fahrenheit"), ["dior", "fahrenheit"]), 0)
+        self.assertEqual(pages.match_rank(mk("Dior", "Homme Intense"), ["dior", "intense"]), 3)
+        with app.db() as con:
+            pop = pages.popular(pages.index(con))
+            body = pages.database_page(con, None, "en")
+        cards = body[body.index('class="cards"'):]
+        self.assertIn(pages.e(pop[0]["name"]), cards[:cards.index('class="pcard"', cards.index('class="pcard"') + 1)])
+        # Page numbers: 20 perfumes in pages of 12 → 2 pages; 100 → 1 … around the current one … 5.
+        self.assertEqual(pages.pager("en", 12, 1, 1), "")
+        p = pages.pager("en", 12, 1, 2)
         self.assertIn('aria-current="page">1<', p)
         self.assertIn('href="/database?page=2#perfumes" rel="next">Next →', p)
         p = pages.pager("en", 48, 5, 9)
@@ -611,6 +623,17 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(body.split("</header>")[0].count("<nav"), 1)
         self.assertEqual(sorted(pages.A11Y), sorted(pages.LANGS))
         self.assertIn("Naar de inhoud", get("/nl/")[1])
+        # Live numbers under the strip, in every language (not English left over), and only numbers that aren't 0.
+        with app.db() as con:
+            pl = pages.pulse(con)
+        self.assertEqual(sorted(pl), ["countries", "shops", "votes", "week"])
+        self.assertEqual('class="pulse"' in body, bool(pl["week"] or pl["votes"] or (pl["shops"] and pl["countries"])))
+        for lang in pages.LANGS:
+            h = pages.HOME[lang]
+            self.assertIn("{n}", h["pulsePrices"])
+            self.assertIn("{c}", h["pulseShops"])
+            if lang != "en":
+                self.assertNotEqual(h["pulseVotes"], pages.HOME["en"]["pulseVotes"], lang)
         self.assertIn('img/icon-96.png', body)
         self.assertIn('<ul class="parts">', body)                    # the four parts of the site in one card
         # The hero shows a real perfume's notes on the layer rail, and notes to explore come by layer.

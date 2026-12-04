@@ -73,7 +73,7 @@
 "try": "試してみる", "doorPerfumes": "ショップやブランドが確認したノート。メインアコード、価格、投票つき。",
 "doorNotes": "各ノートの香り、由来、そしてそれを含む香水。", "doorBrands": "データベースにあるすべての香水ブランドとその香水。",
 "doorExt": "これらすべてをショップページに表示する無料のブラウザ拡張機能。",
-"nPerfumes": "{n} 本の香水", "nNotes": "{n} 個のノート", "nBrands": "{n} ブランド", "nShops": "{n} ショップ",
+"nPerfumes": "{n} 本の香水", "nNotes": "{n} 個のノート", "nBrands": "{n} ブランド", "nShops": "{n} ショップ", "pulsePrices": "今週共有された価格 {n} 件", "pulseShops": "{c} か国の {n} ショップから", "pulseVotes": "評価 {n} 件",
 "topH": "確認済みノートが最も多い香水", "notesH": "ノートを探る", "notesD": "ノートをクリックすると、その香りと含まれる香水がわかります。",
 "extKicker": "Chrome 用 Fragrance Notes", "extH": "すべてをショップページ上で",
 "extD": "無料の拡張機能が、400 以上の香水ショップの商品ページに小さなパネルを開きます。",

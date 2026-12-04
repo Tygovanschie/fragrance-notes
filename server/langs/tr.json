@@ -76,7 +76,7 @@
 "try": "Deneyin", "doorPerfumes": "Mağazaların veya markanın onayladığı notalar; ana akorlar, fiyatlar ve oylarla.",
 "doorNotes": "Her notanın nasıl koktuğu, nereden geldiği ve hangi parfümlerde olduğu.", "doorBrands": "Veritabanındaki her parfüm evi, parfümleriyle.",
 "doorExt": "Bunların hepsini mağaza sayfasında gösteren ücretsiz tarayıcı eklentisi.",
-"nPerfumes": "{n} parfüm", "nNotes": "{n} nota", "nBrands": "{n} marka", "nShops": "{n} mağaza",
+"nPerfumes": "{n} parfüm", "nNotes": "{n} nota", "nBrands": "{n} marka", "nShops": "{n} mağaza", "pulsePrices": "Bu hafta paylaşılan fiyat: {n}", "pulseShops": "{c} ülkede {n} mağazadan", "pulseVotes": "{n} değerlendirme",
 "topH": "En çok onaylı notaya sahip parfümler", "notesH": "Keşfedilecek notalar", "notesD": "Nasıl koktuğunu ve hangi parfümlerde olduğunu görmek için bir notaya tıklayın.",
 "extKicker": "Chrome için Fragrance Notes", "extH": "Hepsi, doğrudan mağaza sayfasında",
 "extD": "Ücretsiz eklenti, 400’den fazla parfüm mağazasının ürün sayfasında küçük bir panel açar.",

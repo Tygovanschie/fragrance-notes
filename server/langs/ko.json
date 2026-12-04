@@ -73,7 +73,7 @@
 "try": "추천 검색", "doorPerfumes": "매장이나 브랜드가 확인한 노트와 주요 어코드, 가격, 투표.",
 "doorNotes": "각 노트의 향, 유래, 그리고 그 노트가 있는 향수.", "doorBrands": "데이터베이스의 모든 향수 하우스와 그 향수.",
 "doorExt": "이 모든 것을 매장 페이지에 보여 주는 무료 브라우저 확장 프로그램.",
-"nPerfumes": "향수 {n}개", "nNotes": "노트 {n}개", "nBrands": "브랜드 {n}개", "nShops": "매장 {n}곳",
+"nPerfumes": "향수 {n}개", "nNotes": "노트 {n}개", "nBrands": "브랜드 {n}개", "nShops": "매장 {n}곳", "pulsePrices": "이번 주 공유된 가격 {n}건", "pulseShops": "{c}개국 {n}개 매장에서", "pulseVotes": "평가 {n}건",
 "topH": "확인된 노트가 가장 많은 향수", "notesH": "둘러볼 노트", "notesD": "노트를 클릭하면 어떤 향인지, 어떤 향수에 있는지 볼 수 있습니다.",
 "extKicker": "Chrome용 Fragrance Notes", "extH": "이 모든 것을 매장 페이지에서 바로",
 "extD": "무료 확장 프로그램이 400곳 이상의 향수 매장 상품 페이지에 작은 패널을 엽니다.",

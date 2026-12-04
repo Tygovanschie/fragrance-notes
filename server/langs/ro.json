@@ -76,7 +76,7 @@
 "try": "Încearcă", "doorPerfumes": "Note confirmate de magazine sau de marcă, cu acorduri principale, prețuri și voturi.",
 "doorNotes": "Cum miroase fiecare notă, de unde provine și ce parfumuri o au.", "doorBrands": "Fiecare casă de parfumuri din baza de date, cu parfumurile ei.",
 "doorExt": "Extensia de browser gratuită care arată toate acestea pe pagina magazinului.",
-"nPerfumes": "{n} parfumuri", "nNotes": "{n} note", "nBrands": "{n} mărci", "nShops": "{n} magazine",
+"nPerfumes": "{n} parfumuri", "nNotes": "{n} note", "nBrands": "{n} mărci", "nShops": "{n} magazine", "pulsePrices": "Prețuri în această săptămână: {n}", "pulseShops": "Magazine: {n}, țări: {c}", "pulseVotes": "Evaluări: {n}",
 "topH": "Parfumuri cu cele mai multe note confirmate", "notesH": "Note de explorat", "notesD": "Apasă pe o notă ca să vezi cum miroase și ce parfumuri o au.",
 "extKicker": "Fragrance Notes pentru Chrome", "extH": "Toate acestea, direct pe pagina magazinului",
 "extD": "Extensia gratuită deschide un mic panou pe pagina de produs a peste 400 de magazine de parfumuri.",

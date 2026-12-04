@@ -73,7 +73,7 @@
 "try": "试试", "doorPerfumes": "由商店或品牌确认的香调，附主调、价格和投票。",
 "doorNotes": "每种香调的气味、来源以及哪些香水含有它。", "doorBrands": "数据库中的每个香水品牌及其香水。",
 "doorExt": "在商店页面上显示这一切的免费浏览器扩展程序。",
-"nPerfumes": "{n} 款香水", "nNotes": "{n} 个香调", "nBrands": "{n} 个品牌", "nShops": "{n} 家商店",
+"nPerfumes": "{n} 款香水", "nNotes": "{n} 个香调", "nBrands": "{n} 个品牌", "nShops": "{n} 家商店", "pulsePrices": "本周共享价格 {n} 条", "pulseShops": "来自 {c} 个国家的 {n} 家商店", "pulseVotes": "评分 {n} 条",
 "topH": "已确认香调最多的香水", "notesH": "探索香调", "notesD": "点击一个香调，看看它的气味以及哪些香水含有它。",
 "extKicker": "适用于 Chrome 的 Fragrance Notes", "extH": "这一切，直接显示在商店页面上",
 "extD": "这个免费扩展程序会在 400 多家香水商店的商品页面上打开一个小面板。",

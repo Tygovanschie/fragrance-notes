@@ -76,7 +76,7 @@
 "try": "Prova", "doorPerfumes": "Noter bekräftade av butiker eller varumärket, med huvudackord, priser och röster.",
 "doorNotes": "Hur varje not doftar, var den kommer ifrån och vilka parfymer som har den.", "doorBrands": "Varje parfymhus i databasen, med dess parfymer.",
 "doorExt": "Det gratis webbläsartillägget som visar allt detta på butikssidan.",
-"nPerfumes": "{n} parfymer", "nNotes": "{n} noter", "nBrands": "{n} märken", "nShops": "{n} butiker",
+"nPerfumes": "{n} parfymer", "nNotes": "{n} noter", "nBrands": "{n} märken", "nShops": "{n} butiker", "pulsePrices": "{n} priser delade den här veckan", "pulseShops": "från {n} butiker i {c} länder", "pulseVotes": "{n} betyg",
 "topH": "Parfymer med flest bekräftade noter", "notesH": "Noter att utforska", "notesD": "Klicka på en not för att se hur den doftar och vilka parfymer som har den.",
 "extKicker": "Fragrance Notes för Chrome", "extH": "Allt detta, direkt på butikssidan",
 "extD": "Det gratis tillägget öppnar en liten panel på produktsidan i mer än 400 parfymbutiker.",
