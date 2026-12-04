@@ -864,8 +864,40 @@ Reply in JSON: {{"text": "..."}}"""
 BRAND_TR_CHECK = """English: "{about}"
 {language}: "{text}"
 
-Does the {language} text say exactly the same as the English: nothing added, nothing left out, no facts changed, and
-is it written fully in {language} (names aside)? Reply in JSON: {{"ok": true or false, "problem": "..."}}"""
+Does the {language} text say exactly the same as the English: nothing added, nothing left out, no facts changed? Is it
+written fully in {language} (names aside), with correct grammar (articles, gender, word endings) and only real
+{language} words, as a native speaker would write it? Reply in JSON: {{"ok": true or false, "problem": "..."}}"""
+# Spelling: every word of a translation has to be in the language's hunspell dictionary (names from the English text
+# aside). Caught on the first run (2026-12-04): Dutch "ondernehmen" (German), Polish "dominka", Turkish "makeup".
+# A language without a dictionary on the host is not translated (sudo apt install hunspell hunspell-nl …).
+HUNSPELL_DIRS = ("/usr/share/hunspell", "/usr/share/myspell/dicts", "/usr/share/myspell")
+HUNSPELL_DICT = {"nl": ("nl_NL", "nl"), "de": ("de_DE", "de_DE_frami"), "fr": ("fr_FR", "fr"), "es": ("es_ES", "es"),
+                 "it": ("it_IT",), "pt": ("pt_PT", "pt_BR"), "pl": ("pl_PL",), "tr": ("tr_TR",)}
+# Letters a translation into these languages may contain: Latin script only (the first run's Turkish text slid into Chinese).
+NOT_LATIN = re.compile(r"[^\x00-ɏ\s’‘“”„«»–—…]")
+
+
+def hunspell_dict(lang):
+    for name in HUNSPELL_DICT.get(lang, ()):
+        for d in HUNSPELL_DIRS:
+            if os.path.isfile(os.path.join(d, name + ".dic")):
+                return os.path.join(d, name)
+    return None
+
+
+def misspelled(text, lang, keep):
+    """Words of text the language's dictionary doesn't know, apart from words in keep (names, the English text).
+    None when there is no dictionary or no hunspell."""
+    import subprocess
+    d = hunspell_dict(lang)
+    if not d:
+        return None
+    try:
+        out = subprocess.run(["hunspell", "-d", d, "-l"], input=text, capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    words = {w.lower() for w in re.findall(r"w+", keep)}
+    return sorted({w for w in out.split() if w.lower() not in words and not w.isdigit()})
 
 
 def brand_tr_checks(about, text, brand):
@@ -885,6 +917,8 @@ def brand_tr_checks(about, text, brand):
             p.append(f"name changed: {name}")
     if (m := LINKY.search(text or "")):
         p.append(f"link or markup: \"{m.group(0)}\"")
+    if (m := NOT_LATIN.search(text or "")):
+        p.append(f"letters of another script: \"{m.group(0)}\"")
     return p
 
 
@@ -893,6 +927,14 @@ def job_brands_tr(con, seen):
     question whether it says the same); a translation of an older English text is redone."""
     texts = list(AUTO.execute("SELECT key, name, about FROM brand_text"))
     done = {(k, l): h for k, l, h in AUTO.execute("SELECT key, lang, h FROM brand_text_tr")}
+    # Stored translations are checked again with the current checks (they get stricter); one that fails is redone.
+    stored = {(k, l): t for k, l, t in AUTO.execute("SELECT key, lang, about FROM brand_text_tr")}
+    names = {k: b for k, b, _ in texts}
+    for (k, l), t in stored.items():
+        en = next((a for kk, _, a in texts if kk == k), "")
+        bad = misspelled(t, l, en + " " + names.get(k, ""))
+        if brand_tr_checks(en, t, names.get(k, "")) or bad is None or bad:
+            done.pop((k, l), None)
     todo_ = [(k, b, a, l) for k, b, a in texts for l in BRAND_LANGS if done.get((k, l)) != maintenance.brand_hash(a)]
     if not todo_:
         return f"brand translations: nothing new ({len(texts)} texts)", []
@@ -907,6 +949,12 @@ def job_brands_tr(con, seen):
                 continue
             problems = brand_tr_checks(about, text, brand)
             if not problems:
+                bad = misspelled(text, lang, about + " " + brand)
+                if bad is None:
+                    problems = ["no spelling dictionary for this language on the server"]
+                elif bad:
+                    problems = ["not in the dictionary: " + ", ".join(bad[:6])]
+            if not problems:
                 try:
                     c = ask(BRAND_TR_CHECK.format(about=about, language=language, text=text))
                     if c.get("ok") is not True:
@@ -920,6 +968,10 @@ def job_brands_tr(con, seen):
                          (k, lang, text, maintenance.brand_hash(about), DAY))
             changed("brand text " + lang, brand, text[:200])
             wrote += 1
+            AUTO.commit()
+        elif (k, lang) in stored:   # an older translation that fails today's checks: the page shows English again
+            AUTO.execute("DELETE FROM brand_text_tr WHERE key=? AND lang=?", (k, lang))
+            changed("brand text " + lang + " taken offline", brand, "; ".join(problems)[:200])
             AUTO.commit()
         rows.append([brand, lang, text, "; ".join(problems) or "ok"])
     path = write_list("brands-tr", "Perfume house texts translated tonight",

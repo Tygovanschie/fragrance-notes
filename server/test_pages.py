@@ -868,11 +868,15 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(any("numbers" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1911 von Coco Chanel in Paris gegründet.", "Chanel")))
         self.assertTrue(any("Coco Chanel" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Koko Schanel in Paris gegründet.", "Chanel")))
         self.assertTrue(llm_review.brand_tr_checks(en, en, "Chanel"))                      # not translated
+        self.assertTrue(any("script" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Coco Chanel in Paris gegründet.系列产品", "Chanel")))
+        self.assertEqual(llm_review.brand_tr_checks(en, "Lancôme, 1910 yılında Coco Chanel tarafından Paris'te kurulan bir Fransız moda evi; “Chanel” – şık.", "Chanel"), [])
+        self.assertIsNone(llm_review.misspelled("tekst", "xx", ""))   # no dictionary: no verdict
         with tempfile.TemporaryDirectory() as d:
             llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
             llm_review.OUT = d
             llm_review.AUTO.execute("INSERT INTO brand_text VALUES ('chanel', 'Chanel', ?, 'https://x', '2026-12-04')", (en,))
-            old = llm_review.ask
+            old, old_sp = llm_review.ask, llm_review.misspelled
+            llm_review.misspelled = lambda text, lang, keep: []   # no dictionaries in the test image
             llm_review.ask = lambda prompt, model=None, attempt=0: (
                 {"ok": True} if prompt.startswith("English:") else {"text": "Een Frans modehuis, in 1910 opgericht door Coco Chanel in Parijs."})
             try:
@@ -880,7 +884,7 @@ class PagesTest(unittest.TestCase):
                 again = llm_review.job_brands_tr(None, set())[0]
                 tr = dict(llm_review.AUTO.execute("SELECT lang, about FROM brand_text_tr"))
             finally:
-                llm_review.ask = old
+                llm_review.ask, llm_review.misspelled = old, old_sp
                 llm_review.AUTO.close()
         self.assertEqual(len(tr), len(llm_review.BRAND_LANGS))   # the stand-in says the same in every language
         self.assertIn("nothing new", again)
