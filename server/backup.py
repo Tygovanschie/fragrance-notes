@@ -66,6 +66,28 @@ def prune_deploys(folder, now=None):
     return len(old)
 
 
+# Copies of code files from before each deploy (old/<file>.bak-<tag>, and test logs): the code is in git, so these
+# are only for a quick rollback and go after the same DEPLOY_KEEP_DAYS (Tygo, 2026-12-04).
+OLD_DIR = os.environ.get("DEPLOY_OLD_DIR", os.path.join(BASE, "old"))
+
+
+def prune_old_files(folder=OLD_DIR, now=None):
+    """Remove files under folder older than DEPLOY_KEEP_DAYS, and folders that end up empty. Returns the count."""
+    if not os.path.isdir(folder):
+        return 0
+    now = now or datetime.datetime.now().timestamp()
+    n = 0
+    for root, dirs, files in os.walk(folder, topdown=False):
+        for f in files:
+            p = os.path.join(root, f)
+            if now - os.path.getmtime(p) > DEPLOY_KEEP_DAYS * 86400:
+                os.remove(p)
+                n += 1
+        if root != folder and not os.listdir(root):
+            os.rmdir(root)
+    return n
+
+
 def mirror(src):
     """Copy the finished backup to the second disk (see the module docstring)."""
     if not os.path.ismount(MIRROR_MOUNT):
@@ -115,8 +137,10 @@ def main():
 
     kept, removed = prune(DIR)
     deploys = prune_deploys(DIR)
+    old_files = prune_old_files()
     print(f"backup ok: {os.path.basename(dest)} rows={rows} perfumes={perfumes} "
-          f"bytes={os.path.getsize(dest)} kept={kept} removed={removed} old_deploy_copies_removed={deploys}", flush=True)
+          f"bytes={os.path.getsize(dest)} kept={kept} removed={removed} old_deploy_copies_removed={deploys} "
+          f"old_code_copies_removed={old_files}", flush=True)
     if MIRROR:
         mirror(dest)
 
