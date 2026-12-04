@@ -98,6 +98,32 @@ class PagesTest(unittest.TestCase):
         with app.db() as con:
             return con.execute("SELECT id FROM catalog WHERE name LIKE ?", (f"%{name}%",)).fetchone()[0]
 
+    def test_match_page(self):
+        pid = self.pid("Stronger With You Intensely")
+        code, body, _ = get("/match")
+        self.assertEqual(code, 200)
+        self.assertIn("Find your match", body)
+        self.assertNotIn("noindex", body)                                   # the empty page may be found
+        self.assertIn('href="/match" aria-current="page"', body)            # in the menu
+        self.assertEqual(body.count('class="mempty"'), 5)                   # five empty slots
+        self.assertIn(f'/match?p={pid}', body)                               # popular ones to start with
+        code, body, _ = get(f"/match?p={pid},nope,{pid}")
+        self.assertEqual(code, 200)
+        self.assertIn("noindex", body)
+        self.assertEqual(body.count('class="mchip"'), 1)                    # unknown and doubles dropped
+        self.assertIn("Your scent profile", body)
+        self.assertIn('class="astrip', body)
+        self.assertIn('class="mprofile"', body)
+        self.assertIn("1/5", body)
+        _, body, _ = get(f"/match?p={pid}&q=evil")
+        self.assertIn("+ Add", body)
+        self.assertIn("&lt;b&gt;Evil&lt;/b&gt;", body)                      # escaped
+        self.assertNotIn("<b>Evil</b>", body)
+        self.assertIn("Vind je match", get("/nl/match")[1])
+        self.assertIn("/match", get("/sitemap-en.xml")[1])
+        for lang in pages.LANGS:
+            self.assertEqual(sorted(pages.MATCH[lang]), sorted(pages.MATCH["en"]), lang)
+
     def test_discontinued_marked_by_hand(self):
         import lifecycle
         from datetime import date

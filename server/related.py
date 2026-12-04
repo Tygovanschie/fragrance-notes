@@ -110,3 +110,50 @@ def similar(perfumes, versions=None):
         found.sort(key=lambda x: (-x[1], x[0]))
         out[i] = found[:SHOW]
     return out
+
+
+# ---------- the match calculator (/match): your favourites in, the perfumes that fit them out ----------
+
+MATCH_MAX = 5        # favourites you can pick
+MATCH_SHOW = 12      # results shown
+MATCH_MIN = 0.20     # below this a perfume isn't a match
+
+
+def taste(perfumes):
+    """The combined profile of the picked perfumes: ({note: weight}, {accord: weight}). Each perfume counts the same,
+    however many notes it has (its vectors are scaled to length 1 first)."""
+    notes, accs = defaultdict(float), defaultdict(float)
+    for p in perfumes:
+        for target, v in ((notes, note_vector(p)), (accs, dict(accords.main_accords(p)))):
+            size = math.sqrt(sum(x * x for x in v.values())) or 1
+            for k, x in v.items():
+                target[k] += x / size
+    return dict(notes), dict(accs)
+
+
+def match(perfumes, picked_ids):
+    """[(id, score 0-1, [shared notes, strongest first], id of the closest pick)] best first, for every published
+    perfume that isn't one of the picks. Scored like similar(): notes (by layer) and main accords, against the
+    picks together; a perfume close to just one pick still scores, but one close to all of them scores higher."""
+    by_id = {p["id"]: p for p in perfumes}
+    picks = [by_id[i] for i in picked_ids if i in by_id]
+    if not picks:
+        return []
+    notes, accs = taste(picks)
+    pick_vecs = [(p["id"], note_vector(p), dict(accords.main_accords(p))) for p in picks]
+    strong = {k for k, w in notes.items() if w >= min(TIER_W.values()) / 2}
+    out = []
+    for q in perfumes:
+        if q["id"] in picked_ids:
+            continue
+        v, a = note_vector(q), dict(accords.main_accords(q))
+        if not v:
+            continue
+        score = NOTES_SHARE * _cos(notes, v) + (1 - NOTES_SHARE) * _cos(accs, a)
+        if score < MATCH_MIN:
+            continue
+        shared = sorted((k for k in v if k in strong and v[k] >= min(TIER_W.values())), key=lambda k: -notes[k] - v[k])
+        closest = max(pick_vecs, key=lambda pv: NOTES_SHARE * _cos(pv[1], v) + (1 - NOTES_SHARE) * _cos(pv[2], a))[0]
+        out.append((q["id"], round(score, 3), shared, closest))
+    out.sort(key=lambda x: (-x[1], x[0]))
+    return out

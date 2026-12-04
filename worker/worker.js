@@ -15,7 +15,7 @@ const API = "https://api.fragrancenotes.app";
 // the sitemap. /perfume/<id>/rate is the rating page the extension links to.
 const LANG = "(?:nl|de|fr|es|it|pt|pl|cs|ro|hu|sv|el|tr|ru|uk|sr|mn|ar|he|zh|ja|ko)";   // pages.LANGS without English
 const PAGES = new RegExp(
-  `^(?:/${LANG})?/(?:database(?:/.*)?|perfume/[^/]+(?:/rate)?|note/[^/]+|notes|brands|brand/[^/]+|compare|vs/[^/]+)$` +
+  `^(?:/${LANG})?/(?:database(?:/.*)?|perfume/[^/]+(?:/rate)?|note/[^/]+|notes|brands|brand/[^/]+|compare|match|vs/[^/]+)$` +
   `|^/(?:${LANG}/?)?$` +
   "|^/(?:photo/(?:n/)?[^/]+|assets/pages\\.css|assets/live\\.js|sitemap(?:-[a-z]{2})?\\.xml)$");   // photo/n/: note photos
 const STALE_DAYS = 14;

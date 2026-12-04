@@ -54,5 +54,31 @@ class Similar(unittest.TestCase):
         self.assertEqual(related.similar([a, b])["x"] and related.similar([a, b])["x"][0][0], "y")
 
 
+class Match(unittest.TestCase):
+    def test_favourites_in_closest_out(self):
+        found = related.match(ALL, ["c"])                 # Stronger With You
+        ids = [i for i, *_ in found]
+        self.assertNotIn("c", ids)                          # never a pick itself
+        self.assertEqual(ids[0], "d")                       # its flanker shares chestnut and vanilla
+        self.assertTrue(all(0 < s <= 1 for _, s, *_ in found))
+        self.assertEqual([s for _, s, *_ in found], sorted((s for _, s, *_ in found), reverse=True))
+        top = found[0]
+        self.assertIn("chestnut", top[2])
+        self.assertEqual(top[3], "c")                       # closest pick
+        self.assertNotIn("h", ids)                          # a floral rose shares nothing
+
+    def test_two_picks_blend(self):
+        found = related.match(ALL, ["a", "f"])            # Sauvage + Boss Bottled
+        ids = [i for i, *_ in found]
+        self.assertTrue(set(ids[:2]) & {"b", "g", "e"})
+        near = {i: n for i, _, _, n in found}
+        self.assertEqual(near.get("b"), "a")             # Sauvage Parfum is closest to Sauvage, not to Bottled
+        notes, accs = related.taste([SAUVAGE, BOTTLED])
+        self.assertIn("bergamot", notes)                   # in both: counts for both
+        self.assertGreater(notes["bergamot"], notes["pepper"])
+        self.assertEqual(related.match(ALL, []), [])
+        self.assertEqual(related.match(ALL, ["nope"]), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -828,7 +828,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.catalog_get(u)
         if u.path.startswith("/app/"):
             return self.app_get(u)
-        if u.path.split("/")[1] in ("", "database", "perfume", "note", "notes", "brand", "brands", "compare", "vs", "photo", "assets", "sitemap.xml") or u.path.split("/")[1] in pages.LANGS \
+        if u.path.split("/")[1] in ("", "database", "perfume", "note", "notes", "brand", "brands", "compare", "match", "vs", "photo", "assets", "sitemap.xml") or u.path.split("/")[1] in pages.LANGS \
                 or re.fullmatch(r"/sitemap-[a-z]{2}\.xml", u.path):
             return self.page_get(u)
         m = re.fullmatch(r"/prices/([0-9]+)", u.path)
