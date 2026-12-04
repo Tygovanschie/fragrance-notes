@@ -43,6 +43,7 @@ import catalog
 import gate
 import hmac
 import html
+import lifecycle
 import maintenance
 import missing
 import regions
@@ -221,7 +222,8 @@ li p{{margin:0;flex:1 1 380px}}.b{{display:flex;gap:8px}}form{{margin:0}}button{
 .muted{{color:#5e4a59;font-size:.9rem}}</style></head><body><main>
 <h1>Waiting for your OK</h1><p class="muted">Approve: the change goes online at once and this exact change is never asked again.
 Reject: the page keeps its current version (a new perfume stays without a page) until the data changes.</p>
-<p><a href="/review/notes?key={E(key)}">Missing notes: perfumes that need a visit with the extension →</a></p>
+<p><a href="/review/notes?key={E(key)}">Missing notes: perfumes that need a visit with the extension →</a><br>
+<a href="/review/discontinued?key={E(key)}">Discontinued: mark perfumes that are no longer made →</a></p>
 {note}{head}{body}</main></body></html>"""
 
 
@@ -271,6 +273,7 @@ def init_db():
         catalog.init(con)
         pages.init(con)
         votes.init(con)
+        lifecycle.init(con)
         notephotos.init(con)
         if new:   # one-time migration: start the history with the prices we have
             con.execute("""INSERT OR IGNORE INTO daily_lows (install, perfume_id, shop, ml, currency, day, price, t)
@@ -785,6 +788,14 @@ class Handler(BaseHTTPRequestHandler):
             with db() as con:
                 page = missing.html_page(con, REVIEW_KEY)
             return self.send(200, page, "text/html; charset=utf-8", "no-store", [("Referrer-Policy", "no-referrer")])
+        if u.path == "/review/discontinued":   # mark perfumes discontinued (lifecycle.py)
+            q = parse_qs(u.query)
+            if not review_key_ok((q.get("key") or [""])[0]):
+                return self.send(404, "not found", "text/plain; charset=utf-8", "no-store")
+            with db() as con:
+                page = lifecycle.review_html(pages.index(con)["perfumes"], lifecycle.statuses(con), REVIEW_KEY,
+                                             (q.get("q") or [""])[0][:100], (q.get("done") or [""])[0][:80])
+            return self.send(200, page, "text/html; charset=utf-8", "no-store", [("Referrer-Policy", "no-referrer")])
         if u.path == "/review":
             q = parse_qs(u.query)
             if not review_key_ok((q.get("key") or [""])[0]):
@@ -1018,6 +1029,20 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import quote
             return self.send(303, "", "text/plain; charset=utf-8", "no-store",
                              [("Location", f"/review?key={quote(REVIEW_KEY)}&done={quote(done)}")])
+        if path == "/review/discontinued":   # mark or undo (form, needs the key)
+            f = parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True)
+            one = lambda k: (f.get(k) or [""])[0]
+            if not review_key_ok(one("key")):
+                return self.send(404, "not found", "text/plain; charset=utf-8", "no-store")
+            pid, st = one("id")[:40], one("status")
+            with db() as con:
+                p = pages.index(con)["byId"].get(pid)
+                ok = bool(p) and lifecycle.mark(con, pid, None if st == "clear" else st)
+            done = (f'{"Undone" if st == "clear" else "Marked discontinued"}: {p["brand"]} {p["name"]}' if ok
+                    else "Nothing changed")
+            from urllib.parse import quote
+            return self.send(303, "", "text/plain; charset=utf-8", "no-store",
+                             [("Location", f"/review/discontinued?key={quote(REVIEW_KEY)}&q={quote(one('q')[:100])}&done={quote(done[:80])}")])
         m = VOTE_PATH.fullmatch(path)
         if m:
             return self.vote_post(m.group(1) or "", m.group(2), raw)

@@ -98,6 +98,51 @@ class PagesTest(unittest.TestCase):
         with app.db() as con:
             return con.execute("SELECT id FROM catalog WHERE name LIKE ?", (f"%{name}%",)).fetchone()[0]
 
+    def test_discontinued_marked_by_hand(self):
+        import lifecycle
+        from datetime import date
+        pid = self.pid("Stronger With You Intensely")
+        key = urllib.parse.quote(app.REVIEW_KEY)
+        self.assertEqual(get("/review/discontinued")[0], 404)
+        self.assertEqual(get("/review/discontinued?key=wrong")[0], 404)
+        code, body, _ = get(f"/review/discontinued?key={key}&q=stronger")
+        self.assertEqual(code, 200)
+        self.assertIn("Mark discontinued", body)
+        self.assertIn("Stronger With You Intensely", body)
+        self.assertNotIn('class="discnote"', get(f"/perfume/{pid}")[1] + get(f"/perfume/{pid}")[1])
+        post = lambda k, status: urllib.request.Request(
+            BASE + "/review/discontinued", method="POST", headers={"Content-Type": "application/x-www-form-urlencoded"},
+            data=urllib.parse.urlencode({"key": k, "id": pid, "status": status, "q": "stronger"}).encode())
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(post("wrong", "discontinued"), timeout=5)
+        self.assertEqual(e.exception.code, 404)
+        with urllib.request.urlopen(post(app.REVIEW_KEY, "discontinued"), timeout=5) as r:   # 303 back to the page
+            self.assertIn("Marked discontinued: Armani Stronger With You Intensely", r.read().decode())
+        with app.db() as con:
+            self.assertEqual(lifecycle.status_of(con, pid), "discontinued")
+            page = pages.perfume_page(con, pid, None, "nl")[1]
+            cards = pages.database_page(con, None, "en")
+        self.assertIn('<p class="discnote"><b>Uit productie</b>', page)
+        self.assertIn('<b class="disc">Discontinued</b>', cards)
+        self.assertEqual(cards.count('class="disc"'), 1)                    # only the marked one
+        with urllib.request.urlopen(post(app.REVIEW_KEY, "clear"), timeout=5) as r:
+            self.assertIn("Undone", r.read().decode())
+        with app.db() as con:
+            self.assertIsNone(lifecycle.status_of(con, pid))
+            self.assertFalse(lifecycle.mark(con, pid, "gone"))                # only known statuses
+            # A mark follows a merge into another id.
+            lifecycle.mark(con, "oldid", "discontinued")
+            con.execute("INSERT OR REPLACE INTO catalog_moved (old, new, day) VALUES ('oldid', 'newid', '2026-12-04')")
+            self.assertEqual(lifecycle.status_of(con, "newid"), "discontinued")
+            con.execute("DELETE FROM catalog_moved")
+            lifecycle.mark(con, "oldid", None)
+        # Not seen lately: a hint for the review page only, never on the website while SHOW_UNSEEN is off.
+        ps = [{"id": "a", "lastSeen": "2026-01-01"}, {"id": "b", "lastSeen": "2026-11-30"}, {"id": "c"}]
+        self.assertEqual([p["id"] for p in lifecycle.unseen(ps, date(2026, 12, 4))], ["a"])
+        self.assertFalse(lifecycle.SHOW_UNSEEN)
+        for lang in pages.LANGS:
+            self.assertIn(lang, pages.DISC)
+
     def test_brand_site_confirms_notes(self):
         # Guilty has 1 confirmed note (no page). Gucci's own site names three more in its text: now it has a page.
         with app.db() as con:

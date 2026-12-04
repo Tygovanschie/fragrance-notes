@@ -39,6 +39,7 @@ import accords
 import maintenance
 import regions
 import notephotos
+import lifecycle
 import votes
 import related
 
@@ -1064,6 +1065,10 @@ body{background:var(--paper)}
 .card,.pcard,.door,.steps li,.stats{border-radius:16px;border-color:var(--line)}.card+.card{margin-top:22px}
 /* the top of a perfume page as one soft block, the photo on the right in a thin frame (mockup D) */
 .head{grid-template-columns:minmax(0,1fr) 280px;gap:40px;background:linear-gradient(180deg,#fbf6f9 0,var(--white) 100%);border:1px solid var(--line);border-radius:16px;padding:30px 32px;margin-bottom:24px;align-items:center}
+/* Discontinued (lifecycle.py): a quiet stamp on cards, a short note on the perfume page. */
+.pcard .disc{margin-right:6px;padding:1px 7px;border:1px solid var(--mauve);border-radius:999px;color:var(--plum-deep);font:600 .75rem/1.3 var(--text)}
+.discnote{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--plum);background:var(--paper);border-radius:0 10px 10px 0;color:var(--ink-soft);font-size:.95rem;line-height:1.45}
+.discnote b{color:var(--plum-deep);margin-right:4px}
 .head h1{margin-bottom:16px}.head .tags{margin-bottom:16px}.head .hacts{margin:16px 0 0}
 .photo .frame,.notephoto .frame{display:block;background:var(--white);padding:12px;border-radius:18px;box-shadow:0 0 0 1px var(--line),0 16px 36px -24px rgba(74,26,59,.45)}
 .photo img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:0;border-radius:10px;padding:0;background:var(--paper);box-shadow:none}
@@ -1615,12 +1620,14 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
                     + "".join(plist_item(q, (f'{t["sharesNotes"]}: ' + ", ".join(note_name(k, lang) for k in shared[:4])) if shared else "") for q, shared in sims)
                     + "</ul>" + vs_links(idx, p, [q for q, _ in sims], lang) + "</section>") if sims else ""
 
+    disc_html = (f'<p class="discnote"><b>{e(DISC.get(lang, DISC["en"])[0])}</b> {e(DISC.get(lang, DISC["en"])[1])}</p>'
+                 if lifecycle.status_of(con, p["id"]) == "discontinued" else "")
     body = f"""{back(lang)}
 <section class="head"><div>
 <p class="house"><a href="{P(lang, brand_path(p['brand']))}" style="color:inherit;text-decoration:none">{e(p["brand"])}</a></p>
 <h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
-{low_html}<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span></p>
+{disc_html}{low_html}<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span></p>
 <p class="hacts"><a class="btn ghost" rel="nofollow" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
 </div>{photo_html}</section>
 <div class="grid"><div>
@@ -1906,15 +1913,44 @@ def card(con, p, prices=None, lang="en", href=None, rate=""):
         m, low, *_ = min(rows, key=lambda r: (abs(r[0] - 100), r[0]))
         tail = f'<p class="p"><span>{t["from"].format(size=ml(m))}</span><b>{e(money(low, st.get("currency"), lang))}</b></p>'
     bits = [conc_name(p), (t["gender"].get(p.get("gender") or "", "") or "").lower()]   # the sources count is on the page itself
+    disc = lifecycle.status_of(con, p["id"]) == "discontinued" if p.get("id") else False
     acc = shares(accords.main_accords(p))
     # Every card has the same shape: a text block of fixed height with a square on the right (the bottle photo, or
     # without one a field in the perfume's own accord colours with its initial), so the accord strips line up.
     ph = pic(con, p, 84)
     return (f'<a class="pcard" href="{href or P(lang, perfume_path(p))}"><div class="ptop"><div class="pt">'
-            f'<p class="h">{e(p["brand"])}</p><p class="n">{e(p["name"])}</p><p class="c">{e(", ".join(b for b in bits if b))}</p>'
+            f'<p class="h">{e(p["brand"])}</p><p class="n">{e(p["name"])}</p><p class="c">{"<b class=" + chr(34) + "disc" + chr(34) + ">" + e(DISC.get(lang, DISC["en"])[0]) + "</b>" if disc else ""}{e(", ".join(b for b in bits if b))}</p>'
             f'</div><div class="pimg">{ph}</div></div>'
             f'{accord_strip(acc, "mini") if acc else "<div class=" + chr(34) + "astrip mini none" + chr(34) + "></div>"}'
             f'<ul>{"".join(f"<li>{e(c)}</li>" for c in conf[:8])}</ul>{tail}</a>')
+
+
+# The "discontinued" label (lifecycle.py): (label, sentence on the perfume page).
+DISC = {
+    "en": ("Discontinued", "No longer made. Shops may still sell the last bottles."),
+    "nl": ("Uit productie", "Wordt niet meer gemaakt. Winkels verkopen soms nog de laatste flessen."),
+    "de": ("Eingestellt", "Wird nicht mehr hergestellt. Shops verkaufen eventuell noch die letzten Flakons."),
+    "fr": ("Arrêté", "N'est plus fabriqué. Des boutiques vendent peut-être encore les derniers flacons."),
+    "es": ("Descatalogado", "Ya no se fabrica. Algunas tiendas aún pueden vender los últimos frascos."),
+    "it": ("Fuori produzione", "Non viene più prodotto. Alcuni negozi potrebbero vendere ancora gli ultimi flaconi."),
+    "pt": ("Descontinuado", "Já não é fabricado. Algumas lojas podem ainda vender os últimos frascos."),
+    "pl": ("Wycofany", "Nie jest już produkowany. Sklepy mogą jeszcze sprzedawać ostatnie flakony."),
+    "ar": ("متوقف إنتاجه", "لم يعد يُصنع. قد تبيع المتاجر آخر الزجاجات المتبقية."),
+    "cs": ("Ukončená výroba", "Už se nevyrábí. Obchody možná ještě prodávají poslední flakony."),
+    "el": ("Καταργήθηκε", "Δεν παράγεται πια. Τα καταστήματα ίσως πουλούν ακόμη τα τελευταία μπουκάλια."),
+    "he": ("הופסק", "כבר לא מיוצר. ייתכן שחנויות עדיין מוכרות את הבקבוקים האחרונים."),
+    "hu": ("Megszűnt", "Már nem gyártják. A boltok még árulhatják az utolsó üvegeket."),
+    "ja": ("製造終了", "現在は製造されていません。ショップに在庫が残っている場合があります。"),
+    "ko": ("단종", "더 이상 생산되지 않습니다. 매장에 남은 재고가 있을 수 있습니다."),
+    "mn": ("Үйлдвэрлэлээ зогсоосон", "Дахин үйлдвэрлэхгүй. Дэлгүүрүүд сүүлийн савнуудыг зарж магадгүй."),
+    "ro": ("Retras din producție", "Nu mai este produs. Magazinele pot vinde încă ultimele flacoane."),
+    "ru": ("Снят с производства", "Больше не выпускается. В магазинах ещё могут быть последние флаконы."),
+    "sr": ("Povučen iz proizvodnje", "Više se ne proizvodi. Prodavnice možda još prodaju poslednje bočice."),
+    "sv": ("Utgått", "Tillverkas inte längre. Butiker kan fortfarande sälja de sista flaskorna."),
+    "tr": ("Üretimi durduruldu", "Artık üretilmiyor. Mağazalarda son şişeler hâlâ satılıyor olabilir."),
+    "uk": ("Знято з виробництва", "Більше не випускається. У магазинах ще можуть бути останні флакони."),
+    "zh": ("已停产", "已不再生产。商店可能仍在出售最后的库存。"),
+}
 
 
 # Notes confirmed by the brand's own website (catalog.OFFICIAL_SITES): they don't need a second shop.
