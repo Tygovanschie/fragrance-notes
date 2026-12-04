@@ -39,6 +39,7 @@ import accords
 import maintenance
 import regions
 import notephotos
+import views
 import lifecycle
 import votes
 import related
@@ -2210,7 +2211,7 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=No
     f = db_filters(idx, filters)
     # All perfumes: the most popular first. While searching: the best name match first, popularity among equals
     # (Tygo, 2026-12-04). A chosen order (newest, highest rated) wins over both; ties keep popularity.
-    pool = popular(idx)
+    pool = popular(idx, con)
     if "brand" in f:
         pool = [p for p in pool if slug(p["brand"]) == f["brand"]]
     if "gender" in f:
@@ -2315,9 +2316,9 @@ def search_page(con, q, lang="en", prices=None):
     idx = index(con)
     words = catalog.plain(q).split()
     # By name first, then perfumes that only match through a note ("vanilla" also finds perfumes with vanilla).
-    by_name = sorted((p for p in popular(idx) if words and all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)),
+    by_name = sorted((p for p in popular(idx, con) if words and all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)),
                      key=lambda p: match_rank(p, words))   # stable: popularity among equal matches
-    by_note = [p for p in popular(idx) if words and p not in by_name and matches(p, words, lang)]
+    by_note = [p for p in popular(idx, con) if words and p not in by_name and matches(p, words, lang)]
     hits = by_name + by_note
     notes = sorted((k for k in idx["notes"] if words and all(w in k or w in catalog.plain(note_name(k, lang)) for w in words)),
                    key=lambda k: -len(idx["notes"][k]["perfumes"]))
@@ -2406,9 +2407,11 @@ def shop_count():
         return 0
 
 
-def popular(idx):
-    """The published perfumes, most popular first: sold by the most shops, then the most prices shared for it."""
-    return sorted(idx["perfumes"], key=lambda p: (-(p.get("shops") or 0), -(p.get("reports") or 0),
+def popular(idx, con=None):
+    """The published perfumes, most popular first: mostly how often its page was opened lately, plus the shops that
+    sell it (views.score; Tygo, 2026-12-04), then the most prices shared for it."""
+    seen = views.recent(con) if con is not None else {}
+    return sorted(idx["perfumes"], key=lambda p: (-views.score(p, seen), -(p.get("reports") or 0),
                                                   -(p.get("confirmedNotes") or 0), p["name"]))
 
 
@@ -2434,7 +2437,7 @@ def home_page(con, prices=None, lang="en"):
     # in all three layers (the most with a photo), as its notes block: the accord strip and the layer rail.
     def layered(p):
         return {tr: [n["en"] for n in p["notes"][tr] if n["confirmed"] and n.get("en")] for tr, _, _ in t["tiers"]}
-    picks = [p for p in popular(idx)[:12] if all(layered(p).values())]
+    picks = [p for p in popular(idx, con)[:12] if all(layered(p).values())]
     specimen = ""
     if picks:
         sp = max(picks, key=lambda p: sum(bool(notephotos.get(con, k)) for ks in layered(p).values() for k in ks[:4]))
@@ -2466,7 +2469,7 @@ def home_page(con, prices=None, lang="en"):
              h["pulseVotes"].format(n=f'<b>{num(pl["votes"], lang)}</b>') if pl["votes"] else ""]
     pulse_html = (f'<p class="pulse"><span class="live" aria-hidden="true"></span>'
                   + "".join(f"<span>{x}</span>" for x in beats if x) + "</p>") if any(beats) else ""
-    cards = "".join(card(con, p, prices, lang) for p in popular(idx)[:6])
+    cards = "".join(card(con, p, prices, lang) for p in popular(idx, con)[:6])
     # Notes to explore, under the layer each one usually sits in (the rail's colours), the most used first.
     by_layer = defaultdict(list)
     for k in notes:
@@ -2687,11 +2690,11 @@ def match_page(con, query, lang="en", prices=None):
                 f'<path d="m20 20-3.5-3.5"/></svg></button></form>')
         words = catalog.plain(q).split()
         if words:
-            hits = sorted((p for p in popular(idx) if p["id"] not in ids and matches(p, words, lang)),
+            hits = sorted((p for p in popular(idx, con) if p["id"] not in ids and matches(p, words, lang)),
                           key=lambda p: match_rank(p, words))[:8]
             sub = "" if hits else f'<p class="muted">{m["noMatch"].format(q=e(q))}</p>'
         else:
-            hits = [p for p in popular(idx) if p["id"] not in ids][:6]
+            hits = [p for p in popular(idx, con) if p["id"] not in ids][:6]
             sub = f'<h3>{m["suggest"]}</h3>' if not ids else ""
             hits = hits if not ids else []
         adds = "".join(f'<li><a rel="nofollow" href="{match_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
@@ -2927,11 +2930,11 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         words = catalog.plain(q).split()
         if words:
             by_name = lambda p: all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)
-            hits = [p for p in popular(idx) if p["id"] not in ids and (by_name(p) or matches(p, words, lang))][:12]
+            hits = [p for p in popular(idx, con) if p["id"] not in ids and (by_name(p) or matches(p, words, lang))][:12]
             sub = "" if hits else f'<p class="muted">{c["noMatch"].format(q=e(q))}</p>'
         else:   # suggestions: what smells like the first one, then the most complete perfumes
             sim = [idx["byId"][j] for j, *_ in idx["similar"].get(ids[0], []) if j in idx["byId"]] if ids else []
-            hits = list({p["id"]: p for p in sim + popular(idx) if p["id"] not in ids}.values())[:6]
+            hits = list({p["id"]: p for p in sim + popular(idx, con) if p["id"] not in ids}.values())[:6]
             sub = f'<h3>{c["suggest"]}</h3>'
         adds = "".join(f'<li><a rel="nofollow" href="{compare_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
                        f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></a></li>' for p in hits)

@@ -16,6 +16,7 @@ Python standard library only. Runs behind a Cloudflare Tunnel (api.fragrancenote
   GET  /app/home, /app/search?q=, /app/perfume/{id}, /app/barcode?gtin=   JSON for the Android app (app_api.py)
   GET  /health
   GET  /maintenance/week   what the nightly job fixed and left for a person (maintenance.py), for the weekly email
+  POST /views/hit          one perfume page view, from the Worker only (X-Worker-Key); views.py
   GET  /review?key=        the private review page: what the gate (gate.py) held, with Approve / Reject (POST /review)
   GET  /review/status      {brake, waiting}: for the Worker's alert when the safety brake is on
   GET  /review/notes?key=  the private "missing notes" list (missing.py): perfumes without a page and where to read their notes
@@ -50,6 +51,7 @@ import regions
 import pages
 import notephotos
 import votes
+import views
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -274,6 +276,7 @@ def init_db():
         pages.init(con)
         votes.init(con)
         lifecycle.init(con)
+        views.init(con)
         notephotos.init(con)
         if new:   # one-time migration: start the history with the prices we have
             con.execute("""INSERT OR IGNORE INTO daily_lows (install, perfume_id, shop, ml, currency, day, price, t)
@@ -1043,6 +1046,17 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import quote
             return self.send(303, "", "text/plain; charset=utf-8", "no-store",
                              [("Location", f"/review/discontinued?key={quote(REVIEW_KEY)}&q={quote(one('q')[:100])}&done={quote(done[:80])}")])
+        if path == "/views/hit":   # one perfume page shown by the Worker (views.py); needs the review key
+            if not review_key_ok(self.headers.get("X-Worker-Key")):
+                return self.send(404, "not found", "text/plain; charset=utf-8", "no-store")
+            pid = (parse_qs(raw.decode("utf-8", "replace")).get("id") or [""])[0]
+            visitor = self.headers.get("X-Visitor-IP") or ""
+            if LIMITER.allow("vh:*", [(60, 3000)]):
+                return self.send(429, "", "text/plain; charset=utf-8", "no-store")
+            with db() as con:
+                if re.fullmatch(r"[0-9a-f]{12}", pid) and pid in pages.index(con)["byId"]:
+                    views.hit(con, pid, visitor)
+            return self.send(204, "", "text/plain; charset=utf-8", "no-store")
         m = VOTE_PATH.fullmatch(path)
         if m:
             return self.vote_post(m.group(1) or "", m.group(2), raw)

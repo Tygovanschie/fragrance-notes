@@ -1,7 +1,8 @@
 // fragrancenotes.app: the static site (../site) plus the open perfume database pages.
 // Cloudflare serves the site files itself; only the paths in wrangler.jsonc "run_worker_first" reach fetch(),
 // and they are fetched from the API server (server/pages.py) through api.fragrancenotes.app.
-// Nothing about the visitor is passed on: no cookies, no IP headers, only the path and query.
+// Nothing about the visitor is passed on with a page: no cookies, no IP headers, only the path and query. (Votes and
+// view counts send the address separately, for limits kept in the server's memory only; see sendVote, countView.)
 //
 // When the home server is down (restart, power or network), a page is served from the last good copy kept
 // at Cloudflare (up to STALE_DAYS old), or else a short "back soon" page.
@@ -65,6 +66,27 @@ async function sendVote(request, url) {
   } catch (err) {
     return new Response(DOWN_PAGE, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
+}
+
+// A perfume page shown to a person: one POST /views/hit to the server for "most popular" (server/views.py), sent
+// after the answer so the visitor never waits. Pages are cached here, so the server can't count them itself. Only
+// the perfume id and the address go (the address so one person counts once a day; the server keeps it in memory
+// only, never on disk). Not for bots, link previews, prefetches or the page right after voting.
+const PERFUME_PAGE = new RegExp(`^(?:/${LANG})?/perfume/([0-9a-f]{12})(?:-[^/]*)?$`);
+const NOT_A_PERSON = /bot|crawl|spider|slurp|preview|fetch|scan|monitor|headless|lighthouse|pingdom|curl|wget|python|java\/|go-http|okhttp|axios|node|facebookexternalhit|whatsapp|telegram|discord|slack|embedly/i;
+function countView(request, url, env, ctx) {
+  const m = PERFUME_PAGE.exec(url.pathname);
+  if (!m || request.method !== "GET" || url.searchParams.has("vote")) return;
+  if (!env.REVIEW_KEY || env.REVIEW_KEY.startsWith("__")) return;
+  const ua = request.headers.get("User-Agent") || "";
+  if (!ua || NOT_A_PERSON.test(ua)) return;
+  const purpose = (request.headers.get("Sec-Purpose") || request.headers.get("Purpose") || "").toLowerCase();
+  if (purpose.includes("prefetch") || purpose.includes("prerender")) return;
+  const headers = { "Content-Type": "application/x-www-form-urlencoded", "X-Worker-Key": env.REVIEW_KEY };
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) headers["X-Visitor-IP"] = ip;
+  ctx.waitUntil(fetch(API + "/views/hit", { method: "POST", headers, body: "id=" + m[1], cf: { cacheTtl: 0 } })
+    .catch(() => {}));
 }
 
 async function fromServer(request, url, ctx) {
@@ -255,7 +277,9 @@ async function route(request, url, env, ctx) {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
     }
-    return fromServer(request, url, ctx);
+    const response = await fromServer(request, url, ctx);
+    if (response.status === 200 && !response.headers.get("X-Served-From")) countView(request, url, env, ctx);
+    return response;
   }
 }
 
