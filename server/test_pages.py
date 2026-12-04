@@ -119,6 +119,22 @@ class PagesTest(unittest.TestCase):
         self.assertIn("+ Add", body)
         self.assertIn("&lt;b&gt;Evil&lt;/b&gt;", body)                      # escaped
         self.assertNotIn("<b>Evil</b>", body)
+        # Adding: a live search (#mhits) and a dropdown of popular ones; ?add= works without JavaScript.
+        self.assertIn('class="listsearch bigsearch mfind"', body)
+        self.assertIn('id="mhits"', body)
+        self.assertIn('<script src="/assets/live.js', body)
+        _, body, _ = get(f"/match?p={pid}")
+        drop = body[body.index('class="mpop"'):]
+        drop = drop[:drop.index("</form>")]
+        self.assertIn("Or pick a popular perfume", drop)
+        self.assertNotIn(f'<option value="{pid}"', drop)                           # already chosen: not offered
+        other = re.search(r'<option value="([0-9a-f]{12})" data-href="([^"]+)"', drop)
+        self.assertTrue(other)
+        self.assertIn(f"p={pid},{other.group(1)}", other.group(2).replace("%2C", ","))
+        _, body, _ = get(f"/match?p={pid}&add={other.group(1)}")
+        self.assertEqual(body.count('class="mchip"'), 2)
+        self.assertIn("form.mfind", pages.LIVE_JS)
+        self.assertIn("form.mpop select", pages.LIVE_JS)
         self.assertIn("Vind je match", get("/nl/match")[1])
         self.assertIn("/match", get("/sitemap-en.xml")[1])
         for lang in pages.LANGS:

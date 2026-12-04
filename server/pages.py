@@ -1126,6 +1126,10 @@ font:700 1.5rem/1 var(--text);flex:none}
 background:var(--plum);color:var(--white);font-weight:600;text-decoration:none}.cjump span{font-size:1.25rem;line-height:1}
 /* The match calculator (/match): five slots for favourites, the blended profile, results with a match bar. */
 .mpicks h2 small{font:600 .95rem/1 var(--text);color:var(--ink-soft);margin-left:6px}
+.mpop{margin:4px 0 0}.mpop .fsel span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mpop .fsel select{min-width:0;max-width:560px;width:100%;padding:12px 40px 12px 18px;font-size:1rem}
+.mgo{margin-top:10px;border:0;border-radius:999px;background:var(--plum);color:var(--white);font:600 .95rem/1 var(--text);padding:11px 18px;cursor:pointer}
+#mhits .cpick:empty{display:none}
 .mchips{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .mchips li{position:relative;min-height:64px}
 .mchip{display:flex;align-items:center;gap:10px;height:100%;padding:10px 30px 10px 10px;background:var(--white);border:1.5px solid var(--plum);border-radius:16px;color:var(--ink);text-decoration:none;font:650 .9rem/1.25 var(--display);animation:mpop .35s ease-out both}
@@ -1335,6 +1339,41 @@ LIVE_JS = r"""(() => {
   }
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 160); });
   form.addEventListener('change', e => { if (e.target.matches('select')) { clearTimeout(timer); run(); } });
+  form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(timer); run(true); });
+})();
+(() => {
+  const pop = document.querySelector('form.mpop select');
+  if (pop) pop.addEventListener('change', () => {
+    const o = pop.selectedOptions[0];
+    if (o && o.dataset.href) location.href = o.dataset.href;
+  });
+  const form = document.querySelector('form.mfind');
+  const list = document.getElementById('mhits');
+  if (!form || !list || !window.fetch || !window.DOMParser) return;
+  const input = form.querySelector('input[name=q]');
+  const query = () => {
+    const u = new URL(form.getAttribute('action'), location.href);
+    for (const [k, v] of new FormData(form)) { const s = String(v).trim(); if (s) u.searchParams.set(k, s); }
+    return u;
+  };
+  let timer = 0, ctl = null, last = query().search;
+  async function run(force) {
+    const url = query();
+    if (url.search === last && !force) return;
+    last = url.search;
+    if (ctl) ctl.abort();
+    ctl = new AbortController();
+    let doc;
+    try {
+      const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'text/html' } });
+      doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    } catch (err) { return; }
+    const next = doc.getElementById('mhits');
+    if (!next || url.search !== query().search) return;
+    list.replaceChildren(...next.childNodes);
+    history.replaceState(null, '', url.pathname + url.search);
+  }
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 180); });
   form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(timer); run(true); });
 })();
 """
@@ -2540,117 +2579,117 @@ MATCH = {
            "picks": "Your favourites", "ph": "Search a perfume you love", "full": "Five is the most. Remove one to add another.",
            "none": "No favourites yet. Search one below, or start with a popular one.", "profile": "Your scent profile",
            "results": "Perfumes for you", "pct": "{n}% match", "like": "closest to {name}", "nothing": "No close matches yet. The database grows every week, so try again soon or add another favourite.",
-           "noMatch": "No perfume in the database matches “{q}”.", "suggest": "Popular to start with"},
+           "noMatch": "No perfume in the database matches “{q}”.", "suggest": "Popular to start with", "orPopular": "Or pick a popular perfume"},
     "nl": {"nav": "Match", "h": "Vind je match", "lead": "Kies tot vijf parfums waar je van houdt. We mengen hun noten en akkoorden tot jouw geurprofiel en zoeken de parfums die daar het dichtst bij liggen.",
            "picks": "Jouw favorieten", "ph": "Zoek een parfum waar je van houdt", "full": "Vijf is het maximum. Verwijder er een om een ander toe te voegen.",
            "none": "Nog geen favorieten. Zoek er hieronder een, of begin met een populaire.", "profile": "Jouw geurprofiel",
            "results": "Parfums voor jou", "pct": "{n}% match", "like": "lijkt het meest op {name}", "nothing": "Nog geen goede matches. De database groeit elke week, dus probeer het binnenkort opnieuw of voeg nog een favoriet toe.",
-           "noMatch": "Geen parfum in de database past bij “{q}”.", "suggest": "Populair om mee te beginnen"},
+           "noMatch": "Geen parfum in de database past bij “{q}”.", "suggest": "Populair om mee te beginnen", "orPopular": "Of kies een populair parfum"},
     "de": {"nav": "Match", "h": "Finde deinen Duft", "lead": "Wähle bis zu fünf Düfte, die du liebst. Wir mischen ihre Noten und Akkorde zu deinem Duftprofil und suchen die Düfte, die ihm am nächsten kommen.",
            "picks": "Deine Favoriten", "ph": "Suche einen Duft, den du liebst", "full": "Fünf sind das Maximum. Entferne einen, um einen anderen hinzuzufügen.",
            "none": "Noch keine Favoriten. Suche unten einen oder beginne mit einem beliebten.", "profile": "Dein Duftprofil",
            "results": "Düfte für dich", "pct": "{n}% Übereinstimmung", "like": "am ähnlichsten zu {name}", "nothing": "Noch keine passenden Düfte. Die Datenbank wächst jede Woche, versuche es bald wieder oder füge einen weiteren Favoriten hinzu.",
-           "noMatch": "Kein Duft in der Datenbank passt zu „{q}“.", "suggest": "Beliebt für den Anfang"},
+           "noMatch": "Kein Duft in der Datenbank passt zu „{q}“.", "suggest": "Beliebt für den Anfang", "orPopular": "Oder wähle einen beliebten Duft"},
     "fr": {"nav": "Match", "h": "Trouvez votre parfum", "lead": "Choisissez jusqu’à cinq parfums que vous aimez. Nous mélangeons leurs notes et accords en un profil olfactif et cherchons les parfums les plus proches.",
            "picks": "Vos favoris", "ph": "Cherchez un parfum que vous aimez", "full": "Cinq au maximum. Retirez-en un pour en ajouter un autre.",
            "none": "Pas encore de favoris. Cherchez-en un ci-dessous ou commencez par un parfum populaire.", "profile": "Votre profil olfactif",
            "results": "Des parfums pour vous", "pct": "{n} % de correspondance", "like": "le plus proche de {name}", "nothing": "Pas encore de parfum proche. La base grandit chaque semaine : réessayez bientôt ou ajoutez un autre favori.",
-           "noMatch": "Aucun parfum de la base ne correspond à « {q} ».", "suggest": "Populaires pour commencer"},
+           "noMatch": "Aucun parfum de la base ne correspond à « {q} ».", "suggest": "Populaires pour commencer", "orPopular": "Ou choisissez un parfum populaire"},
     "es": {"nav": "Match", "h": "Encuentra tu perfume", "lead": "Elige hasta cinco perfumes que te encanten. Mezclamos sus notas y acordes en tu perfil olfativo y buscamos los perfumes más cercanos.",
            "picks": "Tus favoritos", "ph": "Busca un perfume que te encante", "full": "Cinco es el máximo. Quita uno para añadir otro.",
            "none": "Aún no hay favoritos. Busca uno abajo o empieza con uno popular.", "profile": "Tu perfil olfativo",
            "results": "Perfumes para ti", "pct": "{n} % de coincidencia", "like": "el más parecido a {name}", "nothing": "Aún no hay coincidencias cercanas. La base de datos crece cada semana: vuelve pronto o añade otro favorito.",
-           "noMatch": "Ningún perfume de la base de datos coincide con «{q}».", "suggest": "Populares para empezar"},
+           "noMatch": "Ningún perfume de la base de datos coincide con «{q}».", "suggest": "Populares para empezar", "orPopular": "O elige un perfume popular"},
     "it": {"nav": "Match", "h": "Trova il tuo profumo", "lead": "Scegli fino a cinque profumi che ami. Uniamo le loro note e i loro accordi nel tuo profilo olfattivo e cerchiamo i profumi più vicini.",
            "picks": "I tuoi preferiti", "ph": "Cerca un profumo che ami", "full": "Al massimo cinque. Rimuovine uno per aggiungerne un altro.",
            "none": "Ancora nessun preferito. Cercane uno qui sotto o inizia da uno popolare.", "profile": "Il tuo profilo olfattivo",
            "results": "Profumi per te", "pct": "{n}% di affinità", "like": "il più simile a {name}", "nothing": "Ancora nessun profumo vicino. Il database cresce ogni settimana: riprova presto o aggiungi un altro preferito.",
-           "noMatch": "Nessun profumo del database corrisponde a «{q}».", "suggest": "Popolari per iniziare"},
+           "noMatch": "Nessun profumo del database corrisponde a «{q}».", "suggest": "Popolari per iniziare", "orPopular": "Oppure scegli un profumo popolare"},
     "pt": {"nav": "Match", "h": "Encontre o seu perfume", "lead": "Escolha até cinco perfumes de que gosta. Juntamos as suas notas e acordes no seu perfil olfativo e procuramos os perfumes mais próximos.",
            "picks": "Os seus favoritos", "ph": "Procure um perfume de que gosta", "full": "Cinco é o máximo. Remova um para adicionar outro.",
            "none": "Ainda sem favoritos. Procure um abaixo ou comece por um popular.", "profile": "O seu perfil olfativo",
            "results": "Perfumes para si", "pct": "{n}% de afinidade", "like": "o mais parecido com {name}", "nothing": "Ainda sem perfumes próximos. A base de dados cresce todas as semanas: volte em breve ou adicione outro favorito.",
-           "noMatch": "Nenhum perfume da base de dados corresponde a “{q}”.", "suggest": "Populares para começar"},
+           "noMatch": "Nenhum perfume da base de dados corresponde a “{q}”.", "suggest": "Populares para começar", "orPopular": "Ou escolha um perfume popular"},
     "pl": {"nav": "Dopasuj", "h": "Znajdź swój zapach", "lead": "Wybierz do pięciu ulubionych perfum. Łączymy ich nuty i akordy w Twój profil zapachowy i szukamy perfum, które są mu najbliższe.",
            "picks": "Twoje ulubione", "ph": "Szukaj ulubionych perfum", "full": "Maksymalnie pięć. Usuń jedne, aby dodać inne.",
            "none": "Brak ulubionych. Wyszukaj poniżej lub zacznij od popularnych.", "profile": "Twój profil zapachowy",
            "results": "Perfumy dla Ciebie", "pct": "Dopasowanie: {n}%", "like": "najbliżej: {name}", "nothing": "Brak bliskich dopasowań. Baza rośnie co tydzień: wróć wkrótce lub dodaj kolejne ulubione.",
-           "noMatch": "Żadne perfumy w bazie nie pasują do „{q}”.", "suggest": "Popularne na początek"},
+           "noMatch": "Żadne perfumy w bazie nie pasują do „{q}”.", "suggest": "Popularne na początek", "orPopular": "Albo wybierz popularne perfumy"},
     "ar": {"nav": "تطابق", "h": "اعثر على عطرك", "lead": "اختر حتى خمسة عطور تحبها. نمزج نوتاتها وتوليفاتها في ملفك العطري ونبحث عن أقرب العطور إليه.",
            "picks": "عطورك المفضلة", "ph": "ابحث عن عطر تحبه", "full": "الحد الأقصى خمسة. احذف واحدًا لإضافة آخر.",
            "none": "لا توجد عطور مفضلة بعد. ابحث عن واحد أدناه أو ابدأ بعطر شائع.", "profile": "ملفك العطري",
            "results": "عطور لك", "pct": "تطابق {n}%", "like": "الأقرب إلى {name}", "nothing": "لا توجد تطابقات قريبة بعد. قاعدة البيانات تكبر كل أسبوع، فحاول قريبًا أو أضف عطرًا مفضلًا آخر.",
-           "noMatch": "لا يوجد عطر في قاعدة البيانات يطابق “{q}”.", "suggest": "عطور شائعة للبداية"},
+           "noMatch": "لا يوجد عطر في قاعدة البيانات يطابق “{q}”.", "suggest": "عطور شائعة للبداية", "orPopular": "أو اختر عطرًا شائعًا"},
     "cs": {"nav": "Shoda", "h": "Najděte svou vůni", "lead": "Vyberte až pět parfémů, které máte rádi. Spojíme jejich tóny a akordy do vašeho vonného profilu a najdeme parfémy, které jsou mu nejblíž.",
            "picks": "Vaše oblíbené", "ph": "Hledejte parfém, který máte rádi", "full": "Maximálně pět. Odeberte jeden a přidejte jiný.",
            "none": "Zatím žádné oblíbené. Vyhledejte níže nebo začněte populárním.", "profile": "Váš vonný profil",
            "results": "Parfémy pro vás", "pct": "Shoda {n} %", "like": "nejblíže: {name}", "nothing": "Zatím žádné blízké shody. Databáze každý týden roste, zkuste to brzy znovu nebo přidejte další oblíbený.",
-           "noMatch": "Žádný parfém v databázi neodpovídá „{q}“.", "suggest": "Populární na začátek"},
+           "noMatch": "Žádný parfém v databázi neodpovídá „{q}“.", "suggest": "Populární na začátek", "orPopular": "Nebo vyberte oblíbený parfém"},
     "el": {"nav": "Ταίριασμα", "h": "Βρες το άρωμά σου", "lead": "Διάλεξε έως πέντε αρώματα που αγαπάς. Συνδυάζουμε τις νότες και τις συγχορδίες τους στο αρωματικό σου προφίλ και βρίσκουμε τα πιο κοντινά αρώματα.",
            "picks": "Τα αγαπημένα σου", "ph": "Αναζήτησε ένα άρωμα που αγαπάς", "full": "Έως πέντε. Αφαίρεσε ένα για να προσθέσεις άλλο.",
            "none": "Δεν υπάρχουν αγαπημένα ακόμη. Αναζήτησε ένα παρακάτω ή ξεκίνα με ένα δημοφιλές.", "profile": "Το αρωματικό σου προφίλ",
            "results": "Αρώματα για σένα", "pct": "Ταίριασμα {n}%", "like": "πιο κοντά στο {name}", "nothing": "Δεν υπάρχουν ακόμη κοντινά αρώματα. Η βάση μεγαλώνει κάθε εβδομάδα: δοκίμασε ξανά σύντομα ή πρόσθεσε άλλο αγαπημένο.",
-           "noMatch": "Κανένα άρωμα της βάσης δεν ταιριάζει με «{q}».", "suggest": "Δημοφιλή για αρχή"},
+           "noMatch": "Κανένα άρωμα της βάσης δεν ταιριάζει με «{q}».", "suggest": "Δημοφιλή για αρχή", "orPopular": "Ή διάλεξε ένα δημοφιλές άρωμα"},
     "he": {"nav": "התאמה", "h": "מצאו את הבושם שלכם", "lead": "בחרו עד חמישה בשמים שאתם אוהבים. נשלב את התווים והאקורדים שלהם לפרופיל הריח שלכם ונחפש את הבשמים הקרובים אליו ביותר.",
            "picks": "המועדפים שלכם", "ph": "חפשו בושם שאתם אוהבים", "full": "עד חמישה. הסירו אחד כדי להוסיף אחר.",
            "none": "אין עדיין מועדפים. חפשו אחד למטה או התחילו מבושם פופולרי.", "profile": "פרופיל הריח שלכם",
            "results": "בשמים בשבילכם", "pct": "התאמה של {n}%", "like": "הכי קרוב ל-{name}", "nothing": "אין עדיין התאמות קרובות. מאגר הנתונים גדל כל שבוע, נסו שוב בקרוב או הוסיפו מועדף נוסף.",
-           "noMatch": "אין בושם במאגר שמתאים ל-“{q}”.", "suggest": "פופולריים להתחלה"},
+           "noMatch": "אין בושם במאגר שמתאים ל-“{q}”.", "suggest": "פופולריים להתחלה", "orPopular": "או בחרו בושם פופולרי"},
     "hu": {"nav": "Párosítás", "h": "Találd meg az illatodat", "lead": "Válassz legfeljebb öt parfümöt, amelyet szeretsz. Jegyeiket és akkordjaikat illatprofillá keverjük, és megkeressük a hozzá legközelebb álló parfümöket.",
            "picks": "Kedvenceid", "ph": "Keress egy parfümöt, amelyet szeretsz", "full": "Legfeljebb öt. Távolíts el egyet, hogy újat adj hozzá.",
            "none": "Még nincs kedvenced. Keress egyet lent, vagy kezdj egy népszerűvel.", "profile": "Az illatprofilod",
            "results": "Parfümök neked", "pct": "{n}% egyezés", "like": "leginkább ehhez hasonlít: {name}", "nothing": "Még nincs közeli egyezés. Az adatbázis hétről hétre nő, próbáld újra hamarosan, vagy adj hozzá még egy kedvencet.",
-           "noMatch": "Az adatbázisban egy parfüm sem illik ehhez: „{q}”.", "suggest": "Népszerűek kezdésnek"},
+           "noMatch": "Az adatbázisban egy parfüm sem illik ehhez: „{q}”.", "suggest": "Népszerűek kezdésnek", "orPopular": "Vagy válassz egy népszerű parfümöt"},
     "ja": {"nav": "マッチ", "h": "あなたに合う香水を探す", "lead": "好きな香水を最大5本選んでください。ノートとアコードを合わせてあなたの香りのプロフィールを作り、それに最も近い香水を探します。",
            "picks": "お気に入り", "ph": "好きな香水を検索", "full": "最大5本です。別の香水を追加するには1本削除してください。",
            "none": "お気に入りはまだありません。下で検索するか、人気の香水から始めましょう。", "profile": "あなたの香りのプロフィール",
            "results": "あなたへのおすすめ", "pct": "一致度 {n}%", "like": "{name} に最も近い", "nothing": "近い香水はまだ見つかりません。データベースは毎週増えています。また試すか、お気に入りを追加してください。",
-           "noMatch": "「{q}」に一致する香水はデータベースにありません。", "suggest": "人気の香水から始める"},
+           "noMatch": "「{q}」に一致する香水はデータベースにありません。", "suggest": "人気の香水から始める", "orPopular": "人気の香水から選ぶ"},
     "ko": {"nav": "매치", "h": "나에게 맞는 향수 찾기", "lead": "좋아하는 향수를 최대 5개 고르세요. 노트와 어코드를 합쳐 나만의 향 프로필을 만들고 가장 가까운 향수를 찾아드립니다.",
            "picks": "내 즐겨찾기", "ph": "좋아하는 향수 검색", "full": "최대 5개입니다. 다른 향수를 추가하려면 하나를 삭제하세요.",
            "none": "아직 즐겨찾기가 없습니다. 아래에서 검색하거나 인기 향수로 시작하세요.", "profile": "나의 향 프로필",
            "results": "추천 향수", "pct": "일치도 {n}%", "like": "{name}와 가장 비슷함", "nothing": "아직 가까운 향수가 없습니다. 데이터베이스는 매주 늘어나니 곧 다시 시도하거나 즐겨찾기를 추가하세요.",
-           "noMatch": "데이터베이스에 “{q}”와 일치하는 향수가 없습니다.", "suggest": "인기 향수로 시작하기"},
+           "noMatch": "데이터베이스에 “{q}”와 일치하는 향수가 없습니다.", "suggest": "인기 향수로 시작하기", "orPopular": "또는 인기 향수에서 고르기"},
     "mn": {"nav": "Тохирол", "h": "Өөрийн үнэртнээ ол", "lead": "Дуртай үнэртнээсээ таваас ихгүйг сонго. Бид тэдгээрийн нот, аккордыг нэгтгэн таны үнэрийн профайлыг гаргаж, хамгийн ойр үнэртнүүдийг хайна.",
            "picks": "Таны дуртай", "ph": "Дуртай үнэртнээ хайх", "full": "Хамгийн ихдээ тав. Өөр нэмэхийн тулд нэгийг хас.",
            "none": "Дуртай үнэртэн алга. Доороос хайх эсвэл алдартайгаас эхэл.", "profile": "Таны үнэрийн профайл",
            "results": "Танд зориулсан үнэртэн", "pct": "Тохирол {n}%", "like": "{name}-д хамгийн ойр", "nothing": "Ойр тохирол алга. Мэдээллийн сан долоо хоног бүр томорч байгаа тул удахгүй дахин оролдох эсвэл өөр дуртайгаа нэм.",
-           "noMatch": "“{q}”-д тохирох үнэртэн мэдээллийн санд алга.", "suggest": "Эхлэхэд алдартай"},
+           "noMatch": "“{q}”-д тохирох үнэртэн мэдээллийн санд алга.", "suggest": "Эхлэхэд алдартай", "orPopular": "Эсвэл алдартай үнэртэн сонгох"},
     "ro": {"nav": "Potrivire", "h": "Găsește-ți parfumul", "lead": "Alege până la cinci parfumuri pe care le iubești. Le combinăm notele și acordurile în profilul tău olfactiv și căutăm parfumurile cele mai apropiate.",
            "picks": "Preferatele tale", "ph": "Caută un parfum pe care îl iubești", "full": "Maximum cinci. Elimină unul pentru a adăuga altul.",
            "none": "Încă nu ai preferate. Caută unul mai jos sau începe cu unul popular.", "profile": "Profilul tău olfactiv",
            "results": "Parfumuri pentru tine", "pct": "Potrivire {n}%", "like": "cel mai apropiat de {name}", "nothing": "Încă nu există potriviri apropiate. Baza de date crește în fiecare săptămână: revino curând sau adaugă încă un preferat.",
-           "noMatch": "Niciun parfum din baza de date nu se potrivește cu „{q}”.", "suggest": "Populare pentru început"},
+           "noMatch": "Niciun parfum din baza de date nu se potrivește cu „{q}”.", "suggest": "Populare pentru început", "orPopular": "Sau alege un parfum popular"},
     "ru": {"nav": "Подбор", "h": "Найдите свой аромат", "lead": "Выберите до пяти любимых ароматов. Мы объединим их ноты и аккорды в ваш ароматический профиль и найдём самые близкие к нему ароматы.",
            "picks": "Ваши любимые", "ph": "Найдите любимый аромат", "full": "Не больше пяти. Удалите один, чтобы добавить другой.",
            "none": "Любимых пока нет. Найдите аромат ниже или начните с популярного.", "profile": "Ваш ароматический профиль",
            "results": "Ароматы для вас", "pct": "Совпадение {n}%", "like": "ближе всего к {name}", "nothing": "Близких совпадений пока нет. База растёт каждую неделю: зайдите позже или добавьте ещё один любимый аромат.",
-           "noMatch": "В базе нет аромата, подходящего под «{q}».", "suggest": "Популярные для начала"},
+           "noMatch": "В базе нет аромата, подходящего под «{q}».", "suggest": "Популярные для начала", "orPopular": "Или выберите популярный аромат"},
     "sr": {"nav": "Podudaranje", "h": "Pronađi svoj parfem", "lead": "Izaberi do pet parfema koje voliš. Spajamo njihove note i akorde u tvoj mirisni profil i tražimo parfeme koji su mu najbliži.",
            "picks": "Tvoji omiljeni", "ph": "Pretraži parfem koji voliš", "full": "Najviše pet. Ukloni jedan da dodaš drugi.",
            "none": "Još nema omiljenih. Pretraži ispod ili počni od popularnog.", "profile": "Tvoj mirisni profil",
            "results": "Parfemi za tebe", "pct": "Podudaranje {n}%", "like": "najbliži parfemu {name}", "nothing": "Još nema bliskih podudaranja. Baza raste svake nedelje: probaj uskoro ponovo ili dodaj još jedan omiljeni.",
-           "noMatch": "Nijedan parfem u bazi ne odgovara „{q}”.", "suggest": "Popularni za početak"},
+           "noMatch": "Nijedan parfem u bazi ne odgovara „{q}”.", "suggest": "Popularni za početak", "orPopular": "Ili izaberi popularan parfem"},
     "sv": {"nav": "Matcha", "h": "Hitta din doft", "lead": "Välj upp till fem parfymer du älskar. Vi blandar deras noter och ackord till din doftprofil och letar upp parfymerna som ligger närmast.",
            "picks": "Dina favoriter", "ph": "Sök en parfym du älskar", "full": "Fem är max. Ta bort en för att lägga till en annan.",
            "none": "Inga favoriter än. Sök en nedan eller börja med en populär.", "profile": "Din doftprofil",
            "results": "Parfymer för dig", "pct": "{n} % matchning", "like": "närmast {name}", "nothing": "Inga nära matchningar än. Databasen växer varje vecka, så försök igen snart eller lägg till en favorit till.",
-           "noMatch": "Ingen parfym i databasen matchar ”{q}”.", "suggest": "Populära att börja med"},
+           "noMatch": "Ingen parfym i databasen matchar ”{q}”.", "suggest": "Populära att börja med", "orPopular": "Eller välj en populär parfym"},
     "tr": {"nav": "Eşleştir", "h": "Kokunu bul", "lead": "Sevdiğin en fazla beş parfüm seç. Notalarını ve akorlarını koku profilinde birleştirip ona en yakın parfümleri buluyoruz.",
            "picks": "Favorilerin", "ph": "Sevdiğin bir parfümü ara", "full": "En fazla beş. Başka bir tane eklemek için birini kaldır.",
            "none": "Henüz favori yok. Aşağıda ara ya da popüler bir parfümle başla.", "profile": "Koku profilin",
            "results": "Senin için parfümler", "pct": "%{n} eşleşme", "like": "en çok {name} parfümüne yakın", "nothing": "Henüz yakın eşleşme yok. Veritabanı her hafta büyüyor; yakında tekrar dene ya da bir favori daha ekle.",
-           "noMatch": "Veritabanında “{q}” ile eşleşen parfüm yok.", "suggest": "Başlamak için popüler olanlar"},
+           "noMatch": "Veritabanında “{q}” ile eşleşen parfüm yok.", "suggest": "Başlamak için popüler olanlar", "orPopular": "Ya da popüler bir parfüm seç"},
     "uk": {"nav": "Підбір", "h": "Знайдіть свій аромат", "lead": "Виберіть до п’яти улюблених ароматів. Ми поєднаємо їхні ноти й акорди у ваш ароматичний профіль і знайдемо найближчі до нього аромати.",
            "picks": "Ваші улюблені", "ph": "Знайдіть улюблений аромат", "full": "Не більше п’яти. Видаліть один, щоб додати інший.",
            "none": "Улюблених поки немає. Знайдіть аромат нижче або почніть із популярного.", "profile": "Ваш ароматичний профіль",
            "results": "Аромати для вас", "pct": "Збіг {n}%", "like": "найближче до {name}", "nothing": "Близьких збігів поки немає. База зростає щотижня: зайдіть пізніше або додайте ще один улюблений аромат.",
-           "noMatch": "У базі немає аромату, що відповідає «{q}».", "suggest": "Популярні для початку"},
+           "noMatch": "У базі немає аромату, що відповідає «{q}».", "suggest": "Популярні для початку", "orPopular": "Або виберіть популярний аромат"},
     "zh": {"nav": "匹配", "h": "找到适合你的香水", "lead": "最多选择五款你喜欢的香水。我们会把它们的香调和香型融合成你的香味档案，并找出最接近的香水。",
            "picks": "你的最爱", "ph": "搜索你喜欢的香水", "full": "最多五款。删除一款后才能添加新的。",
            "none": "还没有最爱。在下方搜索，或从热门香水开始。", "profile": "你的香味档案",
            "results": "为你推荐", "pct": "匹配度 {n}%", "like": "最接近 {name}", "nothing": "暂时没有接近的香水。数据库每周都在增长，请稍后再试或再添加一款最爱。",
-           "noMatch": "数据库中没有与“{q}”匹配的香水。", "suggest": "从热门香水开始"},
+           "noMatch": "数据库中没有与“{q}”匹配的香水。", "suggest": "从热门香水开始", "orPopular": "或从热门香水中选择"},
 }
 
 
@@ -2673,6 +2712,9 @@ def match_page(con, query, lang="en", prices=None):
         if i in idx["byId"] and i not in ids:
             ids.append(i)
     ids = ids[:related.MATCH_MAX]
+    add_id = str((qs.get("add") or [""])[0]).strip().lower()   # from the dropdown without JavaScript
+    if add_id in idx["byId"] and add_id not in ids and len(ids) < related.MATCH_MAX:
+        ids.append(add_id)
     q = " ".join(str((qs.get("q") or [""])[0]).split())[:100]
     ps = [idx["byId"][i] for i in ids]
 
@@ -2683,7 +2725,7 @@ def match_page(con, query, lang="en", prices=None):
     add = ""
     if len(ps) < related.MATCH_MAX:
         hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
-        form = (f'<form class="listsearch bigsearch" role="search" action="{P(lang, "/match")}">{hidden}<input type="search" name="q" value="{e(q)}" '
+        form = (f'<form class="listsearch bigsearch mfind" role="search" action="{P(lang, "/match")}">{hidden}<input type="search" name="q" value="{e(q)}" '
                 f'placeholder="{m["ph"]}" aria-label="{m["ph"]}" maxlength="100" autocomplete="off">'
                 f'<button type="submit" aria-label="{t["search"]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
                 f'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'
@@ -2699,7 +2741,14 @@ def match_page(con, query, lang="en", prices=None):
             hits = hits if not ids else []
         adds = "".join(f'<li><a rel="nofollow" href="{match_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
                        f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></a></li>' for p in hits)
-        add = f'{form}{sub}<ul class="cpick">{adds}</ul>'
+        # The dropdown: the most popular perfumes not chosen yet; picking one adds it (live.js goes to its address).
+        pop = [p for p in popular(idx, con) if p["id"] not in ids][:40]
+        opts = "".join(f'<option value="{p["id"]}" data-href="{match_path(lang, ids + [p["id"]])}">{e(p["brand"])}: {e(p["name"])}</option>'
+                       for p in pop)
+        drop = (f'<form class="mpop" action="{P(lang, "/match")}">{hidden}<label class="fsel"><span>{m["orPopular"]}</span>'
+                f'<select name="add" required><option value="">{m["orPopular"]}…</option>{opts}</select></label>'
+                f'<noscript><button class="mgo">+ {c["addBtn"]}</button></noscript></form>') if pop else ""
+        add = f'{form}<div id="mhits" aria-live="polite">{sub}<ul class="cpick">{adds}</ul></div>{drop}'
     else:
         add = f'<p class="muted">{m["full"]}</p>'
     parts = [f'<section class="mpicks" aria-labelledby="mp-h"><h2 id="mp-h">{m["picks"]} <small>{len(ps)}/{related.MATCH_MAX}</small></h2>'
@@ -2730,7 +2779,7 @@ def match_page(con, query, lang="en", prices=None):
             parts.append(f'<p class="muted">{m["nothing"]}</p>')
     title = m["h"] + (": " + ", ".join(p["name"] for p in ps) if ps else "")
     body = f'{back(lang)}<h1>{e(m["h"])}</h1><p class="lead">{m["lead"]}</p>{"".join(parts)}'
-    return frame(lang, f"{title} | Fragrance Notes", m["lead"], "/match", body, noindex=bool(ids or q))
+    return frame(lang, f"{title} | Fragrance Notes", m["lead"], "/match", body, noindex=bool(ids or q), script=True)
 
 
 def sitemap(con, lang=None):
