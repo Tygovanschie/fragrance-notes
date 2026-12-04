@@ -1070,7 +1070,7 @@
   function ownPyramid(p) {
     if (!p || (p.confirmedNotes || 0) < FN.OWN_MIN_CONFIRMED) return null;
     const tiers = [['top', 'tierTop'], ['heart', 'tierHeart'], ['base', 'tierBase']].map(([tier, label]) => ({
-      label: FN.t(S.lang, label),
+      tier, label: FN.t(S.lang, label),
       names: (p.notes?.[tier] || []).filter(n => n.confirmed)
         .map(n => ({ name: S.lang === 'en' && n.en ? titleCase(n.en) : n.name, img: '', url: '' }))
     })).filter(t => t.names.length);

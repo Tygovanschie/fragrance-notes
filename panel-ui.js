@@ -230,18 +230,42 @@
     .achip { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; }
     .achip i { width:9px; height:9px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--fg) 16%, transparent); }
 
-    /* 5. Notes pyramid. */
-    .pyr { display:flex; flex-direction:column; gap:10px; }
-    .pyr .tier { margin:0; }
-    /* Tier name as a quiet line above its notes, with a hairline running to the edge. */
-    .pyr .tl { display:flex; align-items:center; gap:8px; margin-bottom:5px; font-size:11px; color:var(--muted); }
-    .pyr .tl::after { content:''; flex:1; height:1px; background:var(--border); }
-    .pyr .tl span { text-transform:lowercase; } .pyr .tl span::first-letter { text-transform:uppercase; }
-    .pyr .notepop { margin:6px 0 0; }
+    /* 5. Notes pyramid, as on fragrancenotes.app's perfume pages: the layers on a rail that deepens from a light tint
+       (top notes, gone first) to the theme's accent (base notes, stay longest), each layer with when you smell it.
+       Rich style shows the notes as picture tiles (a letter when there is no picture); Simple keeps small chips. */
+    .pyr { display:flex; flex-direction:column; }
+    .pyr:not(.flat) { padding-inline-start:22px; }
+    .pyr .tier { margin:0; position:relative; padding:10px 0 12px; }
+    .pyr .tier:first-child { padding-top:2px; }
+    .pyr .tier + .tier { border-top:1px dashed var(--border); }
+    .pyr .lv0 { --dot:color-mix(in srgb, var(--accent) 28%, var(--bg)); --next:color-mix(in srgb, var(--accent) 62%, var(--bg)); }
+    .pyr .lv1 { --dot:color-mix(in srgb, var(--accent) 62%, var(--bg)); --next:var(--accent); }
+    .pyr .lv2, .pyr .lv3 { --dot:var(--accent); --next:var(--accent); }
+    .pyr:not(.flat) .tier:not(:last-child)::before { content:''; position:absolute; inset-inline-start:-16px; top:18px; bottom:-19px;
+      width:2px; border-radius:2px; background:linear-gradient(var(--dot), var(--next)); }
+    .pyr:not(.flat) .tier:first-child:not(:last-child)::before { top:10px; bottom:-19px; }
+    .pyr .tl { position:relative; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin-bottom:8px; }
+    .pyr .tl b { font-family:var(--display); font-weight:700; font-size:13px; color:var(--fg); }
+    .pyr .tl b { text-transform:lowercase; } .pyr .tl b::first-letter { text-transform:uppercase; }
+    .pyr .tl small { font-size:11px; color:var(--muted); }
+    .pyr:not(.flat) .tl::before { content:''; position:absolute; z-index:1; inset-inline-start:-21px; top:2px; width:12px; height:12px;
+      border-radius:50%; background:var(--dot); box-shadow:0 0 0 3px var(--bg); }
+    .pyr .notepop { margin:10px 0 0; }
     .pyr .chips { align-content:center; }
     .pyr .chip { padding:2px 10px 2px 2px; font-size:12px; }
     .pyr .chip img { width:28px; height:28px; }
     .pyr .chip.noimg { padding:5px 10px; }
+    .chip .ni { display:none; }
+    .pyr.tiles .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(54px, 1fr)); gap:10px 4px; }
+    .pyr.tiles .chip, .pyr.tiles .chip.noimg { position:relative; flex-direction:column; justify-content:flex-start; gap:5px; padding:0;
+      background:none; font-size:11px; line-height:1.2; text-align:center; overflow-wrap:break-word; hyphens:auto; cursor:pointer; }
+    .pyr.tiles .chip img, .pyr.tiles .chip .ni { width:44px; height:44px; border-radius:12px; box-shadow:0 0 0 1px var(--border); transition:box-shadow .15s; }
+    .pyr.tiles .chip .ni { display:grid; place-items:center; background:var(--chip); color:var(--muted); font:700 18px/1 var(--display); }
+    .pyr.tiles .chip:hover img, .pyr.tiles .chip:hover .ni, .pyr.tiles .chip.on img, .pyr.tiles .chip.on .ni,
+    .pyr.tiles .chip:focus-visible img, .pyr.tiles .chip:focus-visible .ni { box-shadow:0 0 0 2px var(--accent); }
+    .pyr.tiles .chip:focus-visible { outline:none; }
+    .pyr.tiles .chip .ok { position:absolute; top:-4px; inset-inline-end:calc(50% - 28px); margin:0; width:16px; height:16px; border-radius:50%;
+      display:grid; place-items:center; background:var(--bg); font-size:10px; box-shadow:0 0 0 1px var(--border); }
 
     /* 2. Vote lines. */
     .votes { display:flex; flex-direction:column; gap:0; margin-top:12px; border-top:1px solid var(--border); }
@@ -431,7 +455,7 @@
       const ok = opts.own?.has(name) ? '<i class="ok" aria-hidden="true">✓</i>' : '';
       return okImg(img)
         ? `<span class="chip nb"${attrs}><img src="${esc(img)}" alt="">${esc(name)}${ok}</span>`
-        : `<span class="chip noimg nb"${attrs}>${esc(name)}${ok}</span>`;
+        : `<span class="chip noimg nb"${attrs}><b class="ni" aria-hidden="true">${esc([...name.trim()][0] || '·')}</b>${esc(name)}${ok}</span>`;
     };
     const votes = [
       on.longevity && voteBlock(esc(T('longevity')), d.longevity),
@@ -617,9 +641,19 @@
     const rateBtn = opts.rate && /^https:\/\/fragrancenotes\.app\//.test(opts.rate)
       ? `<a class="rate" href="${esc(opts.rate)}" target="_blank" rel="noopener">★ ${esc(FN.t(S.lang, 'rateIt'))}</a>` : '';
     const ownLine = opts.own ? `<div class="own">✓ ${esc(FN.t(S.lang, 'ownNotes'))} (ODbL)</div>` : '';
+    // Which layer each tier is: given by the database pyramid (t.tier); for Fragrantica's, by position when it has all three.
+    const LAYERS = ['top', 'heart', 'base'];
+    const layerOf = (t, i) => t.tier || (d.notes.length === 3 ? LAYERS[i] : '');
+    const hints = globalThis.FN_TIER_HINTS?.[S.lang] || globalThis.FN_TIER_HINTS?.en || [];
+    const tierHead = (t, i) => {
+      const L = layerOf(t, i), hint = L ? hints[LAYERS.indexOf(L)] : '';
+      return `<div class="tl"><b>${esc(t.label)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</div>`;
+    };
     const notesHtml = !on.notes ? '' : `<h3>${esc(FN.t(S.lang, 'notes'))}</h3>${d.notes?.length
-      ? `<div class="pyr${multi ? '' : ' flat'}">${d.notes.map((t, i) =>
-          `<div class="tier lv${i}">${multi && t.label ? `<div class="tl"><span>${esc(t.label)}</span></div>` : ''}<div class="chips">${t.names.map(noteChip).join('')}</div></div>`).join('')}</div>${ownLine}`
+      ? `<div class="pyr${multi ? '' : ' flat'}${simple ? '' : ' tiles'}">${d.notes.map((t, i) => {
+          const L = layerOf(t, i), lv = L ? LAYERS.indexOf(L) : Math.min(i, 2);
+          return `<div class="tier lv${lv}">${multi && t.label ? tierHead(t, i) : ''}<div class="chips">${t.names.map(noteChip).join('')}</div></div>`;
+        }).join('')}</div>${ownLine}`
       : `<div class="muted">${esc(FN.t(S.lang, 'noNotes'))}</div>`}`;
 
     return `

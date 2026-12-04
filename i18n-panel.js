@@ -39,3 +39,31 @@ Object.entries({
   pt: ['A que cheira', 'De onde vem', 'Mais em fragrancenotes.app'],
   pl: ['Jak pachnie', 'Skąd pochodzi', 'Więcej na fragrancenotes.app']
 }).forEach(([l, a]) => globalThis.FN_PANEL_I18N[l]?.push(...a));
+
+// When each layer of the notes pyramid is smelled, under its name (the same wording as fragrancenotes.app).
+// Looked up by language, not by PANEL_KEYS position: not every language has every later key.
+globalThis.FN_TIER_HINTS = {
+  en: ['first minutes', 'first hours', 'the dry-down'],
+  nl: ['eerste minuten', 'eerste uren', 'wat blijft hangen'],
+  de: ['erste Minuten', 'erste Stunden', 'was bleibt'],
+  fr: ['premières minutes', 'premières heures', 'ce qui reste'],
+  es: ['primeros minutos', 'primeras horas', 'lo que queda'],
+  it: ['primi minuti', 'prime ore', 'ciò che resta'],
+  pt: ['primeiros minutos', 'primeiras horas', 'o que fica'],
+  pl: ['pierwsze minuty', 'pierwsze godziny', 'to, co zostaje'],
+  cs: ['první minuty', 'první hodiny', 'doznívání'],
+  ro: ['primele minute', 'primele ore', 'finalul'],
+  hu: ['első percek', 'első órák', 'a lecsengés'],
+  sv: ['första minuterna', 'första timmarna', 'eftertonen'],
+  el: ['πρώτα λεπτά', 'πρώτες ώρες', 'το τελείωμα'],
+  tr: ['ilk dakikalar', 'ilk saatler', 'kuruma evresi'],
+  ru: ['первые минуты', 'первые часы', 'шлейф'],
+  uk: ['перші хвилини', 'перші години', 'шлейф'],
+  sr: ['prvi minuti', 'prvi sati', 'završnica'],
+  mn: ['эхний минутууд', 'эхний цагууд', 'төгсгөлийн үнэр'],
+  ar: ['الدقائق الأولى', 'الساعات الأولى', 'الأثر الأخير'],
+  he: ['הדקות הראשונות', 'השעות הראשונות', 'השובל האחרון'],
+  zh: ['最初几分钟', '最初几小时', '尾调余香'],
+  ja: ['最初の数分', '最初の数時間', '残り香'],
+  ko: ['처음 몇 분', '처음 몇 시간', '잔향']
+};

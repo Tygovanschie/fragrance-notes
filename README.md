@@ -45,6 +45,7 @@ Price sharing is off until you turn it on. Then only the perfume, size, price an
 
 ## What's new in 1.5
 
+- The notes pyramid looks like the perfume pages on fragrancenotes.app: the layers on a line that deepens from top to base notes, each with when you smell it ("first minutes", "first hours", "the dry-down", in all 23 languages), and the notes as picture tiles. The Simple style keeps small labels without pictures.
 - Notes from the Fragrance Notes database first: on a shop's product page, a perfume the database knows (3 or more notes confirmed by several shops) shows its notes and accords at once. Fragrantica's fuller result, with photos and opinions, replaces them when it arrives; when Fragrantica has nothing, they stay.
 - Fix: perfumes whose name ends in the brand, like "Bleu de Chanel", were searched as "Bleu de". After "de", "of", "pour" and similar words the brand now stays in the name.
 - Fix: on jomalone.co.uk the notes sit in a block the extension skipped as "related products"; they are read again.
