@@ -343,7 +343,7 @@ class PagesTest(unittest.TestCase):
         self.assertRegex(body, r'<linearGradient id="phg\d+"')                                         # in its accord colours
 
         self.assertNotIn('class="pcard soon"', body)                                     # no card left alone in a row
-        self.assertIn('<form class="listsearch" role="search" action="/database">', body)    # search under "All perfumes"
+        self.assertIn('<form class="dbfind" role="search" action="/database">', body)    # search + filters under "All perfumes"
         self.assertIn('<form class="hsearch" role="search" action="/database/search">', body)  # same header everywhere
         self.assertIn('<form class="hsearch" role="search" action="/nl/database/search">', get("/nl/note/tonka-bean")[1])
         self.assertIn('<script src="/assets/live.js?v=', body)
@@ -358,7 +358,38 @@ class PagesTest(unittest.TestCase):
         self.assertIn('class="nomatch"', none)
         self.assertEqual(pages.db_link("en", 48, 2, "tom ford"), "/database?q=tom+ford&amp;show=48&amp;page=2#perfumes")
         with urllib.request.urlopen(BASE + "/assets/live.js", timeout=5) as r:
-            self.assertIn("listsearch", r.read().decode())
+            self.assertIn("form.dbfind", r.read().decode())
+        # Filters: brand, gender, a note, the order; unknown values are ignored; links keep them.
+        _, body, _ = get("/database?brand=armani")
+        self.assertIn("Stronger With You Intensely", body)
+        self.assertNotIn("&lt;b&gt;Evil", body.split('id="results"')[1].split("</section>")[0])
+        self.assertIn('<option value="armani" selected>Armani</option>', body)
+        self.assertIn('class="fsel on"', body)
+        self.assertIn("noindex", body)
+        self.assertIn("Clear filters", body)
+        self.assertIn('<p class="fcount">1 perfume', body)
+        _, body, _ = get("/database?gender=f")
+        self.assertIn('class="nomatch"', body)                                       # both published ones are for men
+        _, body, _ = get("/database?note=tonka+bean")
+        self.assertIn("Stronger With You Intensely", body)
+        _, body, _ = get("/database?note=bergamot")
+        self.assertNotIn("Stronger With You Intensely", body.split('id="results"')[1].split("</section>")[0])
+        _, body, _ = get("/database?brand=nope&gender=x&note=zz&sort=weird")
+        self.assertNotIn('class="fsel on"', body)                                    # all dropped
+        self.assertNotIn("Clear filters", body)
+        self.assertEqual(pages.db_link("en", 12, 2, "", {"brand": "armani", "note": "tonka bean", "sort": "new"}),
+                         "/database?brand=armani&amp;note=tonka+bean&amp;sort=new&amp;page=2#perfumes")
+        with app.db() as con:
+            pid = self.pid("Stronger With You Intensely")
+            con.execute("INSERT INTO votes (perfume, voter, rating, day) VALUES (?, 'v1', 2, '2026-12-04')", (pid,))
+            evil = con.execute("SELECT id FROM catalog WHERE brand LIKE '%Evil%'").fetchone()[0]
+            con.execute("INSERT INTO votes (perfume, voter, rating, day) VALUES (?, 'v2', 5, '2026-12-04')", (evil,))
+            self.assertEqual(pages.ratings(con)[evil], (5.0, 1))
+        _, body, _ = get("/database?sort=rated")
+        res = body.split('id="results"')[1]
+        self.assertLess(res.index("&lt;b&gt;Evil"), res.index("Stronger With You Intensely"))   # 5 stars before 2
+        for lang in pages.LANGS:
+            self.assertEqual(sorted(pages.FILTERS[lang]), sorted(pages.FILTERS["en"]), lang)
         self.assertEqual(get("/database?show=48&page=2")[0], 200)
         self.assertEqual(get("/database?show=abc&page=x")[0], 200)
         self.assertTrue(all(n % 12 == 0 for n in pages.SHOW_STEPS))                       # full rows in 1-4 columns
@@ -1164,11 +1195,15 @@ class PagesTest(unittest.TestCase):
         self.assertRegex(body, r'src="https://api.fragrancenotes.app/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
         self.assertIn("Jane Doe", body)
         self.assertIn("Wikimedia Commons</a>", body)
+        self.assertIn('<section class="credits"', body)
+        self.assertLess(body.index("Jane Doe"), body.index("</main>"))         # on the page, after everything else
+        self.assertGreater(body.index("Jane Doe"), body.index('class="where"'))       # below the page content
         self.assertNotIn('class="swatch"', body)
         _, body, _ = get(f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
         self.assertRegex(body, r'<span class="nimg"><img src="https://api.fragrancenotes.app/photo/n/tonka-bean\.jpg\?v=[0-9a-f]+&amp;w=\d+"')
         v1 = re.search(r'/photo/n/tonka-bean\.jpg\?v=([0-9a-f]+)', body).group(1)
-        self.assertIn("Note photos: Wikimedia Commons", body)
+        self.assertIn("<dt>Note photos</dt><dd>Wikimedia Commons", body)                 # in the credits block
+        self.assertNotIn("<figcaption>", body)
         with urllib.request.urlopen(BASE + "/photo/n/tonka-bean.jpg?v=1", timeout=5) as r:
             self.assertEqual(r.read(), JPEG)
         for name in ("Piper_nigrum_-_Köhler–s_Medizinal-Pflanzen-107.jpg", "Ficus_carica_L,_1771.jpg",

@@ -551,6 +551,61 @@ def photo(con, p):
     return None
 
 
+# "Sources and credits" at the end of a perfume, note or brand page (Tygo, 2026-12-04): who made the photos and texts,
+# under which licence, and which texts our AI wrote. One block per page, each line saying what it is for, so the
+# CC BY-SA and ODbL credits stay on the page they belong to. (heading, bottle photo, photo, note photos, text)
+CREDITS = {
+    "en": ("Sources and credits", "Bottle photo", "Photo", "Note photos", "Text"),
+    "nl": ("Bronnen en vermeldingen", "Foto van de fles", "Foto", "Foto’s van noten", "Tekst"),
+    "de": ("Quellen und Nachweise", "Foto des Flakons", "Foto", "Fotos der Noten", "Text"),
+    "fr": ("Sources et crédits", "Photo du flacon", "Photo", "Photos des notes", "Texte"),
+    "es": ("Fuentes y créditos", "Foto del frasco", "Foto", "Fotos de las notas", "Texto"),
+    "it": ("Fonti e crediti", "Foto del flacone", "Foto", "Foto delle note", "Testo"),
+    "pt": ("Fontes e créditos", "Foto do frasco", "Foto", "Fotos das notas", "Texto"),
+    "pl": ("Źródła i autorzy", "Zdjęcie flakonu", "Zdjęcie", "Zdjęcia nut", "Tekst"),
+    "ar": ("المصادر والإشارات", "صورة الزجاجة", "صورة", "صور النوتات", "النص"),
+    "cs": ("Zdroje a autoři", "Fotografie flakonu", "Fotografie", "Fotografie tónů", "Text"),
+    "el": ("Πηγές και αναφορές", "Φωτογραφία φιάλης", "Φωτογραφία", "Φωτογραφίες νοτών", "Κείμενο"),
+    "he": ("מקורות וקרדיטים", "צילום הבקבוק", "צילום", "צילומי תווים", "טקסט"),
+    "hu": ("Források és szerzők", "Az üveg fotója", "Fotó", "A jegyek fotói", "Szöveg"),
+    "ja": ("出典とクレジット", "ボトルの写真", "写真", "ノートの写真", "テキスト"),
+    "ko": ("출처 및 저작권", "병 사진", "사진", "노트 사진", "텍스트"),
+    "mn": ("Эх сурвалж ба зохиогчид", "Савны зураг", "Зураг", "Нотын зургууд", "Текст"),
+    "ro": ("Surse și credite", "Fotografia flaconului", "Fotografie", "Fotografiile notelor", "Text"),
+    "ru": ("Источники и авторы", "Фото флакона", "Фото", "Фото нот", "Текст"),
+    "sr": ("Izvori i autori", "Fotografija bočice", "Fotografija", "Fotografije nota", "Tekst"),
+    "sv": ("Källor och upphov", "Foto av flaskan", "Foto", "Foton av noter", "Text"),
+    "tr": ("Kaynaklar ve emeği geçenler", "Şişe fotoğrafı", "Fotoğraf", "Nota fotoğrafları", "Metin"),
+    "uk": ("Джерела та автори", "Фото флакона", "Фото", "Фото нот", "Текст"),
+    "zh": ("来源与致谢", "瓶身照片", "照片", "香调照片", "文字"),
+}
+
+
+def credits_html(lang, rows):
+    """The page's credits block: rows of (label, html). Empty when there is nothing to credit."""
+    rows = [(k, v) for k, v in rows if v]
+    if not rows:
+        return ""
+    c = CREDITS.get(lang, CREDITS["en"])
+    return (f'<section class="credits" aria-labelledby="cred-h"><h2 id="cred-h">{c[0]}</h2><dl>'
+            + "".join(f"<div><dt>{e(k)}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl></section>")
+
+
+def commons_credit(artist, license_, license_url, page):
+    lic = (f'<a href="{e(license_url)}" rel="nofollow">{e(license_)}</a>' if str(license_url or "").startswith("https://")
+           else e(license_))
+    return f'{e(artist)}, {lic}, <a href="{e(page)}" rel="nofollow">Wikimedia Commons</a>'
+
+
+def photo_source(ph):
+    """Who made a bottle photo, its licence and where it is from (for the credits block)."""
+    file, product, source, credit = ph
+    if source == "commons" and credit:
+        return commons_credit(credit["artist"], credit["license"], credit.get("license_url"), product)
+    name = dict(OPEN_FACTS).get(source, "Open Beauty Facts")
+    return f'<a href="https://world.{e(source)}/product/{e(product)}">{name}</a>, CC BY-SA'
+
+
 def photo_credit(ph, t):
     """The caption under a bottle photo, linking to where it comes from."""
     file, product, source, credit = ph
@@ -782,6 +837,12 @@ form.vote .btn{margin-top:16px;padding:11px 20px;font-size:.9375rem}form.vote .m
 .nimg{width:72px;height:72px;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:var(--c,var(--paper));color:var(--f,var(--ink-soft));font:700 1.625rem/1 var(--display);box-shadow:0 0 0 1px var(--line)}
 .nimg img{width:100%;height:100%;object-fit:cover;display:block}a.tile:hover .nimg{box-shadow:0 0 0 2px var(--mauve)}a.tile:hover{color:var(--plum)}
 .credit{margin:10px 0 0;font-size:.8125rem}
+/* Sources and credits at the end of a page: quiet, two columns (what / who and licence). */
+.credits{margin:48px 0 0;padding:22px 0 0;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.8125rem;line-height:1.5}
+.credits h2{font:700 .95rem/1.2 var(--display);color:var(--ink);margin:0 0 10px}
+.credits dl{margin:0;display:grid;gap:6px}.credits dl div{display:grid;grid-template-columns:minmax(110px,160px) 1fr;gap:12px}
+.credits dt{font-weight:600;color:var(--ink)}.credits dd{margin:0}.credits a{color:var(--ink-soft)}
+@media (max-width:560px){.credits dl div{grid-template-columns:1fr;gap:0}}
 .notehead{grid-template-columns:1.25fr .75fr;gap:28px;align-items:start}.notehead h1{margin-bottom:0}
 .notesmell{margin:20px 0 0}
 @media (max-width:900px){.notehead{grid-template-columns:1fr;gap:20px}.notehead>figure,.notehead>.astrip,.notehead>.swatch{order:-1;max-width:420px}}
@@ -825,7 +886,20 @@ section.part.first .parthead{margin-bottom:22px}.showsel ul,.regsel ul{min-width
 .listsearch{display:flex;align-items:center;max-width:560px;margin:0 0 24px;background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 18px}
 .listsearch:focus-within{border-color:var(--mauve)}.listsearch input{flex:1;min-width:0;border:0;background:none;font:400 1rem/1.2 var(--text);color:var(--ink);padding:9px 0;outline:none}
 .listsearch button{border:0;background:var(--plum);color:var(--white);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.listsearch button:hover{background:var(--plum-deep)}
-.nomatch{margin:8px 0 0;color:var(--ink-soft)}.listsearch input::-webkit-search-cancel-button,.hsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.nomatch{margin:8px 0 0;color:var(--ink-soft)}
+/* Filters under the search on /database: pill selects with a drawn chevron (no image: CSP), a set one in plum. */
+.dbfind{margin:0 0 24px}.dbfind .listsearch{margin:0 0 14px}
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px}
+.fsel{display:flex;flex-direction:column;gap:5px;font:600 .75rem/1 var(--text);color:var(--ink-soft)}
+.fsel select{-webkit-appearance:none;appearance:none;min-width:150px;max-width:220px;padding:9px 34px 9px 14px;border:1.5px solid var(--line);border-radius:999px;
+background-color:var(--white);
+font:500 .9rem/1.2 var(--text);color:var(--ink);cursor:pointer}
+.fsel select{background-image:linear-gradient(45deg,transparent 50%,var(--ink-soft) 50%),linear-gradient(135deg,var(--ink-soft) 50%,transparent 50%);
+background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.fsel select:hover{border-color:var(--mauve)}.fsel select:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.fsel.on select{border-color:var(--plum);background-color:var(--paper);font-weight:600}
+.fcount{margin:0 0 16px;color:var(--ink-soft);font-size:.9rem}.fcount a{margin-left:14px;color:var(--plum);font-weight:600}
+@media (max-width:560px){.fsel{flex:1 1 calc(50% - 6px)}.fsel select{min-width:0;max-width:none;width:100%}}.listsearch input::-webkit-search-cancel-button,.hsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .pcard{transition:opacity .22s ease,transform .22s ease}.pcard.out{opacity:0;transform:scale(.96)}
 .pcard.in{animation:cardin .28s ease both}@keyframes cardin{from{opacity:0;transform:translateY(6px)}}
 #results.live .astrip i{animation:none}
@@ -1213,20 +1287,24 @@ CSS_VERSION = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 # server for the same page with ?q= and lets the cards that no longer match fade out; matching cards stay where they
 # are. Without it the search form still works (Enter loads /database?q=).
 LIVE_JS = r"""(() => {
-  const form = document.querySelector('form.listsearch');
+  const form = document.querySelector('form.dbfind');
   const box = document.getElementById('results');
   if (!form || !box || !window.fetch || !window.DOMParser) return;
   const input = form.querySelector('input[name=q]');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let timer = 0, ctl = null, last = input.value.trim();
+  // The address the form would go to: the search words and every filter that is set.
+  const query = () => {
+    const u = new URL(form.getAttribute('action'), location.href);
+    for (const [k, v] of new FormData(form)) { const s = String(v).trim(); if (s) u.searchParams.set(k, s); }
+    return u;
+  };
+  let timer = 0, ctl = null, last = query().search;
   const key = a => a.getAttribute('href');
   async function run(force) {
-    const q = input.value.trim();
+    const url = query();
+    const q = url.search;
     if (q === last && !force) return;
     last = q;
-    const url = new URL(form.getAttribute('action'), location.href);
-    for (const h of form.querySelectorAll('input[type=hidden]')) url.searchParams.set(h.name, h.value);
-    if (q) url.searchParams.set('q', q);
     if (ctl) ctl.abort();
     ctl = new AbortController();
     let doc;
@@ -1235,14 +1313,14 @@ LIVE_JS = r"""(() => {
       doc = new DOMParser().parseFromString(await r.text(), 'text/html');
     } catch (err) { return; }
     const next = doc.getElementById('results');
-    if (!next || q !== input.value.trim()) return;
+    if (!next || q !== query().search) return;
     const cards = box.querySelector('.cards'), nextCards = next.querySelector('.cards');
     const keep = new Set([...nextCards.children].map(key));
     box.classList.add('live');   // from now on the strips stay filled (no grow animation when cards move)
     const gone = [...cards.children].filter(a => !keep.has(key(a)));
     gone.forEach(a => a.classList.add('out'));
     if (gone.length && !still) await new Promise(r => setTimeout(r, 230));
-    if (q !== input.value.trim()) return;
+    if (q !== query().search) return;
     const have = new Map([...cards.children].map(a => [key(a), a]));
     cards.replaceChildren(...[...nextCards.children].map(a => {
       const old = have.get(key(a));
@@ -1251,10 +1329,11 @@ LIVE_JS = r"""(() => {
       return a;
     }));
     [...box.children].filter(n => n !== cards).forEach(n => n.remove());
-    [...next.children].filter(n => !n.classList.contains('cards')).forEach(n => box.append(n));
+    [...next.children].filter(n => !n.classList.contains('cards')).forEach(n => n.classList.contains('fcount') ? box.prepend(n) : box.append(n));
     history.replaceState(null, '', url.pathname + url.search);
   }
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 160); });
+  form.addEventListener('change', e => { if (e.target.matches('select')) { clearTimeout(timer); run(); } });
   form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(timer); run(true); });
 })();
 """
@@ -1461,7 +1540,7 @@ def rate_page(con, pid, lang="en", state=None, voter=None):
     vote_html, _ = vote_section(con, p, lang, state, voter, fold=False)
     ph = photo(con, p)
     photo_html = (f'<figure class="photo"><span class="frame"><img src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="" width="400" height="400"></span>'
-                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
+                  f'</figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     tags = [conc_name(p), t["gender"].get(p.get("gender") or "", "")]
     body = f"""{back(lang)}
 <section class="head"><div>
@@ -1513,7 +1592,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
         tags.append(ml(sizes[0]) if len(sizes) == 1 else f"{sizes[0]:g} – {sizes[-1]:g} ml")
     ph = photo(con, p)
     photo_html = (f'<figure class="photo"><span class="frame"><img src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400"></span>'
-                  f'<figcaption>{photo_credit(ph, t)}</figcaption></figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
+                  f'</figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     full = t["by"].format(name=p["name"], brand=p["brand"])
 
     # The pyramid shows the confirmed notes only (2+ shops agree). Notes a single shop names often come from that
@@ -1692,9 +1771,11 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
                                  "ratingCount": vs["rating"]["n"], "bestRating": 5, "worstRating": 1}
     if offers:
         ld["offers"] = offers
-    foot = f'<p class="credit"><a href="{P(lang, "/notes")}">{t["notePhotos"]}</a></p>' if shown else ""
+    cr = CREDITS.get(lang, CREDITS["en"])
+    body += credits_html(lang, [(cr[1], photo_source(ph) if ph else ""),
+                                (cr[3], f'Wikimedia Commons (<a href="{P(lang, "/notes")}">{e(t["allNotes"])}</a>)' if shown else "")])
     trail = crumbs(lang, [(p["brand"], brand_path(p["brand"])), (p["name"], path)])
-    return path, frame(lang, t["perfumeTitle"].format(full=full), desc, path, body, image=image, jsonld=[ld, trail], foot=foot)
+    return path, frame(lang, t["perfumeTitle"].format(full=full), desc, path, body, image=image, jsonld=[ld, trail])
 
 
 # ---------- /note/<slug> and /notes ----------
@@ -1743,18 +1824,18 @@ def note_page(con, slug_, lang="en"):
     if other and catalog.plain(en) not in map(catalog.plain, aka):
         aka = [en] + aka[:5]
     text = note_text(key, lang)   # reviewed by hand first, then the nightly job's (translated where we have it)
-    about = lead = ""
+    about = lead = credit = ""
     if text:
         smell = text.get(f"smell_{lang}") or text["smell"]
         origin = text.get(f"origin_{lang}") or text["origin"]
         english = lang != "en" and not text.get(f"smell_{lang}")
         src = text.get("source", "")
         # How it smells is the intro under the name (next to the photo); where it comes from and the credit below.
-        credit = (f'<p class="src">{(AI_AUTO if src else AI_AUTO_NOSRC)[lang] if text.get("auto") else t["aiNote"]}\n'
-                  f'{f"""{t["sourceWord"]}: <a href="{e(src)}" rel="nofollow">{e(text.get("sourceName", "source"))}</a> ({e(text.get("license", ""))}).""" if src else ""}</p>')
+        credit = (f'{(AI_AUTO if src else AI_AUTO_NOSRC)[lang] if text.get("auto") else t["aiNote"]} '
+                  f'{f"""{t["sourceWord"]}: <a href="{e(src)}" rel="nofollow">{e(text.get("sourceName", "source"))}</a> ({e(text.get("license", ""))}).""" if src else ""}')
         lead = f'<section class="card notesmell"{" lang=en" if english else ""}><h2>{t["smellsLike"]}</h2><p>{e(smell)}</p></section>'
         about = f"""<section class="card"{' lang="en"' if english else ""}>
-{f'<h2>{t["comesFrom"]}</h2><p>{e(origin)}</p>' if origin else ""}{credit}</section>"""
+{f'<h2>{t["comesFrom"]}</h2><p>{e(origin)}</p>' if origin else ""}</section>""" if origin else ""
     # The perfumes in two columns; the first NOTE_LIST_SHOWN show, the rest open with "Show all" (still in the page
     # for search engines; Tygo 2026-12-04: the full list scrolled too long). A dot in the perfume page's rail colours
     # says where the note sits in that perfume (top, heart, base).
@@ -1784,8 +1865,7 @@ def note_page(con, slug_, lang="en"):
         lic = (f'<a href="{e(ph["license_url"])}" rel="nofollow">{e(ph["license"])}</a>' if ph["license_url"].startswith("https://")
                else e(ph["license"]))
         visual = (f'<figure class="notephoto"><span class="frame"><img src="{e(photo_src(ph["url"], 400))}" alt="{e(name)}" width="400" height="300"></span>'
-                  f'<figcaption>{t["photo"]}: {e(ph["artist"])}, {lic}, '
-                  f'<a href="{e(ph["page"])}" rel="nofollow">Wikimedia Commons</a></figcaption></figure>')
+                  f'</figure>')
     elif accords.NOTES.get(key):   # no photo: the note's accords in the site's colour-strip style
         visual = accord_strip(shares(sorted(accords.NOTES[key].items(), key=lambda kv: -kv[1])), "big")
     else:
@@ -1803,6 +1883,9 @@ def note_page(con, slug_, lang="en"):
 <section class="card"><h2>{t["whereSits"]}</h2><div class="where">{where}</div></section>
 {pairs_html}
 </aside></div>"""
+    cr = CREDITS.get(lang, CREDITS["en"])
+    body += credits_html(lang, [(cr[2], commons_credit(ph["artist"], ph["license"], ph["license_url"], ph["page"]) if ph else ""),
+                                (cr[4], credit)])
     if text:
         desc = clip(text.get(f"smell_{lang}") or text["smell"], 155)
     else:
@@ -1904,16 +1987,17 @@ def brand_page(con, slug_, lang="en"):
     more_html = f'<p class="asof">{t["brandMore"].format(n=more, brand=e(b["name"]))}</p>' if more else ""
     # Who founded the house, when and where (the nightly job, from Wikipedia; in English on every language's page).
     bt = brand_text(slug_, lang)
-    about_html = ""
+    about_html = brand_credit = ""
     if bt:
         src = bt.get("source", "")
-        about_html = (f'<div class="brandabout"{" lang=en" if bt["lang"] != lang else ""}><p>{e(bt["about"])}</p>'
-                      f'<p class="src">{AI_AUTO[lang]} {t["sourceWord"]}: '
-                      + (f'<a href="{e(src)}" rel="nofollow">Wikipedia</a>' if src.startswith("https://") else "Wikipedia")
-                      + f' ({e(bt.get("license", ""))}).</p></div>')
+        about_html = f'<div class="brandabout"{" lang=en" if bt["lang"] != lang else ""}><p>{e(bt["about"])}</p></div>'
+        brand_credit = (f'{AI_AUTO[lang]} {t["sourceWord"]}: '
+                        + (f'<a href="{e(src)}" rel="nofollow">Wikipedia</a>' if src.startswith("https://") else "Wikipedia")
+                        + f' ({e(bt.get("license", ""))}).')
     body = f"""{back(lang)}<p class="kind">{t["brandKind"]}</p><h1>{e(b["name"])}</h1>
 {about_html}<p class="lead">{t["brandLead"].format(brand=e(b["name"]), n=t["perfumes"](len(b["perfumes"])))}</p>
 <div class="brandintro">{intro}</div>{cards}{more_html}"""
+    body += credits_html(lang, [(CREDITS.get(lang, CREDITS["en"])[4], brand_credit)])
     path = brand_path(b["name"])
     ld = {"@context": "https://schema.org", "@type": "Brand", "name": b["name"], "url": BASE + P(lang, path)}
     if bt:
@@ -1994,10 +2078,67 @@ PAGER = {"en": ("Previous", "Next", "Pages"), "nl": ("Vorige", "Volgende", "Pagi
          "pl": ("Poprzednia", "Następna", "Strony")}
 
 
-def db_link(lang, show, page, q=""):
-    """/database with only the settings that differ from the defaults (and the search words, if any)."""
-    parts = [f"q={urllib.parse.quote_plus(q)}" if q else "", f"show={show}" if show != SHOW_STEPS[0] else "",
-             f"page={page}" if page > 1 else ""]
+# Filters on /database (Tygo, 2026-12-04): a brand, who it is for, a note, and the order.
+FILTERS = {
+    "en": {"brand": "Brand", "allBrands": "All brands", "gender": "Gender", "anyGender": "Everyone", "note": "Note", "anyNote": "Any note", "sort": "Sort", "popular": "Most popular", "best": "Best match", "new": "Newest", "rated": "Highest rated", "clear": "Clear filters", "apply": "Apply"},
+    "nl": {"brand": "Merk", "allBrands": "Alle merken", "gender": "Voor wie", "anyGender": "Iedereen", "note": "Noot", "anyNote": "Elke noot", "sort": "Sorteren", "popular": "Populairst", "best": "Beste match", "new": "Nieuwst", "rated": "Best beoordeeld", "clear": "Filters wissen", "apply": "Toepassen"},
+    "de": {"brand": "Marke", "allBrands": "Alle Marken", "gender": "Für wen", "anyGender": "Alle", "note": "Note", "anyNote": "Jede Note", "sort": "Sortieren", "popular": "Am beliebtesten", "best": "Beste Übereinstimmung", "new": "Neueste", "rated": "Am besten bewertet", "clear": "Filter zurücksetzen", "apply": "Anwenden"},
+    "fr": {"brand": "Marque", "allBrands": "Toutes les marques", "gender": "Pour qui", "anyGender": "Tout le monde", "note": "Note", "anyNote": "Toutes les notes", "sort": "Trier", "popular": "Les plus populaires", "best": "Meilleure correspondance", "new": "Les plus récents", "rated": "Les mieux notés", "clear": "Effacer les filtres", "apply": "Appliquer"},
+    "es": {"brand": "Marca", "allBrands": "Todas las marcas", "gender": "Para quién", "anyGender": "Todos", "note": "Nota", "anyNote": "Cualquier nota", "sort": "Ordenar", "popular": "Más populares", "best": "Mejor coincidencia", "new": "Más nuevos", "rated": "Mejor valorados", "clear": "Borrar filtros", "apply": "Aplicar"},
+    "it": {"brand": "Marchio", "allBrands": "Tutti i marchi", "gender": "Per chi", "anyGender": "Tutti", "note": "Nota", "anyNote": "Qualsiasi nota", "sort": "Ordina", "popular": "Più popolari", "best": "Più pertinenti", "new": "Più recenti", "rated": "Più votati", "clear": "Cancella filtri", "apply": "Applica"},
+    "pt": {"brand": "Marca", "allBrands": "Todas as marcas", "gender": "Para quem", "anyGender": "Todos", "note": "Nota", "anyNote": "Qualquer nota", "sort": "Ordenar", "popular": "Mais populares", "best": "Melhor correspondência", "new": "Mais recentes", "rated": "Mais bem avaliados", "clear": "Limpar filtros", "apply": "Aplicar"},
+    "pl": {"brand": "Marka", "allBrands": "Wszystkie marki", "gender": "Dla kogo", "anyGender": "Wszyscy", "note": "Nuta", "anyNote": "Dowolna nuta", "sort": "Sortuj", "popular": "Najpopularniejsze", "best": "Najlepsze dopasowanie", "new": "Najnowsze", "rated": "Najwyżej oceniane", "clear": "Wyczyść filtry", "apply": "Zastosuj"},
+    "ar": {"brand": "العلامة", "allBrands": "كل العلامات", "gender": "لمن", "anyGender": "الجميع", "note": "النوتة", "anyNote": "أي نوتة", "sort": "الترتيب", "popular": "الأكثر شيوعًا", "best": "الأكثر تطابقًا", "new": "الأحدث", "rated": "الأعلى تقييمًا", "clear": "مسح الفلاتر", "apply": "تطبيق"},
+    "cs": {"brand": "Značka", "allBrands": "Všechny značky", "gender": "Pro koho", "anyGender": "Pro všechny", "note": "Tón", "anyNote": "Jakýkoli tón", "sort": "Řadit", "popular": "Nejoblíbenější", "best": "Nejlepší shoda", "new": "Nejnovější", "rated": "Nejlépe hodnocené", "clear": "Zrušit filtry", "apply": "Použít"},
+    "el": {"brand": "Μάρκα", "allBrands": "Όλες οι μάρκες", "gender": "Για ποιον", "anyGender": "Για όλους", "note": "Νότα", "anyNote": "Οποιαδήποτε νότα", "sort": "Ταξινόμηση", "popular": "Πιο δημοφιλή", "best": "Καλύτερη αντιστοιχία", "new": "Νεότερα", "rated": "Υψηλότερη βαθμολογία", "clear": "Καθαρισμός φίλτρων", "apply": "Εφαρμογή"},
+    "he": {"brand": "מותג", "allBrands": "כל המותגים", "gender": "למי", "anyGender": "לכולם", "note": "תו", "anyNote": "כל תו", "sort": "מיון", "popular": "הפופולריים ביותר", "best": "ההתאמה הטובה ביותר", "new": "החדשים ביותר", "rated": "המדורגים ביותר", "clear": "ניקוי מסננים", "apply": "החלה"},
+    "hu": {"brand": "Márka", "allBrands": "Minden márka", "gender": "Kinek", "anyGender": "Mindenkinek", "note": "Jegy", "anyNote": "Bármely jegy", "sort": "Rendezés", "popular": "Legnépszerűbb", "best": "Legjobb egyezés", "new": "Legújabb", "rated": "Legjobbra értékelt", "clear": "Szűrők törlése", "apply": "Alkalmaz"},
+    "ja": {"brand": "ブランド", "allBrands": "すべてのブランド", "gender": "対象", "anyGender": "すべて", "note": "ノート", "anyNote": "すべてのノート", "sort": "並べ替え", "popular": "人気順", "best": "関連度順", "new": "新着順", "rated": "評価順", "clear": "フィルターを解除", "apply": "適用"},
+    "ko": {"brand": "브랜드", "allBrands": "모든 브랜드", "gender": "대상", "anyGender": "모두", "note": "노트", "anyNote": "모든 노트", "sort": "정렬", "popular": "인기순", "best": "관련도순", "new": "최신순", "rated": "평점순", "clear": "필터 지우기", "apply": "적용"},
+    "mn": {"brand": "Брэнд", "allBrands": "Бүх брэнд", "gender": "Хэнд", "anyGender": "Бүгдэд", "note": "Нот", "anyNote": "Дурын нот", "sort": "Эрэмбэлэх", "popular": "Хамгийн алдартай", "best": "Хамгийн тохирох", "new": "Хамгийн шинэ", "rated": "Хамгийн өндөр үнэлгээтэй", "clear": "Шүүлтүүр арилгах", "apply": "Хэрэглэх"},
+    "ro": {"brand": "Marcă", "allBrands": "Toate mărcile", "gender": "Pentru cine", "anyGender": "Toată lumea", "note": "Notă", "anyNote": "Orice notă", "sort": "Sortare", "popular": "Cele mai populare", "best": "Cea mai bună potrivire", "new": "Cele mai noi", "rated": "Cele mai bine evaluate", "clear": "Șterge filtrele", "apply": "Aplică"},
+    "ru": {"brand": "Бренд", "allBrands": "Все бренды", "gender": "Для кого", "anyGender": "Для всех", "note": "Нота", "anyNote": "Любая нота", "sort": "Сортировка", "popular": "Популярные", "best": "Лучшее совпадение", "new": "Новые", "rated": "С высокой оценкой", "clear": "Сбросить фильтры", "apply": "Применить"},
+    "sr": {"brand": "Brend", "allBrands": "Svi brendovi", "gender": "Za koga", "anyGender": "Za sve", "note": "Nota", "anyNote": "Bilo koja nota", "sort": "Sortiraj", "popular": "Najpopularniji", "best": "Najbolje podudaranje", "new": "Najnoviji", "rated": "Najbolje ocenjeni", "clear": "Obriši filtere", "apply": "Primeni"},
+    "sv": {"brand": "Märke", "allBrands": "Alla märken", "gender": "För vem", "anyGender": "Alla", "note": "Not", "anyNote": "Valfri not", "sort": "Sortera", "popular": "Populärast", "best": "Bäst matchning", "new": "Nyast", "rated": "Högst betyg", "clear": "Rensa filter", "apply": "Använd"},
+    "tr": {"brand": "Marka", "allBrands": "Tüm markalar", "gender": "Kimin için", "anyGender": "Herkes", "note": "Nota", "anyNote": "Herhangi bir nota", "sort": "Sırala", "popular": "En popüler", "best": "En iyi eşleşme", "new": "En yeni", "rated": "En yüksek puanlı", "clear": "Filtreleri temizle", "apply": "Uygula"},
+    "uk": {"brand": "Бренд", "allBrands": "Усі бренди", "gender": "Для кого", "anyGender": "Для всіх", "note": "Нота", "anyNote": "Будь-яка нота", "sort": "Сортування", "popular": "Найпопулярніші", "best": "Найкращий збіг", "new": "Найновіші", "rated": "З найвищою оцінкою", "clear": "Скинути фільтри", "apply": "Застосувати"},
+    "zh": {"brand": "品牌", "allBrands": "所有品牌", "gender": "适用", "anyGender": "所有人", "note": "香调", "anyNote": "任意香调", "sort": "排序", "popular": "最受欢迎", "best": "最相关", "new": "最新", "rated": "评分最高", "clear": "清除筛选", "apply": "应用"},
+}
+SORTS = ("new", "rated")   # besides the default: most popular, or the best match while searching
+FILTER_KEYS = ("brand", "gender", "note", "sort")
+
+
+def db_filters(idx, raw):
+    """The valid filters from the query string ({"brand": brand slug, "gender": m/f/u, "note": note key,
+    "sort": one of SORTS}); unknown values are dropped, so a link can't break the page."""
+    raw, out = raw or {}, {}
+    b = str(raw.get("brand") or "").strip().lower()
+    if b in idx["brands"]:
+        out["brand"] = b
+    if str(raw.get("gender") or "") in ("m", "f", "u"):
+        out["gender"] = raw["gender"]
+    n = " ".join(str(raw.get("note") or "").lower().split())
+    if n in idx["notes"]:
+        out["note"] = n
+    if str(raw.get("sort") or "") in SORTS:
+        out["sort"] = raw["sort"]
+    return out
+
+
+def ratings(con):
+    """{perfume id: (average rating, number of ratings)} from the votes."""
+    if not _has(con, "votes"):
+        return {}
+    return {r[0]: (r[1], r[2]) for r in con.execute(
+        "SELECT perfume, AVG(rating), COUNT(rating) FROM votes WHERE rating > 0 GROUP BY perfume")}
+
+
+def db_link(lang, show, page, q="", f=None):
+    """/database with only the settings that differ from the defaults (and the search words and filters, if any)."""
+    f = f or {}
+    parts = [f"q={urllib.parse.quote_plus(q)}" if q else ""]
+    parts += [f"{k}={urllib.parse.quote_plus(f[k])}" for k in FILTER_KEYS if f.get(k)]
+    parts += [f"show={show}" if show != SHOW_STEPS[0] else "", f"page={page}" if page > 1 else ""]
     qs = "&amp;".join(x for x in parts if x)
     return P(lang, "/database") + (f"?{qs}" if qs else "") + "#perfumes"
 
@@ -2027,7 +2168,7 @@ def match_rank(p, words):
     return 4
 
 
-def pager(lang, show, page, pages, q=""):
+def pager(lang, show, page, pages, q="", f=None):
     """Page numbers under the cards: previous, 1 … around the current page … last, next (links, no script)."""
     if pages <= 1:
         return ""
@@ -2037,10 +2178,10 @@ def pager(lang, show, page, pages, q=""):
     for n in nums:
         if n - last > 1:
             out.append('<span class="gap">…</span>')
-        out.append(f'<span class="cur" aria-current="page">{n}</span>' if n == page else f'<a href="{db_link(lang, show, n, q)}">{n}</a>')
+        out.append(f'<span class="cur" aria-current="page">{n}</span>' if n == page else f'<a href="{db_link(lang, show, n, q, f)}">{n}</a>')
         last = n
-    prev = f'<a class="step" href="{db_link(lang, show, page - 1, q)}" rel="prev">← {prev_t}</a>' if page > 1 else ""
-    nxt = f'<a class="step" href="{db_link(lang, show, page + 1, q)}" rel="next">{next_t} →</a>' if page < pages else ""
+    prev = f'<a class="step" href="{db_link(lang, show, page - 1, q, f)}" rel="prev">← {prev_t}</a>' if page > 1 else ""
+    nxt = f'<a class="step" href="{db_link(lang, show, page + 1, q, f)}" rel="next">{next_t} →</a>' if page < pages else ""
     return f'<nav class="pager" aria-label="{label}">{prev}{"".join(out)}{nxt}</nav>'
 
 
@@ -2058,7 +2199,7 @@ def dataset_desc(lang):
     return desc[:5000]
 
 
-def database_page(con, prices=None, lang="en", show=12, page=1, q=""):
+def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=None):
     t = T[lang]
     idx = index(con)
     s = catalog.stats(con)
@@ -2066,23 +2207,59 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q=""):
     show = show if show in SHOW_STEPS else SHOW_STEPS[0]
     q = " ".join(str(q or "").split())[:100]
     words = catalog.plain(q).split()
+    f = db_filters(idx, filters)
     # All perfumes: the most popular first. While searching: the best name match first, popularity among equals
-    # (Tygo, 2026-12-04).
-    by_pop = popular(idx)
+    # (Tygo, 2026-12-04). A chosen order (newest, highest rated) wins over both; ties keep popularity.
+    pool = popular(idx)
+    if "brand" in f:
+        pool = [p for p in pool if slug(p["brand"]) == f["brand"]]
+    if "gender" in f:
+        pool = [p for p in pool if p.get("gender") == f["gender"]]
+    if "note" in f:
+        with_note = {p["id"] for p, _ in idx["notes"][f["note"]]["perfumes"]}
+        pool = [p for p in pool if p["id"] in with_note]
+    if f.get("sort") == "new":
+        pool = sorted(pool, key=lambda p: p.get("firstSeen") or "", reverse=True)
+    elif f.get("sort") == "rated":
+        r = ratings(con)
+        pool = sorted(pool, key=lambda p: (-(r.get(p["id"], (0, 0))[0] or 0), -r.get(p["id"], (0, 0))[1]))
     if words:
-        rank = {id(p): i for i, p in enumerate(by_pop)}
-        found = sorted((p for p in by_pop if matches(p, words, lang)), key=lambda p: (match_rank(p, words), rank[id(p)]))
+        rank = {id(p): i for i, p in enumerate(pool)}
+        found = [p for p in pool if matches(p, words, lang)]
+        if not f.get("sort"):
+            found.sort(key=lambda p: (match_rank(p, words), rank[id(p)]))
     else:
-        found = by_pop
+        found = pool
     pages = max(1, -(-len(found) // show))
     page = min(max(1, page), pages)
     cards = "".join(card(con, p, prices, lang) for p in found[(page - 1) * show:page * show])
     empty = f'<p class="nomatch">{t["noMatch"]}</p>' if not found else ""
     hidden = f'<input type="hidden" name="show" value="{show}">' if show != SHOW_STEPS[0] else ""
-    listsearch = search_form(lang, "listsearch", P(lang, "/database"), q, hidden)
+    # The search and the filters are one form (GET /database): without the script the button sends it; with it
+    # (/assets/live.js) every change updates the cards at once.
+    fl = FILTERS.get(lang, FILTERS["en"])
+
+    def sel(name, label, opts):
+        cur = f.get(name, "")
+        o = "".join(f'<option value="{e(v)}"{" selected" if v == cur else ""}>{e(txt)}</option>' for v, txt in opts)
+        return f'<label class="fsel{" on" if cur else ""}"><span>{label}</span><select name="{name}">{o}</select></label>'
+    inner = search_form(lang, "listsearch", P(lang, "/database"), q)
+    inner = inner[inner.index(">") + 1:-len("</form>")]
+    gender = t["gender"]
+    finder = (f'<form class="dbfind" role="search" action="{P(lang, "/database")}">{hidden}<div class="listsearch">{inner}</div>'
+              f'<div class="filters">'
+              + sel("brand", fl["brand"], [("", fl["allBrands"])] + [(k, b["name"]) for k, b in
+                    sorted(idx["brands"].items(), key=lambda kv: catalog.plain(kv[1]["name"]))])
+              + sel("gender", fl["gender"], [("", fl["anyGender"])] + [(g, gender.get(g, g)) for g in ("m", "f", "u")])
+              + sel("note", fl["note"], [("", fl["anyNote"])] + [(k, note_name(k, lang)) for k in
+                    sorted(idx["notes"], key=lambda k: catalog.plain(note_name(k, lang)))])
+              + sel("sort", fl["sort"], [("", fl["best"] if words else fl["popular"]), ("new", fl["new"]), ("rated", fl["rated"])])
+              + f'<noscript><button type="submit" class="btn">{fl["apply"]}</button></noscript></div></form>')
+    count = (f'<p class="fcount">{t["perfumes"](len(found))}'
+             + (f'<a href="{db_link(lang, show, 1, q)}#perfumes">{fl["clear"]}</a>' if f else "") + "</p>") if (f or words) else ""
     # How many cards to show, as a menu of links (the pages have no script), like the language menu.
     showsel = (f'<details class="langsel showsel"><summary>{SHOW[lang].format(n=show)}</summary><ul>'
-               + "".join(f'<li><a href="{db_link(lang, n, 1, q)}"'
+               + "".join(f'<li><a href="{db_link(lang, n, 1, q, f)}"'
                          f'{" aria-current=" + chr(34) + "true" + chr(34) if n == show else ""}>{SHOW[lang].format(n=n)}</a></li>'
                          for n in SHOW_STEPS) + "</ul></details>")
     brands = "".join(f'<li><a href="{P(lang, brand_path(b["name"]))}">{e(b["name"])}<small>{len(b["perfumes"])}</small></a></li>'
@@ -2094,8 +2271,8 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q=""):
 <p class="lead">{t["dbLead"]}</p>
 </section>
 <section class="part first" id="perfumes"><div class="parthead"><h2>{t["withConfirmed"]}</h2>{showsel}</div>
-{listsearch}
-<div id="results"><div class="cards">{cards}</div>{empty}{pager(lang, show, page, pages, q)}</div>
+{finder}
+<div id="results">{count}<div class="cards">{cards}</div>{empty}{pager(lang, show, page, pages, q, f)}</div>
 </section>
 <section class="part"><div class="stats">
 <div><b>{num(s["perfumes"], lang)}</b><span>{t["statPerfumes"]}</span></div>
@@ -2126,7 +2303,7 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q=""):
           "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
                             "contentUrl": "https://api.fragrancenotes.app/catalog/stats"}]}
     # A search result (?q=) is the same page filtered: not a page of its own for search engines.
-    return frame(lang, t["dbTitle"], t["dbDesc"], "/database", body, noindex=bool(q), jsonld=None if q else ld,
+    return frame(lang, t["dbTitle"], t["dbDesc"], "/database", body, noindex=bool(q or f), jsonld=None if (q or f) else ld,
                  search=False, script=True)
 
 
@@ -2827,7 +3004,7 @@ def route(con, path, query, prices, voter=None):
             except ValueError:
                 return default
         return 200, database_page(con, prices, lang, number("show", SHOW_STEPS[0]), number("page", 1),
-                                  (qs.get("q") or [""])[0]), None
+                                  (qs.get("q") or [""])[0], {k: (qs.get(k) or [""])[0] for k in FILTER_KEYS}), None
     if path == "/database/search":
         q = (urllib.parse.parse_qs(query).get("q") or [""])[0]
         return 200, search_page(con, q, lang, prices), None
