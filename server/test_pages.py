@@ -105,8 +105,9 @@ class PagesTest(unittest.TestCase):
         self.assertIn("Find your match", body)
         self.assertNotIn("noindex", body)                                   # the empty page may be found
         self.assertIn('href="/match" aria-current="page"', body)            # in the menu
-        self.assertEqual(body.count('class="mempty"'), 5)                   # five empty slots
-        self.assertIn(f'/match?p={pid}', body)                               # popular ones to start with
+        self.assertEqual(body.count('class="mempty"'), 4)                   # the first of five slots is the picker
+        self.assertIn('<li class="mslot"><details class="mpick">', body)     # closed until clicked
+        self.assertIn(f'/match?p={pid}', body)                               # popular ones in its list
         code, body, _ = get(f"/match?p={pid},nope,{pid}")
         self.assertEqual(code, 200)
         self.assertIn("noindex", body)
@@ -115,26 +116,22 @@ class PagesTest(unittest.TestCase):
         self.assertIn('class="astrip', body)
         self.assertIn('class="mprofile"', body)
         self.assertIn("1/5", body)
+        lst = body[body.index('id="mhits"'):]
+        lst = lst[:lst.index("</ul>")]
+        self.assertIn("Most popular", lst)
+        self.assertNotIn(f"p={pid},{pid}", lst)                               # already chosen: not offered
+        other = re.search(r'href="/match\?p=[0-9a-f]{12},([0-9a-f]{12})"', lst)
+        self.assertTrue(other)
         _, body, _ = get(f"/match?p={pid}&q=evil")
-        self.assertIn("+ Add", body)
+        self.assertIn('<details class="mpick" open>', body)               # a search without JavaScript: open
         self.assertIn("&lt;b&gt;Evil&lt;/b&gt;", body)                      # escaped
         self.assertNotIn("<b>Evil</b>", body)
-        # Adding: a live search (#mhits) and a dropdown of popular ones; ?add= works without JavaScript.
-        self.assertIn('class="listsearch bigsearch mfind"', body)
-        self.assertIn('id="mhits"', body)
+        self.assertIn('class="listsearch mfind"', body)
         self.assertIn('<script src="/assets/live.js', body)
-        _, body, _ = get(f"/match?p={pid}")
-        drop = body[body.index('class="mpop"'):]
-        drop = drop[:drop.index("</form>")]
-        self.assertIn("Or pick a popular perfume", drop)
-        self.assertNotIn(f'<option value="{pid}"', drop)                           # already chosen: not offered
-        other = re.search(r'<option value="([0-9a-f]{12})" data-href="([^"]+)"', drop)
-        self.assertTrue(other)
-        self.assertIn(f"p={pid},{other.group(1)}", other.group(2).replace("%2C", ","))
-        _, body, _ = get(f"/match?p={pid}&add={other.group(1)}")
+        _, body, _ = get(f"/match?p={pid}&add={other.group(1)}")             # ?add= still adds
         self.assertEqual(body.count('class="mchip"'), 2)
         self.assertIn("form.mfind", pages.LIVE_JS)
-        self.assertIn("form.mpop select", pages.LIVE_JS)
+        self.assertIn("details.mpick", pages.LIVE_JS)
         self.assertIn("Vind je match", get("/nl/match")[1])
         self.assertIn("/match", get("/sitemap-en.xml")[1])
         for lang in pages.LANGS:
