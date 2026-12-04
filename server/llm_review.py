@@ -55,9 +55,12 @@ import catalog  # noqa: E402  (NOTE_EN, brand_key, name_key, plain)
 DB = os.environ.get("DB_PATH", os.path.join(BASE, "data", "prices.db"))
 OUT = os.environ.get("REVIEW_DIR", os.path.join(BASE, "review"))
 OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
-MODEL = os.environ.get("LLM_MODEL", "qwen2.5:14b")   # slower than 7b (partly on the CPU), but knows more and guesses less
+# qwen3:8b since 2026-12-04: it fits the 8 GB GPU whole (6.2 GB with an 8k context), so it uses hardly any RAM and is
+# many times faster. qwen2.5:14b knew a bit more, but ran a third on the CPU with about 10 GB of RAM for hours, and
+# the kernel killed it when the server ran out of memory. Every text still has to pass the same checks.
+MODEL = os.environ.get("LLM_MODEL", "qwen3:8b")
 MAX_ITEMS = int(os.environ.get("LLM_MAX_ITEMS", "500"))   # per job and night
-# How long one run may keep the model busy. The 14b model is partly in RAM (about 10 GB) while it works; runs of
+# How long one run may keep the model busy. The old 14b model sat partly in RAM (about 10 GB) while it worked; runs of
 # 2-6 hours filled the swap and the kernel killed the model (2026-12-02 and -04). The slow jobs (texts, brand texts,
 # translations) stop starting new items after this; what they didn't reach comes first next run.
 RUN_MINUTES = int(os.environ.get("LLM_MINUTES", "45"))
@@ -93,7 +96,7 @@ def ask(prompt, model=None, attempt=0):
     """The model's JSON answer. attempt 0 is the steady answer (temperature 0); a later attempt asks again with some
     variation, so a note that failed a check gets a different text instead of the same one every night."""
     opts = {"temperature": 0} if not attempt else {"temperature": 0.6, "seed": attempt}
-    opts["num_ctx"] = 8192   # the prompts are short; a smaller context keeps the 14b model in memory
+    opts["num_ctx"] = 8192   # the prompts are short; with 8k the 8b model fits the GPU whole
     req_ = {"model": model or MODEL, "prompt": prompt, "format": "json", "stream": False, "options": opts}
     if (model or MODEL).startswith("qwen3"):
         req_["think"] = False   # qwen3 reasons out loud first by default: many times slower, and the JSON is all we use
