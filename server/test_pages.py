@@ -871,6 +871,20 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(any("script" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Coco Chanel in Paris gegründet.系列产品", "Chanel")))
         self.assertEqual(llm_review.brand_tr_checks(en, "Lancôme, 1910 yılında Coco Chanel tarafından Paris'te kurulan bir Fransız moda evi; “Chanel” – şık.", "Chanel"), [])
         self.assertIsNone(llm_review.misspelled("tekst", "xx", ""))   # no dictionary: no verdict
+        # Names from the English text are no spelling mistakes, also with punctuation attached (a missing backslash
+        # made every name one, 2026-12-04: 11 of 96 translations passed); real unknown words still are.
+        import subprocess, types
+        known = {"is", "een", "frans", "parfum", "en", "cosmeticabedrijf", "van"}
+        fake = lambda cmd, input="", **kw: types.SimpleNamespace(stdout="\n".join(
+            w for w in input.split() if not all(x.lower() in known for x in re.findall(r"\w+", w))))
+        old_run, old_dict = subprocess.run, llm_review.hunspell_dict
+        subprocess.run, llm_review.hunspell_dict = fake, lambda lang: "nl_NL"
+        try:
+            got = llm_review.misspelled("Lancôme is een Frans parfum- en cosmeticabedrijf van L'Oréal. Ondernehmen.",
+                                        "nl", "Lancôme is a French perfume and cosmetics company owned by L'Oréal. Lancôme")
+        finally:
+            subprocess.run, llm_review.hunspell_dict = old_run, old_dict
+        self.assertEqual(got, ["Ondernehmen"])
         with tempfile.TemporaryDirectory() as d:
             llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
             llm_review.OUT = d

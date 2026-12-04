@@ -94,8 +94,10 @@ def ask(prompt, model=None, attempt=0):
     variation, so a note that failed a check gets a different text instead of the same one every night."""
     opts = {"temperature": 0} if not attempt else {"temperature": 0.6, "seed": attempt}
     opts["num_ctx"] = 8192   # the prompts are short; a smaller context keeps the 14b model in memory
-    body = json.dumps({"model": model or MODEL, "prompt": prompt, "format": "json", "stream": False,
-                       "options": opts}).encode()
+    req_ = {"model": model or MODEL, "prompt": prompt, "format": "json", "stream": False, "options": opts}
+    if (model or MODEL).startswith("qwen3"):
+        req_["think"] = False   # qwen3 reasons out loud first by default: many times slower, and the JSON is all we use
+    body = json.dumps(req_).encode()
     req = urllib.request.Request(f"{OLLAMA}/api/generate", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:   # the bigger model is slow on this GPU, which is fine at night
         return json.loads(json.loads(r.read())["response"])
@@ -924,8 +926,25 @@ def misspelled(text, lang, keep):
         out = subprocess.run(["hunspell", "-d", d, "-l"], input=text, capture_output=True, text=True, timeout=30).stdout
     except (OSError, subprocess.SubprocessError):
         return None
-    words = {w.lower() for w in re.findall(r"w+", keep)}
-    return sorted({w for w in out.split() if w.lower() not in words and not w.isdigit()})
+    # hunspell reports words with what hangs on them ("L'Oréal.", "parfum-" in "parfum- en cosmetica"): judge the
+    # word parts, and the parts again by themselves when punctuation was attached.
+    keep_ = {w.lower() for w in re.findall(r"\w+", keep)}
+    unknown, retry = set(), set()
+    for w in out.split():
+        parts = [x for x in re.findall(r"\w+", w) if not x.isdigit() and x.lower() not in keep_]
+        if not parts:
+            continue
+        if re.fullmatch(r"\w+", w):
+            unknown.add(w)
+        else:
+            retry.update(parts)
+    if retry:
+        try:
+            out2 = subprocess.run(["hunspell", "-d", d, "-l"], input="\n".join(sorted(retry)), capture_output=True, text=True, timeout=30).stdout
+        except (OSError, subprocess.SubprocessError):
+            return None
+        unknown.update(out2.split())
+    return sorted(unknown)
 
 
 def brand_tr_checks(about, text, brand):
