@@ -48,6 +48,7 @@ Price sharing is off until you turn it on. Then only the perfume, size, price an
 - Notes from the Fragrance Notes database first: on a shop's product page, a perfume the database knows (3 or more notes confirmed by several shops) shows its notes and accords at once. Fragrantica's fuller result, with photos and opinions, replaces them when it arrives; when Fragrantica has nothing, they stay.
 - Fix: perfumes whose name ends in the brand, like "Bleu de Chanel", were searched as "Bleu de". After "de", "of", "pour" and similar words the brand now stays in the name.
 - Fix: on jomalone.co.uk the notes sit in a block the extension skipped as "related products"; they are read again.
+- Fix: on brand websites, words from the menu, links, other products and tips ("Peony & Blush Suede" in Jo Malone's menu, "Layer with Grapefruit", "Apple Pay") were read as notes of the perfume on the page. Those parts of the page are skipped now, and note headings like Tom Ford's "Sandalwood" or "Oud notes" are read.
 
 ## What's new in 1.4.2
 

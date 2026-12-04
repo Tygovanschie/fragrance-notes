@@ -378,15 +378,37 @@
   // Dutch licorice, "peer" Dutch pear): fine in a shop's note list, not in a story. The server skips them too.
   const PROSE_NOISE = new Set(['the', 'te', 'tee', 'den', 'pin', 'room', 'drop', 'peer', 'rook', 'sale', 'sal', 'sel', 'vin',
     'zee', 'zon', 'sea', 'meer', 'lis', 'lys', 'heu', 'eik', 'mos', 'hars', 'gras', 'erba', 'fico', 'foin', 'humo', 'fumo',
-    'lima', 'mora', 'pera', 'mela', 'kers', 'spar', 'loto', 'creme', 'cream', 'solar', 'sonne', 'marin', 'resin']);
+    'lima', 'mora', 'pera', 'mela', 'kers', 'spar', 'loto', 'creme', 'cream', 'solar', 'sonne', 'marin', 'resin', 'date', 'apple']);
+  // Page furniture on brand sites whose words look like notes (2026-12-04): the menu (jomalone.co.uk "Peony & Blush
+  // Suede", initioparfums.com "Musk Therapy"), links and buttons, search, other products' cards. Not read for notes.
+  const CHROME_SEL = 'nav, header, footer, [role="navigation"], [role="banner"], [role="contentinfo"], [role="search"], a, button, '
+    + '[class*="menu" i], [class*="gnav" i], [class*="navigation" i], [class*="footer" i], [class*="search" i], [class*="breadcrumb" i], '
+    + '[class*="product-card" i], [class*="product-content-card" i], [class*="product-tile" i], [class*="carousel" i], '
+    + '[class*="recommend" i], [class*="upsell" i], [class*="cross-sell" i], [class*="crosssell" i]';
+  // Tips about other products ("Layer with Grapefruit", "Pair it with …") and payment buttons ("Apple Pay").
+  const TIP_TEXT = /\b(layer(ed|ing)? (it |this )?with|pair(ed|s)? (it |this )?with|combine (it |this )?with|try it with|goes well with|apple pay|google pay)\b/i;
+  // A heading that is only a note ("SANDALWOOD", "OUD NOTES": tomfordbeauty.com's ingredient cards).
+  const NOTE_HEADING = /^(h2|h3|h4|h5|h6|dt|strong|b)$/i;
+  const headingNote = el => {
+    const t = plainText(el.textContent).replace(/\b(notes?|accord|absolute|essence|oil|extract)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 30) return null;
+    const hits = knownIn(t);
+    return hits.length === 1 && plainText(hits[0]) === t ? hits[0] : null;
+  };
   function mentionedNotes() {
     if (!FN.officialSite(location.hostname)) return [];
     const root = document.querySelector('main') || document.body;
     const out = [];
-    for (const el of root.querySelectorAll('p, li, div, section, article, span, dd, td')) {
+    for (const el of root.querySelectorAll('p, li, div, section, article, span, dd, td, h2, h3, h4, h5, h6, dt, strong, b')) {
+      if (el.closest('[data-fn-host]') || el.closest(OTHER_PRODUCTS_SEL) || el.closest('[class*="review" i],[id*="review" i]') || el.closest(CHROME_SEL)) continue;
+      if (NOTE_HEADING.test(el.tagName)) {
+        const w = headingNote(el);
+        if (w && !PROSE_NOISE.has(w.toLowerCase()) && !out.includes(w) && out.length < 20) out.push(w);
+        continue;
+      }
       const n = (el.textContent || '').length;
       if (n < 30 || n > 3000 || [...el.children].some(c => (c.textContent || '').length >= 30)) continue;
-      if (el.closest('[data-fn-host]') || el.closest(OTHER_PRODUCTS_SEL) || el.closest('[class*="review" i],[id*="review" i]')) continue;
+      if (TIP_TEXT.test(el.textContent)) continue;
       const text = plainText(el.textContent);
       if (/\b(ingredients?|ingredienten|ingrediënten|inhaltsstoffe|ingredientes|ingredienti|skladniki|inci|alcohol denat|linalool)\b/.test(text)) continue;
       for (const w of knownIn(text)) if (!PROSE_NOISE.has(w.toLowerCase()) && !out.includes(w) && out.length < 20) out.push(w);

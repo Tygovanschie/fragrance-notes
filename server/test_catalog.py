@@ -586,6 +586,21 @@ class Gate(unittest.TestCase):
         self.run_gate()
         self.assertIn("Bleu de Chanel", [p["name"] for p in self.shown().values()])
 
+    def test_site_menu_words_are_no_notes(self):
+        # A word a brand site "mentions" on most pages while other shops never name it (its menu, Apple Pay) is
+        # dropped; one the shops name too, or one nobody else has described yet, stays.
+        site = lambda mentioned, name="X": {"shop": "jomalone.co.uk", "name": name, "notes": {"top": [], "heart": [], "base": [], "mentioned": mentioned}}
+        shop = lambda *notes: {"shop": "douglas.nl", "name": "X", "notes": {"top": list(notes), "heart": [], "base": []}}
+        clusters = [[site(["Tangerine", "Hazelnut", "Musk"]), shop("Tangerine", "Musk")],
+                    [site(["Lime", "Hazelnut", "Musk"]), shop("Lime", "Musk")],
+                    [site(["Pear", "Hazelnut", "Musk"]), shop("Pear")],
+                    [site(["Fig", "Hazelnut", "Musk"])]] + [[site(["Rose", "Hazelnut", "Musk"])] for _ in range(6)]
+        noise = catalog.site_chrome(clusters)
+        self.assertIn(("jomalone.co.uk", "hazelnut"), noise)       # on every page, no shop ever names it
+        self.assertNotIn(("jomalone.co.uk", "musk"), noise)        # the shops name it for most: a real note
+        self.assertNotIn(("jomalone.co.uk", "rose"), noise)        # on 6 of 10, but nobody else describes those
+        self.assertEqual(catalog.site_chrome(clusters[:5]), set())  # too few perfumes to say
+
     def test_co2_extract_is_a_note(self):
         self.assertEqual(catalog.note_key("Pink Peppercorn CO2 Orpur"), "pink pepper")
         self.assertEqual(catalog.note_key("pink pepper CO2"), "pink pepper")

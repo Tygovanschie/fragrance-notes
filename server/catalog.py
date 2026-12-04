@@ -742,7 +742,8 @@ OFFICIAL_SITES = {
 # from "mentioned" (the same list as PROSE_NOISE in content.js).
 PROSE_NOISE = {"the", "te", "tee", "den", "pin", "room", "drop", "peer", "rook", "sale", "sal", "sel", "vin", "zee", "zon",
                "sea", "meer", "lis", "lys", "heu", "eik", "mos", "hars", "gras", "erba", "fico", "foin", "humo", "fumo", "lima",
-               "mora", "pera", "mela", "kers", "spar", "loto", "creme", "cream", "solar", "sonne", "marin", "resin"}
+               "mora", "pera", "mela", "kers", "spar", "loto", "creme", "cream", "solar", "sonne", "marin", "resin",
+               "date", "apple"}   # "date" from delivery dates, "apple" from Apple Pay (versace.com, chanel.com)
 
 
 def is_official(shop, brand):
@@ -1049,6 +1050,48 @@ def combine(rows, ids=None, brands=None):
     }
 
 
+CHROME_MIN_PERFUMES = 8     # a site needs this many perfumes before a repeated word can count as its menu
+CHROME_SHARE = 0.4          # … and the word on at least this share of them
+CHROME_SUPPORT = 0.25       # … unless other shops name the note for at least this share of the perfumes they describe
+
+
+def site_chrome(clusters):
+    """{(shop, note key)} that a brand's site "mentions" (notes from its text, no tier) on many of its perfumes
+    while other shops rarely name that note for them: words from the site's menu, a "Layer with Grapefruit" tip or
+    a payment button, read as notes by older extension versions (2026-12-04: "Apple" on 27 Chanel perfumes from
+    Apple Pay, Jo Malone's menu "Peony & Blush Suede" and "English Oak & Hazelnut", Initio's "Musk Therapy").
+    A house that really uses a note often keeps it when the other shops name it too, and when no other shop has
+    described those perfumes yet there is nothing to go on, so it stays (Initio's own note lists: musk, vanilla).
+    A note in the perfume's own name always stays ("English Oak & Hazelnut"; see build).
+    clusters: [[fact row, …] per perfume]."""
+    seen, total = defaultdict(set), defaultdict(set)
+    for i, rows in enumerate(clusters):
+        for r in rows:
+            m = r["notes"].get("mentioned") if isinstance(r["notes"], dict) else None
+            if m is None:
+                continue
+            total[r["shop"]].add(i)
+            for n in m:
+                k = note_key(n)
+                if k:
+                    seen[(r["shop"], k)].add(i)
+    out = set()
+    for (shop, k), ids in seen.items():
+        n = len(total[shop])
+        if n < CHROME_MIN_PERFUMES or len(ids) / n < CHROME_SHARE:
+            continue
+        compared = support = 0
+        for i in ids:
+            other = [note_key(x) for r in clusters[i] if r["shop"] != shop and isinstance(r["notes"], dict)
+                     for t in ("top", "heart", "base") for x in r["notes"].get(t, [])]
+            if other:
+                compared += 1
+                support += k in other
+        if compared and support / compared < CHROME_SUPPORT:   # nothing to compare with: kept (Initio's own lists)
+            out.add((shop, k))
+    return out
+
+
 def build(con, learned=None):
     """Rebuild the catalog table from all facts. Returns the number of perfumes. `learned`: note spellings the
     nightly job mapped (maintenance.aliases(), read from data/auto.db when not given)."""
@@ -1120,6 +1163,15 @@ def build(con, learned=None):
     clusters = defaultdict(list)
     for i, d in enumerate(rows):
         clusters[groups.find(i)].append(d)
+    # A word a brand's site "mentions" on most of its pages is its menu or a tip, not a note (site_chrome).
+    noise = site_chrome(list(clusters.values()))
+    if noise:
+        for d in rows:
+            m = d["notes"].get("mentioned") if isinstance(d["notes"], dict) else None
+            if m:
+                own = f" {plain(d["name"])} "
+                d["notes"] = {**d["notes"], "mentioned": [n for n in m if (d["shop"], note_key(n)) not in noise
+                                                        or f" {plain(n)} " in own or f" {note_key(n)} " in own]}
 
     # Stable ids: a perfume keeps the id one of its keys had before. When an old perfume is split, the part
     # with most reports keeps the id and the others get a new one; when two merge, the id most of its rows had wins.
