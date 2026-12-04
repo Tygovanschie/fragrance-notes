@@ -736,7 +736,9 @@ BRAND_CHECK_PROMPT = """Source text:
 
 Text: "{about}"
 
-Is every fact in the text (names, places, years, what the house makes) stated in the source text?
+Is every fact the text states (names, places, years, what the house makes) also in the source text?
+The text is meant to be short: leaving out facts from the source is fine and is NOT a problem. Answer false only
+when the text states something the source does not say, or says it differently.
 Reply in JSON: {{"ok": true or false, "problem": "..."}}"""
 BRAND_FILLER = re.compile(r"iconic|renowned|famous|prestigious|world-class|luxurious|exquisite|timeless|elegan|"
                           r"\bleading\b|\blargest\b|\bmost\b|\bbest\b|billion|million|revenue|\bsales\b|employ", re.I)
