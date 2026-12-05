@@ -5,6 +5,10 @@
   Content-Security-Policy: frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+# The English home page (index.html, saved from the API by worker/deploy.sh): the same rules as the database pages.
+/
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://api.fragrancenotes.app; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://fragrancenotes.app https://api.fragrancenotes.app; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=600
 # Cache rules.
 # The font files never change under the same name; fonts.css is loaded with ?v=, so it may be kept long too.
 /fonts/*

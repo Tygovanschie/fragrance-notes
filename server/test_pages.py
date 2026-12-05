@@ -240,8 +240,11 @@ class PagesTest(unittest.TestCase):
         self.assertIn("default-src 'none'", h["Content-Security-Policy"])
         self.assertIn("script-src 'self';", h["Content-Security-Policy"])                 # only our own file, no inline code
         # Only the JSON-LD data block and seen.js (the view count, a site file with this perfume's id).
-        self.assertEqual(re.findall(r'<script(?! type="application/ld\+json")[^>]*>', body),
-                         [f'<script src="/seen.js?v=1" data-id="{pid}" defer>'])
+        tags = re.findall(r'<script(?! type="application/ld\+json")[^>]*>', body)
+        self.assertEqual(len(tags), 1)
+        self.assertTrue(tags[0].startswith(f'<script src="/seen.js?v=2" data-id="{pid}" data-name="Stronger With You Intensely"'))
+        self.assertIn(f'data-path="/perfume/{pid}-armani-stronger-with-you-intensely"', tags[0])
+        self.assertIn('<section class="card recent" id="recent" hidden', body)   # filled by seen.js, from the browser only
         self.assertIn("connect-src 'self' https://api.fragrancenotes.app;", h["Content-Security-Policy"])
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', body).group(1))
         self.assertEqual((ld["@type"], ld["name"], ld["brand"]["name"]), ("Product", "Stronger With You Intensely", "Armani"))

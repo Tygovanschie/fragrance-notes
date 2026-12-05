@@ -19,6 +19,15 @@ review=$(tr -cd 'A-Za-z0-9_-' < "${REVIEW_KEY_FILE:-$HOME/fragrance-api/data/rev
 review=${review:-__REVIEW_KEY__}
 sed -e "s|__ALERT_EMAIL__|$alert|g" -e "s|__STATE_KV_ID__|$kv|g" -e "s|__REVIEW_KEY__|$review|g" \
   worker/wrangler.jsonc > worker/wrangler.deploy.jsonc
+# The English home page as a site file (see "run_worker_first" in wrangler.jsonc): a fresh copy from the API on every
+# deploy, and the nightly cron (crontab: worker/deploy.sh at 04:15) keeps it current. No deploy without it.
+if ! curl -fsS --max-time 60 -H "Accept: text/html" https://api.fragrancenotes.app/ -o site/index.html.new ||
+   ! grep -q 'rel="canonical" href="https://fragrancenotes.app/"' site/index.html.new; then
+  rm -f site/index.html.new
+  echo "Could not save the home page from the API; not deploying" >&2
+  exit 1
+fi
+mv site/index.html.new site/index.html
 log=$(mktemp)
 status=0
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$envfile" -e WRANGLER_SEND_METRICS=false \

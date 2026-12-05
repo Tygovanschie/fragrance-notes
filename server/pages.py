@@ -739,6 +739,11 @@ td .low{font:700 1.0625rem/1 var(--display)}
 dl.facts{margin:0}dl.facts div{padding:12px 0;border-top:1px solid var(--line)}dl.facts div:first-child{border-top:0;padding-top:0}
 dl.facts dt{font:600 .8125rem/1.2 var(--text);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}dl.facts dd{margin:5px 0 0}
 .codes{font:500 .875rem/1.7 ui-monospace,Consolas,monospace}
+.recent[hidden]{display:none}.recent h2{font-size:1.05rem;margin:0 0 8px}.recent ul{list-style:none;margin:0;padding:0}
+.recent a{display:flex;align-items:center;gap:10px;padding:6px 0;color:var(--ink);text-decoration:none;font:650 .9rem/1.25 var(--display)}
+.recent a:hover span{text-decoration:underline}.recent img,.recent i{width:40px;height:40px;flex:none;border-radius:8px;object-fit:cover;background:var(--paper)}
+.recent small{display:block;font:500 .75rem/1.3 var(--text);color:var(--ink-soft)}
+.rclear{margin-top:8px;border:0;background:none;padding:0;color:var(--ink-soft);font:500 .8rem/1 var(--text);text-decoration:underline;cursor:pointer}
 .help{background:var(--plum);color:var(--white);border:0}.help h2{color:var(--white);font-size:1.35rem}
 .help p{color:#f3dcea;margin:0 0 18px;font-size:.9688rem}.help .btn{background:var(--white);color:var(--plum-deep)}
 .hero{padding:36px 0 56px}.hero h1{font-size:clamp(2.5rem,5.6vw,4.4rem);line-height:.98;max-width:14ch}
@@ -1018,11 +1023,42 @@ ICONS = (f'<link rel="icon" href="{SITE}favicon.ico?v=2" sizes="48x48">'
          f'<link rel="apple-touch-icon" href="{SITE}apple-touch-icon.png?v=2">')
 
 
+# "Recently viewed" on perfume pages (site/seen.js fills it from the browser's own storage): (heading, clear button).
+RECENT = {
+    "en": ("Recently viewed", "Clear"),
+    "nl": ("Onlangs bekeken", "Wissen"),
+    "de": ("Zuletzt angesehen", "Löschen"),
+    "fr": ("Consultés récemment", "Effacer"),
+    "es": ("Vistos recientemente", "Borrar"),
+    "it": ("Visti di recente", "Cancella"),
+    "pt": ("Vistos recentemente", "Limpar"),
+    "pl": ("Ostatnio oglądane", "Wyczyść"),
+    "ar": ("شوهدت مؤخرًا", "مسح"),
+    "cs": ("Naposledy prohlížené", "Vymazat"),
+    "el": ("Είδατε πρόσφατα", "Διαγραφή"),
+    "he": ("נצפו לאחרונה", "ניקוי"),
+    "hu": ("Nemrég megtekintett", "Törlés"),
+    "ja": ("最近見た香水", "消去"),
+    "ko": ("최근 본 향수", "지우기"),
+    "mn": ("Саяхан үзсэн", "Арилгах"),
+    "ro": ("Văzute recent", "Șterge"),
+    "ru": ("Недавно просмотренные", "Очистить"),
+    "sr": ("Nedavno pregledano", "Obriši"),
+    "sv": ("Nyligen visade", "Rensa"),
+    "tr": ("Son görüntülenenler", "Temizle"),
+    "uk": ("Нещодавно переглянуті", "Очистити"),
+    "zh": ("最近浏览", "清除"),
+}
+
+
 def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None, foot="", search=True, script=False, view=None):
     """A whole page. `path` is the page's path without the language prefix (the same in every language).
     The header is the same on every page (search included); `search` is kept for old callers and ignored.
-    `view`: a perfume id; the page loads site/seen.js, which counts one view for "most popular" (views.py). A site
-    file, not a Worker path, so it costs no Worker request; bots that don't run JavaScript aren't counted."""
+    `view`: a perfume page's {id, name, brand, path, img}; the page loads site/seen.js, which counts one view for
+    "most popular" (views.py) and keeps "recently viewed" in the browser. A site file, not a Worker path, so it costs
+    no Worker request; bots that don't run JavaScript aren't counted."""
+    seen = ("" if not view else '<script src="/seen.js?v=2" ' + " ".join(f'data-{k}="{e(view.get(k) or "")}"' for k in ("id", "name", "brand", "path", "img"))
+            + ' defer></script>')
     t = T[lang]
     alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(BASE + P(l, path))}">' for l in LANGS)
     head = ('<meta name="robots" content="noindex">' if noindex else
@@ -1055,7 +1091,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 <link rel="preload" href="/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>{FONT_CSS}{CSS}</style>
-{ld}{f'<script src="/assets/live.js?v={JS_VERSION}" defer></script>' if script else ""}{f'<script src="/seen.js?v=1" data-id="{e(view)}" defer></script>' if view else ""}
+{ld}{f'<script src="/assets/live.js?v={JS_VERSION}" defer></script>' if script else ""}{seen}
 </head>
 <body>
 <a class="skip" href="#content">{skip}</a>
@@ -1816,6 +1852,8 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <section class="card help"><h2>{t["helpT"]}</h2>
 <p>{t["helpD"]}</p>
 <a class="btn" href="{STORE}">{t["getFN"]}</a></section>
+<section class="card recent" id="recent" hidden aria-labelledby="recent-h"><h2 id="recent-h">{RECENT.get(lang, RECENT["en"])[0]}</h2>
+<ul></ul><button type="button" class="rclear">{RECENT.get(lang, RECENT["en"])[1]}</button></section>
 </aside></div>"""
     # The notes per layer ("Top: Lavender; Heart: Leather; Base: Vanilla"): searches ask exactly that ("welche Duftnote
     # bildet die Kopfnote von Armani I Will", Search Console 2026-12-03), and the snippet then answers it.
@@ -1841,7 +1879,9 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     body += credits_html(lang, [(cr[1], photo_source(ph) if ph else ""),
                                 (cr[3], f'Wikimedia Commons (<a href="{P(lang, "/notes")}">{e(t["allNotes"])}</a>)' if shown else "")])
     trail = crumbs(lang, [(p["brand"], brand_path(p["brand"])), (p["name"], path)])
-    return path, frame(lang, t["perfumeTitle"].format(full=full), desc, path, body, image=image, jsonld=[ld, trail], view=pid)
+    return path, frame(lang, t["perfumeTitle"].format(full=full), desc, path, body, image=image, jsonld=[ld, trail],
+                       view={"id": pid, "name": p["name"], "brand": p["brand"], "path": path,
+                             "img": photo_src(f"/photo/{ph[0]}", 40) if ph else ""})
 
 
 # ---------- /note/<slug> and /notes ----------

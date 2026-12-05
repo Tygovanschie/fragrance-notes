@@ -13,7 +13,8 @@
 import { EmailMessage } from "cloudflare:email";
 
 const API = "https://api.fragrancenotes.app";
-// The home page (/), the database pages in English and under a language prefix (pages.LANGS), plus the photos, the stylesheet and
+// The home pages per language (/nl/ …; the English one at / is a site file, see deploy.sh), the database pages in English
+// and under a language prefix (pages.LANGS), plus the photos, the stylesheet and
 // the sitemap. /perfume/<id>/rate is the rating page the extension links to.
 const LANG = "(?:nl|de|fr|es|it|pt|pl|cs|ro|hu|sv|el|tr|ru|uk|sr|mn|ar|he|zh|ja|ko)";   // pages.LANGS without English
 const PAGES = new RegExp(

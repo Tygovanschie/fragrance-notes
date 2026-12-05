@@ -587,9 +587,10 @@ def page_prices(fragrantica_id, visitor=None, region=None):
         lows = defaultdict(lambda: None)
         with db() as con:
             hide = hidden_shops(con, pid, cur, since)
+            # The chart shows all the history kept (RETENTION_DAYS), not just the 30 days of the table.
             for ml, day, shop, low in con.execute(
                     "SELECT ml, day, shop, MIN(price) FROM daily_lows WHERE perfume_id=? AND currency=? AND day>=? "
-                    "GROUP BY ml, day, shop", (pid, cur, day_of(since))):
+                    "GROUP BY ml, day, shop", (pid, cur, day_of(now_ms() - RETENTION_DAYS * 86400_000))):
                 if shop not in hide and (countries is None or regions.country_of(shop, cur) in countries):
                     k = (ml, day)
                     lows[k] = low if lows[k] is None else min(lows[k], low)
