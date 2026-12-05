@@ -1646,7 +1646,7 @@ def rate_page(con, pid, lang="en", state=None, voter=None):
         return None
     vote_html, _ = vote_section(con, p, lang, state, voter, fold=False)
     ph = photo(con, p)
-    photo_html = (f'<figure class="photo"><span class="frame"><img src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="" width="400" height="400"></span>'
+    photo_html = (f'<figure class="photo"><span class="frame"><img fetchpriority="high" src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="" width="400" height="400"></span>'
                   f'</figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     tags = [conc_name(p), t["gender"].get(p.get("gender") or "", "")]
     body = f"""{back(lang)}
@@ -1698,7 +1698,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     if sizes:
         tags.append(ml(sizes[0]) if len(sizes) == 1 else f"{sizes[0]:g} – {sizes[-1]:g} ml")
     ph = photo(con, p)
-    photo_html = (f'<figure class="photo"><span class="frame"><img src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400"></span>'
+    photo_html = (f'<figure class="photo"><span class="frame"><img fetchpriority="high" src="{e(photo_src(f"/photo/{ph[0]}", 400))}" alt="{e(t["bottleOf"].format(name=p["name"], brand=p["brand"]))}" width="400" height="400"></span>'
                   f'</figure>') if ph else f'<figure class="photo"><span class="frame">{placeholder(p)}</span></figure>'
     full = t["by"].format(name=p["name"], brand=p["brand"])
 
