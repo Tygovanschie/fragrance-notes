@@ -98,13 +98,14 @@ class ApiTest(unittest.TestCase):
         self.assertTrue(all(app.HOST_RE.match(d) for d in body["shops"] + body["official"]))
         self.assertIn("max-age", headers["Cache-Control"])
 
-    def test_view_hits_need_the_worker_key(self):
+    def test_views_come_only_from_the_site(self):
         import pages
         import views
 
-        def hit(pid, key):
-            req = urllib.request.Request(BASE + "/views/hit", data=f"id={pid}".encode(), method="POST",
-                                         headers={"X-Worker-Key": key, "X-Visitor-IP": "9.9.9.9"})
+        def hit(pid, origin):
+            req = urllib.request.Request(BASE + "/views/seen", data=f"id={pid}".encode(), method="POST",
+                                         headers={"Origin": origin, "CF-Connecting-IP": "9.9.9.9",
+                                                  "Content-Type": "application/x-www-form-urlencoded"})
             try:
                 with urllib.request.urlopen(req, timeout=5) as r:
                     return r.status
@@ -114,10 +115,12 @@ class ApiTest(unittest.TestCase):
         with app.db() as con:
             published = pages.index(con)["perfumes"]
         pid = published[0]["id"] if published else "ffffffffffff"
-        self.assertEqual(hit(pid, "wrong"), 404)
-        self.assertEqual(hit("ffffffffffff", app.REVIEW_KEY), 204)   # not a published perfume: not counted
-        self.assertEqual(hit(pid, app.REVIEW_KEY), 204)
-        self.assertEqual(hit(pid, app.REVIEW_KEY), 204)              # same visitor, same day: counted once
+        site = app.SITE_ORIGIN
+        self.assertEqual(hit(pid, "https://evil.example"), 403)
+        self.assertEqual(hit(pid, ""), 403)
+        self.assertEqual(hit("ffffffffffff", site), 204)   # not a published perfume: not counted
+        self.assertEqual(hit(pid, site), 204)
+        self.assertEqual(hit(pid, site), 204)              # same visitor, same day: counted once
         with app.db() as con:
             got = views.recent(con, fresh=True)
             self.assertNotIn("ffffffffffff", got if not published else {k: v for k, v in got.items() if k != pid})

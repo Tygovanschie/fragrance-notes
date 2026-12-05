@@ -239,7 +239,10 @@ class PagesTest(unittest.TestCase):
         self.assertIn('rel="canonical"', body)
         self.assertIn("default-src 'none'", h["Content-Security-Policy"])
         self.assertIn("script-src 'self';", h["Content-Security-Policy"])                 # only our own file, no inline code
-        self.assertEqual(re.findall(r'<script(?! type="application/ld\+json")', body), [])   # only the JSON-LD data block
+        # Only the JSON-LD data block and seen.js (the view count, a site file with this perfume's id).
+        self.assertEqual(re.findall(r'<script(?! type="application/ld\+json")[^>]*>', body),
+                         [f'<script src="/seen.js?v=1" data-id="{pid}" defer>'])
+        self.assertIn("connect-src 'self' https://api.fragrancenotes.app;", h["Content-Security-Policy"])
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', body).group(1))
         self.assertEqual((ld["@type"], ld["name"], ld["brand"]["name"]), ("Product", "Stronger With You Intensely", "Armani"))
         # The search snippet answers "what are the top notes of …": the confirmed notes per layer.

@@ -16,7 +16,7 @@ Python standard library only. Runs behind a Cloudflare Tunnel (api.fragrancenote
   GET  /app/home, /app/search?q=, /app/perfume/{id}, /app/barcode?gtin=   JSON for the Android app (app_api.py)
   GET  /health
   GET  /maintenance/week   what the nightly job fixed and left for a person (maintenance.py), for the weekly email
-  POST /views/hit          one perfume page view, from the Worker only (X-Worker-Key); views.py
+  POST /views/seen         one perfume page view, sent by /seen.js in the visitor's browser; views.py
   GET  /review?key=        the private review page: what the gate (gate.py) held, with Approve / Reject (POST /review)
   GET  /review/status      {brake, waiting}: for the Worker's alert when the safety brake is on
   GET  /review/notes?key=  the private "missing notes" list (missing.py): perfumes without a page and where to read their notes
@@ -75,6 +75,9 @@ VOTE_PATH = re.compile(r"(/[a-z]{2})?/perfume/([0-9a-f]{12})/vote")
 def full_hex(c):
     """#fff -> #ffffff: extension 1.4.0 only accepts six-digit colours in the accords of /catalog/lookup."""
     return "#" + "".join(ch * 2 for ch in c[1:]) if re.fullmatch(r"#[0-9a-fA-F]{3}", c) else c
+
+
+SITE_ORIGIN = "https://fragrancenotes.app"   # the website; /views/seen only answers its pages
 
 
 def origin_ok(origin):
@@ -851,9 +854,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", cache)
         if ctype.startswith("text/html"):
-            # Pages run only our own script (/assets/live.js, the live search) and no inline code: our CSS, our own
-            # fonts (site/fonts, served by Cloudflare on the same address) and our own images.
-            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; "
+            # Pages run only our own scripts (/assets/live.js, the live search; /seen.js, the view count) and no inline
+            # code: our CSS, our own fonts (site/fonts, served by Cloudflare on the same address) and our own images.
+            # seen.js posts to the API address (connect-src), so a view costs no Worker request.
+            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self' https://api.fragrancenotes.app; "
                              "style-src 'self' 'unsafe-inline'; "
                              "font-src 'self'; img-src 'self' https://fragrancenotes.app https://api.fragrancenotes.app; form-action 'self'; "
                              "base-uri 'none'; frame-ancestors 'none'")
@@ -1046,12 +1050,18 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import quote
             return self.send(303, "", "text/plain; charset=utf-8", "no-store",
                              [("Location", f"/review/discontinued?key={quote(REVIEW_KEY)}&q={quote(one('q')[:100])}&done={quote(done[:80])}")])
-        if path == "/views/hit":   # one perfume page shown by the Worker (views.py); needs the review key
-            if not review_key_ok(self.headers.get("X-Worker-Key")):
-                return self.send(404, "not found", "text/plain; charset=utf-8", "no-store")
+        if path == "/views/seen":   # one perfume page view, from site/seen.js in a real browser (views.py)
+            # Only from the site's own pages; bots that fetch pages without running JavaScript never send it.
+            # The address (Cloudflare's CF-Connecting-IP) only counts one person once a day, in memory (views.py),
+            # and keys the limit below as a salted hash; it is never written to disk.
+            if self.headers.get("Origin") != SITE_ORIGIN:
+                return self.send(403, "", "text/plain; charset=utf-8", "no-store")
             pid = (parse_qs(raw.decode("utf-8", "replace")).get("id") or [""])[0]
-            visitor = self.headers.get("X-Visitor-IP") or ""
-            if LIMITER.allow("vh:*", [(60, 3000)]):
+            visitor = self.headers.get("CF-Connecting-IP") or ""
+            checks = [("vs:*", [(60, 3000)])]
+            if visitor:
+                checks.append(("vs:" + hashlib.sha256(SALT + visitor.encode()).hexdigest()[:24], [(3600, 300)]))
+            if any(LIMITER.allow(k, lim) for k, lim in checks):
                 return self.send(429, "", "text/plain; charset=utf-8", "no-store")
             with db() as con:
                 if re.fullmatch(r"[0-9a-f]{12}", pid) and pid in pages.index(con)["byId"]:

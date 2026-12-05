@@ -1,6 +1,6 @@
 # Fragrance Notes – Privacy policy
 
-Last updated: 4 December 2026 (page views counted for popularity on the website)
+Last updated: 5 December 2026 (page views are now counted by a small script on the perfume page)
 
 Fragrance Notes is a browser extension that shows information from Fragrantica about the perfume you are looking at in a web shop. This policy explains what the extension reads, where it sends it and what it stores.
 
@@ -70,11 +70,11 @@ The perfume pages on fragrancenotes.app let you rate a perfume (stars, longevity
 
 ## Page views on fragrancenotes.app (website only)
 
-To sort perfumes by popularity, the site counts how often each perfume page is opened. No cookie is set and nothing is stored in your browser.
+To sort perfumes by popularity, the site counts how often each perfume page is opened. A small script on the perfume page (seen.js) sends only that perfume's number to api.fragrancenotes.app. No cookie is set and nothing is stored in your browser.
 
 - **What is stored:** per perfume, per day, a number: how many times its page was opened. Nothing else: not who, from where, or what else they looked at. Counts older than 90 days are deleted.
 - **Your IP address:** used only so one person opening the same page again that day counts once. It is kept in the server's memory as a salted hash until the end of the day, never written to disk or logged, and the salt changes on every restart.
-- **Not counted:** search engines and other bots, link previews and pages your browser loads in advance.
+- **Not counted:** search engines and other bots, link previews, pages your browser loads in advance until you open them, and visits with scripts turned off.
 
 ## What is stored
 
