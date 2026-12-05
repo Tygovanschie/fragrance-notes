@@ -4,5 +4,9 @@ Allow: /
 # them, none indexed. /vs/ pairs stay open.
 Disallow: /compare
 Disallow: /*/compare
+# The same for /match with chosen perfumes (2026-12-05: bots walked those combinations until Cloudflare's daily
+# limit stopped the site). The empty /match page stays open.
+Disallow: /match?
+Disallow: /*/match?
 
 Sitemap: https://fragrancenotes.app/sitemap.xml

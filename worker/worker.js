@@ -274,6 +274,11 @@ async function route(request, url, env, ctx) {
     if (!PAGES.test(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
+    // No User-Agent at all: a script, not a browser or a search engine. On 2026-12-05 such bots made most of the
+    // ~130k requests that hit Cloudflare's daily limit; answer them here so they never reach the server.
+    if (!request.headers.get("User-Agent")) {
+      return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
     }

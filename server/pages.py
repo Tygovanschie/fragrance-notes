@@ -1101,6 +1101,9 @@ CSS += """
 .cgrid{display:grid;gap:16px;margin:0 0 24px}.cgrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cgrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ccol{position:relative;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:20px 18px;min-width:0}
+.ccol>form,.mchips li>form{display:contents}
+.cx,.mx{border:0;background:none;cursor:pointer;padding:0;font-family:inherit}
+.cpick button,.mlist button{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .cx{position:absolute;top:10px;right:12px;width:34px;height:34px;display:grid;place-items:center;border-radius:999px;
 color:var(--ink-soft);text-decoration:none;font-size:1.4rem;line-height:1}.cx:hover{background:var(--paper);color:var(--plum)}
 .chead{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none;padding-right:30px}
@@ -1121,7 +1124,7 @@ color:var(--ink-soft);text-decoration:none;font-size:1.4rem;line-height:1}.cx:ho
 .cplus{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--plum);color:var(--white);
 font:700 1.5rem/1 var(--text);flex:none}
 .cslot{border:2px dashed var(--plum);background:var(--paper);scroll-margin-top:16px}.cslot h2{margin:0 0 8px;font:700 1.25rem/1.2 var(--display)}
-.cslot .cpick a{background:var(--white)}.cslot .cpick span:first-child{min-width:0}
+.cslot .cpick a,.cslot .cpick button{background:var(--white)}.cslot .cpick span:first-child{min-width:0}
 .cjump{display:none;align-items:center;justify-content:center;gap:8px;margin:0 0 16px;padding:12px 16px;border-radius:999px;
 background:var(--plum);color:var(--white);font-weight:600;text-decoration:none}.cjump span{font-size:1.25rem;line-height:1}
 /* The match calculator (/match): five slots for favourites, the blended profile, results with a match bar. */
@@ -1138,8 +1141,8 @@ border:1.5px dashed var(--mauve);border-radius:16px;background:var(--white);colo
 box-sizing:border-box;padding:6px;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px rgba(43,20,38,.18);animation:mdrop .16s ease-out}
 #mhits .muted{margin:10px 12px}.mlh{margin:8px 12px 4px;font:600 .75rem/1.2 var(--text);color:var(--ink-soft)}
 .mlist{list-style:none;margin:0;padding:0}
-.mlist a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font:650 .9rem/1.25 var(--display)}
-.mlist a:hover,.mlist a:focus-visible{background:var(--paper);outline:none}
+.mlist button{background:none;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font:650 .9rem/1.25 var(--display)}
+.mlist button:hover,.mlist button:focus-visible{background:var(--paper);outline:none}
 .mlist img,.mlist .ph{width:36px;height:36px;flex:none;border-radius:8px;object-fit:cover}
 .mlist span{flex:1;min-width:0}.mlist small{display:block;font:500 .75rem/1.3 var(--text);color:var(--ink-soft)}
 .mlist b{color:var(--plum);font-size:1.2rem;line-height:1;padding:0 4px}
@@ -1170,8 +1173,8 @@ box-sizing:border-box;padding:6px;background:var(--white);border:1px solid var(-
 @media (max-width:760px){.mchips{grid-template-columns:repeat(2,minmax(0,1fr))}.mempty{display:none}}
 @media (prefers-reduced-motion:reduce){.mchip{animation:none}}
 .cpick{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.cpick a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;
-background:var(--paper);color:var(--ink);text-decoration:none}.cpick a:hover{box-shadow:0 0 0 2px var(--plum)}
+.cpick a,.cpick button{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;
+background:var(--paper);color:var(--ink);text-decoration:none}.cpick a:hover,.cpick button:hover{box-shadow:0 0 0 2px var(--plum)}
 .cpick small{color:var(--ink-soft)}.cpick .plus{color:var(--plum);font-weight:600;white-space:nowrap}
 @media (max-width:760px){.cgrid.n2,.cgrid.n3{grid-template-columns:minmax(0,1fr)}.cjump{display:flex}}
 """
@@ -2714,6 +2717,13 @@ MATCH = {
 }
 
 
+def pick_form(lang, page, ids, inner, cls=""):
+    """A GET form to /match or /compare that keeps the chosen ids (p) and adds or removes with its buttons. Forms, not
+    links: crawlers follow links, and every combination of perfumes was a new address (2026-12-05, Cloudflare limit)."""
+    hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
+    return f'<form{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} action="{P(lang, page)}">{hidden}{inner}</form>'
+
+
 def match_path(lang, ids, q=""):
     qs = [f"p={','.join(ids)}"] if ids else []
     if q:
@@ -2740,8 +2750,9 @@ def match_page(con, query, lang="en", prices=None):
     ps = [idx["byId"][i] for i in ids]
 
     chips = "".join(f'<li><a class="mchip" href="{P(lang, perfume_path(p))}">{pic(con, p, 40)}<span><small>{e(p["brand"])}</small>{e(p["name"])}</span></a>'
-                    f'<a class="mx" rel="nofollow" href="{match_path(lang, [i for i in ids if i != p["id"]])}" '
-                    f'aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</a></li>' for p in ps)
+                    + pick_form(lang, "/match", [i for i in ids if i != p["id"]],
+                                f'<button class="mx" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</button>')
+                    + '</li>' for p in ps)
     # Adding happens in the first empty slot: it opens into a search field with a list under it, the most popular
     # perfumes until you type, then what matches (live.js swaps #mhits as you type). The other empty slots open it too.
     # Without JavaScript the field still searches (a normal form) and the list's links add.
@@ -2762,9 +2773,9 @@ def match_page(con, query, lang="en", prices=None):
         else:
             hits = [p for p in popular(idx, con) if p["id"] not in ids][:30]
             head = f'<p class="mlh">{FILTERS.get(lang, FILTERS["en"])["popular"]}</p>'
-        rows = "".join(f'<li><a rel="nofollow" href="{match_path(lang, ids + [p["id"]])}">{pic(con, p, 40)}'
-                       f'<span><small>{e(p["brand"])}</small>{e(p["name"])}</span><b aria-hidden="true">+</b></a></li>' for p in hits)
-        hits_html = f'<div id="mhits" aria-live="polite">{head}<ul class="mlist">{rows}</ul></div>'
+        rows = "".join(f'<li><button name="add" value="{p["id"]}">{pic(con, p, 40)}'
+                       f'<span><small>{e(p["brand"])}</small>{e(p["name"])}</span><b aria-hidden="true">+</b></button></li>' for p in hits)
+        hits_html = f'<div id="mhits" aria-live="polite">{head}{pick_form(lang, "/match", ids, f"<ul class={chr(34)}mlist{chr(34)}>{rows}</ul>")}</div>'
         opener = (f'<summary><b aria-hidden="true">+</b> {c["add"]}</summary>')
         slots = (f'<li class="mslot"><details class="mpick"{" open" if q else ""}>{opener}{form}{hits_html}</details></li>'
                  + "".join(f'<li class="mempty"><button type="button" class="mopen" tabindex="-1" aria-label="{c["add"]}">+</button></li>'
@@ -2945,6 +2956,9 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         if i in idx["byId"] and i not in ids:
             ids.append(i)
     ids = ids[:CMP_MAX]
+    add_id = str((qs.get("add") or [""])[0]).strip().lower()   # a button from the add list
+    if add_id in idx["byId"] and add_id not in ids and len(ids) < CMP_MAX:
+        ids.append(add_id)
     q = " ".join(str((qs.get("q") or [""])[0]).split())[:100]
     ps = [idx["byId"][i] for i in ids]
     conf = [{n["en"] for tr in p["notes"].values() for n in tr if n["confirmed"] and n.get("en")} for p in ps]
@@ -2980,7 +2994,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         else:
             phtml = f'<p class="muted">{c["noPrice"]}</p>'
         accs = "".join(f'<li><i style="--c:{accords.COLOURS[a][0]}"></i>{e(accords.name(a, lang))} <small>{v}%</small></li>' for a, v in acc[:5])
-        return (f'<article class="ccol"><a class="cx" rel="nofollow" href="{compare_path(lang, rest)}" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</a>'
+        return (f'<article class="ccol">' + pick_form(lang, "/compare", rest, f'<button class="cx" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</button>') +
                 f'<a class="chead" href="{P(lang, perfume_path(p))}">{pic(con, p, 120)}<span class="h">{e(p["brand"])}</span>'
                 f'<span class="n">{e(p["name"])}</span><span class="c">{e(conc_name(p))}</span></a>'
                 f'{accord_strip(acc) if acc else ""}'
@@ -3006,9 +3020,9 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
             sim = [idx["byId"][j] for j, *_ in idx["similar"].get(ids[0], []) if j in idx["byId"]] if ids else []
             hits = list({p["id"]: p for p in sim + popular(idx, con) if p["id"] not in ids}.values())[:6]
             sub = f'<h3>{c["suggest"]}</h3>'
-        adds = "".join(f'<li><a rel="nofollow" href="{compare_path(lang, ids + [p["id"]])}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
-                       f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></a></li>' for p in hits)
-        add = f'<h2><span class="cplus" aria-hidden="true">+</span>{c["add"]}</h2>{form}{sub}<ul class="cpick">{adds}</ul>'
+        adds = "".join(f'<li><button name="add" value="{p["id"]}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
+                       f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></button></li>' for p in hits)
+        add = f'<h2><span class="cplus" aria-hidden="true">+</span>{c["add"]}</h2>{form}{sub}{pick_form(lang, "/compare", ids, f"<ul class={chr(34)}cpick{chr(34)}>{adds}</ul>")}'
     parts = []
     if ps:
         if add:   # on a phone the columns stack, so a button at the top jumps to the add column

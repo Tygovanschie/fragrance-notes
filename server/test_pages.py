@@ -107,7 +107,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn('href="/match" aria-current="page"', body)            # in the menu
         self.assertEqual(body.count('class="mempty"'), 4)                   # the first of five slots is the picker
         self.assertIn('<li class="mslot"><details class="mpick">', body)     # closed until clicked
-        self.assertIn(f'/match?p={pid}', body)                               # popular ones in its list
+        self.assertIn(f'<button name="add" value="{pid}">', body)              # popular ones in its list
         code, body, _ = get(f"/match?p={pid},nope,{pid}")
         self.assertEqual(code, 200)
         self.assertIn("noindex", body)
@@ -119,8 +119,9 @@ class PagesTest(unittest.TestCase):
         lst = body[body.index('id="mhits"'):]
         lst = lst[:lst.index("</ul>")]
         self.assertIn("Most popular", lst)
-        self.assertNotIn(f"p={pid},{pid}", lst)                               # already chosen: not offered
-        other = re.search(r'href="/match\?p=[0-9a-f]{12},([0-9a-f]{12})"', lst)
+        self.assertNotIn(f'<button name="add" value="{pid}">', lst)            # already chosen: not offered
+        self.assertNotIn('href="/match?p=', body)                             # buttons, not links crawlers walk
+        other = re.search(r'<button name="add" value="([0-9a-f]{12})">', lst)
         self.assertTrue(other)
         _, body, _ = get(f"/match?p={pid}&q=evil")
         self.assertIn('<details class="mpick" open>', body)               # a search without JavaScript: open
@@ -233,12 +234,14 @@ class PagesTest(unittest.TestCase):
         _, body, _ = get(f"/compare?p={a},{b},{g},zzz")
         self.assertEqual(body.count('class="ccol"'), 2)                     # Guilty has no page, zzz isn't a perfume
         self.assertNotIn("<script>x", body)
-        self.assertIn(f'href="/compare?p={b}"', body)                       # remove Stronger With You
+        self.assertIn(f'<form action="/compare"><input type="hidden" name="p" value="{b}"><button class="cx"', body)  # remove one
+        self.assertNotIn('href="/compare?p=', body)                         # no links for crawlers to walk every combination
         self.assertIn('class="cgrid n3"', body)                             # the add column sits next to the two
         self.assertLess(body.index('class="cgrid'), body.index('class="ccol cadd cslot" id="add"'))
         self.assertIn('href="#add"', body)                                  # and phones get a button at the top
         _, body, _ = get(f"/compare?p={a}&q=evil")
-        self.assertIn(f'href="/compare?p={a},{b}"', body)                   # the search adds the hit
+        self.assertIn(f'<button name="add" value="{b}">', body)              # the search adds the hit (a form button)
+        self.assertEqual(get(f"/compare?p={a}&add={b}")[1].count('class="ccol"'), 2)
         self.assertIn(f'name="p" value="{a}"', body)
         _, body, _ = get(f"/nl/compare?p={a}&q=zzzz")
         self.assertIn("Geen parfum in de database past bij", body)
