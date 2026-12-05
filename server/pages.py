@@ -264,7 +264,7 @@ def load_texts(path=TEXTS_FILE):
 
 
 TEXTS = load_texts()
-_auto = {"mtime": None, "texts": {}, "brands": {}}
+_auto = {"mtime": None, "texts": {}, "brands": {}, "note_tr": {}}
 
 
 # The credit under a note description the nightly job put online by itself (maintenance.py): checked against its
@@ -300,7 +300,7 @@ def auto_texts():
     except OSError:
         return {}
     if _auto["mtime"] != m:
-        _auto.update(mtime=m, texts=maintenance.texts(), brands=maintenance.brand_texts())
+        _auto.update(mtime=m, texts=maintenance.texts(), brands=maintenance.brand_texts(), note_tr=maintenance.note_translations())
     return _auto["texts"]
 
 
@@ -3264,13 +3264,18 @@ def load_note_languages(folder=LANG_DIR):
 
 def note_text(key, lang="en"):
     """The note's description (hand-reviewed first, then the nightly job's), with this language's translation as
-    smell_<lang>/origin_<lang> when there is one for the current English text."""
+    smell_<lang>/origin_<lang> when there is one for the current English text: written by hand (note_texts.json),
+    from langs/notes_<lang>.json, or by the nightly job (maintenance.note_translations)."""
     text = TEXTS.get(key) or auto_texts().get(key)
-    if not text or lang in ("en", "nl") or text.get(f"smell_{lang}"):
+    if not text or lang == "en" or text.get(f"smell_{lang}"):
         return text
+    h = text_hash(text)
     tr = NOTE_I18N.get(lang, {}).get("texts", {}).get(key)
-    if tr and tr.get("h") == text_hash(text):
-        text = {**text, f"smell_{lang}": tr["s"], f"origin_{lang}": tr.get("o", "")}
+    if tr and tr.get("h") == h:
+        return {**text, f"smell_{lang}": tr["s"], f"origin_{lang}": tr.get("o", "")}
+    job = (_auto.get("note_tr") or {}).get((key, lang))
+    if job and job["h"] == h:
+        return {**text, f"smell_{lang}": job["smell"], f"origin_{lang}": job["origin"]}
     return text
 
 

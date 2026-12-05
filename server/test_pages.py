@@ -1131,6 +1131,64 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(len(tr), len(llm_review.BRAND_LANGS))   # the stand-in says the same in every language
         self.assertIn("nothing new", again)
 
+    def test_note_text_translations(self):
+        # The nightly job translates note texts that langs/notes_<code>.json doesn't have (2026-12-05: 46 of 154
+        # notes showed English on the German, French … pages); the note page then shows them, while they match.
+        import llm_review
+        import maintenance
+        smell = "Juniper smells fresh and piney, like a glass of gin. It is usually a top note."
+        origin = "The berries of a shrub from the north."
+        de_smell = "Wacholder riecht frisch und harzig, wie ein Glas Gin. Er ist meist eine Kopfnote."
+        de_origin = "Die Beeren eines Strauchs aus dem Norden."
+
+        def fake_ask(prompt, model=None, attempt=0):
+            if prompt.startswith("English:"):
+                return {"ok": True}
+            if prompt.startswith("Back-translate"):
+                return {"english": origin if "Beeren" in prompt else smell}
+            if prompt.startswith("A:"):
+                assert "perfume note" in prompt, prompt   # the note version of the question, not the house one
+                return {"same": True}
+            return {"text": de_origin if ("Beeren" in prompt or "berries" in prompt) else de_smell}
+
+        old = (llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE,
+               maintenance.AUTO_DB)
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
+                llm_review.ask, llm_review.misspelled = fake_ask, (lambda text, lang, keep: [])
+                llm_review.BASE, llm_review.OUT, llm_review.DEADLINE = d, d, time.time() + 600   # no note_texts.json, no langs/
+                llm_review.AUTO.execute("INSERT INTO note_text VALUES ('juniper', ?, ?, 'https://x', '2026-12-05')", (smell, origin))
+                llm_review.AUTO.commit()
+                line = llm_review.job_notes_tr(None, set())[0]
+                again = llm_review.job_notes_tr(None, set())[0]
+                got = {l: (s, o) for l, s, o in llm_review.AUTO.execute("SELECT lang, smell, origin FROM note_text_tr")}
+                llm_review.AUTO.close()
+                maintenance.AUTO_DB = os.path.join(d, "auto.db")
+                pages._auto.update(mtime=None)
+                de = pages.note_text("juniper", "de")
+                nl = pages.note_text("juniper", "nl")   # Dutch too now (was English unless written by hand)
+                en = pages.note_text("juniper", "en")
+                # The English text changes: the old translation is no longer shown.
+                con = maintenance.open_rw()
+                con.execute("UPDATE note_text SET smell='Juniper smells like gin.' WHERE key='juniper'")
+                con.commit()
+                con.close()
+                os.utime(maintenance.AUTO_DB, (time.time() + 5, time.time() + 5))
+                changed = pages.note_text("juniper", "de")
+            finally:
+                (llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE,
+                 maintenance.AUTO_DB) = old
+                pages._auto.update(mtime=None, texts={}, brands={}, note_tr={})
+        self.assertIn("8 online", line)
+        self.assertIn("nothing new", again)
+        self.assertEqual(sorted(got), sorted(llm_review.BRAND_LANGS))
+        self.assertEqual(got["de"], (de_smell, de_origin))
+        self.assertEqual((de["smell_de"], de["origin_de"]), (de_smell, de_origin))
+        self.assertEqual(nl["smell_nl"], de_smell)   # the stand-in model answers German for every language
+        self.assertNotIn("smell_de", en)
+        self.assertNotIn("smell_de", changed)
+
     def test_nightly_maintenance(self):
         import maintenance
         old = maintenance.AUTO_DB

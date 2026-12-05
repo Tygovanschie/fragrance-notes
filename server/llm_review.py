@@ -945,8 +945,9 @@ def proofread(text, language):
     return fixed if fixed and 0.85 <= len(fixed) / max(len(text), 1) <= 1.15 else text
 
 
-def back_check(about, text, language):
-    """Problems found by translating text back into English and comparing it with the original."""
+def back_check(about, text, language, same=None):
+    """Problems found by translating text back into English and comparing it with the original (question: same, else
+    BRAND_TR_SAME)."""
     try:
         back = " ".join(str(ask(BRAND_TR_BACK.format(language=language, text=text)).get("english") or "").split())
     except Exception:
@@ -956,7 +957,7 @@ def back_check(about, text, language):
     if sorted(re.findall(r"\d+", about)) != sorted(re.findall(r"\d+", back)):
         return [f"back-translation has other numbers: {back[:120]}"]
     try:
-        c = ask(BRAND_TR_SAME.format(about=about, back=back, language=language))
+        c = ask((same or BRAND_TR_SAME).format(about=about, back=back, language=language))
     except Exception:
         return ["back-translation check failed to run"]
     if c.get("same") is not True:
@@ -1088,8 +1089,9 @@ def nl_agreement(text):
     return p
 
 
-def brand_tr_checks(about, text, brand, lang=""):
-    """Problems with a translated house text; it goes online only without any."""
+def brand_tr_checks(about, text, brand, lang="", names=True):
+    """Problems with a translated house text (or note text: names=False, place names are translated there); it goes
+    online only without any."""
     p = nl_agreement(text or "") if lang == "nl" else []
     if not text or text == about:
         p.append("empty or not translated")
@@ -1100,7 +1102,7 @@ def brand_tr_checks(about, text, brand, lang=""):
     if brand.lower() not in (text or "").lower() and brand.lower() in about.lower():
         p.append("house name missing")
     # People's names stay as they are ("Coco Chanel", "Mario Prada"): two capitalised words in a row in the English.
-    for name in re.findall(r"\b[A-Z][a-zé]+(?: [A-Z][a-zé]+)+\b", about):
+    for name in (re.findall(r"\b[A-Z][a-zé]+(?: [A-Z][a-zé]+)+\b", about) if names else []):
         if name not in (text or "") and not re.match(r"(It|The|A|An) ", name):
             p.append(f"name changed: {name}")
     if (m := LINKY.search(text or "")):
@@ -1174,6 +1176,118 @@ def job_brands_tr(con, seen):
                       "Online by themselves when they passed every check; the others show the English and are tried again.",
                       ["House", "Language", "Text", "Problems"], rows)
     return f"brand translations: {len(rows)} tried, {wrote} online -> {path}", []
+
+
+# ---------- 8c. note descriptions in the site's other languages ----------
+# The note texts the job writes (job_texts) and new hand-written ones were only ever in English; langs/notes_<code>.json
+# (2026-11-30) covers the texts of that day. This translates the rest, with the same checks as the house texts.
+NOTE_TR_PER_NIGHT = int(os.environ.get("LLM_NOTE_TR", "200"))
+NOTE_TR_PROMPT = """Translate this short text from a perfume website's page about the note "{note}" into {language}.
+Natural, plain {language} for perfume lovers, as a native writer would put it. Perfume words as perfumers in that
+language use them (top note, heart note, base note, accord). Translate everything; keep Latin plant names, names and
+every number exactly as they are. Add nothing, leave nothing out.
+
+Text: "{text}"
+
+Reply in JSON: {{"text": "..."}}"""
+NOTE_TR_SAME = """A: "{about}"
+B: "{back}"
+
+B was translated back into English from a {language} translation of A, a text about a perfume note. Do A and B say the
+same thing: the same smell, the same plant, place, years and facts, nothing added or missing? Different wording is
+fine; a different meaning, or an odd, wrong or insulting word, is not. Reply in JSON: {{"same": true or false, "problem": "..."}}"""
+
+
+def note_tr_one(note, en, lang):
+    """(text, problems) for one English text (a smell or an origin) translated into lang."""
+    language, text, problems = BRAND_LANGS[lang], "", ["not tried"]
+    for attempt in range(TRIES_PER_NIGHT):
+        try:
+            text = " ".join(str(ask(NOTE_TR_PROMPT.format(note=note, language=language, text=en), attempt=attempt)
+                                .get("text") or "").split())
+        except Exception as err:
+            problems = [f"model failed ({err})"]
+            continue
+        if text:
+            text = proofread(text, language)
+        problems = brand_tr_checks(en, text, "", lang, names=False)
+        if not problems:
+            bad = misspelled(text, lang, en + " " + note)
+            if bad is None:
+                problems = ["no spelling dictionary for this language on the server"]
+            elif bad:
+                problems = ["not in the dictionary: " + ", ".join(bad[:6])]
+        if not problems:
+            problems = back_check(en, text, language, NOTE_TR_SAME)
+        if not problems:
+            try:
+                c = ask(BRAND_TR_CHECK.format(about=en, language=language, text=text))
+                if c.get("ok") is not True:
+                    problems = ["check: " + str(c.get("problem") or "not the same")[:150]]
+            except Exception:
+                problems = ["check failed to run"]
+        if not problems:
+            break
+    return text, problems
+
+
+def job_notes_tr(con, seen):
+    """Each note description (hand-written in note_texts.json, else the job's) in BRAND_LANGS, unless that language
+    already has it for the current English text (by hand, or langs/notes_<code>.json). Smell and origin are
+    translated and checked separately; both must pass. A translation of an older English text is redone. The notes
+    on the most perfumes come first."""
+    try:
+        with open(os.path.join(BASE, "note_texts.json"), encoding="utf-8") as f:
+            texts = {k: v for k, v in json.load(f).items() if isinstance(v, dict) and not k.startswith("_")}
+    except FileNotFoundError:
+        texts = {}
+    for k, sm, o in AUTO.execute("SELECT key, smell, origin FROM note_text"):
+        texts.setdefault(k, {"smell": sm, "origin": o})
+    static = {}
+    for lang in BRAND_LANGS:
+        try:
+            with open(os.path.join(BASE, "langs", f"notes_{lang}.json"), encoding="utf-8") as f:
+                static[lang] = json.load(f).get("texts", {})
+        except (FileNotFoundError, ValueError):
+            static[lang] = {}
+    done = {(k, l): h for k, l, h in AUTO.execute("SELECT key, lang, h FROM note_text_tr")}
+    count = {}
+    for (data,) in (con.execute("SELECT data FROM catalog WHERE confirmed >= ?", (PAGE_MIN_CONFIRMED,)) if con else []):
+        for ns in json.loads(data)["notes"].values():
+            for n in ns:
+                if n.get("en") and n["confirmed"]:
+                    count[n["en"]] = count.get(n["en"], 0) + 1
+    todo_ = []
+    for k in sorted(texts, key=lambda k: (-count.get(k, 0), k)):
+        t = texts[k]
+        if not t.get("smell"):
+            continue
+        h = maintenance.note_hash(t)
+        for lang in BRAND_LANGS:
+            if t.get(f"smell_{lang}") or (static[lang].get(k) or {}).get("h") == h or done.get((k, lang)) == h:
+                continue
+            todo_.append((k, t, h, lang))
+    if not todo_:
+        return f"note translations: nothing new ({len(texts)} texts)", []
+    rows, wrote = [], 0
+    until = share(20)
+    for k, t, h, lang in todo_[:NOTE_TR_PER_NIGHT]:
+        if out_of_time(until):
+            break
+        smell, problems = note_tr_one(k, t["smell"], lang)
+        origin, p2 = (note_tr_one(k, t["origin"], lang) if t.get("origin") else ("", []))
+        problems = problems + [f"origin: {x}" for x in p2]
+        if not problems:
+            AUTO.execute("INSERT OR REPLACE INTO note_text_tr (key, lang, smell, origin, h, night) VALUES (?,?,?,?,?,?)",
+                         (k, lang, smell, origin, h, DAY))
+            changed("note text " + lang, k, smell[:200])
+            wrote += 1
+            AUTO.commit()
+        rows.append([k, lang, smell + (" / " + origin if origin else ""), "; ".join(problems) or "ok"])
+    path = write_list("notes-tr", "Note texts translated tonight",
+                      "Online by themselves when they passed every check; the others show the English and are tried again.",
+                      ["Note", "Language", "Text", "Problems"], rows)
+    return f"note translations: {len(rows)} tried, {wrote} online ({len(todo_)} waiting) -> {path}", []
 
 
 # ---------- 6. bottle photos from Wikimedia Commons ----------
@@ -1304,6 +1418,7 @@ def undo(night):
     f = con.execute("DELETE FROM name_fix WHERE night=?", (night,)).rowcount
     b = con.execute("DELETE FROM brand_text WHERE night=?", (night,)).rowcount
     b += con.execute("DELETE FROM brand_text_tr WHERE night=?", (night,)).rowcount
+    b += con.execute("DELETE FROM note_text_tr WHERE night=?", (night,)).rowcount
     con.execute("INSERT INTO changes (night, kind, item, detail) VALUES (?,?,?,?)",
                 (DAY, "undo", night, f"{n} note names, {t} note texts, {f} perfume names and {b} brand texts taken back"))
     con.commit()
@@ -1328,7 +1443,7 @@ def main():
     failed = []
     try:
         # The gate's held names first: a few minutes, and they keep perfumes off the site. The note texts take hours.
-        for name, job in (("gate", job_gate), ("notes", job_notes), ("obf", job_obf), ("names", job_names), ("shops", job_shops), ("photos", job_photos), ("brands", job_brands), ("brands_tr", job_brands_tr), ("texts", job_texts)):
+        for name, job in (("gate", job_gate), ("notes", job_notes), ("obf", job_obf), ("names", job_names), ("shops", job_shops), ("photos", job_photos), ("brands", job_brands), ("brands_tr", job_brands_tr), ("notes_tr", job_notes_tr), ("texts", job_texts)):
             try:
                 line, asked = job(con, set(seen.get(name, [])))
             except Exception as e:   # one job failing doesn't stop the others (what it fixed so far is kept)

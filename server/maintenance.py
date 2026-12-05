@@ -9,6 +9,8 @@ The job writes data/auto.db; the API only reads it:
   checked against it.
 - brand_text_tr: that text in the site's other languages, translated by the job and checked; `h` is the hash of
   the English it was made from (brand_hash), so a changed English text is shown in English until translated again.
+- note_text_tr: a note description (note_text or note_texts.json) in the site's other languages, translated by the
+  job and checked; `h` is the hash of the English it was made from (pages.text_hash), like brand_text_tr.
 - name_fix:   a cleaner displayed name for a perfume the gate (gate.py) held, with words left out only
   ("Olfactories - Compulsion - Neutral" -> "Olfactories Compulsion"); the gate checks it again before using it.
 - changes:    a log of every change, per night (llm_review.py --undo NIGHT takes a night back).
@@ -31,6 +33,8 @@ CREATE TABLE IF NOT EXISTS brand_text (key TEXT PRIMARY KEY, name TEXT NOT NULL,
     night TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS brand_text_tr (key TEXT NOT NULL, lang TEXT NOT NULL, about TEXT NOT NULL, h TEXT NOT NULL,
     night TEXT NOT NULL, PRIMARY KEY (key, lang));
+CREATE TABLE IF NOT EXISTS note_text_tr (key TEXT NOT NULL, lang TEXT NOT NULL, smell TEXT NOT NULL, origin TEXT NOT NULL,
+    h TEXT NOT NULL, night TEXT NOT NULL, PRIMARY KEY (key, lang));
 CREATE TABLE IF NOT EXISTS name_fix (id TEXT PRIMARY KEY, name TEXT NOT NULL, before TEXT NOT NULL, night TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS todo (night TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, detail TEXT NOT NULL,
     PRIMARY KEY (kind, item));
@@ -89,6 +93,25 @@ def texts(path=None):
         return {k: {"smell": s, "origin": o, "source": src, "sourceName": "Wikipedia", "license": "CC BY-SA 4.0", "auto": True}
                 for k, s, o, src in con.execute("SELECT key, smell, origin, source FROM note_text")}
     except sqlite3.Error:
+        return {}
+    finally:
+        con.close()
+
+
+def note_hash(text):
+    """Which English note text (smell + origin) a translation was made from; the same as pages.text_hash."""
+    return hashlib.sha1(((text.get("smell") or "") + "\n" + (text.get("origin") or "")).encode()).hexdigest()[:10]
+
+
+def note_translations(path=None):
+    """{(note, lang): {smell, origin, h}} written by the job; whether h still matches is for the reader to check."""
+    con = _ro(path)
+    if not con:
+        return {}
+    try:
+        return {(k, l): {"smell": s, "origin": o, "h": h}
+                for k, l, s, o, h in con.execute("SELECT key, lang, smell, origin, h FROM note_text_tr")}
+    except sqlite3.Error:   # an auto.db from before the note translations
         return {}
     finally:
         con.close()
