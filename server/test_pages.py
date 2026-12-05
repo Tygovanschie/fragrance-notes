@@ -564,7 +564,9 @@ class PagesTest(unittest.TestCase):
         self.assertNotIn("$115.00", jp)
         _, picked, _ = get(page + "?vc=NL&region=US")                                # the visitor's own choice wins
         self.assertIn("$115.00", picked)
-        self.assertIn('href="' + page + '?region=US#prices" aria-current="true"', picked)
+        self.assertIn('<form action="' + page + '#prices"><ul>', picked)                # buttons, not links (crawling)
+        self.assertIn('<button name="region" value="US" aria-current="true">', picked)
+        self.assertNotIn("?region=", picked)
         _, cards, _ = get("/database?vc=NL")
         self.assertIn("€75.50", cards)
         self.assertNotIn("$115.00", cards)

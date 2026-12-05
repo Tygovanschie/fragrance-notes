@@ -8,5 +8,7 @@ Disallow: /*/compare
 # limit stopped the site). The empty /match page stays open.
 Disallow: /match?
 Disallow: /*/match?
+# A perfume page's prices for another country: the same page (its canonical has no ?region=), once per country.
+Disallow: /*?region=
 
 Sitemap: https://fragrancenotes.app/sitemap.xml

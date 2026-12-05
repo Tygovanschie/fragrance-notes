@@ -880,7 +880,9 @@ details.single li{font-size:.9063rem;padding:3px 0;break-inside:avoid}details.si
 .dbhero h1{font-size:clamp(2.2rem,4.4vw,3.6rem);max-width:none;margin:0}.dbhero .lead{font-size:1.0625rem;margin:0 0 6px}
 section.part.first{padding-top:44px}.parthead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .parthead h2{margin:0}.parthead h2 small{font:600 1rem/1 var(--text);color:var(--ink-soft);margin-left:6px;vertical-align:middle}
-section.part.first .parthead{margin-bottom:22px}.showsel ul,.regsel ul{min-width:150px}#prices .parthead{margin-bottom:6px}#prices .parthead h2{margin:0}
+section.part.first .parthead{margin-bottom:22px}.showsel ul,.regsel ul{min-width:150px}
+.regsel li button{display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;padding:9px 12px;border-radius:10px;color:var(--ink);font:inherit;font-size:.9688rem}
+.regsel li button:hover{background:var(--paper)}.regsel li button[aria-current]{font-weight:700;color:var(--plum)}#prices .parthead{margin-bottom:6px}#prices .parthead h2{margin:0}
 .pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:30px 0 0}
 .pager a,.pager span{min-width:40px;height:40px;padding:0 12px;display:inline-grid;place-items:center;border-radius:999px;font:600 .9375rem/1 var(--text);text-decoration:none}
 .pager a{background:var(--white);border:1.5px solid var(--line);color:var(--ink)}.pager a:hover{border-color:var(--mauve);color:var(--plum)}
@@ -1510,16 +1512,19 @@ def region_name(code, lang):
 
 
 def region_menu(info, lang, path):
-    """Links to the same page with the prices of another country (or the whole eurozone): no script needed."""
+    """Buttons for the same page with the prices of another country (or the whole eurozone): no script needed. A form,
+    not links: Google crawled every perfume page once per country (?region=, 1,235 "alternative pages" in Search
+    Console on 2026-12-05), each a Worker request (see the crawl-safety rule in CLAUDE.md)."""
     avail = info.get("available") or {}
     if not avail:
         return ""
     opts = sorted(avail) + ([regions.ZONE] if sum(1 for c in avail.values() if c == "EUR") >= 2 else [])
     now = regions.ZONE if info.get("kind") == "zone" else (info["shown"][0] if len(info.get("shown") or []) == 1 else None)
     label = region_name(now, lang) if now else REGION_T[lang][0]
-    return (f'<details class="langsel regsel"><summary aria-label="{REGION_T[lang][0]}">{label}</summary><ul>'
-            + "".join(f'<li><a href="{P(lang, path)}?region={c}#prices"{" aria-current=" + chr(34) + "true" + chr(34) if c == now else ""}>'
-                      f'{region_name(c, lang)}</a></li>' for c in opts) + "</ul></details>")
+    return (f'<details class="langsel regsel"><summary aria-label="{REGION_T[lang][0]}">{label}</summary>'
+            f'<form action="{P(lang, path)}#prices"><ul>'
+            + "".join(f'<li><button name="region" value="{c}"{" aria-current=" + chr(34) + "true" + chr(34) if c == now else ""}>'
+                      f'{region_name(c, lang)}</button></li>' for c in opts) + "</ul></form></details>")
 
 
 def best_prices(stats):
