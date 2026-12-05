@@ -98,6 +98,32 @@ class PagesTest(unittest.TestCase):
         with app.db() as con:
             return con.execute("SELECT id FROM catalog WHERE name LIKE ?", (f"%{name}%",)).fetchone()[0]
 
+    def test_no_crawler_trap(self):
+        """Crawl the site like a bot that ignores robots.txt and rel=nofollow: every <a href> on our pages, from the
+        home page. The number of addresses must stay bounded (pages per perfume, note, brand, plus a few lists).
+        2026-12-05: /match linked 30 new combinations from every page, bots walked them and used up Cloudflare's
+        daily limit. A new page that builds addresses from choices must use forms, not links, or this test fails."""
+        with app.db() as con:
+            idx = pages.index(con)
+            n = len(idx["perfumes"]) + len(idx["notes"]) + len(idx["brands"])
+        limit = 6 * n + 60   # perfume, rate, vs pages … per item, generously; a trap grows without end
+        lang = re.compile(r"^/(?:%s)(?:/|$)" % "|".join(l for l in pages.LANGS if l != "en"))
+        seen, todo = {"/"}, ["/"]
+        while todo and len(seen) <= limit:
+            path = todo.pop()
+            code, body, _ = get(path)
+            if code != 200:
+                continue
+            for href in re.findall(r'<a\b[^>]*\bhref="(/[^"#]*)', body):
+                href = href.replace("&amp;", "&")
+                if lang.match(href) or href.startswith(("/photo/", "/assets/")):
+                    continue   # other languages repeat the English pages; photos are files
+                if href not in seen:
+                    seen.add(href)
+                    todo.append(href)
+        self.assertLessEqual(len(seen), limit, "endless addresses, e.g.: " + ", ".join(sorted(seen, key=len)[-5:]))
+        self.assertFalse([u for u in seen if re.search(r"[?&]p=[^&]*,", u)], "links that combine perfumes")
+
     def test_match_page(self):
         pid = self.pid("Stronger With You Intensely")
         code, body, _ = get("/match")
