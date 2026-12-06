@@ -1051,7 +1051,9 @@ class Handler(BaseHTTPRequestHandler):
         if new:
             token = secrets.token_hex(16)
         voter = votes.voter_hash(SALT, token)
-        addr = self.headers.get("X-Visitor-IP") or self.headers.get("CF-Connecting-IP") or ""
+        # Cloudflare's address of the visitor (it overwrites this header, so a visitor can't fake it). The Worker sent
+        # X-Visitor-IP until 2026-12-06; that header is no longer trusted, as anyone could now send it.
+        addr = self.headers.get("CF-Connecting-IP") or ""
         checks = [("v:" + voter, [(3600, 40)]), ("v:*", [(3600, 3000)])]
         if addr:
             checks.append(("va:" + hashlib.sha256(SALT + addr.encode()).hexdigest()[:24], [(3600, 120)]))

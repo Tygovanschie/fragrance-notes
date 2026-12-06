@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -84,6 +85,10 @@ class ApiTest(unittest.TestCase):
         for _ in range(30):
             call("GET", "/facts/stats")
             call("GET", "/catalog/search?q=dior")
+        # The server's threads close their sockets just after answering; give them a moment (a real leak is ~60).
+        deadline = time.time() + 2
+        while fds() - before >= 5 and time.time() < deadline:
+            time.sleep(0.05)
         self.assertLess(fds() - before, 5)
         with app.db() as con:
             pass

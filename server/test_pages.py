@@ -278,8 +278,8 @@ class PagesTest(unittest.TestCase):
         _, body, _ = get(f"/nl/compare?p={a}&q=zzzz")
         self.assertIn("Geen parfum in de database past bij", body)
         _, page, _ = get(f"/perfume/{a}-armani-stronger-with-you-intensely")
-        self.assertIn(f'href="/compare?p={a}"', page)                       # the button on the perfume page
-        self.assertIn(f'rel="nofollow" href="/compare?p={a}"', page)                # crawlers: no endless compare combinations
+        self.assertIn(f'<form class="hacts" action="/compare" method="get"><button class="btn ghost" name="p" value="{a}">', page)
+        self.assertNotIn('href="/compare?', page)                           # a form, not a link: nothing for crawlers to walk
         self.assertLess(page.index('id="vote-h"'), page.index("</main>"))
 
     def test_vs_pages_for_similar_perfumes(self):
@@ -303,7 +303,8 @@ class PagesTest(unittest.TestCase):
         self.assertIn(f"<h1>{pages.e(a['name'])} vs {pages.e(b['name'])}</h1>", body)
         self.assertEqual(body.count('class="ccol"'), 2)
         self.assertNotIn('id="add"', body)                                    # no add column, a link to /compare instead
-        self.assertIn(f'href="/compare?p={a["id"]},{b["id"]}"', body)
+        self.assertIn(f'name="p" value="{a["id"]},{b["id"]}"', body)
+        self.assertNotIn('href="/compare?', body)
         self.assertIn('"@type": "BreadcrumbList"', body)
         self.assertIn("vergeleken", get("/nl" + path)[1])
         code, _, h = get(f"/vs/{b['id']}-{a['id']}")                           # other order, no words: to the address

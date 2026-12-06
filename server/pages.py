@@ -1838,7 +1838,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <h1>{e(p["name"])}</h1>
 <ul class="tags">{"".join(f"<li>{e(x)}</li>" for x in tags if x)}</ul>
 {disc_html}{low_html}<p class="trust"><span>{t["trustShops"](p["shops"])}</span><span>{t["trustNotes"](conf)}</span><span>{t["lastSeen"]} <b>{e(day(p.get("lastSeen"), lang))}</b></span></p>
-<p class="hacts"><a class="btn ghost" rel="nofollow" href="{compare_path(lang, [p["id"]])}">⇄ {CMP.get(lang, CMP["en"])["btn"]}</a></p>
+{compare_button(lang, [p["id"]], CMP.get(lang, CMP["en"])["btn"])}
 </div>{photo_html}</section>
 <div class="grid"><div>
 <section class="card scent" aria-labelledby="notes-h"><h2 id="notes-h">{t["notes"]}</h2>
@@ -2983,6 +2983,13 @@ CMP = {
 }
 
 
+def compare_button(lang, ids, label):
+    """"⇄ Compare" as a GET form, not a link: crawlers don't submit forms, so they can't walk /compare addresses
+    (CLAUDE.md crawl safety; Cloudflare also challenges /compare?… requests that don't come from the site itself)."""
+    return (f'<form class="hacts" action="{P(lang, "/compare")}" method="get">'
+            f'<button class="btn ghost" name="p" value="{e(",".join(ids))}">⇄ {label}</button></form>')
+
+
 def compare_path(lang, ids, q=""):
     qs = [f"p={','.join(ids)}"] if ids else []
     if q:
@@ -3080,7 +3087,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         slot = f'<section class="ccol cadd cslot" id="add">{add}</section>' if add else ""
         parts.append(f'<div class="cgrid n{len(ps) + bool(add)}">{"".join(col(p) for p in ps)}{slot}</div>')
         if fixed:
-            parts.append(f'<p class="hacts"><a class="btn ghost" href="{compare_path(lang, ids)}">⇄ {vs_text(lang)["vsMore"]}</a></p>')
+            parts.append(compare_button(lang, ids, vs_text(lang)["vsMore"]))
         elif not add:
             parts.append(f'<p class="muted">{c["full"]}</p>')
     else:
