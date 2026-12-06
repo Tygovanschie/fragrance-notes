@@ -262,16 +262,27 @@ class PagesTest(unittest.TestCase):
         code, body, _ = get("/compare")
         self.assertEqual(code, 200)
         self.assertIn("noindex", body)
-        self.assertIn("+ Add", body)                                        # suggestions to start from
+        # Picked the way /match picks (pages.picker), in two slots: the first opens into a search with a list.
+        self.assertIn('<ul class="mchips n2"><li class="mslot"><details class="mpick">', body)
+        self.assertEqual(body.count('class="mempty"'), 1)
+        self.assertIn(f'<button name="add" value="{a}">', body)              # the most popular to start from
+        self.assertIn("/assets/live.js", body)                              # the list follows the typing, as on /match
+        self.assertEqual(pages.CMP_MAX, 2)
         _, body, _ = get(f"/compare?p={a},{b},{g},zzz")
         self.assertEqual(body.count('class="ccol"'), 2)                     # Guilty has no page, zzz isn't a perfume
         self.assertNotIn("<script>x", body)
-        self.assertIn(f'<form action="/compare"><input type="hidden" name="p" value="{b}"><button class="cx"', body)  # remove one
+        self.assertIn(f'<form action="/compare"><input type="hidden" name="p" value="{b}"><button class="mx"', body)  # remove one
         self.assertNotIn('href="/compare?p=', body)                         # no links for crawlers to walk every combination
-        self.assertIn('class="cgrid n3"', body)                             # the add column sits next to the two
-        self.assertLess(body.index('class="cgrid'), body.index('class="ccol cadd cslot" id="add"'))
-        self.assertIn('href="#add"', body)                                  # and phones get a button at the top
+        self.assertIn('<small>2/2</small>', body)
+        self.assertNotIn('class="mslot"', body)                             # two is the most: no free slot
+        self.assertIn("Two is the most", body)
+        self.assertIn('class="cgrid n2"', body)
+        self.assertNotIn('class="ccol cnext"', body)
+        _, body, _ = get(f"/compare?p={a}")
+        self.assertIn('<small>1/2</small>', body)
+        self.assertIn('<a class="ccol cnext" href="#mp-h">', body)          # the empty second column opens the picker
         _, body, _ = get(f"/compare?p={a}&q=evil")
+        self.assertIn('<details class="mpick" open>', body)                 # a search without JavaScript: open
         self.assertIn(f'<button name="add" value="{b}">', body)              # the search adds the hit (a form button)
         self.assertEqual(get(f"/compare?p={a}&add={b}")[1].count('class="ccol"'), 2)
         self.assertIn(f'name="p" value="{a}"', body)
@@ -303,6 +314,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn(f"<h1>{pages.e(a['name'])} vs {pages.e(b['name'])}</h1>", body)
         self.assertEqual(body.count('class="ccol"'), 2)
         self.assertNotIn('id="add"', body)                                    # no add column, a link to /compare instead
+        self.assertNotIn('class="mpicks"', body)                             # a fixed pair: nothing to pick here
         self.assertIn(f'name="p" value="{a["id"]},{b["id"]}"', body)
         self.assertNotIn('href="/compare?', body)
         self.assertIn('"@type": "BreadcrumbList"', body)

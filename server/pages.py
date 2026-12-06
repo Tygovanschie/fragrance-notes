@@ -1139,14 +1139,11 @@ CSS += """
 .cshared b{color:var(--plum)}
 .vslinks{margin:14px 0 0;font-size:.9375rem;line-height:1.8}.vslinks a{color:var(--plum)}
 .cgrid{display:grid;gap:16px;margin:0 0 24px}.cgrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cgrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ccol{position:relative;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:20px 18px;min-width:0}
-.ccol>form,.mchips li>form{display:contents}
-.cx,.mx{border:0;background:none;cursor:pointer;padding:0;font-family:inherit}
-.cpick button,.mlist button{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
-.cx{position:absolute;top:10px;right:12px;width:34px;height:34px;display:grid;place-items:center;border-radius:999px;
-color:var(--ink-soft);text-decoration:none;font-size:1.4rem;line-height:1}.cx:hover{background:var(--paper);color:var(--plum)}
-.chead{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none;padding-right:30px}
+.mchips li>form{display:contents}
+.mx{border:0;background:none;cursor:pointer;padding:0;font-family:inherit}
+.mlist button{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.chead{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none}
 .chead img{width:96px;height:96px;object-fit:contain;border-radius:14px;background:var(--paper);margin-bottom:10px}
 .chead .h{font-size:.875rem;color:var(--ink-soft)}.chead .n{font:700 1.25rem/1.2 var(--display)}.chead .c{font-size:.875rem;color:var(--ink-soft)}
 .ccol .astrip{margin:14px 0 4px}
@@ -1159,14 +1156,13 @@ color:var(--ink-soft);text-decoration:none;font-size:1.4rem;line-height:1}.cx:ho
 .cacc{flex-direction:column;gap:4px}.cacc li{display:flex;align-items:center;gap:8px;font-size:.9375rem}
 .cacc i{width:12px;height:12px;border-radius:4px;background:var(--c)}.cacc small{color:var(--ink-soft)}
 .cscore b{font:700 1.375rem/1 var(--display);color:var(--plum)}
-.cadd .listsearch{margin:6px 0 14px}.cadd h3{margin:14px 0 8px;font:700 1rem/1.2 var(--display)}
-.cadd h2{display:flex;align-items:center;gap:10px}
-.cplus{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--plum);color:var(--white);
-font:700 1.5rem/1 var(--text);flex:none}
-.cslot{border:2px dashed var(--plum);background:var(--paper);scroll-margin-top:16px}.cslot h2{margin:0 0 8px;font:700 1.25rem/1.2 var(--display)}
-.cslot .cpick a,.cslot .cpick button{background:var(--white)}.cslot .cpick span:first-child{min-width:0}
-.cjump{display:none;align-items:center;justify-content:center;gap:8px;margin:0 0 16px;padding:12px 16px;border-radius:999px;
-background:var(--plum);color:var(--white);font-weight:600;text-decoration:none}.cjump span{font-size:1.25rem;line-height:1}
+/* /compare picks like /match (picker), in two wide slots; with one chosen, the second column is an empty place
+   that opens the picker */
+.mpicks{scroll-margin-top:16px}
+.cnext{display:flex;align-items:flex-start;justify-content:center;gap:10px;min-height:220px;padding-top:64px;line-height:34px;border:1.5px dashed var(--mauve);
+background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(126,47,99,.04) 8px 16px);color:var(--plum);text-decoration:none;font:650 1rem/1.2 var(--display)}
+.cnext b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--plum);color:var(--white);font-size:1.3rem;line-height:1}
+.cnext:hover{border-style:solid;border-color:var(--plum);background:var(--white);color:var(--plum-deep)}
 /* The match calculator (/match): five slots for favourites, the blended profile, results with a match bar. */
 .mpicks h2 small{font:600 .95rem/1 var(--text);color:var(--ink-soft);margin-left:6px}
 .mslot{z-index:5}.mpick{height:100%}
@@ -1210,13 +1206,10 @@ box-sizing:border-box;padding:6px;background:var(--white);border:1px solid var(-
 .mwhy b{font:750 1.05rem/1 var(--display);color:var(--plum);font-variant-numeric:tabular-nums}
 .mbar{height:6px;border-radius:999px;background:var(--paper);overflow:hidden}.mbar i{display:block;height:100%;background:var(--plum);border-radius:inherit}
 .mwhy span:not(.mbar){grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mwhy .msh{color:var(--plum-deep)}
-@media (max-width:760px){.mchips{grid-template-columns:repeat(2,minmax(0,1fr))}.mempty{display:none}}
+.mchips.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.mchips{grid-template-columns:repeat(2,minmax(0,1fr))}.mempty{display:none}.mchips.n2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.mchip{animation:none}}
-.cpick{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.cpick a,.cpick button{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;
-background:var(--paper);color:var(--ink);text-decoration:none}.cpick a:hover,.cpick button:hover{box-shadow:0 0 0 2px var(--plum)}
-.cpick small{color:var(--ink-soft)}.cpick .plus{color:var(--plum);font-weight:600;white-space:nowrap}
-@media (max-width:760px){.cgrid.n2,.cgrid.n3{grid-template-columns:minmax(0,1fr)}.cjump{display:flex}}
+@media (max-width:760px){.cgrid.n2{grid-template-columns:minmax(0,1fr)}.cnext{display:none}}
 """
 
 CSS += """
@@ -1407,8 +1400,8 @@ LIVE_JS = r"""(() => {
   if (pick) {
     const field = pick.querySelector('input[name=q]');
     pick.addEventListener('toggle', () => { if (pick.open) field.focus(); });
-    document.querySelectorAll('.mopen').forEach(b => b.addEventListener('click', () => { pick.open = true; }));
-    document.addEventListener('click', e => { if (pick.open && !pick.contains(e.target) && !e.target.closest('.mopen')) pick.open = false; });
+    document.querySelectorAll('.mopen, .cnext').forEach(b => b.addEventListener('click', e => { e.preventDefault(); pick.open = true; }));
+    document.addEventListener('click', e => { if (pick.open && !pick.contains(e.target) && !e.target.closest('.mopen, .cnext')) pick.open = false; });
     pick.addEventListener('keydown', e => { if (e.key === 'Escape') { pick.open = false; pick.querySelector('summary').focus(); } });
   }
   const form = document.querySelector('form.mfind');
@@ -2771,6 +2764,46 @@ def pick_form(lang, page, ids, inner, cls=""):
     return f'<form{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} action="{P(lang, page)}">{hidden}{inner}</form>'
 
 
+def picker(con, idx, lang, page, ids, q, most, title, start=None, start_label=None, full=""):
+    """The perfumes picked on /match or /compare as chips (× removes one) and the free slots, the same on both pages.
+    The first free slot opens into a search field with a list under it: `start` (else the most popular perfumes)
+    until you type, then what matches (live.js swaps #mhits as you type); the other free slots open it too. Without
+    JavaScript the field still searches (a normal form) and the list's buttons add. `full` shows when no slot is left."""
+    t, m, c = T[lang], MATCH.get(lang, MATCH["en"]), CMP.get(lang, CMP["en"])
+    ps = [idx["byId"][i] for i in ids]
+    chips = "".join(f'<li><a class="mchip" href="{P(lang, perfume_path(p))}">{pic(con, p, 40)}<span><small>{e(p["brand"])}</small>{e(p["name"])}</span></a>'
+                    + pick_form(lang, page, [i for i in ids if i != p["id"]],
+                                f'<button class="mx" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</button>')
+                    + '</li>' for p in ps)
+    free = most - len(ps)
+    slots, note = "", "" if free else f'<p class="muted">{full}</p>'
+    if free:
+        hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
+        form = (f'<form class="listsearch mfind" role="search" action="{P(lang, page)}">{hidden}<input type="search" name="q" value="{e(q)}" '
+                f'placeholder="{m["ph"]}" aria-label="{m["ph"]}" maxlength="100" autocomplete="off">'
+                f'<button type="submit" aria-label="{t["search"]}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" '
+                f'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'
+                f'<path d="m20 20-3.5-3.5"/></svg></button></form>')
+        words = catalog.plain(q).split()
+        if words:
+            hits = sorted((p for p in popular(idx, con) if p["id"] not in ids and matches(p, words, lang)),
+                          key=lambda p: match_rank(p, words))[:10]
+            head = "" if hits else f'<p class="muted">{m["noMatch"].format(q=e(q))}</p>'
+        else:
+            hits = [p for p in (popular(idx, con) if start is None else start) if p["id"] not in ids][:30]
+            head = f'<p class="mlh">{start_label or FILTERS.get(lang, FILTERS["en"])["popular"]}</p>'
+        rows = "".join(f'<li><button name="add" value="{p["id"]}">{pic(con, p, 40)}'
+                       f'<span><small>{e(p["brand"])}</small>{e(p["name"])}</span><b aria-hidden="true">+</b></button></li>' for p in hits)
+        hits_html = f'<div id="mhits" aria-live="polite">{head}{pick_form(lang, page, ids, f"<ul class={chr(34)}mlist{chr(34)}>{rows}</ul>")}</div>'
+        opener = (f'<summary><b aria-hidden="true">+</b> {c["add"]}</summary>')
+        slots = (f'<li class="mslot"><details class="mpick"{" open" if q else ""}>{opener}{form}{hits_html}</details></li>'
+                 + "".join(f'<li class="mempty"><button type="button" class="mopen" tabindex="-1" aria-label="{c["add"]}">+</button></li>'
+                           for _ in range(free - 1)))
+    wide = "" if most == related.MATCH_MAX else f" n{most}"   # /compare: two wide slots, one above each column
+    return (f'<section class="mpicks" aria-labelledby="mp-h"><h2 id="mp-h">{title} <small>{len(ps)}/{most}</small></h2>'
+            f'<ul class="mchips{wide}">{chips}{slots}</ul>{note}</section>')
+
+
 def match_path(lang, ids, q=""):
     qs = [f"p={','.join(ids)}"] if ids else []
     if q:
@@ -2795,43 +2828,7 @@ def match_page(con, query, lang="en", prices=None):
         ids.append(add_id)
     q = " ".join(str((qs.get("q") or [""])[0]).split())[:100]
     ps = [idx["byId"][i] for i in ids]
-
-    chips = "".join(f'<li><a class="mchip" href="{P(lang, perfume_path(p))}">{pic(con, p, 40)}<span><small>{e(p["brand"])}</small>{e(p["name"])}</span></a>'
-                    + pick_form(lang, "/match", [i for i in ids if i != p["id"]],
-                                f'<button class="mx" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</button>')
-                    + '</li>' for p in ps)
-    # Adding happens in the first empty slot: it opens into a search field with a list under it, the most popular
-    # perfumes until you type, then what matches (live.js swaps #mhits as you type). The other empty slots open it too.
-    # Without JavaScript the field still searches (a normal form) and the list's links add.
-    free = related.MATCH_MAX - len(ps)
-    slots = ""
-    if free:
-        hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
-        form = (f'<form class="listsearch mfind" role="search" action="{P(lang, "/match")}">{hidden}<input type="search" name="q" value="{e(q)}" '
-                f'placeholder="{m["ph"]}" aria-label="{m["ph"]}" maxlength="100" autocomplete="off">'
-                f'<button type="submit" aria-label="{t["search"]}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" '
-                f'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'
-                f'<path d="m20 20-3.5-3.5"/></svg></button></form>')
-        words = catalog.plain(q).split()
-        if words:
-            hits = sorted((p for p in popular(idx, con) if p["id"] not in ids and matches(p, words, lang)),
-                          key=lambda p: match_rank(p, words))[:10]
-            head = "" if hits else f'<p class="muted">{m["noMatch"].format(q=e(q))}</p>'
-        else:
-            hits = [p for p in popular(idx, con) if p["id"] not in ids][:30]
-            head = f'<p class="mlh">{FILTERS.get(lang, FILTERS["en"])["popular"]}</p>'
-        rows = "".join(f'<li><button name="add" value="{p["id"]}">{pic(con, p, 40)}'
-                       f'<span><small>{e(p["brand"])}</small>{e(p["name"])}</span><b aria-hidden="true">+</b></button></li>' for p in hits)
-        hits_html = f'<div id="mhits" aria-live="polite">{head}{pick_form(lang, "/match", ids, f"<ul class={chr(34)}mlist{chr(34)}>{rows}</ul>")}</div>'
-        opener = (f'<summary><b aria-hidden="true">+</b> {c["add"]}</summary>')
-        slots = (f'<li class="mslot"><details class="mpick"{" open" if q else ""}>{opener}{form}{hits_html}</details></li>'
-                 + "".join(f'<li class="mempty"><button type="button" class="mopen" tabindex="-1" aria-label="{c["add"]}">+</button></li>'
-                           for _ in range(free - 1)))
-        add = ""
-    else:
-        add = f'<p class="muted">{m["full"]}</p>'
-    parts = [f'<section class="mpicks" aria-labelledby="mp-h"><h2 id="mp-h">{m["picks"]} <small>{len(ps)}/{related.MATCH_MAX}</small></h2>'
-             f'<ul class="mchips">{chips}{slots}</ul>{add}</section>']
+    parts = [picker(con, idx, lang, "/match", ids, q, related.MATCH_MAX, m["picks"], full=m["full"])]
     if ps:
         notes, accs = related.taste(ps)
         acc = shares(sorted(accs.items(), key=lambda kv: -kv[1])[:8])
@@ -2937,49 +2934,49 @@ def vs_path(a, b):
     a, b = sorted((a, b), key=lambda p: p["id"])
     return f"/vs/{a['id']}-{b['id']}-{slug(a['brand'] + ' ' + a['name'])}-vs-{slug(b['brand'] + ' ' + b['name'])}"
 
-# ---------- /compare: up to three published perfumes side by side ----------
-CMP_MAX = 3
+# ---------- /compare: two published perfumes side by side (three until 2026-12-06) ----------
+CMP_MAX = 2
 CMP = {
-    "en": {"nav": "Compare", "h": "Compare perfumes", "lead": "Put up to three perfumes from the database side by side. Notes they share are highlighted.",
-           "add": "Add a perfume", "addBtn": "Add", "remove": "Remove", "full": "Three is the most. Remove one to add another.",
-           "ph": "Search a perfume in the database", "suggest": "Suggestions", "shared": "Notes they share", "none": "No perfume chosen yet. Search one below.",
+    "en": {"nav": "Compare", "h": "Compare perfumes", "picks": "Perfumes to compare", "lead": "Put two perfumes from the database side by side. Notes they share are highlighted.",
+           "add": "Add a perfume", "remove": "Remove", "full": "Two is the most. Remove one to add another.",
+           "suggest": "Suggestions", "shared": "Notes they share",
            "accords": "Main accords", "price": "Lowest price", "noPrice": "No prices yet", "noVotes": "No votes yet",
-           "noMatch": "No perfume in the database matches “{q}”.", "btn": "Compare"},
-    "nl": {"nav": "Vergelijken", "h": "Parfums vergelijken", "lead": "Zet tot drie parfums uit de database naast elkaar. Noten die ze delen zijn gemarkeerd.",
-           "add": "Parfum toevoegen", "addBtn": "Toevoegen", "remove": "Verwijderen", "full": "Drie is het maximum. Verwijder er een om een ander toe te voegen.",
-           "ph": "Zoek een parfum in de database", "suggest": "Suggesties", "shared": "Noten die ze delen", "none": "Nog geen parfum gekozen. Zoek er hieronder een.",
+           "btn": "Compare"},
+    "nl": {"nav": "Vergelijken", "h": "Parfums vergelijken", "picks": "Te vergelijken parfums", "lead": "Zet twee parfums uit de database naast elkaar. Noten die ze delen zijn gemarkeerd.",
+           "add": "Parfum toevoegen", "remove": "Verwijderen", "full": "Twee is het maximum. Verwijder er een om een ander toe te voegen.",
+           "suggest": "Suggesties", "shared": "Noten die ze delen",
            "accords": "Hoofdakkoorden", "price": "Laagste prijs", "noPrice": "Nog geen prijzen", "noVotes": "Nog geen stemmen",
-           "noMatch": "Geen parfum in de database past bij “{q}”.", "btn": "Vergelijken"},
-    "de": {"nav": "Vergleichen", "h": "Düfte vergleichen", "lead": "Bis zu drei Düfte aus der Datenbank nebeneinander. Gemeinsame Noten sind hervorgehoben.",
-           "add": "Duft hinzufügen", "addBtn": "Hinzufügen", "remove": "Entfernen", "full": "Drei sind das Maximum. Entferne einen, um einen anderen hinzuzufügen.",
-           "ph": "Einen Duft in der Datenbank suchen", "suggest": "Vorschläge", "shared": "Gemeinsame Noten", "none": "Noch kein Duft gewählt. Suche unten einen.",
+           "btn": "Vergelijken"},
+    "de": {"nav": "Vergleichen", "h": "Düfte vergleichen", "picks": "Düfte im Vergleich", "lead": "Zwei Düfte aus der Datenbank nebeneinander. Gemeinsame Noten sind hervorgehoben.",
+           "add": "Duft hinzufügen", "remove": "Entfernen", "full": "Zwei sind das Maximum. Entferne einen, um einen anderen hinzuzufügen.",
+           "suggest": "Vorschläge", "shared": "Gemeinsame Noten",
            "accords": "Hauptakkorde", "price": "Niedrigster Preis", "noPrice": "Noch keine Preise", "noVotes": "Noch keine Stimmen",
-           "noMatch": "Kein Duft in der Datenbank passt zu „{q}“.", "btn": "Vergleichen"},
-    "fr": {"nav": "Comparer", "h": "Comparer des parfums", "lead": "Placez jusqu’à trois parfums de la base côte à côte. Les notes communes sont mises en avant.",
-           "add": "Ajouter un parfum", "addBtn": "Ajouter", "remove": "Retirer", "full": "Trois au maximum. Retirez-en un pour en ajouter un autre.",
-           "ph": "Chercher un parfum dans la base", "suggest": "Suggestions", "shared": "Notes communes", "none": "Aucun parfum choisi. Cherchez-en un ci-dessous.",
+           "btn": "Vergleichen"},
+    "fr": {"nav": "Comparer", "h": "Comparer des parfums", "picks": "Parfums à comparer", "lead": "Placez deux parfums de la base côte à côte. Les notes communes sont mises en avant.",
+           "add": "Ajouter un parfum", "remove": "Retirer", "full": "Deux au maximum. Retirez-en un pour en ajouter un autre.",
+           "suggest": "Suggestions", "shared": "Notes communes",
            "accords": "Accords principaux", "price": "Prix le plus bas", "noPrice": "Pas encore de prix", "noVotes": "Pas encore de votes",
-           "noMatch": "Aucun parfum de la base ne correspond à « {q} ».", "btn": "Comparer"},
-    "es": {"nav": "Comparar", "h": "Comparar perfumes", "lead": "Pon hasta tres perfumes de la base de datos uno al lado del otro. Las notas que comparten se destacan.",
-           "add": "Añadir un perfume", "addBtn": "Añadir", "remove": "Quitar", "full": "Tres es el máximo. Quita uno para añadir otro.",
-           "ph": "Busca un perfume en la base de datos", "suggest": "Sugerencias", "shared": "Notas en común", "none": "Aún no has elegido ningún perfume. Busca uno abajo.",
+           "btn": "Comparer"},
+    "es": {"nav": "Comparar", "h": "Comparar perfumes", "picks": "Perfumes para comparar", "lead": "Pon dos perfumes de la base de datos uno al lado del otro. Las notas que comparten se destacan.",
+           "add": "Añadir un perfume", "remove": "Quitar", "full": "Dos es el máximo. Quita uno para añadir otro.",
+           "suggest": "Sugerencias", "shared": "Notas en común",
            "accords": "Acordes principales", "price": "Precio más bajo", "noPrice": "Aún no hay precios", "noVotes": "Aún no hay votos",
-           "noMatch": "Ningún perfume de la base de datos coincide con «{q}».", "btn": "Comparar"},
-    "it": {"nav": "Confronta", "h": "Confronta profumi", "lead": "Metti fino a tre profumi del database uno accanto all’altro. Le note in comune sono evidenziate.",
-           "add": "Aggiungi un profumo", "addBtn": "Aggiungi", "remove": "Rimuovi", "full": "Al massimo tre. Rimuovine uno per aggiungerne un altro.",
-           "ph": "Cerca un profumo nel database", "suggest": "Suggerimenti", "shared": "Note in comune", "none": "Nessun profumo scelto. Cercane uno qui sotto.",
+           "btn": "Comparar"},
+    "it": {"nav": "Confronta", "h": "Confronta profumi", "picks": "Profumi da confrontare", "lead": "Metti due profumi del database uno accanto all’altro. Le note in comune sono evidenziate.",
+           "add": "Aggiungi un profumo", "remove": "Rimuovi", "full": "Al massimo due. Rimuovine uno per aggiungerne un altro.",
+           "suggest": "Suggerimenti", "shared": "Note in comune",
            "accords": "Accordi principali", "price": "Prezzo più basso", "noPrice": "Ancora nessun prezzo", "noVotes": "Ancora nessun voto",
-           "noMatch": "Nessun profumo del database corrisponde a «{q}».", "btn": "Confronta"},
-    "pt": {"nav": "Comparar", "h": "Comparar perfumes", "lead": "Coloque até três perfumes da base de dados lado a lado. As notas em comum ficam destacadas.",
-           "add": "Adicionar um perfume", "addBtn": "Adicionar", "remove": "Remover", "full": "Três é o máximo. Remova um para adicionar outro.",
-           "ph": "Procure um perfume na base de dados", "suggest": "Sugestões", "shared": "Notas em comum", "none": "Nenhum perfume escolhido. Procure um abaixo.",
+           "btn": "Confronta"},
+    "pt": {"nav": "Comparar", "h": "Comparar perfumes", "picks": "Perfumes a comparar", "lead": "Coloque dois perfumes da base de dados lado a lado. As notas em comum ficam destacadas.",
+           "add": "Adicionar um perfume", "remove": "Remover", "full": "Dois é o máximo. Remova um para adicionar outro.",
+           "suggest": "Sugestões", "shared": "Notas em comum",
            "accords": "Acordes principais", "price": "Preço mais baixo", "noPrice": "Ainda sem preços", "noVotes": "Ainda sem votos",
-           "noMatch": "Nenhum perfume da base de dados corresponde a “{q}”.", "btn": "Comparar"},
-    "pl": {"nav": "Porównaj", "h": "Porównaj perfumy", "lead": "Zestaw obok siebie do trzech perfum z bazy. Wspólne nuty są wyróżnione.",
-           "add": "Dodaj perfumy", "addBtn": "Dodaj", "remove": "Usuń", "full": "Maksymalnie trzy. Usuń jedne, aby dodać inne.",
-           "ph": "Szukaj perfum w bazie", "suggest": "Propozycje", "shared": "Wspólne nuty", "none": "Nie wybrano jeszcze perfum. Wyszukaj poniżej.",
+           "btn": "Comparar"},
+    "pl": {"nav": "Porównaj", "h": "Porównaj perfumy", "picks": "Zapachy do porównania", "lead": "Zestaw obok siebie dwa zapachy z bazy. Wspólne nuty są wyróżnione.",
+           "add": "Dodaj perfumy", "remove": "Usuń", "full": "Maksymalnie dwa. Usuń jeden, aby dodać inny.",
+           "suggest": "Propozycje", "shared": "Wspólne nuty",
            "accords": "Główne akordy", "price": "Najniższa cena", "noPrice": "Brak cen", "noVotes": "Brak głosów",
-           "noMatch": "Żadne perfumy w bazie nie pasują do „{q}”.", "btn": "Porównaj"},
+           "btn": "Porównaj"},
 }
 
 
@@ -2990,17 +2987,11 @@ def compare_button(lang, ids, label):
             f'<button class="btn ghost" name="p" value="{e(",".join(ids))}">⇄ {label}</button></form>')
 
 
-def compare_path(lang, ids, q=""):
-    qs = [f"p={','.join(ids)}"] if ids else []
-    if q:
-        qs.append(f"q={urllib.parse.quote_plus(q)}")
-    return P(lang, "/compare") + ("?" + "&amp;".join(qs) if qs else "")
-
-
 def compare_page(con, query, lang="en", prices=None, fixed=None):
-    """Up to CMP_MAX published perfumes side by side (?p=id,id,id), with a search to add one (?q=). Only perfumes
-    with a page: their notes are confirmed, so the comparison means something. `fixed` (two ids) makes it a /vs page:
-    the same columns, its own title and address, open to search engines, and a link to the free compare page."""
+    """Two published perfumes side by side (?p=id,id), picked the way /match picks them (picker: chips with a ×, a
+    free slot that opens into a search with a list; ?q=, ?add=). Only perfumes with a page: their notes are
+    confirmed, so the comparison means something. `fixed` (two ids) makes it a /vs page: the same columns, its own
+    title and address, open to search engines, and a button to the free compare page."""
     t, c = T[lang], CMP.get(lang, CMP["en"])
     qs = urllib.parse.parse_qs("" if fixed else query)
     idx = index(con)
@@ -3019,7 +3010,6 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
     shared = set().union(*[a & b for k, a in enumerate(conf) for b in conf[k + 1:]]) if len(conf) > 1 else set()
 
     def col(p):
-        rest = [i for i in ids if i != p["id"]]
         acc = shares(accords.main_accords(p))
         tiers = []
         for tier, label, _ in t["tiers"]:
@@ -3048,8 +3038,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         else:
             phtml = f'<p class="muted">{c["noPrice"]}</p>'
         accs = "".join(f'<li><i style="--c:{accords.COLOURS[a][0]}"></i>{e(accords.name(a, lang))} <small>{v}%</small></li>' for a, v in acc[:5])
-        return (f'<article class="ccol">' + pick_form(lang, "/compare", rest, f'<button class="cx" aria-label="{c["remove"]}: {e(p["name"])}" title="{c["remove"]}">×</button>') +
-                f'<a class="chead" href="{P(lang, perfume_path(p))}">{pic(con, p, 120)}<span class="h">{e(p["brand"])}</span>'
+        return (f'<article class="ccol"><a class="chead" href="{P(lang, perfume_path(p))}">{pic(con, p, 120)}<span class="h">{e(p["brand"])}</span>'
                 f'<span class="n">{e(p["name"])}</span><span class="c">{e(conc_name(p))}</span></a>'
                 f'{accord_strip(acc) if acc else ""}'
                 f'<section><h3>{c["accords"]}</h3><ul class="cacc">{accs}</ul></section>'
@@ -3057,42 +3046,24 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
                 f'<section><h3>{t["voteH"]}</h3>{vhtml}</section>'
                 f'<section><h3>{c["price"]}</h3>{phtml}</section></article>')
 
-    add = ""
-    if len(ps) < CMP_MAX and not fixed:
-        hidden = f'<input type="hidden" name="p" value="{e(",".join(ids))}">' if ids else ""
-        form = (f'<form class="listsearch bigsearch" role="search" action="{P(lang, "/compare")}">{hidden}<input type="search" name="q" value="{e(q)}" '
-                f'placeholder="{c["ph"]}" aria-label="{c["ph"]}" maxlength="100" autocomplete="off">'
-                f'<button type="submit" aria-label="{t["search"]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
-                f'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'
-                f'<path d="m20 20-3.5-3.5"/></svg></button></form>')
-        words = catalog.plain(q).split()
-        if words:
-            by_name = lambda p: all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)
-            hits = [p for p in popular(idx, con) if p["id"] not in ids and (by_name(p) or matches(p, words, lang))][:12]
-            sub = "" if hits else f'<p class="muted">{c["noMatch"].format(q=e(q))}</p>'
-        else:   # suggestions: what smells like the first one, then the most complete perfumes
-            sim = [idx["byId"][j] for j, *_ in idx["similar"].get(ids[0], []) if j in idx["byId"]] if ids else []
-            hits = list({p["id"]: p for p in sim + popular(idx, con) if p["id"] not in ids}.values())[:6]
-            sub = f'<h3>{c["suggest"]}</h3>'
-        adds = "".join(f'<li><button name="add" value="{p["id"]}"><span><b>{e(p["brand"])}</b> {e(p["name"])}'
-                       f' <small>{e(conc_name(p))}</small></span><span class="plus">+ {c["addBtn"]}</span></button></li>' for p in hits)
-        add = f'<h2><span class="cplus" aria-hidden="true">+</span>{c["add"]}</h2>{form}{sub}{pick_form(lang, "/compare", ids, f"<ul class={chr(34)}cpick{chr(34)}>{adds}</ul>")}'
     parts = []
+    if not fixed:
+        # Picked like on /match (picker): the list starts with what smells like the first one, then the most popular.
+        sim = [idx["byId"][j] for j, *_ in idx["similar"].get(ids[0], []) if j in idx["byId"]] if ids else []
+        start = list({p["id"]: p for p in sim + popular(idx, con)}.values()) if sim else None
+        parts.append(picker(con, idx, lang, "/compare", ids, q, CMP_MAX, c["picks"], start,
+                            c["suggest"] if sim else None, c["full"]))
     if ps:
-        if add:   # on a phone the columns stack, so a button at the top jumps to the add column
-            parts.append(f'<a class="cjump" href="#add"><span aria-hidden="true">+</span> {c["add"]}</a>')
         if shared:
             parts.append(f'<p class="cshared"><b>{c["shared"]}:</b> '
                          + ", ".join(e(note_name(k, lang)) for k in sorted(shared, key=lambda k: note_name(k, lang))) + "</p>")
-        slot = f'<section class="ccol cadd cslot" id="add">{add}</section>' if add else ""
-        parts.append(f'<div class="cgrid n{len(ps) + bool(add)}">{"".join(col(p) for p in ps)}{slot}</div>')
+        # One chosen: the place of the second column says where it goes, and opens the picker (live.js; without
+        # JavaScript it jumps up to it).
+        nxt = (f'<a class="ccol cnext" href="#mp-h"><b aria-hidden="true">+</b> {c["add"]}</a>'
+               if len(ps) < CMP_MAX and not fixed else "")
+        parts.append(f'<div class="cgrid n2">{"".join(col(p) for p in ps)}{nxt}</div>')
         if fixed:
             parts.append(compare_button(lang, ids, vs_text(lang)["vsMore"]))
-        elif not add:
-            parts.append(f'<p class="muted">{c["full"]}</p>')
-    else:
-        parts.append(f'<p class="muted">{c["none"]}</p>')
-        parts.append(f'<section class="card cadd" id="add">{add}</section>')
     if fixed:
         a, b = ps
         by = lambda p: t["by"].format(name=p["name"], brand=p["brand"])
@@ -3104,7 +3075,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
                      jsonld=trail)
     title = c["h"] + (": " + " · ".join(p["name"] for p in ps) if ps else "")
     body = f'{back(lang)}<h1>{e(c["h"])}</h1><p class="lead">{c["lead"]}</p>{"".join(parts)}'
-    return frame(lang, f"{title} | Fragrance Notes", c["lead"], "/compare", body, noindex=True)
+    return frame(lang, f"{title} | Fragrance Notes", c["lead"], "/compare", body, noindex=True, script=True)
 
 
 def vs_page(con, a_id, b_id, lang="en", prices=None):
