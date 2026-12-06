@@ -4,16 +4,10 @@
   "name": "fragrancenotes",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "../site",
-    "binding": "ASSETS",
-    // Only these paths run the Worker code (the database pages from the API); everything else is a site file.
-    // Not "/": the English home page is a site file (index.html, saved from the API by deploy.sh), so it still works
-    // when the free plan's 100,000 Worker requests a day run out (2026-12-05).
-    "run_worker_first": ["/database", "/database/*", "/perfume/*", "/note/*", "/notes", "/brands", "/brand/*", "/nl", "/nl/*", "/de", "/de/*", "/fr", "/fr/*", "/es", "/es/*", "/it", "/it/*", "/pt", "/pt/*", "/pl", "/pl/*", "/photo/*", "/assets/*", "/sitemap.xml"]
-  },
-  "routes": [{ "pattern": "fragrancenotes.app", "custom_domain": true }],
-  "workers_dev": true,
+  // No web address since 2026-12-06 (see worker.js): fragrancenotes.app goes through the tunnel to the server, so the
+  // free plan's 100,000 Worker requests a day can't take the site down again. Never add routes or assets back.
+  "workers_dev": false,
+  "preview_urls": false,
   // Health check of the API every 5 minutes (scheduled() in worker.js).
   "triggers": { "crons": ["*/5 * * * *"] },
   "kv_namespaces": [{ "binding": "STATE", "id": "__STATE_KV_ID__" }],

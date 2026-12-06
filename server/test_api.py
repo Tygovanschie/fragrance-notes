@@ -98,6 +98,50 @@ class ApiTest(unittest.TestCase):
         self.assertTrue(all(app.HOST_RE.match(d) for d in body["shops"] + body["official"]))
         self.assertIn("max-age", headers["Cache-Control"])
 
+    def test_site_files(self):
+        # Since 2026-12-06 the website's own files come from this server (no Cloudflare Worker in front any more).
+        import http.client
+        old = app.SITE_DIR
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "fonts"))
+            for name, body in (("privacy.html", b"<h1>Privacy</h1>"), ("style.css", b"body{}"), ("_headers", b"secret"),
+                               ("index.html", b"old home"), ("fonts/a.woff2", b"font"), ("robots.txt", b"User-agent: *")):
+                with open(os.path.join(d, name), "wb") as f:
+                    f.write(body)
+            with open(os.path.join(os.path.dirname(d), "outside.txt"), "w") as f:
+                f.write("no")
+            app.SITE_DIR = d
+
+            def get(path, host="fragrancenotes.app"):
+                c = http.client.HTTPConnection("127.0.0.1", self.srv.server_address[1], timeout=5)
+                c.request("GET", path, headers={"Host": host})
+                r = c.getresponse()
+                out = (r.status, dict(r.getheaders()), r.read())
+                c.close()
+                return out
+            try:
+                code, h, body = get("/privacy")
+                self.assertEqual((code, body), (200, b"<h1>Privacy</h1>"))
+                self.assertTrue(h["Content-Type"].startswith("text/html"))
+                self.assertEqual(h["X-Frame-Options"], "DENY")
+                self.assertEqual(get("/privacy.html")[:2][0], 301)
+                self.assertEqual(get("/privacy.html")[1]["Location"], "/privacy")
+                code, h, body = get("/fonts/a.woff2")
+                self.assertEqual((code, h["Content-Type"], h["Access-Control-Allow-Origin"]), (200, "font/woff2", "*"))
+                self.assertIn("immutable", h["Cache-Control"])
+                self.assertEqual(get("/robots.txt")[2], b"User-agent: *")
+                self.assertEqual(get("/style.css")[0], 200)
+                for bad in ("/_headers", "/index.html", "/../outside.txt", "/%2e%2e/outside.txt", "/fonts/../../outside.txt", "/nope.css"):
+                    code, h, body = get(bad)
+                    self.assertEqual(code, 404, bad)
+                    self.assertNotIn(b"secret", body)
+                    self.assertNotIn(b"no", body if bad.endswith("outside.txt") and code == 200 else b"")
+                self.assertTrue(get("/nope.css")[1]["Content-Type"].startswith("text/html"))   # the site's 404 page
+                self.assertEqual(get("/nope.css", "api.fragrancenotes.app")[1]["Content-Type"], "application/json")
+            finally:
+                app.SITE_DIR = old
+                os.remove(os.path.join(os.path.dirname(d), "outside.txt"))
+
     def test_views_come_only_from_the_site(self):
         import pages
         import views

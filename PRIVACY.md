@@ -1,6 +1,6 @@
 # Fragrance Notes – Privacy policy
 
-Last updated: 5 December 2026 (page views counted by a small script on the perfume page; recently viewed perfumes)
+Last updated: 6 December 2026 (Cloudflare's bot check on shared match and compare addresses)
 
 Fragrance Notes is a browser extension that shows information from Fragrantica about the perfume you are looking at in a web shop. This policy explains what the extension reads, where it sends it and what it stores.
 
@@ -58,6 +58,8 @@ The Fragrance Notes app for Android shows the same open database as the website.
 ## Prices for your country on fragrancenotes.app (website only)
 
 The perfume pages show shop prices for the country you visit from, so you only see prices you can actually buy at. That country comes from Cloudflare, which already knows it from the connection; the site passes only the two-letter country code (for example NL) to the server to pick the prices, and neither stores it nor links it to you. You can pick another country in the price menu.
+
+Bots have flooded the site with made-up match and compare addresses, so when such an address with perfumes already chosen is opened from outside the site (for example a shared link), Cloudflare first checks that you are a person. That check can set Cloudflare's own security cookie (cf_clearance), under Cloudflare's privacy policy; the site itself sets no cookie for it and learns nothing from it.
 
 ## Voting on fragrancenotes.app (website only)
 

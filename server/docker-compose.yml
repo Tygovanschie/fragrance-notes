@@ -10,6 +10,8 @@ services:
       - "127.0.0.1:8787:8787"
     volumes:
       - ./data:/data
+      # The website's own files (app.py static_get), copied here from the repo's site/ by worker/deploy.sh.
+      - ./site:/site:ro
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     environment:
       ALLOWED_ORIGINS: "chrome-extension://hhhiolpcmkdkegcmjmpglcnfolohldgc"

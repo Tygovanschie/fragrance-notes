@@ -78,6 +78,14 @@ def full_hex(c):
 
 
 SITE_ORIGIN = "https://fragrancenotes.app"   # the website; /views/seen only answers its pages
+SITE_HOST = "fragrancenotes.app"
+# The website's own files (Handler.static_get): site/ in the repo, copied here by worker/deploy.sh.
+SITE_DIR = os.environ.get("SITE_DIR", "/site")
+STATIC_PAGES = {"/privacy": "privacy.html", "/extension": "extension.html"}
+STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+                ".js": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".png": "image/png",
+                ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2",
+                ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json"}
 
 
 def origin_ok(origin):
@@ -838,8 +846,12 @@ class Handler(BaseHTTPRequestHandler):
         if u.path.split("/")[1] in ("", "database", "perfume", "note", "notes", "brand", "brands", "compare", "match", "vs", "photo", "assets", "sitemap.xml") or u.path.split("/")[1] in pages.LANGS \
                 or re.fullmatch(r"/sitemap-[a-z]{2}\.xml", u.path):
             return self.page_get(u)
+        if self.static_get(u):
+            return
         m = re.fullmatch(r"/prices/([0-9]+)", u.path)
         if not m or not ID_RE.match(m.group(1)):
+            if (self.headers.get("Host") or "").split(":")[0] == SITE_HOST:   # a person on the website: a real page
+                return self.send(404, pages.not_found("en"), "text/html; charset=utf-8", "public, max-age=300")
             return self.reply(404, {"error": "not found"})
         cur = (parse_qs(u.query).get("currency") or [None])[0]
         if cur is not None and cur not in EUR_PER:
@@ -854,6 +866,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", cache)
+        # Browsers only use https for these addresses (the Worker added this before 2026-12-06).
+        self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         if ctype.startswith("text/html"):
             # Pages run only our own scripts (/assets/live.js, the live search; /seen.js, the view count) and no inline
             # code: our CSS, our own fonts (site/fonts, served by Cloudflare on the same address) and our own images.
@@ -868,6 +882,48 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
+
+    def static_get(self, u):
+        """The website's own files (site/: fonts, images, style.css, privacy and extension pages, robots.txt, seen.js),
+        kept in SITE_DIR by worker/deploy.sh. Since 2026-12-06 Cloudflare passes fragrancenotes.app straight to this
+        server (no Worker in between: its free plan stopped the whole site twice after 100,000 requests a day), so
+        these come from here, with the headers site/_headers gave them. True when answered."""
+        path = u.path
+        if path in ("/privacy.html", "/extension.html"):   # the addresses without .html are the real ones
+            self.send_response(301)
+            self.send_header("Location", path[:-5])
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            return True
+        name = STATIC_PAGES.get(path) or path[1:]
+        ext = os.path.splitext(name)[1]
+        if (ext not in STATIC_TYPES or name.startswith(("_", ".")) or name == "index.html"
+                or not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*", name)):
+            return False
+        full = os.path.realpath(os.path.join(SITE_DIR, name))
+        if not full.startswith(os.path.realpath(SITE_DIR) + os.sep) or not os.path.isfile(full):
+            return False
+        with open(full, "rb") as f:
+            data = f.read()
+        cache = ("public, max-age=31536000, immutable" if name.startswith("fonts/")
+                 else "public, max-age=86400" if name.startswith("img/") or name == "seen.js" or ext in (".ico", ".png")
+                 else "public, max-age=3600")
+        self.send_response(200)
+        self.send_header("Content-Type", STATIC_TYPES[ext])
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", cache)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        if name.startswith("fonts/"):
+            self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+        return True
 
     def page_get(self, u):
         """The public web pages (pages.py). Read-only; nothing about the visitor is stored."""
@@ -895,11 +951,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, pages.sitemap(con, m.group(1)), "application/xml; charset=utf-8", "public, max-age=3600")
             # Someone who voted before (fn_voter cookie) gets the page with their own vote filled in: never cached.
             token = self.voter_token()
-            # Prices for the visitor's country: the Worker adds Cloudflare's country of the request as ?vc=NL (and
-            # caches a copy per country); ?region= is the visitor's own choice in the price menu. Neither is stored.
+            # Prices for the visitor's country: a Cloudflare Transform Rule adds Cloudflare's country of the request as
+            # ?vc=NL (the Worker did until 2026-12-06), so Cloudflare's cache keeps a copy per country; ?region= is the
+            # visitor's own choice in the price menu. Neither is stored. XX (unknown) and T1 (Tor) are no country.
             q = parse_qs(u.query)
             code_re = re.compile(r"[A-Z]{2}|" + regions.ZONE)
-            vc = next((v for v in q.get("vc", []) if code_re.fullmatch(v)), None)
+            vc = next((v for v in q.get("vc", []) if code_re.fullmatch(v) and v not in ("XX", "T1")), None)
             region = next((v for v in q.get("region", []) if code_re.fullmatch(v)), None)
             code, body, location = pages.route(con, path, u.query, lambda fid: page_prices(fid, vc, region),
                                                votes.voter_hash(SALT, token) if token else None)
