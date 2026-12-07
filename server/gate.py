@@ -102,7 +102,8 @@ def confirmed_notes(p):
 def lost_notes(old, new):
     """Confirmed notes of `old` that `new` doesn't have, leaving out a general note that merged into its more precise
     form (blackcurrant -> blackcurrant bud: see catalog.merge_notes)."""
-    now = confirmed_notes(new)
+    # Also the note each one is stored as: a shop's spelling can become the label ("Peper") of pink pepper.
+    now = confirmed_notes(new) | {x["key"] for t in new["notes"].values() for x in t if x.get("confirmed") and x.get("key")}
     return sorted(n for n in confirmed_notes(old) - now if not any(catalog.parent_of(c, {n}) == n for c in now))
 
 

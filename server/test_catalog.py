@@ -643,6 +643,11 @@ class Gate(unittest.TestCase):
                          "heart": [], "base": []}}
         self.assertEqual(self.gate.lost_notes(old, new), [])
         self.assertEqual(self.gate.lost_notes(new, {"notes": {"top": [], "heart": [], "base": []}}), ["blackcurrant bud", "nylon"])
+        # 2026-12-07: a shop's spelling became the label ("Peper") while the note stayed pink pepper.
+        old = {"notes": {"top": [{"name": "Pink Pepper", "key": "pink pepper", "confirmed": True}], "heart": [], "base": []}}
+        new = {"notes": {"top": [{"name": "Peper", "key": "pink pepper", "en": "pink pepper", "confirmed": True}],
+                         "heart": [], "base": []}}
+        self.assertEqual(self.gate.lost_notes(old, new), [])
 
     def test_page_that_would_disappear_stays(self):
         pid = self.pid("Sauvage")
