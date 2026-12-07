@@ -21,7 +21,7 @@ def db():
 
 def add(con, shop, brand, name, conc="edp", gender=None, top=(), heart=(), base=(), gtins=(), sizes=(50, 100),
         families=(), install="a", pid=None, day="2026-11-24", lang="nl", mentioned=()):
-    con.execute("INSERT INTO facts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    con.execute("INSERT INTO facts (install, day, shop, perfume_id, brand, name, conc, gender, lang, sizes, gtins, notes, families) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (install, day, shop, pid, brand, name, conc, gender or '', lang, json.dumps(list(sizes)), json.dumps(list(gtins)),
                  json.dumps({"top": list(top), "heart": list(heart), "base": list(base), **({"mentioned": list(mentioned)} if mentioned else {})}),
                  json.dumps(list(families))))

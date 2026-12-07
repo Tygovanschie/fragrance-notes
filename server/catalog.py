@@ -1046,6 +1046,8 @@ def combine(rows, ids=None, brands=None):
             "fragrantica": [int(i) for i, _ in frag.most_common()],
             "shopList": sorted(shops), "langs": sorted({r["lang"] for r in rows if r["lang"]}),
             "firstSeen": min(r["day"] for r in rows), "lastSeen": max(r["day"] for r in rows),
+            # The release year shops state (extension 2.0 reads it), only when they all agree.
+            "year": (lambda ys: ys.pop() if len(ys) == 1 else None)({r["year"] for r in rows if r.get("year")}),
         },
     }
 

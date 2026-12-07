@@ -19,6 +19,9 @@ os.environ["NOTE_IMG_DIR"] = os.path.join(TMP, "notes")
 import app  # noqa: E402
 import catalog  # noqa: E402
 import pages  # noqa: E402
+import accords  # noqa: E402
+import panel_api  # noqa: E402
+import votes  # noqa: E402
 
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 200
 
@@ -39,8 +42,13 @@ def get(path):
         return e.code, e.read().decode("utf-8", "replace"), e.headers
 
 
+def get_json(path):
+    s, body, _ = get(path)
+    return s, json.loads(body)
+
+
 def add(con, shop, brand, name, top=(), heart=(), base=(), gtins=(), pid=None, conc="edp", gender="m"):
-    con.execute("INSERT INTO facts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    con.execute("INSERT INTO facts (install, day, shop, perfume_id, brand, name, conc, gender, lang, sizes, gtins, notes, families) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 ("i-" + shop, "2026-11-24", shop, pid, brand, name, conc, gender, "nl", json.dumps([50, 100]),
                  json.dumps(list(gtins)), json.dumps({"top": list(top), "heart": list(heart), "base": list(base)}), "[]"))
 
@@ -212,7 +220,7 @@ class PagesTest(unittest.TestCase):
     def test_brand_site_confirms_notes(self):
         # Guilty has 1 confirmed note (no page). Gucci's own site names three more in its text: now it has a page.
         with app.db() as con:
-            con.execute("INSERT INTO facts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            con.execute("INSERT INTO facts (install, day, shop, perfume_id, brand, name, conc, gender, lang, sizes, gtins, notes, families) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         ("i-gucci", "2026-11-25", "gucci.com", None, "Gucci", "Guilty", "edp", "f", "en", "[50]", "[]",
                          json.dumps({"top": [], "heart": [], "base": [], "mentioned": ["Lilac", "Peach", "Patchouli"]}), "[]"))
             catalog.build(con)
@@ -1353,6 +1361,78 @@ class PagesTest(unittest.TestCase):
         with urllib.request.urlopen(BASE + "/catalog/stats", timeout=5) as r:
             self.assertIn("perfumes", json.loads(r.read()))
         self.assertEqual(get("/nothing")[0], 404)
+
+
+    # GET /catalog/lookup as the extension's only data source (2.0): votes, when to wear, similar, labels, year.
+
+    def test_panel_lookup_published(self):
+        pid = self.pid("Intensely")
+        with app.db() as con:
+            votes.add(con, pid, "v1", {"rating": 5, "longevity": 4})
+            votes.add(con, pid, "v2", {"rating": 4})
+            con.commit()
+        pages._cache["stamp"] = None
+        s, body = get_json("/catalog/lookup?brand=Armani&name=Stronger%20With%20You%20Intensely&conc=edp&gender=m&lang=nl")
+        p = body["perfume"]
+        self.assertEqual(p["id"], pid)
+        self.assertTrue(p["url"].startswith("https://fragrancenotes.app/"), p["url"])
+        self.assertEqual(p["votes"]["rating"], {"avg": 4.5, "n": 2})
+        self.assertEqual(p["votes"]["longevity"]["rows"][3], {"label": pages.T["nl"]["scale"]["longevity"][3], "n": 1})
+        self.assertEqual(p["votes"]["longevity"]["top"], pages.T["nl"]["scale"]["longevity"][3])
+        self.assertIsNone(p["votes"]["sillage"])
+        self.assertEqual(p["labels"]["accords"], pages.T["nl"]["accordsH"])
+        self.assertEqual([w["key"] for w in p["wear"]], ["winter", "spring", "summer", "fall", "day", "night"])
+        self.assertEqual(sum(w["n"] for w in p["wear"][:4]), 100)
+        self.assertEqual(sum(w["n"] for w in p["wear"][4:]), 100)
+        self.assertTrue(all("label" in n for t in p["notes"].values() for n in t))
+        self.assertIsNone(body["key"])
+
+    def test_panel_lookup_by_id_and_fragrantica(self):
+        pid = self.pid("Intensely")
+        self.assertEqual(get_json(f"/catalog/lookup?id={pid}")[1]["perfume"]["id"], pid)
+        self.assertEqual(get_json("/catalog/lookup?fragrantica=52802")[1]["perfume"]["id"], pid)
+        self.assertIsNone(get_json("/catalog/lookup?id=000000000000")[1]["perfume"])
+        self.assertIsNone(get_json("/catalog/lookup?fragrantica=1")[1]["perfume"])
+
+    def test_panel_lookup_unknown_and_ambiguous_give_a_key(self):
+        s, body = get_json("/catalog/lookup?brand=Creed&name=Aventus&conc=edp&gender=m")
+        self.assertEqual((body["perfume"], body["key"]), (None, "creed|aventus|edp|m"))
+        with app.db() as con:   # Guilty for men too: brand + name without a gender now fits two perfumes
+            for shop in ("douglas.nl", "notino.nl"):
+                add(con, shop, "Gucci", "Guilty", top=["Citroen", "Lavendel", "Peper"], gender="m")
+            catalog.build(con)
+            con.commit()
+        s, body = get_json("/catalog/lookup?brand=Gucci&name=Guilty")
+        self.assertIsNone(body["perfume"])
+        self.assertEqual(body["key"], "gucci|guilty||")
+
+    def test_wear_estimate(self):
+        self.assertEqual(set(panel_api.WEAR), set(accords.COLOURS))
+        notes = lambda *ks: {"top": [{"en": k, "key": k, "name": k, "confirmed": True} for k in ks], "heart": [], "base": []}
+        hot = panel_api.wear({"name": "x", "notes": notes("lemon", "bergamot", "grapefruit"), "families": []})
+        cold = panel_api.wear({"name": "x", "notes": notes("vanilla", "amber", "benzoin"), "families": []})
+        n = lambda w, k: next(x["n"] for x in w if x["key"] == k)
+        self.assertGreater(n(hot, "summer"), n(hot, "winter"))
+        self.assertGreater(n(hot, "day"), n(hot, "night"))
+        self.assertGreater(n(cold, "winter"), n(cold, "summer"))
+        self.assertGreater(n(cold, "night"), n(cold, "day"))
+        self.assertIsNone(panel_api.wear({"name": "x", "notes": {"top": [], "heart": [], "base": []}, "families": []}))
+
+    def test_release_year_when_shops_agree(self):
+        pid = self.pid("Intensely")
+        with app.db() as con:
+            con.execute("UPDATE facts SET year=2019 WHERE name LIKE '%Intensely%'")
+            catalog.build(con)
+            con.commit()
+        self.assertEqual(get_json(f"/catalog/lookup?id={pid}")[1]["perfume"]["year"], 2019)
+        with app.db() as con:
+            con.execute("UPDATE facts SET year=2020 WHERE shop='notino.nl' AND name LIKE '%Intensely%'")
+            catalog.build(con)
+            con.commit()
+        self.assertIsNone(get_json(f"/catalog/lookup?id={pid}")[1]["perfume"]["year"])
+
+    def test_photo_allows_the_extension(self):
+        self.assertEqual(get("/photo/unknown.jpg")[2]["Access-Control-Allow-Origin"], "*")
 
 
 if __name__ == "__main__":

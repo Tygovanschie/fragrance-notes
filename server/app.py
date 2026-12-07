@@ -50,6 +50,7 @@ import missing
 import regions
 import pages
 import notephotos
+import panel_api
 import votes
 import views
 from collections import defaultdict, deque
@@ -126,6 +127,8 @@ PER_ML_EUR = (0.03, 150.0)   # nothing sells below 3 cents or above 150 euro per
 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 ID_RE = re.compile(r"^[1-9][0-9]{0,8}$")
+# Photos may be read by the extension (it turns them into data: URLs for the panel on shop pages).
+ANY_ORIGIN = [("Access-Control-Allow-Origin", "*")]
 HOST_RE = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
 
 
@@ -279,6 +282,8 @@ def init_db():
             sizes TEXT NOT NULL, gtins TEXT NOT NULL, notes TEXT NOT NULL, families TEXT NOT NULL,
             PRIMARY KEY (install, shop, brand, name, conc, gender, day))""")
         con.execute("CREATE INDEX IF NOT EXISTS facts_day ON facts (day)")
+        if "year" not in {r[1] for r in con.execute("PRAGMA table_info(facts)")}:   # release year, since 2026-12-07
+            con.execute("ALTER TABLE facts ADD COLUMN year INTEGER")
         # Shops people added themselves (opt-in, domain only), to find shops worth adding to the built-in list.
         # One row per domain and install; like facts, the install hash is replaced after RETENTION_DAYS.
         con.execute("""CREATE TABLE IF NOT EXISTS shop_suggestions (
@@ -393,7 +398,7 @@ def validate(body):
     return int(pid), round(ml, 2), round(price, 2), cur, shop_of(body.get("shop"))
 
 
-FACT_FIELDS = {"shop", "perfumeId", "brand", "name", "conc", "gender", "sizes", "gtins", "notes", "families", "lang"}
+FACT_FIELDS = {"shop", "perfumeId", "brand", "name", "conc", "gender", "sizes", "gtins", "notes", "families", "lang", "year"}
 CONCS = {"extrait", "parfum", "edp", "edt", "edc"}
 GTIN_RE = re.compile(r"^[0-9]{8,14}$")
 LANG_RE = re.compile(r"^[a-z]{2}(-[a-z]{2})?$")
@@ -464,6 +469,10 @@ def validate_facts(body):
     # A brand's own site often doesn't name itself on the product page (or names itself differently from its page
     # title, which the extension checks): there the brand is the house the site belongs to.
     house = catalog.OFFICIAL_SITES.get(shop)
+    # The release year the page states (extension 2.0), optional.
+    year = body.get("year")
+    if year is not None and (isinstance(year, bool) or not isinstance(year, int) or not 1900 <= year <= time.gmtime().tm_year):
+        raise Invalid("year must be a year from 1900 to now, or null")
     brand = text(body.get("brand"), "brand", 80, required=not house) or house
     return {
         "shop": shop,
@@ -477,19 +486,20 @@ def validate_facts(body):
         "gtins": sorted({g.zfill(13)[-13:] if len(g) <= 13 else g for g in gtins}),
         "notes": notes,
         "families": text_list(body.get("families"), "families", 6, 40),
+        "year": year,
     }
 
 
 def add_facts(install, f):
     with db() as con:
         con.execute("""INSERT INTO facts (install, day, shop, perfume_id, brand, name, conc, gender, lang,
-                sizes, gtins, notes, families) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                sizes, gtins, notes, families, year) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT (install, shop, brand, name, conc, gender, day) DO UPDATE SET
               perfume_id=excluded.perfume_id, lang=excluded.lang, sizes=excluded.sizes,
-              gtins=excluded.gtins, notes=excluded.notes, families=excluded.families""",
+              gtins=excluded.gtins, notes=excluded.notes, families=excluded.families, year=excluded.year""",
                     (install, day_of(now_ms()), f["shop"], f["perfume_id"], f["brand"], f["name"], f["conc"],
                      f["gender"], f["lang"], json.dumps(f["sizes"]), json.dumps(f["gtins"]),
-                     json.dumps(f["notes"], ensure_ascii=False), json.dumps(f["families"], ensure_ascii=False)))
+                     json.dumps(f["notes"], ensure_ascii=False), json.dumps(f["families"], ensure_ascii=False), f["year"]))
 
 
 _facts_stats = {"t": 0, "data": None}
@@ -936,11 +946,11 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/photo/"):
             f = notephotos.image_file(path[9:]) if path.startswith("/photo/n/") else pages.image_file(path[7:])
             if not f:
-                return self.send(404, "not found", "text/plain; charset=utf-8")
+                return self.send(404, "not found", "text/plain; charset=utf-8", headers=ANY_ORIGIN)
             w = (parse_qs(u.query).get("w") or [""])[0]
             if w:   # a WebP of the size the page shows (pages.photo_src)
                 f = pages.small_image(f, w)
-            return self.send(200, f[0], f[1], "public, max-age=2592000")
+            return self.send(200, f[0], f[1], "public, max-age=2592000", headers=ANY_ORIGIN)
         with db() as con:
             if path == "/sitemap.xml":
                 return self.send(200, pages.sitemap(con), "application/xml; charset=utf-8", "public, max-age=3600")
@@ -999,18 +1009,27 @@ class Handler(BaseHTTPRequestHandler):
             with db() as con:
                 return self.reply(200, {"results": catalog.search(con, q)}, cache)
         if u.path == "/catalog/lookup":
-            # The extension asks this for the perfume on a shop page ("own database first"). Anonymous: no
-            # install id, nothing stored, and log_request writes only the path, never the query.
+            # The extension's panel asks this for the perfume on a shop page, a picked search result (id=) or an old
+            # favourite (fragrantica=). Anonymous: no install id, nothing stored, log_request writes only the path.
+            # Since extension 2.0 it is the panel's only source (panel_api: votes, when to wear, similar, labels);
+            # "key" is what a perfume the database doesn't know yet is filed under (prices, favourites).
             q = parse_qs(u.query)
             one = lambda k, n: (q.get(k) or [""])[0][:n]
             gtins = [g for g in one("gtin", 200).split(",") if g][:8]
+            lang = one("lang", 2) if one("lang", 2) in pages.LANGS else "en"
             with db() as con:
-                p = catalog.lookup(con, gtins, one("brand", 80), one("name", 120), one("conc", 10), one("gender", 1))
-            if p:   # our own main accords for the panel's colour strip, named in the panel's language when we can
-                lang = one("lang", 2) if one("lang", 2) in pages.LANGS else "en"
-                p["accords"] = [{"key": a, "name": accords.name(a, lang), "width": v, "bg": full_hex(accords.COLOURS[a][0]),
-                                 "fg": full_hex(accords.COLOURS[a][1])} for a, v in pages.shares(accords.main_accords(p))]
-            return self.reply(200, {"perfume": p}, cache)
+                if re.fullmatch(r"[0-9a-f]{12}", one("id", 12)):
+                    p = catalog.perfume(con, one("id", 12))
+                elif re.fullmatch(r"[1-9][0-9]{0,8}", one("fragrantica", 9)):
+                    p = panel_api.by_fragrantica(con, one("fragrantica", 9))
+                else:
+                    p = catalog.lookup(con, gtins, one("brand", 80), one("name", 120), one("conc", 10), one("gender", 1))
+                if p:   # our own main accords for the panel's colour strip, named in the panel's language when we can
+                    p["accords"] = [{"key": a, "name": accords.name(a, lang), "width": v, "bg": full_hex(accords.COLOURS[a][0]),
+                                     "fg": full_hex(accords.COLOURS[a][1])} for a, v in pages.shares(accords.main_accords(p))]
+                    p = panel_api.enrich(con, p, one("lang", 2) or "en")
+            key = None if p else panel_api.name_key(one("brand", 80), one("name", 120), one("conc", 10), one("gender", 1))
+            return self.reply(200, {"perfume": p, "key": key}, cache)
         if u.path == "/catalog/note":
             # The extension's note pop-up. Anonymous like /catalog/lookup: the note is in the query, never logged.
             q = parse_qs(u.query)
