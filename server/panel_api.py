@@ -86,9 +86,28 @@ def enrich(con, p, lang):
                        "sillage": t["r"]["sillage"], "priceValue": t["r"]["value"], "gender": t["r"]["gender"]}}
 
 
+_owners = {"stamp": None, "map": {}}
+
+
+def fragrantica_owners(con):
+    """{Fragrantica number: catalog id}. 1.x clients now and then matched a perfume to another one's Fragrantica page,
+    so a number can be listed under several perfumes; it belongs to the one whose shop reports carried it most (then
+    where it is the most common number, then the most reports). Rebuilt only when the catalog changes."""
+    stamp = tuple(con.execute("SELECT MAX(updated), COUNT(*) FROM catalog").fetchone())
+    if _owners["stamp"] != stamp:
+        best = {}
+        for pid, data, reports in con.execute("SELECT id, data, reports FROM catalog"):
+            d = json.loads(data)
+            counts = d.get("fragranticaCounts") or []
+            for i, n in enumerate(d.get("fragrantica", [])):
+                c = counts[i] if i < len(counts) else (reports if i == 0 else 0)   # rows built before the counts
+                if n not in best or (c, -i, reports) > best[n][0]:
+                    best[n] = ((c, -i, reports), pid)
+        _owners.update(stamp=stamp, map={n: pid for n, (_, pid) in best.items()})
+    return _owners["map"]
+
+
 def by_fragrantica(con, number):
     """The catalog perfume an old Fragrantica perfume number belongs to (old favourites, old clients), or None."""
-    for pid, data in con.execute("SELECT id, data FROM catalog WHERE data LIKE ?", (f"%{int(number)}%",)):
-        if int(number) in json.loads(data).get("fragrantica", []):
-            return catalog.perfume(con, pid)
-    return None
+    pid = fragrantica_owners(con).get(int(number))
+    return catalog.perfume(con, pid) if pid else None

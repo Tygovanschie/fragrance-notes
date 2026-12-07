@@ -195,7 +195,8 @@ def price_ids(con, raw):
     ids = ["c:" + pid] + ["c:" + r[0] for r in con.execute("SELECT old FROM catalog_moved WHERE new=?", (pid,))]
     ids += ["k:" + r[0] for r in con.execute("SELECT key FROM catalog_keys WHERE id=?", (pid,))]
     p = catalog.perfume(con, pid)
-    return list(dict.fromkeys(ids + (p["fragrantica"] if p else [])))
+    owners = panel_api.fragrantica_owners(con)   # a number listed under several perfumes counts for one of them
+    return list(dict.fromkeys(ids + [n for n in (p["fragrantica"] if p else []) if owners.get(n) == pid]))
 
 
 def hidden_shops(con, ids, cur, since):

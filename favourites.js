@@ -79,11 +79,11 @@
   const hideBroken = root => root.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.style.visibility = 'hidden'; }));
 
   // ---------- details / comparison ----------
-  // By our id (or a Fragrantica number the update couldn't move yet); else by the saved name.
+  // By our id (or a Fragrantica number the update couldn't move yet: background.js falls back to the saved name).
   const ourPhoto = src => /^https:\/\/api\.fragrancenotes\.app\/photo\//.test(src || '');
   const load = f => {
     if (!loaded.has(f.id)) {
-      const ask = FN.isOwnId(f.id) || /^\d+$/.test(f.id) ? { id: f.id } : { query: f.name };
+      const ask = FN.isOwnId(f.id) || /^\d+$/.test(f.id) ? { id: f.id, query: f.name } : { query: f.name };
       loaded.set(f.id, chrome.runtime.sendMessage({ type: 'lookup', ...ask, lang: S.lang })
         .then(r => {
           const d = r && r.data ? r.data : null;

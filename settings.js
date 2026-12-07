@@ -145,6 +145,10 @@
   // The panel's data (what panel-ui.js renderBody reads) from a GET /catalog/lookup perfume. shopNotes: the shop
   // page's own notes (content.js readFacts), shown instead of ours when the shop lists any.
   const TIERS = { top: 'tierTop', heart: 'tierHeart', base: 'tierBase' };
+  // The API's answer ends up in a shop page's HTML: numbers are made numbers and links only our own pages here.
+  const num = x => (Number.isFinite(+x) ? +x : 0);
+  const ourPage = u => (/^https:\/\/fragrancenotes\.app\//.test(u || '') ? u : '');
+  const vote = x => (x && Array.isArray(x.rows) ? { top: String(x.top ?? ''), rows: x.rows.map(r => ({ label: String(r?.label ?? ''), n: num(r?.n) })) } : null);
   const panelData = (p, lang, shopNotes = null) => {
     const v = p.votes || {};
     const chip = (name, img) => ({ name, img: img || '', url: '' });
@@ -154,13 +158,13 @@
       : tiers(k => (p.notes?.[k] || []).filter(n => n.confirmed).map(n => chip(n.label || n.name, n.photo)));
     if (fromShop && !notes.length) notes = [{ tier: '', label: '', names: shopNotes.mentioned.map(n => chip(n)) }];
     return {
-      id: p.id || p.key, title: `${p.brand} ${p.name}`, url: p.url || '', photo: p.photo || '',
-      rating: v.rating ? v.rating.avg.toFixed(1) : '', ratingCount: v.rating ? v.rating.n : 0,
-      longevity: v.longevity || null, sillage: v.sillage || null, priceValue: v.value || null, gender: v.gender || null,
-      wear: (p.wear || []).map(w => ({ label: t(lang, w.key), n: w.n })), wearEstimated: true,
-      accords: (p.accords || []).map(({ name, width, bg, fg }) => ({ name, width, bg, fg })),
+      id: p.id || p.key, title: `${p.brand} ${p.name}`, url: ourPage(p.url), photo: p.photo || '',
+      rating: v.rating ? num(v.rating.avg).toFixed(1) : '', ratingCount: v.rating ? num(v.rating.n) : 0,
+      longevity: vote(v.longevity), sillage: vote(v.sillage), priceValue: vote(v.value), gender: vote(v.gender),
+      wear: (p.wear || []).map(w => ({ label: t(lang, w.key), n: num(w.n) })), wearEstimated: true,
+      accords: (p.accords || []).map(({ name, width, bg, fg }) => ({ name: String(name ?? ''), width: num(width), bg, fg })),
       notes, notesFrom: fromShop ? 'shop' : 'db',
-      similar: (p.similar || []).map(x => ({ name: x.name, brand: x.brand, url: x.url, img: x.photo || '' })),
+      similar: (p.similar || []).map(x => ({ name: x.name, brand: x.brand, url: ourPage(x.url), img: x.photo || '' })),
       labels: { ...(p.labels || {}), wear: t(lang, 'wear') },
       year: p.year ? String(p.year) : '', audience: '',
     };

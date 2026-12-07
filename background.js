@@ -13,9 +13,10 @@ const tokens = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 
 // ---------- images ----------
 // Shop pages may block outside images, so embed note and bottle pictures as data URLs.
+const PHOTO_MS = 4000;   // a photo that takes longer is left out rather than holding up the panel
 async function toDataUrl(url) {
   try {
-    const r = await fetch(url);
+    const r = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(PHOTO_MS) });
     if (!r.ok) return '';
     const type = r.headers.get('content-type') || 'image/jpeg';
     const bytes = new Uint8Array(await r.arrayBuffer());
@@ -161,13 +162,14 @@ const factsQuery = f => {
 const confirmed = p => Object.values(p?.notes || {}).flat().filter(n => n.confirmed).length;
 const hasNotes = n => ['top', 'heart', 'base', 'mentioned'].some(k => n?.[k]?.length);
 
-// Pictures as data: URLs: shop pages may block outside images.
+// Pictures as data: URLs: shop pages may block outside images. Only our own photos are fetched.
+const OUR_PHOTO = /^https:\/\/api\.fragrancenotes\.app\/photo\//;
 async function inlinePictures(d) {
-  const items = [...d.notes.flatMap(t => t.names), ...d.similar].filter(x => /^https:\/\//.test(x.img));
-  const urls = [...new Set([...items.map(x => x.img), d.photo].filter(u => /^https:\/\//.test(u || '')))].slice(0, 41);
+  const items = [...d.notes.flatMap(t => t.names), ...d.similar];
+  const urls = [...new Set([...items.map(x => x.img), d.photo].filter(u => OUR_PHOTO.test(u || '')))].slice(0, 41);
   const map = Object.fromEntries(await Promise.all(urls.map(async u => [u, await toDataUrl(u)])));
   items.forEach(x => { x.img = map[x.img] || ''; });
-  d.photoUrl = /^https:\/\/api\.fragrancenotes\.app\/photo\//.test(d.photo) ? d.photo : '';   // a favourite keeps this one
+  d.photoUrl = OUR_PHOTO.test(d.photo || '') ? d.photo : '';   // a favourite keeps this one
   d.photo = map[d.photo] || '';
   return d;
 }
@@ -180,9 +182,10 @@ async function byFacts(f, lang, query) {
   const shop = f.notes && typeof f.notes === 'object' ? f.notes : null;
   if (p && confirmed(p) >= FN.OWN_MIN_CONFIRMED) return { data: FN.panelData(p, lang) };
   if (hasNotes(shop)) return { data: FN.panelData(p || { key, brand: f.brand, name: f.name }, lang, shop) };
-  if (p && confirmed(p)) return { data: FN.panelData(p, lang) };
-  // No exact match and no notes on the page: the page's perfume name as typed words (shops name perfumes their own way).
-  return query ? byQuery(query, lang) : { error: 'unknown', query: [f.brand, f.name].filter(Boolean).join(' ') };
+  if (p) return { data: FN.panelData(p, lang) };   // the exact perfume, even before any of its notes is confirmed
+  // No exact match and no notes on the page: the page's perfume name as typed words (shops name perfumes their own way),
+  // held to the page's gender and concentration (byQuery).
+  return query ? byQuery(query, lang, f) : { error: 'unknown', query: [f.brand, f.name].filter(Boolean).join(' ') };
 }
 
 async function byId(id, lang) {
@@ -201,16 +204,19 @@ async function byId(id, lang) {
 
 // Typed in the panel or the toolbar menu. A perfume is picked only when one fits: every word of the query in its
 // brand + name, and the concentration the query names (if any). Several fits (Sauvage EDT, EDP, Parfum) or only
-// looser ones: "Did you mean" with up to 6 of them.
-async function byQuery(query, lang) {
+// looser ones: "Did you mean" with up to 6 of them. From a shop's product page (page = its facts) only perfumes of the
+// page's gender and concentration count, and only one with exactly the page's words is picked: the page's prices are
+// shared under the pick, so a near miss (the men's version, a flanker) must never be taken for it.
+async function byQuery(query, lang, page = null) {
   query = String(query || '').trim().slice(0, 100);
-  const conc = FN.detectConc(query), words = tokens(FN.stripConc(query) || query);
+  const conc = page?.conc || FN.detectConc(query), words = tokens(FN.stripConc(query) || query);
   if (!words.length) return { error: 'unknown', query };
   let { results = [] } = await api('/catalog/search?q=' + encodeURIComponent(words.join(' ')));
   if (conc) results = results.filter(r => r.conc === conc);
+  if (['m', 'f'].includes(page?.gender)) results = results.filter(r => !r.gender || r.gender === 'u' || r.gender === page.gender);
   const fits = results.filter(r => { const have = new Set(tokens(r.brand + ' ' + r.name)); return words.every(w => have.has(w)); });
   const exact = fits.filter(r => tokens(r.brand + ' ' + r.name).length === words.length);
-  const pick = exact.length === 1 ? exact[0] : fits.length === 1 ? fits[0] : null;
+  const pick = exact.length === 1 ? exact[0] : !page && fits.length === 1 ? fits[0] : null;
   if (pick) return byId(pick.id, lang);
   if (!results.length) return { error: 'unknown', query };
   const choices = fits.length ? [...exact, ...fits.filter(r => !exact.includes(r))] : results;   // the closest first
@@ -229,7 +235,15 @@ async function panelLookup(msg) {
   let answer;
   try {
     answer = msg.facts ? await byFacts(msg.facts, lang, msg.query) : msg.id ? await byId(msg.id, lang) : await byQuery(msg.query, lang);
-  } catch { return { error: 'failed' }; }
+    // A 1.x favourite under a Fragrantica number the database doesn't know: by its saved name ("Aventus Creed for men").
+    if (answer.error === 'unknown' && PID_RE.test(String(msg.id || '')) && msg.query) {
+      answer = await byQuery(String(msg.query).replace(/\s+for\s+(women and men|men and women|women|men)\s*$/i, ''), lang);
+    }
+  } catch {
+    // The API can't be reached: a shop page's own notes still show (without an id: no favourite, no shared prices).
+    const f = msg.facts;
+    return hasNotes(f?.notes) ? { data: FN.panelData({ brand: String(f.brand || ''), name: String(f.name || '') }, lang, f.notes) } : { error: 'failed' };
+  }
   if (answer.data) await inlinePictures(answer.data);
   panelCache.set(ck, { t: Date.now(), answer });
   if (panelCache.size > 20) panelCache.delete(panelCache.keys().next().value);

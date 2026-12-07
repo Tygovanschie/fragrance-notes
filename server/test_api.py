@@ -421,6 +421,27 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(call("GET", f"/prices/{pid}")[1]["perfumeId"], pid)
         self.assertEqual(app.page_prices(pid)["count"], 2)
 
+    def test_a_number_listed_under_two_perfumes_counts_for_one(self):
+        # 1.x clients now and then matched a perfume to another one's Fragrantica page (YSL Y's number under Black
+        # Opium): the number belongs to the perfume whose shop reports carried it most, and counts only there.
+        for shop in ("douglas.nl", "notino.nl", "flaconi.nl"):
+            fact(shop=shop)
+        other = {"name": "Emporio Armani Stronger With You Intensely", "conc": "edp", "gtins": ["3614272225718"]}
+        fact(shop="douglas.nl", **other)
+        fact(shop="notino.nl", perfumeId="77777", **other)
+        with app.db() as con:
+            app.catalog.build(con)
+            ids = dict(con.execute("SELECT conc, id FROM catalog"))
+            a, b = ids["parfum"], ids["edp"]
+            self.assertIn(64501, app.catalog.perfume(con, b)["fragrantica"])   # listed under both
+            self.assertEqual(app.panel_api.by_fragrantica(con, 64501)["id"], a)
+            self.assertIn(64501, app.price_ids(con, a))
+            self.assertNotIn(64501, app.price_ids(con, b))
+            self.assertIn(77777, app.price_ids(con, b))
+        self.assertEqual(report(pid=64501, shop="douglas.nl")[0], 201)
+        self.assertEqual(call("GET", f"/prices/{a}")[1]["count"], 1)
+        self.assertEqual(call("GET", f"/prices/{b}")[1]["count"], 0)
+
     def test_prices_by_name_key_move_to_the_id_later(self):
         key = app.panel_api.name_key(FACT["brand"], FACT["name"], "parfum", "m")   # what /catalog/lookup says
         self.assertEqual(report(pid=key, shop="douglas.nl")[0], 201)                 # before the database knows it

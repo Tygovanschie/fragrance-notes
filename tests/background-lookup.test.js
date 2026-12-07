@@ -11,22 +11,37 @@ const sauvage = conc => ({
   photo: 'https://api.fragrancenotes.app/photo/1.jpg?w=400', votes: { voters: 0, rating: null }, wear: null, accords: [], similar: [], labels: {},
   notes: { top: ['Bergamot', 'Pepper', 'Lavender'].map(name => ({ name, label: name, confirmed: true, photo: 'https://api.fragrancenotes.app/photo/n/x.jpg' })), heart: [], base: [] },
 });
+let photo = null;   // the next answer's bottle photo, when a case needs another one
 const route = path => {
   const u = new URL('https://x' + path), q = u.searchParams;
   if (u.pathname === '/catalog/search') {
     const all = [{ id: '188e0ed27a8a', brand: 'Dior', name: 'Sauvage Elixir', conc: 'parfum' },   // a looser fit listed first
                  { id: 'f4d2b7dbe060', brand: 'Dior', name: 'Sauvage', conc: 'edp' }, { id: 'a9d474f9ba78', brand: 'Dior', name: 'Sauvage', conc: 'edt' }];
-    return { results: q.get('q') === 'dior sauvage' ? all : q.get('q') === 'dior' ? all : [] };
+    // As the live catalog has it: Guilty only for men, and a parfum flanker.
+    const guilty = [{ id: 'df647bc3492b', brand: 'Gucci', name: 'Guilty', conc: 'edt', gender: 'm' }, { id: '27033fc768e7', brand: 'Gucci', name: 'Guilty', conc: 'edp', gender: 'm' },
+                    { id: '99986bef9354', brand: 'Gucci', name: 'Guilty Elixir de Gucci', conc: 'parfum', gender: 'm' }];
+    const w = q.get('q').split(' ');
+    return { results: w.includes('guilty') ? guilty : w.includes('dior') ? all : [] };
   }
   if (u.pathname === '/catalog/lookup') {
-    if (q.get('id') === 'a9d474f9ba78' || q.get('fragrantica') === '31861' || (q.get('name') === 'Sauvage' && q.get('conc') === 'edt')) return { perfume: sauvage('edt'), key: null };
+    if (q.get('id') === 'a9d474f9ba78' || q.get('fragrantica') === '31861' || (q.get('name') === 'Sauvage' && q.get('conc') === 'edt')) return { perfume: { ...sauvage('edt'), ...(photo ? { photo } : {}) }, key: null };
+    if (q.get('id') === 'df647bc3492b') return { perfume: { ...sauvage('edt'), id: 'df647bc3492b', brand: 'Gucci', name: 'Guilty' }, key: null };
+    if (q.get('name') === 'Homme' && q.get('brand') === 'Dior') {   // known exactly, but no notes confirmed yet
+      return { perfume: { ...sauvage('edt'), id: '0123456789ab', name: 'Homme', notes: { top: [{ name: 'Iris', label: 'Iris', confirmed: false }], heart: [], base: [] } }, key: null };
+    }
     return { perfume: null, key: q.get('brand') ? `${q.get('brand').toLowerCase()}|${q.get('name').toLowerCase()}|${q.get('conc') || ''}|${q.get('gender') || ''}` : null };
   }
   return null;
 };
-const fetch = async url => {
+const fetched = [];
+const fetch = async (url, opts = {}) => {
   if (down) throw new Error('offline');
+  fetched.push(url);
+  if (url.includes('/photo/slow')) {   // a photo that never comes: only the request's own time limit ends it
+    return new Promise((_, no) => { opts.signal?.addEventListener('abort', () => no(new Error('timeout'))); setTimeout(() => no(new Error('test limit')), 15000); });
+  }
   if (url.includes('/photo/')) return { ok: true, headers: { get: () => 'image/jpeg' }, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+  if (!url.startsWith('https://api.fragrancenotes.app/')) return { ok: true, headers: { get: () => 'image/jpeg' }, arrayBuffer: async () => new Uint8Array([9]).buffer };
   const path = url.replace('https://api.fragrancenotes.app', '');
   asked.push(path);
   const body = route(path);
@@ -84,9 +99,45 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   assert.ok(asked.includes('/catalog/lookup?fragrantica=31861&lang=nl'));
   assert.deepStrictEqual(await look({ id: 'creed|viking||' }), { error: 'unknown', query: 'creed viking' });
 
-  // No connection: "failed", not a crash.
+  // A shop page the database doesn't know exactly and without notes: its name is searched, but only a perfume of the
+  // page's own gender and concentration, with exactly its words, is picked (never the men's Guilty on a women's page).
+  a = await look({ query: 'Gucci Guilty Eau de Toilette', facts: { brand: 'Gucci', name: 'Guilty', conc: 'edt', gender: 'f', notes: { top: [], heart: [], base: [] } } });
+  assert.strictEqual(a.error, 'unknown', JSON.stringify(a));
+  a = await look({ query: 'Gucci Guilty Parfum', facts: { brand: 'Gucci', name: 'Guilty', conc: 'parfum', gender: 'm', notes: { top: [], heart: [], base: [] } } });
+  assert.ok(!a.data, 'a flanker with more words is not picked for this page');
+  assert.deepStrictEqual(a.candidates?.map(c => c.id), ['99986bef9354']);
+  a = await look({ query: 'Gucci Guilty Eau de Toilette', facts: { brand: 'Gucci', name: 'Guilty Pour Homme', conc: 'edt', gender: 'm', notes: { top: [], heart: [], base: [] } } });
+  assert.strictEqual(a.data?.id, 'df647bc3492b', 'the page\'s own gender and concentration with the same words is picked');
+  // Known exactly but no notes confirmed yet, and none on the page: that perfume, not a search.
+  const before = asked.length;
+  a = await look({ query: 'Dior Homme', facts: { brand: 'Dior', name: 'Homme', conc: 'edt', gender: 'm', notes: { top: [], heart: [], base: [] } } });
+  assert.strictEqual(a.data?.id, '0123456789ab');
+  assert.ok(!asked.slice(before).some(p => p.startsWith('/catalog/search')), 'no search');
+
+  // An old favourite under a Fragrantica number the database doesn't know opens by its saved name.
+  a = await look({ id: '5', query: 'Sauvage Eau de Toilette Dior for men' });
+  assert.strictEqual(a.data?.id, 'a9d474f9ba78', JSON.stringify(a));
+
+  // What the API answers goes onto shop pages: only our own photos are fetched; nothing else.
+  photo = 'https://evil.example/x.jpg';
+  fetched.length = 0;
+  a = await look({ id: 'a9d474f9ba78', force: true });
+  assert.ok(!fetched.some(u => u.includes('evil.example')), 'no outside picture fetched');
+  assert.strictEqual(a.data.photo, '');
+  // A photo that hangs doesn't hold up the panel.
+  photo = 'https://api.fragrancenotes.app/photo/slow.jpg';
+  const t0 = Date.now();
+  a = await look({ id: 'a9d474f9ba78', force: true });
+  assert.ok(Date.now() - t0 < 8000, 'photo time limit');
+  assert.strictEqual(a.data.photo, '');
+  photo = null;
+
+  // No connection: "failed", not a crash; on a shop page that lists notes, those notes still show.
   down = true;
   assert.deepStrictEqual(await look({ query: 'something new' }), { error: 'failed' });
+  a = await look({ facts: { brand: 'Creed', name: 'Aventus', conc: 'edp', gender: 'm', notes: { top: ['Bergamot'], heart: [], base: [] } } });
+  assert.strictEqual(a.data?.notesFrom, 'shop', JSON.stringify(a));
+  assert.ok(!a.data.id, 'no id without the API (no favourite, no prices)');
 
   // Favourites saved under Fragrantica numbers move to our ids once; offline it waits for the next start.
   const area = o => ({ o, get: async k => (k ? { [k]: o[k] } : { ...o }), set: async x => Object.assign(o, x), remove: async ks => ks.forEach(k => delete o[k]) });

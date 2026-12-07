@@ -4,7 +4,7 @@ const g = require('./load')('settings.js', 'i18n-panel.js');
 const { FN } = g;
 // Objects made in the vm have its own Array/Object prototypes: compare their JSON.
 const plain = x => JSON.parse(JSON.stringify(x));
-const same = (a, b, m) => assert.deepStrictEqual(plain(a), plain(b), m);
+const same = (a, b, m) => assert.deepStrictEqual(plain(a), plain(b), ...(m ? [m] : []));
 const row = (label, n) => ({ label, n });
 const full = {
   id: 'a9d474f9ba78', brand: 'Dior', name: 'Sauvage', year: 2015, url: 'https://fragrancenotes.app/nl/perfume/a9d474f9ba78-dior-sauvage',
@@ -75,6 +75,15 @@ same([d.rating, d.wear, d.similar, d.accords], ['', [], [], []]);
 
 for (const id of ['a9d474f9ba78', key, 'gucci|guilty||']) assert.strictEqual(FN.isOwnId(id), true, id);
 for (const id of ['64501', 'x|y', '', 'A9D474F9BA78', 'a|b|eau|m', undefined]) assert.strictEqual(FN.isOwnId(id), false, String(id));
+// What the API answers ends up in a shop page's HTML: numbers become numbers, links only our own pages.
+d = FN.panelData({ id: 'a9d474f9ba78', brand: 'Dior', name: 'Sauvage', url: 'javascript:alert(1)',
+  votes: { rating: { avg: 4, n: '3<img>' }, longevity: { top: 'Long', rows: [{ label: 'Long', n: '5\\" onmouseover=\\"x' }, { label: 7, n: 2 }] } },
+  wear: [{ key: 'winter', n: '1<b>' }], accords: [{ name: 'woody', width: '50%\\"', bg: '#fff', fg: '#000' }],
+  similar: [{ name: 'Eros', brand: 'Versace', url: 'javascript:x', photo: '' }, { name: 'Rehab', brand: 'Initio', url: 'https://fragrancenotes.app/perfume/ecb898a74320-initio-rehab' }] }, 'en');
+same(d.longevity.rows, [{ label: 'Long', n: 0 }, { label: '7', n: 2 }]);
+same([d.ratingCount, d.wear[0].n, d.accords[0].width, d.url], [0, 0, 0, '']);
+same(d.similar.map(x => x.url), ['', 'https://fragrancenotes.app/perfume/ecb898a74320-initio-rehab']);
+
 // Favourites, alerts and remembered prices saved under Fragrantica numbers move to our ids (once, on update).
 (async () => {
   const seenOld = [{ per: 1.2, ml: 100, t: 1 }], seenOther = [{ per: 2, ml: 50, t: 2 }];

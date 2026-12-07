@@ -1044,6 +1044,7 @@ def combine(rows, ids=None, brands=None):
             "notes": notes, "families": families, "genderVotes": sorted(gender.values(), key=lambda x: -x["shops"]),
             "sizes": [ml for ml, _ in sorted(sizes.items())], "gtins": gtins,
             "fragrantica": [int(i) for i, _ in frag.most_common()],
+            "fragranticaCounts": [n for _, n in frag.most_common()],   # reports per number (panel_api.fragrantica_owners)
             "shopList": sorted(shops), "langs": sorted({r["lang"] for r in rows if r["lang"]}),
             "firstSeen": min(r["day"] for r in rows), "lastSeen": max(r["day"] for r in rows),
             # The release year shops state (extension 2.0 reads it), only when they all agree.
