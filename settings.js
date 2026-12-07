@@ -154,11 +154,12 @@
     const chip = (name, img) => ({ name, img: img || '', url: '' });
     const fromShop = !!shopNotes && ['top', 'heart', 'base', 'mentioned'].some(k => shopNotes[k]?.length);
     const tiers = list => Object.keys(TIERS).map(k => ({ tier: k, label: t(lang, TIERS[k]), names: list(k) })).filter(x => x.names.length);
-    let notes = fromShop ? tiers(k => (shopNotes[k] || []).map(n => chip(n)))
+    const shopChip = n => (typeof n === 'string' ? chip(n) : chip(String(n?.label || n?.name || ''), n?.photo));   // as listed, or matched by the server
+    let notes = fromShop ? tiers(k => (shopNotes[k] || []).map(shopChip))
       : tiers(k => (p.notes?.[k] || []).filter(n => n.confirmed).map(n => chip(n.label || n.name, n.photo)));
-    if (fromShop && !notes.length) notes = [{ tier: '', label: '', names: shopNotes.mentioned.map(n => chip(n)) }];
+    if (fromShop && !notes.length) notes = [{ tier: '', label: '', names: shopNotes.mentioned.map(shopChip) }];
     return {
-      id: p.id || p.key, title: `${p.brand} ${p.name}`, url: ourPage(p.url), photo: p.photo || '',
+      id: p.id || p.key, title: `${p.brand} ${p.name}`, name: String(p.name ?? ''), url: ourPage(p.url), photo: p.photo || '',
       rating: v.rating ? num(v.rating.avg).toFixed(1) : '', ratingCount: v.rating ? num(v.rating.n) : 0,
       longevity: vote(v.longevity), sillage: vote(v.sillage), priceValue: vote(v.value), gender: vote(v.gender),
       wear: (p.wear || []).map(w => ({ label: t(lang, w.key), n: num(w.n) })), wearEstimated: true,

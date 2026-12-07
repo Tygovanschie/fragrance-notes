@@ -24,12 +24,17 @@ const route = path => {
     return { results: w.includes('guilty') ? guilty : w.includes('dior') ? all : [] };
   }
   if (u.pathname === '/catalog/lookup') {
-    if (q.get('id') === 'a9d474f9ba78' || q.get('fragrantica') === '31861' || (q.get('name') === 'Sauvage' && q.get('conc') === 'edt')) return { perfume: { ...sauvage('edt'), ...(photo ? { photo } : {}) }, key: null };
+    const shop = q.get('top') || q.get('heart') || q.get('base') || q.get('mentioned') ? { shop: {   // the server matches them to our notes
+      notes: Object.fromEntries(['top', 'heart', 'base', 'mentioned'].map(t => [t, (q.get(t) || '').split(',').filter(Boolean).map(name =>
+        name === 'Citroen' ? { name, label: 'Lemon', photo: 'https://api.fragrancenotes.app/photo/n/lemon.jpg' } : { name, label: name, photo: null })])),
+      accords: [{ key: 'citrus', name: 'citrus', width: 100, bg: '#f2c12e', fg: '#000000' }],
+      wear: [{ key: 'winter', n: 5 }, { key: 'spring', n: 30 }, { key: 'summer', n: 60 }, { key: 'fall', n: 5 }, { key: 'day', n: 90 }, { key: 'night', n: 10 }] } } : {};
+    if (q.get('id') === 'a9d474f9ba78' || q.get('fragrantica') === '31861' || (q.get('name') === 'Sauvage' && q.get('conc') === 'edt')) return { perfume: { ...sauvage('edt'), ...(photo ? { photo } : {}) }, key: null, ...shop };
     if (q.get('id') === 'df647bc3492b') return { perfume: { ...sauvage('edt'), id: 'df647bc3492b', brand: 'Gucci', name: 'Guilty' }, key: null };
     if (q.get('name') === 'Homme' && q.get('brand') === 'Dior') {   // known exactly, but no notes confirmed yet
       return { perfume: { ...sauvage('edt'), id: '0123456789ab', name: 'Homme', notes: { top: [{ name: 'Iris', label: 'Iris', confirmed: false }], heart: [], base: [] } }, key: null };
     }
-    return { perfume: null, key: q.get('brand') ? `${q.get('brand').toLowerCase()}|${q.get('name').toLowerCase()}|${q.get('conc') || ''}|${q.get('gender') || ''}` : null };
+    return { perfume: null, key: q.get('brand') ? `${q.get('brand').toLowerCase()}|${q.get('name').toLowerCase()}|${q.get('conc') || ''}|${q.get('gender') || ''}` : null, ...shop };
   }
   return null;
 };
@@ -57,10 +62,11 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   let a = await look({ facts: { brand: 'Dior', name: 'Sauvage', conc: 'edt', gender: 'm', notes: { top: ['Citroen'], heart: [], base: [] } } });
   assert.strictEqual(a.data.id, 'a9d474f9ba78');
   assert.strictEqual(a.data.notesFrom, 'db');
+  assert.strictEqual(a.data.accords[0]?.name, 'citrus');   // ours has too few known notes for accords: the shop's
   assert.ok(a.data.photo.startsWith('data:image/jpeg;base64,'));
   assert.strictEqual(a.data.photoUrl, 'https://api.fragrancenotes.app/photo/1.jpg?w=400');   // kept with a favourite
   assert.ok(a.data.notes[0].names[0].img.startsWith('data:'));
-  assert.ok(asked.at(-1).startsWith('/catalog/lookup?brand=Dior&name=Sauvage&conc=edt&gender=m&lang=nl'), asked.at(-1));
+  assert.ok(asked.at(-1).startsWith('/catalog/lookup?brand=Dior&name=Sauvage&conc=edt&gender=m&top=Citroen&lang=nl'), asked.at(-1));
   // The same again comes from memory; Refresh (force) asks again.
   assert.strictEqual((await look({ facts: { brand: 'Dior', name: 'Sauvage', conc: 'edt', gender: 'm', notes: { top: ['Citroen'], heart: [], base: [] } } })).cached, true);
   const n = asked.length;
@@ -72,6 +78,15 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   assert.strictEqual(a.data.id, 'creed|aventus|edp|m');
   assert.strictEqual(a.data.notesFrom, 'shop');
   assert.deepStrictEqual(a.data.notes.map(t => t.tier), ['top', 'base']);
+
+  // The shop's notes go with the question and come back matched to ours: our names, photos, accords, when to wear.
+  a = await look({ lang: 'en', facts: { brand: 'Creed', name: 'Aventus', conc: 'edp', gender: 'm', notes: { top: ['Citroen', 'Ananas'], heart: [], base: ['Musk'] } } });
+  assert.ok(asked.at(-1).includes('top=Citroen%2CAnanas') && asked.at(-1).includes('base=Musk'), asked.at(-1));
+  assert.deepStrictEqual(a.data.notes[0].names.map(n => n.name), ['Lemon', 'Ananas']);
+  assert.ok(a.data.notes[0].names[0].img.startsWith('data:image/'), 'our note photo');
+  assert.strictEqual(a.data.accords[0].name, 'citrus');
+  assert.strictEqual(a.data.wear.find(w => w.label === 'Summer').n, 60);
+  assert.strictEqual(a.data.notesFrom, 'shop');
 
   // Not in the database and no notes on the page: "unknown", with words for the Fragrantica search link.
   a = await look({ facts: { brand: 'Creed', name: 'Viking', notes: { top: [], heart: [], base: [] } } });

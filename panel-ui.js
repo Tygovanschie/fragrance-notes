@@ -139,6 +139,12 @@
     .simc { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:12px; background:var(--card); color:var(--fg); min-width:0; }
     .simc:hover { background:var(--chip); text-decoration:none; }
     .simc img { width:30px; height:30px; object-fit:contain; flex:none; border-radius:4px; background:#fff; }
+    .ph { display:grid; place-items:center; flex:none; overflow:hidden; }
+    .ph svg { height:100%; width:auto; display:block; }
+    .ph text { font-family:var(--display); font-weight:700; fill:#2b1426; text-anchor:middle; }
+    .simc .ph { width:30px; height:30px; }
+    .row3 .simc .ph { width:52px; height:52px; }
+    .simc .ph text { display:none; }
     .simc .t { min-width:0; display:flex; flex-direction:column; }
     .simc .n { font-size:12px; font-weight:600; line-height:1.25; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
     .simc .b { display:flex; align-items:center; gap:4px; min-width:0; font-size:11px; color:var(--muted); }
@@ -262,6 +268,7 @@
     .pyr.tiles .chip:hover img, .pyr.tiles .chip:hover .ni, .pyr.tiles .chip.on img, .pyr.tiles .chip.on .ni,
     .pyr.tiles .chip:focus-visible img, .pyr.tiles .chip:focus-visible .ni { box-shadow:0 0 0 2px var(--accent); }
     .pyr.tiles .chip:focus-visible { outline:none; }
+    .pyr.tiles .chip.nb:hover, .pyr.tiles .chip.nb.on { box-shadow:none; }   /* only the picture is outlined */
     .pyr.tiles .chip .ok { position:absolute; top:-4px; inset-inline-end:calc(50% - 28px); margin:0; width:16px; height:16px; border-radius:50%;
       display:grid; place-items:center; background:var(--bg); font-size:10px; box-shadow:0 0 0 1px var(--border); }
 
@@ -377,6 +384,34 @@
   const safeColor = (c, fallback) =>
     /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(String(c || '').trim()) ? c.trim() : fallback;
 
+  // No photo: the drawn bottle the website uses (server/pages.py placeholder), in the perfume's accord colours with its
+  // name on the label (hidden where the bottle is too small to read it).
+  let bottles = 0;
+  function bottle(name, colours, cls) {
+    let cols = colours.map(c => safeColor(c, '')).filter(Boolean).slice(0, 3);
+    if (!cols.length) cols = ['#c58bb0', '#7e2f63'];
+    if (cols.length === 1) cols = [cols[0], cols[0]];
+    const id = 'fnph' + (++bottles);
+    const words = String(name).split(/\s+/).filter(Boolean);
+    let lines = [String(name).slice(0, 22)];
+    if (String(name).length > 11 && words.length > 1) {   // two lines, split at the word nearest the middle
+      let best = 1;
+      for (let i = 1; i < words.length; i++) {
+        const diff = j => Math.abs(words.slice(0, j).join(' ').length - words.slice(j).join(' ').length);
+        if (diff(i) < diff(best)) best = i;
+      }
+      lines = [words.slice(0, best).join(' ').slice(0, 22), words.slice(best).join(' ').slice(0, 22)];
+    }
+    const size = Math.min(11.5, 58 / (0.56 * Math.max(1, ...lines.map(x => x.length))));
+    const y0 = 104 - (lines.length - 1) * size * 0.6;
+    return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 100 150" focusable="false"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${
+      cols.map((c, i) => `<stop offset="${(i / (cols.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>` +
+      '<rect x="39" y="8" width="22" height="20" rx="4" fill="#2b1426"/><rect x="33" y="27" width="34" height="9" rx="2" fill="#4a1a3b"/>' +
+      `<rect x="14" y="36" width="72" height="106" rx="12" fill="url(#${id})"/><rect x="14" y="36" width="72" height="106" rx="12" fill="#fff" opacity=".18"/>` +
+      `<rect x="18" y="${(y0 - size - 6).toFixed(1)}" width="64" height="${(lines.length * size * 1.15 + 12).toFixed(1)}" rx="3" fill="#fff" opacity=".92"/>${
+      lines.map((x, i) => `<text x="50" y="${(y0 + i * size * 1.15).toFixed(1)}" font-size="${size.toFixed(1)}">${esc(x)}</text>`).join('')}</svg></span>`;
+  }
+
   // Builds the results HTML (d: FN.panelData). `opts.allowRemote` lets the settings preview use our own https photos;
   // on shop pages only embedded (data:) images are used.
   function renderBody(d, S, opts = {}) {
@@ -446,9 +481,10 @@
       on.priceValue && voteBlock(esc(T('priceValue')), d.priceValue),
       on.gender && voteBlock(esc(T('gender')), d.gender, true)
     ].filter(Boolean).join('');
-    const photo = on.photo && okSrc(d.photo) ? `<img class="photo" src="${esc(d.photo)}" alt="">` : '';
+    const photo = !on.photo ? '' : okSrc(d.photo) ? `<img class="photo" src="${esc(d.photo)}" alt="">`
+      : bottle(d.name || d.title || '', accs.map(a => a.bg), 'photo ph');
     const maxAcc = Math.max(...accs.map(a => a.width), 1);
-    const simCard = s => `<a class="simc" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc((s.brand ? s.brand + ' – ' : '') + s.name)}">${okImg(s.img) ? `<img src="${esc(s.img)}" alt="">` : ''}<span class="t"><span class="n">${esc(s.name)}</span>${s.brand ? `<span class="b"><span class="bn">${esc(s.brand)}</span></span>` : ''}</span></a>`;
+    const simCard = s => `<a class="simc" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc((s.brand ? s.brand + ' – ' : '') + s.name)}">${okImg(s.img) ? `<img src="${esc(s.img)}" alt="">` : simple ? '' : bottle(s.name, [], 'ph')}<span class="t"><span class="n">${esc(s.name)}</span>${s.brand ? `<span class="b"><span class="bn">${esc(s.brand)}</span></span>` : ''}</span></a>`;
 
     // Price per ml, from the sizes and prices on the shop page.
     const prices = opts.prices || [];

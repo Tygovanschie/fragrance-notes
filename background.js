@@ -157,6 +157,11 @@ const factsQuery = f => {
   if (f.name) q.set('name', String(f.name).slice(0, 120));
   if (['extrait', 'parfum', 'edp', 'edt', 'edc'].includes(f.conc)) q.set('conc', f.conc);
   if (['m', 'f'].includes(f.gender)) q.set('gender', f.gender);
+  // The notes the page lists: the server matches them to ours (names, photos, accords) for when it lacks the perfume.
+  for (const t of ['top', 'heart', 'base', 'mentioned']) {
+    const list = strList(f.notes?.[t], 30, 60).map(n => n.replace(/,/g, ' '));
+    if (list.length) q.set(t, list.join(','));
+  }
   return gtins.length || (f.brand && f.name) ? q : null;
 };
 const confirmed = p => Object.values(p?.notes || {}).flat().filter(n => n.confirmed).length;
@@ -178,10 +183,18 @@ async function byFacts(f, lang, query) {
   const q = factsQuery(f || {});
   if (!q) return query ? byQuery(query, lang) : { error: 'unknown', query: '' };
   q.set('lang', lang);
-  const { perfume: p, key } = await api('/catalog/lookup?' + q);
+  const { perfume: p, key, shop: matched } = await api('/catalog/lookup?' + q);
   const shop = f.notes && typeof f.notes === 'object' ? f.notes : null;
-  if (p && confirmed(p) >= FN.OWN_MIN_CONFIRMED) return { data: FN.panelData(p, lang) };
-  if (hasNotes(shop)) return { data: FN.panelData(p || { key, brand: f.brand, name: f.name }, lang, shop) };
+  if (p && confirmed(p) >= FN.OWN_MIN_CONFIRMED) {   // too few known notes for our accords: the shop's, if it lists notes
+    return { data: FN.panelData(matched && !p.accords?.length ? { ...p, accords: matched.accords, wear: p.wear || matched.wear } : p, lang) };
+  }
+  if (hasNotes(shop)) {
+    // The shop's notes as the server matched them to ours (our names and photos), and accords and when to wear from
+    // them where the database has none.
+    const base = p || { key, brand: f.brand, name: f.name };
+    const full = matched ? { ...base, accords: base.accords?.length ? base.accords : matched.accords, wear: base.wear || matched.wear } : base;
+    return { data: FN.panelData(full, lang, matched?.notes || shop) };
+  }
   if (p) return { data: FN.panelData(p, lang) };   // the exact perfume, even before any of its notes is confirmed
   // No exact match and no notes on the page: the page's perfume name as typed words (shops name perfumes their own way),
   // held to the page's gender and concentration (byQuery).

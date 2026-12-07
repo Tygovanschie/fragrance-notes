@@ -1068,12 +1068,19 @@ class Handler(BaseHTTPRequestHandler):
                     p = panel_api.by_fragrantica(con, one("fragrantica", 9))
                 else:
                     p = catalog.lookup(con, gtins, one("brand", 80), one("name", 120), one("conc", 10), one("gender", 1))
-                if p:   # our own main accords for the panel's colour strip, named in the panel's language when we can
-                    p["accords"] = [{"key": a, "name": accords.name(a, lang), "width": v, "bg": full_hex(accords.COLOURS[a][0]),
-                                     "fg": full_hex(accords.COLOURS[a][1])} for a, v in pages.shares(accords.main_accords(p))]
+                # our own main accords for the panel's colour strip, named in the panel's language when we can
+                acc = lambda x: [{"key": a, "name": accords.name(a, lang), "width": v, "bg": full_hex(accords.COLOURS[a][0]),
+                                  "fg": full_hex(accords.COLOURS[a][1])} for a, v in pages.shares(accords.main_accords(x))]
+                if p:
+                    p["accords"] = acc(p)
                     p = panel_api.enrich(con, p, one("lang", 2) or "en")
+                # The notes the shop page lists (extension 2.0, when the database lacks them): matched to ours.
+                shop = panel_api.shop_notes(con, q, one("lang", 2) or "en")
+                if shop:
+                    x = {"name": one("name", 120), "notes": shop.pop("forAccords")}
+                    shop.update(accords=acc(x), wear=panel_api.wear(x))
             key = None if p else panel_api.name_key(one("brand", 80), one("name", 120), one("conc", 10), one("gender", 1))
-            return self.reply(200, {"perfume": p, "key": key}, cache)
+            return self.reply(200, {"perfume": p, "key": key, **({"shop": shop} if shop else {})}, cache)
         if u.path == "/catalog/note":
             # The extension's note pop-up. Anonymous like /catalog/lookup: the note is in the query, never logged.
             q = parse_qs(u.query)

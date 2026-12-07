@@ -20,6 +20,13 @@ html = FN_UI.renderBody(FN.panelData({ key: 'creed|aventus|edp|m', brand: 'Creed
 assert.ok(html.includes(FN.t('nl', 'shopNotes')), 'shop notes say so');
 assert.ok(!html.includes(FN.t('nl', 'ownNotes')));
 assert.ok(!html.includes('<a href=""'), 'no empty title link for a perfume without a page');
+// No photo: the website's drawn bottle in the perfume's accord colours, its name on the label; similar perfumes too.
+html = FN_UI.renderBody(FN.panelData({ ...p, photo: null, name: 'Sauvage <Elixir>', similar: [{ name: 'Eros', brand: 'Versace', url: 'https://fragrancenotes.app/perfume/x', photo: null }] }, 'nl'), S, {});
+assert.ok(/class="photo ph"[^>]*><svg/.test(html), 'placeholder bottle');
+assert.ok(html.includes('>Sauvage</text>') && html.includes('>&lt;Elixir&gt;</text>'), 'name on the label, escaped');
+assert.ok(html.includes(p.accords[0].bg), 'accord colour');
+assert.ok(/class="simc"[^]*?class="ph"/.test(html), 'similar card bottle');
+
 // The settings preview (options.js): the sample in every panel language, with its votes and our photos.
 const ex = require('./load')('settings.js', 'i18n-panel.js', 'panel-ui.js', 'example-data.js');
 for (const lang of Object.keys(ex.FN.LANGS)) {

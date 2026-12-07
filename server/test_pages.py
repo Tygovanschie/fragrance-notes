@@ -1417,6 +1417,26 @@ class PagesTest(unittest.TestCase):
         self.assertGreater(n(cold, "winter"), n(cold, "summer"))
         self.assertGreater(n(cold, "night"), n(cold, "day"))
         self.assertIsNone(panel_api.wear({"name": "x", "notes": {"top": [], "heart": [], "base": []}, "families": []}))
+        # Not evenly spread: the season a perfume suits stands out (Tygo 2026-12-07: "always really evenly spread").
+        self.assertGreaterEqual(n(hot, "summer"), 50)
+        self.assertGreaterEqual(n(cold, "winter") - n(cold, "summer"), 30)
+        mixed = panel_api.wear({"name": "x", "notes": notes("bergamot", "pepper", "vetiver", "ambroxan", "cedar"), "families": []})
+        seasons = [n(mixed, k) for k in ("winter", "spring", "summer", "fall")]
+        self.assertGreaterEqual(max(seasons) - min(seasons), 15, seasons)
+
+    def test_lookup_reads_the_shop_notes(self):
+        # A perfume the database doesn't know: the notes the shop page lists (here Dutch) come back matched to ours,
+        # named in the panel's language, with the main accords and when to wear worked out from them.
+        s, body = get_json("/catalog/lookup?brand=Nobody&name=Unknown%20One&lang=en"
+                           "&top=Citroen,Bergamot&heart=Lavendel,Zwarte%20peper&base=Vanille,Cederhout,Iets%20Raars")
+        self.assertIsNone(body["perfume"])
+        shop = body["shop"]
+        self.assertEqual([n["label"] for n in shop["notes"]["top"]], ["Lemon", "Bergamot"])
+        self.assertEqual(shop["notes"]["base"][2]["label"], "Iets Raars")   # unknown: as the shop wrote it
+        self.assertTrue(shop["accords"] and all(a["bg"].startswith("#") and len(a["bg"]) == 7 for a in shop["accords"]))
+        self.assertEqual([w["key"] for w in shop["wear"]], ["winter", "spring", "summer", "fall", "day", "night"])
+        # Without notes nothing extra.
+        self.assertNotIn("shop", get_json("/catalog/lookup?brand=Nobody&name=Unknown%20One&lang=en")[1])
 
     def test_release_year_when_shops_agree(self):
         pid = self.pid("Intensely")

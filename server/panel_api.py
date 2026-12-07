@@ -29,6 +29,31 @@ WEAR = {
 }
 
 
+WEAR_SHARPEN = 3
+
+
+def shop_notes(con, q, lang):
+    """The notes a shop page lists (GET /catalog/lookup ?top=&heart=&base=&mentioned=, comma separated), as the panel
+    shows ours: matched to our known notes where we can (named in the panel's language, with our photo; others as the
+    shop wrote them), plus when to wear worked out from them (the caller adds the accords). None without notes."""
+    site_lang = lang if lang in pages.T else "en"
+    notes = {}
+    for tier in ("top", "heart", "base", "mentioned"):
+        names = [x.strip()[:60] for x in ",".join(q.get(tier) or []).split(",") if x.strip()][:30]
+        out = []
+        for name in names:
+            k = catalog.note_key(name)
+            en = k if k in catalog.NOTE_EN else None
+            ph = notephotos.get(con, en) if en else None
+            out.append({"name": name, "key": k, "en": en, "label": pages.note_name(en, site_lang) if en else name,
+                        "photo": pages.photo_src(ph["url"], 72) if ph else None, "confirmed": True})
+        notes[tier] = out
+    if not any(notes.values()):
+        return None
+    # Notes a brand site only mentions (no layer) count for the accords like heart notes.
+    return {"notes": notes, "forAccords": {"top": notes["top"], "heart": notes["heart"] + notes["mentioned"], "base": notes["base"]}}
+
+
 def wear(p):
     """[{"key": "winter", "n": percent}, …] for winter, spring, summer, fall (adding up to 100) and day, night (100),
     from the perfume's main accords; None when it has too few known notes for accords."""
@@ -36,6 +61,9 @@ def wear(p):
     if not acc:
         return None
     tot = [sum(share * WEAR.get(a, (0,) * 6)[i] for a, share in acc) for i in range(6)]
+    # Every accord adds a little to every season, so the sums sit close together; cubing them lets the season the
+    # perfume suits stand out (Tygo: "always really evenly spread").
+    tot = [x ** WEAR_SHARPEN for x in tot]
     seasons, time = pages.shares(list(zip(WEAR_KEYS[:4], tot[:4]))), pages.shares(list(zip(WEAR_KEYS[4:], tot[4:])))
     if not seasons or not time:
         return None
