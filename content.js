@@ -1,4 +1,4 @@
-// Detects the perfume on a shop page and shows a floating Fragrantica panel.
+// Detects the perfume on a shop page and shows a floating panel with its notes from the Fragrance Notes database.
 (() => {
   if (window.__fnLoaded) return;
   window.__fnLoaded = true;
@@ -306,7 +306,7 @@
   // from those only known note words (KNOWN_NOTES), so adjectives ("warme zoete") and ingredient lists stay out.
   // NOTE_GROUPS (spelling > the note's English name) is generated from NOTE_WORDS in server/catalog.py, without
   // fragrance families such as "zoet", "fris" or "hout" (adjectives in running text); regenerate it when that table
-  // grows. It's also how the panel recognises a Fragrantica note as one the database confirmed (see ownChecks).
+  // grows. It's also how a note in the panel finds its description (noteKeyOf, the note pop-up).
   const NOTE_GROUPS = new Map('gekristalliseerde kastanje>glazed chestnut|gekristalliseerd kastanje>glazed chestnut|calabrian bergamot heart>bergamot|sinaasappelboom bloesem>orange blossom|schwarze johannisbeere>blackcurrant|bergamotto di calabria>bergamot|artemisia dracunculus>tarragon|frutto della passione>passion fruit|geglazuurde kastanjes>glazed chestnut|piment de la jamaique>allspice|feuilles de violette>violet leaf|geglazuurde kastanje>glazed chestnut|zwarte bessenknoppen>blackcurrant bud|bittere sinaasappel>bitter orange|feuille de violette>violet leaf|fruit de la passion>passion fruit|liqueur de cannelle>cinnamon liqueur|lirio de los valles>lily of the valley|tarocco sinaasappel>blood orange|bourgeons de cassis>blackcurrant bud|chiodi di garofano>clove|foglia di violetta>violet leaf|fruta de la pasion>passion fruit|kandierte kastanie>glazed chestnut|lelietje van dalen>lily of the valley|lily of the valley|mandarine sanguine>blood mandarin|muschio di quercia>oakmoss|sinaasappelbloesem>orange blossom|calabrian bergamot>bergamot|blackcurrant syrup>blackcurrant|bourgeon de cassis>blackcurrant bud|baies de genievre>juniper|bois de cachemire>cashmeran|graine d ambrette>ambrette|muskatellersalbei>clary sage|poivre de sichuan>sichuan pepper|roze peperkorrels>pink pepper|schwarzer pfeffer>black pepper|viooltjesbladeren>violet leaf|vegetable leather>leather|gourmand geranium>geranium|zwarte bessenknop>blackcurrant bud|blackcurrant buds>blackcurrant bud|bloedsinaasappel>blood orange|castagna candita>glazed chestnut|cinnamon liqueur|fleur de prunier>plum blossom|frangipane bloem>frangipani|glazed chestnuts>glazed chestnut|groene mandarijn>green mandarin|naranja sanguina>blood orange|pink peppercorns>pink pepper|roze peperkorrel>pink pepper|sciroppo d acero>maple syrup|vainilla bourbon>bourbon vanilla|verbena de limon>lemon verbena|saffiano leather>leather|blackcurrant bud|bourbon geranium|geranium bourbon>bourbon geranium|almizcle blanco>white musk|anis estrellado>star anise|bloed mandarijn>blood mandarin|bourbon vanilla|bourbon vanille>bourbon vanilla|cistus labdanum>labdanum|clou de girofle>clove|fiore d arancio>orange blossom|fiori d arancio>orange blossom|fleur d oranger>orange blossom|glazed chestnut|grune mandarine>green mandarin|hoja de violeta>violet leaf|juniper berries>juniper|mandarina verde>green mandarin|mandarine verte>green mandarin|mousse de chene>oakmoss|nagarmotha hout>cypriol|neroli bigarade>neroli|noix de muscade>nutmeg|orange sanguine>blood orange|pimienta blanca>white pepper|pink peppercorn>pink pepper|szechuan pepper>sichuan pepper|vanilla bourbon>bourbon vanilla|vanille bourbon>bourbon vanilla|veilchenblatter>violet leaf|weisser moschus>white musk|weisser pfeffer>white pepper|zitronenverbene>lemon verbena|sirop de cassis>blackcurrant|vegetal leather>leather|geranie bourbon>bourbon geranium|geranio bourbon>bourbon geranium|leather vanilla|vanilla leather>leather vanilla|anice stellato>star anise|bloedmandarijn>blood mandarin|blood mandarin|bois de santal>sandalwood|bourbonvanille>bourbon vanilla|citroenverbena>lemon verbena|green mandarin|grosella negra>blackcurrant|jamaica pepper>allspice|jarabe de arce>maple syrup|jasmijn sambac>jasmine sambac|jasmine sambac|marrons glaces>glazed chestnut|menta piperita>peppermint|menthe poivree>peppermint|muschio bianco>white musk|musgo de roble>oakmoss|naranja amarga>bitter orange|orange blossom|oranje bloesem>orange blossom|orchidee noire>orchid|passionsfrucht>passion fruit|pimienta negra>black pepper|pruimenbloesem>plum blossom|salvia sclarea>clary sage|sambac jasmijn>jasmine sambac|sambac jasmine>jasmine sambac|sichuan pepper|sichuanpfeffer>sichuan pepper|sirop d erable>maple syrup|szechuan peper>sichuan pepper|tabaksbladeren>tobacco|wacholderbeere>juniper|bergamot heart>bergamot|alpenveilchen>cyclamen|amberever neo>amberever|ambrette seed>ambrette|arancia amara>bitter orange|arancia rossa>blood orange|bitter orange|black currant>blackcurrant|bois d erable>maple wood|bois de cedre>cedar|bois de gaiac>guaiac wood|cashmere wood>cashmeran|chevrefeuille>honeysuckle|dennennaalden>pine|encens oliban>frankincense|feve de tonka>tonka bean|fruits rouges>red berries|jasmin sambac>jasmine sambac|jeneverbessen>juniper|jeneverstruik>juniper|juniper berry>juniper|kaneel likeur>cinnamon liqueur|lemon verbena|manzana verde>green apple|nelkenpfeffer>allspice|orangenbluete>orange blossom|oranjebloesem>orange blossom|passion fruit|pflaumenblute>plum blossom|pimienta rosa>pink pepper|racine d iris>iris|rode vruchten>red berries|roter pfeffer>chili pepper|sauge sclaree>clary sage|sichuan peper>sichuan pepper|sour cherries>sour cherry|veilchenblatt>violet leaf|violet leaves>violet leaf|vioolblaadjes>violet leaf|viooltjesblad>violet leaf|weihrauchharz>frankincense|zonnige noten>solar notes|zwarte bessen>blackcurrant|ambra grigia>ambergris|ambrettezaad>ambrette|bitterorange>bitter orange|black pepper|blackcurrant|blood orange|bois de rose>rosewood|chili pepper|frangipanier>frangipani|frankincense|frutos rojos>red berries|frutti rossi>red berries|granaatappel>pomegranate|grijze amber>ambergris|groene appel>green apple|gruner apfel>green apple|hierba limon>lemongrass|iris pallida>iris|kamperfoelie>honeysuckle|kaneellikeur>cinnamon liqueur|karamelsnoep>toffee|kaschmirholz>cashmeran|kasjmierhout>cashmeran|maiglockchen>lily of the valley|marron glace>glazed chestnut|mela cotogna>quince|muskaatsalie>clary sage|noce moscata>nutmeg|noix de coco>coconut|nuez moscada>nutmeg|orange amere>bitter orange|orangenblute>orange blossom|pamplemousse>grapefruit|papyrus root>cypriol|passievrucht>passion fruit|peperkorrels>pepper|permento bes>allspice|pfefferminze>peppermint|pimentbessen>allspice|pine needles>pine|pistachenoot>pistachio|plum blossom|poivre blanc>white pepper|poivre rouge>chili pepper|rosa pfeffer>pink pepper|sauerkirsche>sour cherry|white pepper|witte muskus>white musk|zitronengras>lemongrass|zwarte peper>black pepper|cassis syrup>blackcurrant|ambery woods>amberwood|leer vanille>leather vanilla|cuir vanille>leather vanilla|ahornsiroop>maple syrup|albaricoque>apricot|baies roses>pink pepper|bois ambres>amberwood|bois flotte>driftwood|caprifoglio>honeysuckle|chili peper>chili pepper|chilischote>chili pepper|citroengras>lemongrass|citron vert>lime|citronnelle>lemongrass|dennennaald>pine|dragoncello>tarragon|esdoornhout>maple wood|gewurznelke>clove|granatapfel>pomegranate|green apple|guaiac hout>guaiac wood|guaiac wood|honeysuckle|ilang ilang>ylang ylang|iso e super|kreuzkummel>cumin|kruidnagels>clove|laurierblad>bay leaf|mahoniehout>mahogany|maple syrup|marshmallow|mineralisch>mineral|nootmuskaat>nutmeg|oranjebloem>orange blossom|orriswortel>iris|palissander>rosewood|pepe bianco>white pepper|peperkorrel>pepper|peppercorns>pepper|petit grain>petitgrain|pfefferminz>peppermint|pfingstrose>peony|pimento bes>allspice|pink pepper|poivre noir>black pepper|poivre rose>pink pepper|pomegranate|pomme verte>green apple|red berries|rode bessen>red berries|rosa pepper>pink pepper|rote beeren>red berries|sinaasappel>orange|solar notes|sour cherry|sparrenhout>fir|tonka beans>tonka bean|tonka bohne>tonka bean|tonka bonen>tonka bean|violet leaf|witte peper>white pepper|ylang ylang|zure kersen>sour cherry|ambery wood>amberwood|amber woods>amberwood|woody amber>amberwood|neroli milk>neroli|akigalawood|cassis buds>blackcurrant bud|rose et oud>rose oud|ahornsirup>maple syrup|ambar gris>ambergris|amber gris>ambergris|amber wood>amberwood|ambre gris>ambergris|ambrofixtm>ambroxan|balsam fir>fir|bergamotte>bergamot|bergamotto>bergamot|berkenhout>birch|berkenteer>birch|blackberry|blutorange>blood orange|bois ambre>amberwood|bois d oud>oud|chilipeper>chili pepper|cioccolato>chocolate|clary sage|clementina>clementine|clementine|coriandolo>coriander|eichenmoos>oakmoss|fava tonka>tonka bean|feve tonka>tonka bean|frangipani|geissblatt>honeysuckle|grapefruit|guaiachout>guaiac wood|guajakholz>guaiac wood|haba tonka>tonka bean|hazelnoten>hazelnut|heliotroop>heliotrope|heliotrope|heliotropo>heliotrope|iriswortel>iris|iriswurzel>iris|jeneverbes>juniper|karwijzaad>caraway|kruidnagel>clove|lemongrass|liquirizia>licorice|lotusbloem>lotus|lotusblume>lotus|madreselva>honeysuckle|maple wood|mela verde>green apple|mintachtig>mint|monoi olie>monoi|musc blanc>white musk|muskatnuss>nutmeg|muskuszaad>ambrette|nagarmotha>cypriol|neroli oil>neroli|neroliolie>neroli|olive tree|olivenbaum>olive tree|orchideeen>orchid|orris root>iris|palisandro>rosewood|peppercorn>pepper|peppermint|petitgrain|piment bes>allspice|pioenrozen>peony|pistacchio>pistachio|pompelmoes>grapefruit|red fruits>red berries|red pepper>chili pepper|ribes nero>blackcurrant|rode peper>chili pepper|roze peper>pink pepper|rozemarijn>rosemary|sandalwood|sandelholz>sandalwood|sandelhout>sandalwood|schokolade>chocolate|star anise|strawberry|tabaksblad>tobacco|tonka bean|tonka boon>tonka bean|tonkabohne>tonka bean|tonkabonen>tonka bean|vijgenblad>fig|water lily|waterlelie>water lily|white musk|witte musk>white musk|ylangylang>ylang ylang|zedernholz>cedar|zilverspar>fir|zonnenoten>solar notes|zwarte bes>blackcurrant|cassis bud>blackcurrant bud|aardbeien>strawberry|abrikozen>apricot|adlerholz>oud|ahornholz>maple wood|albicocca>apricot|alcaravea>caraway|aldehyden>aldehydes|aldehydes|amberever|ambergris|amberhout>amberwood|amberwood|ambroxide>ambroxan|barnsteen>amber|basilicum>basil|basilikum>basil|bergamota>bergamot|bevergeil>castoreum|birch tar>birch|brombeere>blackberry|cade olie>cade|calypsone|caramello>caramel|cardamome>cardamom|cardamomo>cardamom|carnation|cashmeran|castoreum|cedarwood>cedar|cederhout>cedar|champagne|chataigne>chestnut|chestnuts>chestnut|chocolade>chocolate|chocolate|concombre>cucumber|coriander|coriandre>coriander|driftwood|drijfhout>driftwood|ebbenhout>ebony|eiken mos>oakmoss|eikenhout>oak|framboise>raspberry|frambozen>raspberry|frambuesa>raspberry|gelsomino>jasmine|giaggiolo>iris|gingembre>ginger|haselnuss>hazelnut|hazelnoot>hazelnut|heliotrop>heliotrope|hyazinthe>hyacinth|irisbloem>iris|kastanien>chestnut|kastanjes>chestnut|kokoshout>coconut|kokosnoot>coconut|kokosnuss>coconut|komkommer>cucumber|koriander>coriander|liquorice>licorice|mandarijn>mandarin|mandarina>mandarin|mandarine>mandarin|mandarino>mandarin|melocoton>peach|melograno>pomegranate|membrillo>quince|mineralen>mineral|monoi oil>monoi|narcissen>narcissus|narcissus|nectarina>nectarine|nectarine|nektarine>nectarine|olijfboom>olive tree|olijfhout>olive tree|osmanthus|ozonische>ozonic|patchoeli>patchouli|patchouli|patchouly>patchouli|pepe nero>black pepper|pepe rosa>pink pepper|pepermunt>peppermint|pimentbes>allspice|pineapple|pioenroos>peony|pistachio|rabarbaro>rhubarb|raspberry|rhabarber>rhubarb|rosenholz>rosewood|rosmarino>rosemary|rozenhout>rosewood|schuimpje>meringue|sea notes>marine|steranijs>star anise|sternanis>star anise|tonkaboon>tonka bean|treibholz>driftwood|tubereuse>tuberose|vioolblad>violet leaf|viooltjes>violet|vurenhout>fir|wacholder>juniper|weihrauch>incense|wildleder>suede|zafferano>saffron|zimtlikor>cinnamon liqueur|zure kers>sour cherry|rozen oud>rose oud|liquorous>liqueur|liquoreux>liqueur|abrikoos>apricot|absinthe>wormwood|agarwood>oud|albahaca>basil|aldehyde>aldehydes|allspice|almendra>almond|almizcle>musk|ambrette|ambrever>amberever|ambrofix>ambroxan|ambroxan|aprikose>apricot|assenzio>wormwood|avellana>hazelnut|basilico>basil|baunilha>vanilla|bay leaf|benzoine>benzoin|benzoino>benzoin|bergamot|bigarade>bitter orange|cade oil>cade|camoscio>suede|cannella>cinnamon|cannelle>cinnamon|caramelo>caramel|cardamom|castagna>chestnut|cetriolo>cucumber|champaca|cherries>cherry|chestnut|chinotto|chocolat>chocolate|cilantro>coriander|ciliegia>cherry|cinnamon|cipresso>cypress|cistrose>labdanum|cucumber|cyclamen|ebbehout>ebony|ebenholz>ebony|eikenmos>oakmoss|erdbeere>strawberry|estragon>tarragon|fig leaf>fig|framboos>raspberry|galbanum|gardenia|gardenie>gardenia|garofano>carnation|genievre>juniper|geranium|giacinto>hyacinth|guimauve>marshmallow|hazelnut|himbeere>raspberry|hyacinth|incienso>incense|jacinthe>hyacinth|jengibre>ginger|karamell>caramel|kardamom>cardamom|kardemom>cardamom|kardemon>cardamom|kastanie>chestnut|kastanje>chestnut|kirschen>cherry|kweepeer>quince|labdanum|lavandin|lavendel>lavender|lavender|licorice|limoenen>lime|magnolia|magnolie>magnolia|mahagoni>mahogany|mahogany|mandarin|mandorla>almond|maracuja>passion fruit|maritime>marine|meringue|mineraal>mineral|minerale>mineral|mineraux>mineral|mughetto>lily of the valley|narcisse>narcissus|narzisse>narcissus|nenuphar>water lily|nocciola>hazelnut|noisette>hazelnut|oak moss>oakmoss|olibanum>frankincense|orchidea>orchid|orchidee>orchid|orquidea>orchid|osmanthe>osmanthus|ozonisch>ozonic|patchuli>patchouli|pathouli>patchouli|pfirsich>peach|pimienta>pepper|pistache>pistachio|pistacho>pistachio|pistazie>pistachio|plumeria>frangipani|pompelmo>grapefruit|pralinee>praline|pralines>praline|rabarber>rhubarb|reglisse>licorice|rhubarbe>rhubarb|rosemary|rosewood|rosmarin>rosemary|ruibarbo>rhubarb|saffraan>saffron|scharlei>clary sage|sea salt>salt|seringen>lilac|slagroom>cream|tarragon|tuberoos>tuberose|tuberosa>tuberose|tuberose|vainilla>vanilla|vaniglia>vanilla|veilchen>violet|verveine>lemon verbena|vetivert>vetiver|violetta>violet|violette>violet|viooltje>violet|wormwood|zibetone>civet|zoethout>licorice|zucchero>sugar|zypresse>cypress|oak wood>oak|roos oud>rose oud|rose oud|oud rose>rose oud|rosa oud>rose oud|aardbei>strawberry|abricot>apricot|aldeidi>aldehydes|amandel>almond|amarena>sour cherry|apricot|arancia>orange|azafran>saffron|badiane>star anise|basilic>basil|benjoin>benzoin|benzoin|berries|betulla>birch|bouleau>birch|caramel|caraway|castana>chestnut|champak>champaca|ciruela>plum|citroen>lemon|civette>civet|coconut|cyclaam>cyclamen|cypress|cypriol|datteln>date|dattero>date|esdoorn>maple wood|flieder>lilac|fragola>strawberry|freesia|freesie>freesia|geranie>geranium|geranio>geranium|ginepro>juniper|granada>pomegranate|grenade>pomegranate|griotte>sour cherry|guaiaco>guaiac wood|guayaco>guaiac wood|hedione|hyacint>hyacinth|incense|incenso>incense|irissen>iris|jacinto>hyacinth|jasmijn>jasmine|jasmine|jenever>juniper|juniper|karamel>caramel|kaviaar>caviar|kirsche>cherry|ladanum>labdanum|lakritz>licorice|lampone>raspberry|laurier>bay leaf|lavanda>lavender|lavande>lavender|leather|limetta>lime|limette>lime|lorbeer>bay leaf|lychees>lychee|mahonie>mahogany|manzana>apple|mariene>marine|mineral|moschus>musk|muschio>musk|naranja>orange|narciso>narcissus|oakmoss|oakwood>oak|oeillet>carnation|olivier>olive tree|osmanto>osmanthus|oudhout>oud|pachuli>patchouli|papyrus|peonies>peony|pfeffer>pepper|pflaume>plum|pimenta>pepper|pimento>allspice|pivoine>peony|praline|pruimen>plum|quercia>oak|regaliz>licorice|rhubarb|rokerig>smoke|romarin>rosemary|saffron|sandalo>sandalwood|seaweed|seerose>water lily|solaire>solar notes|spekjes>marshmallow|tabacco>tobacco|tarocco>blood orange|thymian>thyme|tobacco|tomillo>thyme|vanilla|vanille>vanilla|verbena>lemon verbena|vetiver|vetyver>vetiver|violeta>violet|wanilia>vanilla|whiskey|wierook>incense|zeegeur>marine|zeewier>seaweed|zeezout>salt|zenzero>ginger|zitrone>lemon|liqueur|liquore>liqueur|abedul>birch|absint>wormwood|acajou>mahogany|ajenjo>wormwood|algues>seaweed|alloro>bay leaf|almond|amande>almond|ambrox>ambroxan|ananas>pineapple|anjers>carnation|azahar>orange blossom|azucar>sugar|baiser>meringue|banaan>banana|banana|banane>banana|beeren>berries|benjui>benzoin|benzoe>benzoin|bessen>berries|bramen>blackberry|brandy>cognac|calone|canela>cinnamon|cassis>blackcurrant|caviar|cereza>cherry|cerise>cherry|cherry|cipres>cypress|cistus>labdanum|citron>lemon|clavel>carnation|cloves>clove|coffee|cognac|comino>cumin|cypres>cypress|dadels>date|dattel>date|davana|dennen>pine|dragon>tarragon|eikmos>oakmoss|encens>incense|enebro>juniper|fraise>strawberry|fresia>freesia|gamuza>suede|gember>ginger|giglio>lily|ginger|guinda>sour cherry|harsen>resin|hierba>grass|honing>honey|ingwer>ginger|jasmin>jasmine|jazmin>jasmine|kaffee>coffee|kaneel>cinnamon|karwij>caraway|kaviar>caviar|kersen>cherry|kiefer>pine|koffie>coffee|komijn>cumin|kummel>caraway|laurel>bay leaf|lelies>lily|lilies>lily|limoen>lime|limone>lemon|litchi>lychee|lychee|mandel>almond|mangue>mango|marino>marine|marron>chestnut|meloen>melon|melone>melon|menthe>mint|mimosa|mimose>mimosa|mogano>mahogany|mousse>moss|muguet>lily of the valley|muskus>musk|myrrhe>myrrh|narcis>narcissus|neroli|ninfea>water lily|nutmeg|orange|oranje>orange|orchid|ozonic|papiro>papyrus|peonia>peony|pepino>cucumber|pepper|perzik>peach|piment>chili pepper|poivre>pepper|pomelo>grapefruit|prugna>plum|quince|quitte>quince|resina>resin|resine>resin|resins>resin|romero>rosemary|safran>saffron|salbei>sage|salvia>sage|sambac>jasmine sambac|santal>sandalwood|sering>lilac|spekje>marshmallow|storax>styrax|styrax|suiker>sugar|tabaco>tobacco|toffee|vijgen>fig|violet|wermut>wormwood|whisky>whiskey|zucker>sugar|likeur>liqueur|liquor>liqueur|abete>fir|abeto>fir|algae>seaweed|algen>seaweed|alghe>seaweed|algue>seaweed|alsem>wormwood|ambar>amber|amber|ambra>amber|ambre>amber|anice>anise|anijs>anise|anise|anjer>carnation|apfel>apple|appel>apple|apple|baies>berries|basil|berry>berries|birch|birke>birch|birne>pear|braam>blackberry|cacao>cocoa|caffe>coffee|caoba>mahogany|carvi>caraway|cedar|ceder>cedar|cedre>cedar|cedro>cedar|chene>oak|chili>chili pepper|ciste>labdanum|civet|clavo>clove|clove|cocco>coconut|cocoa|cream|crema>cream|creme>cream|cuero>leather|cumin|cuoio>leather|dadel>date|dates>date|datil>date|datte>date|ebano>ebony|ebene>ebony|ebony|eiche>oak|elemi|feige>fig|fieno>hay|figue>fig|fresa>strawberry|fumee>smoke|gaiac>guaiac wood|grass|gurke>cucumber|herbe>grass|honey|honig>honey|kakao>cocoa|kokos>coconut|kulfi|latte>milk|leche>milk|leder>leather|lelie>lily|lemon|leren>leather|lilac|lilas>lilac|lilie>lily|limon>lemon|lotus|mango|maple>maple wood|marin>marine|melon|menta>mint|miele>honey|milch>milk|minty>mint|minze>mint|mirra>myrrh|mirre>myrrh|monoi|musgo>moss|myrrh|nelke>clove|olijf>olive tree|olive>olive tree|olivo>olive tree|orris>iris|ozone>ozonic|ozono>ozonic|panna>cream|peach|peche>peach|peony|peper>pepper|pesca>peach|pioen>peony|plums>plum|poire>pear|pomme>apple|pruim>plum|prune>plum|rauch>smoke|resin|roble>oak|rosen>rose|roses>rose|rozen>rose|sahne>cream|salie>sage|sapin>fir|sauge>sage|smoke|solar>solar notes|sonne>solar notes|suede|sugar|tabac>tobacco|tabak>tobacco|tanne>fir|thyme|tiare>monoi|tonka>tonka bean|ylang>ylang ylang|zeder>cedar|zibet>civet|nylon|likor>liqueur|licor>liqueur|alga>seaweed|anis>anise|berk>birch|cade|cafe>coffee|coco>coconut|cuir>leather|daim>suede|date|drop>licorice|erba>grass|fico>fig|foin>hay|fumo>smoke|gras>grass|hars>resin|harz>resin|heno>hay|higo>fig|hooi>hay|humo>smoke|iris|kers>cherry|kwee>quince|lait>milk|leer>leather|lila>lilac|lily|lima>lime|lime|loto>lotus|meer>marine|mela>apple|melk>milk|miel>honey|milk|mint|moos>moss|mora>blackberry|moss|munt>mint|mure>blackberry|musc>musk|musk|oudh>oud|ozon>ozonic|pear|peer>pear|pepe>pepper|pera>pear|pina>pineapple|pine|pino>pine|plum|rhum>rum|rook>smoke|room>cream|roos>rose|rosa>rose|rose|sage|sale>salt|salt|salz>salt|spar>fir|thee>tea|thym>thyme|tijm>thyme|timo>thyme|vijg>fig|vino>wine|wein>wine|wijn>wine|wine|yuzu|zimt>cinnamon|zout>salt|bes>berries|den>pine|eik>oak|fig|fir|hay|heu>hay|lis>lily|lys>lily|mos>moss|oak|oud|pin>pine|ron>rum|rum|sal>salt|sea>marine|sel>salt|tea|tee>tea|the>tea|vin>wine|zee>marine|zon>solar notes|te>tea'.split('|').map(x => { const [v, c] = x.split('>'); return [v, c || v]; }));
   const KNOWN_NOTES = [...NOTE_GROUPS.keys()];   // longest first
   const plainText = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -466,8 +466,21 @@
       gtins: readGtins(cur.product),
       notes: { top: notes.top || [], heart: notes.heart || [], base: notes.base || [], mentioned: mentionedNotes() },
       families: notes.family || [],
-      lang: (document.documentElement.lang || '').slice(0, 5).toLowerCase()
+      lang: (document.documentElement.lang || '').slice(0, 5).toLowerCase(),
+      year: readYear()
     };
+  }
+  // The release year the page states ("Year of launch: 2015", or the label and the year in two cells), see FN.launchYear.
+  function readYear() {
+    for (const el of document.querySelectorAll('dt, th, td, span, div, strong, b, p, li, label')) {
+      if (el.closest('[data-fn-host]') || el.closest(OTHER_PRODUCTS_SEL)) continue;
+      const own = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!own || own.length > 60) continue;
+      const m = own.match(/^([^:：]{2,40})[:：]\s*(.+)$/);
+      const y = m ? FN.launchYear(m[1], m[2]) : FN.launchYear(own, (el.nextElementSibling?.textContent || '').trim().slice(0, 40));
+      if (y) return y;
+    }
+    return null;
   }
 
   // ---------- price per ml ----------
@@ -714,7 +727,7 @@
         applySettings();
         if (S.enabled && !wasEnabled) prefetch();
         // New language: look the current perfume up again on that language's site.
-        else if (S.lang !== oldLang && loadedFor) lookup(loadedFor);
+        else if (S.lang !== oldLang && loadedFor) lookup(loadedFor, false, loadedId);
       });
     }
     if (area === 'local' && changes['fn:size'] && !changes['fn:size'].newValue) resetSize();
@@ -819,40 +832,32 @@
     if (current.query && loadedFor !== current.query) lookup(current.query);
   }
 
-  async function lookup(query, force = false, alias = '') {
+  // The panel's data from the Fragrance Notes API (background.js): on the shop's product page by what the page says
+  // (our data, else the shop's own notes, else the name searched), a picked "Did you mean" perfume by its id,
+  // anything typed by its words.
+  let loadedId = '';
+  async function lookup(query, force = false, id = '') {
     loadedFor = query;
+    loadedId = id;
     lastRender = null;
     pill.classList.add('loading');
     setReady(false);
     body.innerHTML = skeleton();
-    // Database first: on a shop's product page the Fragrance Notes database is asked at the same time as
-    // Fragrantica. When it has enough confirmed notes they show at once; Fragrantica's fuller result (photos,
-    // longevity, opinions) replaces them when it arrives, and they stay when Fragrantica has nothing.
-    if (current.isProduct && query === current.query) {
-      askOwn(current.isSet ? [] : readPrices()).then(p => {
-        const notes = ownPyramid(p);
-        if (!notes || loadedFor !== query || lastRender) return;
-        const d = { title: `${p.brand} ${p.name}`.trim(), url: '', notes, accords: [] };
-        ownByPage.set(d, p);
-        render(d, false, query);
-        setReady(true);
-        if (S.autoOpen && panel.hidden && !userClosed && current.show) open(false);
-      });
-    }
+    const msg = id ? { id }
+      : current.isProduct && query === current.query ? { query, facts: readFacts(current, current.isSet ? [] : readPrices()) }
+      : { query };
     let res;
     try {
-      res = await chrome.runtime.sendMessage({ type: 'lookup', query, force, lang: S.lang, alias });
+      res = await chrome.runtime.sendMessage({ type: 'lookup', ...msg, force, lang: S.lang });
     } catch {
       pill.classList.remove('loading');
       body.innerHTML = `<div class="msg">${esc(FN.t(S.lang, 'reloaded'))}</div>`;
       return;
     }
-    if (loadedFor !== query) return; // a newer search started
+    if (loadedFor !== query || loadedId !== id) return; // a newer search started
     pill.classList.remove('loading');
-    if (res.error) {
-      // Fragrantica has nothing (or can't be reached): the database's notes stay when they are showing (or replace
-      // this message when they arrive later, see above).
-      if (!lastRender) renderError(res, query);
+    if (!res || res.error) {
+      renderError(res || { error: 'failed' }, query);
       return;
     }
     render(res.data, !!res.cached, query);
@@ -875,30 +880,32 @@
     showSearch(true);
     let html;
     if (res.error === 'notfound' && res.candidates?.length) {
-      // Show the closest Fragrantica perfumes so the user can pick the right one.
+      // Several perfumes in the database fit: the user picks one.
       body.innerHTML = `<div class="msg">${esc(FN.t(S.lang, 'didYouMean'))}<div class="cands">${res.candidates.map((c, i) =>
-        `<button class="cand" data-i="${i}">${/^data:image\//.test(c.img) ? `<img src="${esc(c.img)}" alt="">` : ''}<span><span class="n">${esc(c.name)}</span><span class="b">${esc(c.brand)}</span></span></button>`).join('')}</div></div>`;
+        `<button class="cand" data-i="${i}"><span><span class="n">${esc(c.name)}</span><span class="b">${esc(c.brand)}</span></span></button>`).join('')}</div></div>`;
       addBackLink(query);
       body.querySelectorAll('.cand').forEach(b => b.addEventListener('click', () => {
         const c = res.candidates[+b.dataset.i];
-        input.value = c.url;
-        lookup(c.url, false, query);
+        input.value = `${c.brand} ${c.name}`;
+        lookup(input.value, false, c.id);
       }));
       return;
     } else if (res.error === 'notfound') {
       html = esc(FN.t(S.lang, 'notFound'));
+    } else if (res.error === 'unknown') {
+      // Not in the database and no notes on the page: a search on Fragrantica, opened as a normal tab (nothing is
+      // fetched from it).
+      const words = res.query || query || '';
+      html = esc(FN.t(S.lang, 'notInDb')) + (words ? `<br><a href="https://www.fragrantica.com/search/?query=${encodeURIComponent(words)}" target="_blank" rel="noopener noreferrer">${esc(FN.t(S.lang, 'lookFrag'))} ↗</a>` : '');
     } else {
-      // Blocked / unreadable / anything else: a short message in the chosen language, plus a link to the page.
-      const key = res.error === 'blocked' || res.error === 'timeout' ? 'blocked' : res.error === 'empty' ? 'unreadable' : 'failed';
-      const link = res.url || (key === 'blocked' ? 'https://www.fragrantica.com/' : '');
-      html = esc(FN.t(S.lang, key)) + (link ? `<br><a href="${esc(link)}" target="_blank">${esc(FN.t(S.lang, 'openFrag'))} ↗</a>` : '');
+      html = esc(FN.t(S.lang, 'failed'));
     }
     body.innerHTML = `<div class="msg">${html}</div>`;
     addBackLink(query);
   }
 
   // ---------- prices at other shops ----------
-  // Every shop page where we read sizes and prices is remembered locally (per Fragrantica perfume),
+  // Every shop page where we read sizes and prices is remembered locally (per perfume id),
   // so other shops can show "price per ml at other shops". Nothing leaves the browser.
   const SEEN_KEY = 'fn:seen';
   // ---------- messages from the toolbar menu ----------
@@ -921,7 +928,8 @@
   });
 
   // ---------- note details (click a note) ----------
-  // Shows the note's scent description from its Fragrantica page right under that row of notes.
+  // Shows the note's description from fragrancenotes.app right under that row of notes (only its name when the site
+  // has none).
   const noteCache = new Map();
   function showNote(chip) {
     const tier = chip.closest('.tier') || chip.parentElement;
@@ -931,32 +939,25 @@
     open?.remove();
     if (same) return;
     chip.classList.add('on');
-    const { note: url, name, img } = chip.dataset;
+    const { name, img } = chip.dataset;
     const pop = document.createElement('div');
     pop.className = 'notepop';
-    // First the note's own page on fragrancenotes.app (description in the panel's language when the site has it);
-    // only when the site has no description, Fragrantica's note facts as before.
-    const ck = S.lang + '|' + (url || name);
+    const ck = S.lang + '|' + name;
     const fill = info => {
       const E = FN_UI.esc;
       const own = info?.own;
-      const link = own ? `<a href="${E(own.url)}" target="_blank" rel="noopener" title="${E(FN.t(S.lang, 'moreOnSite'))}">fragrancenotes.app ↗</a>`
-        : url ? `<a href="${E(url)}" target="_blank">Fragrantica ↗</a>` : '';
-      const facts = own
-        ? [own.smell && { label: FN.t(S.lang, 'smellsLike'), text: FN.firstSentence(own.smell) }].filter(Boolean)   // short while shopping; the rest on the site
-        : info?.facts || [];
-      pop.innerHTML = `${img ? `<img src="${E(img)}" alt="">` : '<span></span>'}<div><div class="nn"><span>${E(name)}${
-        !own && info?.latin ? ` <i class="lat">${E(info.latin)}</i>` : ''}</span>${link}</div>${
+      const link = own ? `<a href="${E(own.url)}" target="_blank" rel="noopener" title="${E(FN.t(S.lang, 'moreOnSite'))}">fragrancenotes.app ↗</a>` : '';
+      const facts = own?.smell ? [{ label: FN.t(S.lang, 'smellsLike'), text: FN.firstSentence(own.smell) }] : [];   // short while shopping; the rest on the site
+      pop.innerHTML = `${img ? `<img src="${E(img)}" alt="">` : '<span></span>'}<div><div class="nn"><span>${E(name)}</span>${link}</div>${
         !info ? '<span class="spin sm"></span>'
         : facts.map(f => `<div class="nl">${E(f.label)}</div><div>${E(f.text)}</div>`).join('')}</div>`;
     };
     fill(noteCache.get(ck));
     tier.appendChild(pop);
     if (!noteCache.has(ck)) {
-      const ask = m => chrome.runtime.sendMessage(m).catch(() => null);
       (async () => {
-        const own = await ask({ type: 'ownNote', key: noteKeyOf(name), lang: S.lang });
-        const info = own?.smell ? { own } : url ? (await ask({ type: 'note', url })) || {} : {};
+        const own = await chrome.runtime.sendMessage({ type: 'ownNote', key: noteKeyOf(name), lang: S.lang }).catch(() => null);
+        const info = own?.smell ? { own } : {};
         noteCache.set(ck, info);
         if (pop.isConnected) fill(info);
       })();
@@ -976,15 +977,14 @@
   // kept in this browser: the toolbar menu asks for a store review once it reaches 10.
   const counted = new Set();
   const countLookup = d => {
-    if (!d?.url || counted.has(d.url)) return;
-    counted.add(d.url);
+    if (!d?.id || counted.has(d.id)) return;
+    counted.add(d.id);
     chrome.storage.local.get('fn:lookups').then(o => chrome.storage.local.set({ 'fn:lookups': (o['fn:lookups'] || 0) + 1 })).catch(() => {});
   };
   let pricesOpen = false;
   const factsSent = new Set();   // product pages whose facts were sent (once per page load)
-  // The facts normally go once the panel has found the perfume on Fragrantica (so they carry its number). When that
-  // takes long, fails, or waits for a click (automatic search off), they go anyway after a few seconds on the page:
-  // what a shop or brand site says is worth keeping without Fragrantica.
+  // The facts normally go once the panel has shown the perfume. When that takes long, fails, or waits for a click
+  // (automatic search off), they go anyway after a few seconds on the page.
   // Data goes from built-in shops, and from other sites ("Work on every website", shops the user added) only when the
   // page is a perfume, not another product of the line: the same check that decides whether the panel shows.
   const sendsFrom = () => !!FN.builtInShop(location.hostname) || !!current.show;
@@ -1014,17 +1014,8 @@
     send(prices);
     for (const ms of [6000, 15000]) setTimeout(() => { if (location.pathname === path && S.shareFacts) send(readPrices()); }, ms);
   }
-  const perfumeId = url => (String(url || '').match(/-(\d+)\.html/) || [])[1];
 
-  // ---------- own database first ----------
-  // What the Fragrance Notes database knows about the perfume on this page (background.js → GET /catalog/lookup).
-  const ownByPage = new WeakMap();   // Fragrantica result → database perfume
-  const askOwn = prices => {
-    try { return chrome.runtime.sendMessage({ type: 'own', facts: readFacts(current, prices), lang: S.lang }).catch(() => null); }
-    catch { return Promise.resolve(null); }
-  };
   const plainName = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const titleCase = s => String(s).replace(/(^|\s)\p{L}/gu, m => m.toUpperCase());
   // A note as one key across languages and spellings: its English name from NOTE_GROUPS ("Viooltjesblad",
   // "vioolblaadjes" → "violet leaf"), else its plain name with a plural ending dropped ("kastanjes" = "kastanje").
   const noteKeyOf = s => {
@@ -1032,52 +1023,15 @@
     const stem = p.length > 4 ? p.replace(/(?:en|es|s)$/, '') : p;
     return NOTE_GROUPS.get(p) || NOTE_GROUPS.get(stem) || stem;
   };
-  // While the database grows, the panel keeps Fragrantica's notes and marks the ones the database confirmed
-  // (2+ shops agree) with ✓. Returns null when none of this perfume's Fragrantica notes is confirmed, so the
-  // panel then looks exactly as before.
-  function ownChecks(d) {
-    const p = ownByPage.get(d);
-    const keys = new Set();
-    for (const tier of ['top', 'heart', 'base']) {
-      for (const n of p?.notes?.[tier] || []) {
-        if (n.confirmed) [n.key, n.en, n.name].filter(Boolean).forEach(x => keys.add(noteKeyOf(x)));
-      }
-    }
-    if (!keys.size) return null;
-    const has = name => keys.has(noteKeyOf(name));
-    return (d.notes || []).some(t => (t.names || []).some(n => has(n.name))) ? { has, shops: p.shops } : null;
-  }
   // "Own it? Rate it": the perfume's rating page on fragrancenotes.app (voting is on the website, no account),
   // in the panel's language when the site has it. Only when the database knows this perfume.
   const SITE_LANGS = ['nl', 'de', 'fr', 'es', 'it', 'pt', 'pl'];
-  // The accord strip from the Fragrance Notes database (worked out from the notes shops and the brand confirmed),
-  // once it knows at least FN.OWN_MIN_CONFIRMED confirmed notes of this perfume; else null and Fragrantica's.
-  const okColour = c => /^#([0-9a-f]{3}){1,2}$/i.test(c || '');   // #fff and #ffffff
-  function ownAccords(d) {
-    const p = ownByPage.get(d);
-    if (!p || (p.confirmedNotes || 0) < FN.OWN_MIN_CONFIRMED) return null;
-    const list = (p.accords || []).filter(a => a && okColour(a.bg) && okColour(a.fg) && a.width > 0)
-      .map(a => ({ name: String(a.name || a.key || '').slice(0, 40), width: +a.width, bg: a.bg, fg: a.fg }));
-    return list.length >= 2 ? list : null;
-  }
   function rateUrl(d) {
-    const id = ownByPage.get(d)?.id;
-    if (!/^[0-9a-f]{12}$/.test(id || '')) return null;
-    return `https://fragrancenotes.app${SITE_LANGS.includes(S.lang) ? '/' + S.lang : ''}/perfume/${id}/rate`;
-  }
-  // Only when Fragrantica has nothing for this page: the database's confirmed notes as the pyramid (no pictures),
-  // if there are at least FN.OWN_MIN_CONFIRMED of them.
-  function ownPyramid(p) {
-    if (!p || (p.confirmedNotes || 0) < FN.OWN_MIN_CONFIRMED) return null;
-    const tiers = [['top', 'tierTop'], ['heart', 'tierHeart'], ['base', 'tierBase']].map(([tier, label]) => ({
-      tier, label: FN.t(S.lang, label),
-      names: (p.notes?.[tier] || []).filter(n => n.confirmed)
-        .map(n => ({ name: S.lang === 'en' && n.en ? titleCase(n.en) : n.name, img: '', url: '' }))
-    })).filter(t => t.names.length);
-    return tiers.length ? tiers : null;
+    if (!/^[0-9a-f]{12}$/.test(d.id || '')) return null;
+    return `https://fragrancenotes.app${SITE_LANGS.includes(S.lang) ? '/' + S.lang : ''}/perfume/${d.id}/rate`;
   }
   async function seenPrices(d, prices) {
-    const id = perfumeId(d.url);
+    const id = d.id;
     if (!id) return [];
     const host = location.hostname.replace(/^www\./, '');
     let all = {};
@@ -1106,12 +1060,12 @@
     const builtIn = !!FN.builtInShop(location.hostname);
     const opts = { cached, query, prices: S.sections.perMl ? prices : [], elsewhere, othersAll: false, host: location.hostname, pricesOpen, community: null,
       askShare: !S.sharePrices && !S.shareFacts && !S.shareAsked && builtIn, teaser: !S.sharePrices && builtIn,
-      own: ownChecks(d), rate: rateUrl(d), accords: ownAccords(d) };
-    opts.fav = perfumeId(d.url) ? { on: await FN.favs.has(perfumeId(d.url)) } : null;
+      rate: rateUrl(d) };
+    opts.fav = d.id ? { on: await FN.favs.has(d.id) } : null;
     if (lastRender?.data !== d) return;
     const paint = () => {
       body.innerHTML = renderBody(d, S, opts);
-      body.querySelector('.refresh')?.addEventListener('click', () => lookup(query, true));
+      body.querySelector('.refresh')?.addEventListener('click', () => lookup(query, true, loadedId));
       body.querySelector('.more')?.addEventListener('click', () => { opts.othersAll = true; paint(); });
       // The one-time "help other perfume lovers?" card: yes turns on both sharing settings (prices and the
       // open perfume database; Settings → Data has one switch for both too). Saving the settings redraws the panel
@@ -1130,7 +1084,7 @@
       body.querySelector('.fav')?.addEventListener('click', async e => {
         const btn = e.currentTarget;
         const on = !opts.fav.on;
-        const ok = on ? await FN.favs.add(d) : (await FN.favs.remove(perfumeId(d.url)), true);
+        const ok = on ? await FN.favs.add(d) : (await FN.favs.remove(d.id), true);
         if (!ok) return;
         opts.fav.on = on;
         btn.classList.toggle('on', on);
@@ -1147,46 +1101,21 @@
         img.remove();
       }));
     };
-    // Pros & cons exist only on the English Fragrantica site: fetch them once for other languages.
-    // (It opens a background tab, so only once the panel is actually open.)
-    const askOpinions = () => {
-      if (S.sections.prosCons === false || d.prosCons || !d.url || /\/\/www\.fragrantica\.com\//.test(d.url) || d._pcAsked) return;
-      d._pcAsked = true;
-      chrome.runtime.sendMessage({ type: 'opinions', url: d.url }).then(pc => {
-        if (pc && (pc.pros?.length || pc.cons?.length)) {
-          d.prosCons = pc;
-          if (lastRender?.data === d) paint();
-        }
-      }).catch(() => {});
-    };
-    if (!panel.hidden) { askOpinions(); countLookup(d); }
-    else { const prev = pendingWork; pendingWork = () => { prev?.(); askOpinions(); countLookup(d); }; }
+    if (!panel.hidden) countLookup(d);
+    else { const prev = pendingWork; pendingWork = () => { prev?.(); countLookup(d); }; }
     pricesOpen = opts.pricesOpen = false;   // the other-shops list always starts closed
     paint();
-    priceWatch = { d, opts, paint, pid: perfumeId(d.url) };
-
-    // Ask the Fragrance Notes database about this shop's perfume (anonymous, for everyone) and mark the notes it
-    // confirmed with ✓. Nothing changes when it doesn't know the perfume or can't be reached.
-    if (!opts.own && current.isProduct && query === current.query) {
-      askOwn(prices).then(p => {
-        if (!p || lastRender?.data !== d) return;
-        ownByPage.set(d, p);
-        opts.own = ownChecks(d);
-        opts.rate = rateUrl(d);
-        opts.accords = ownAccords(d);
-        if (opts.own || opts.rate || opts.accords) paint();
-      });
-    }
+    priceWatch = { d, opts, paint, pid: d.id };
 
     // "Help build the open perfume database" (off by default): the facts this shop shows about the perfume.
     if (S.shareFacts && current.isProduct && !current.isSet && sendsFrom() && !factsSent.has(location.pathname)) {
       factsSent.add(location.pathname);
-      sendFacts(perfumeId(d.url) || '', prices);
+      sendFacts('', prices);
     }
 
     // "Share prices anonymously" (off by default): first get other users' prices for this perfume,
     // then share the ones on this page, so your own report doesn't count in the label you see.
-    const pid = perfumeId(d.url);
+    const pid = d.id;
     if (!S.sharePrices || !pid) return;
     const currency = prices.find(p => p.currency)?.currency;
     const community = await chrome.runtime.sendMessage({ type: 'community', perfumeId: pid, currency }).catch(() => null);

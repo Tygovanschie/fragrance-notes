@@ -106,7 +106,8 @@ async function shareFacts(perfumeId, f, pageUrl) {
     notes: { top: strList(f.notes?.top, 15, 40), heart: strList(f.notes?.heart, 15, 40), base: strList(f.notes?.base, 15, 40),
       mentioned: FN.officialSite(host) ? strList(f.notes?.mentioned, 20, 40) : [] },
     families: strList(f.families, 6, 40),
-    lang: /^[a-z]{2}(-[a-z]{2})?$/.test(f.lang || '') ? f.lang : null
+    lang: /^[a-z]{2}(-[a-z]{2})?$/.test(f.lang || '') ? f.lang : null,
+    year: Number.isInteger(f.year) && f.year >= 1900 && f.year <= new Date().getFullYear() ? f.year : null
   };
   // A brand's own site often doesn't name itself on the product page: the server fills in its house (Initio, 2026-12-02).
   if (!body.name || (!body.brand && !FN.officialSite(host))) return;
@@ -170,16 +171,17 @@ async function inlinePictures(d) {
   return d;
 }
 
-async function byFacts(f, lang) {
+async function byFacts(f, lang, query) {
   const q = factsQuery(f || {});
-  if (!q) return { error: 'unknown', query: '' };
+  if (!q) return query ? byQuery(query, lang) : { error: 'unknown', query: '' };
   q.set('lang', lang);
   const { perfume: p, key } = await api('/catalog/lookup?' + q);
   const shop = f.notes && typeof f.notes === 'object' ? f.notes : null;
   if (p && confirmed(p) >= FN.OWN_MIN_CONFIRMED) return { data: FN.panelData(p, lang) };
   if (hasNotes(shop)) return { data: FN.panelData(p || { key, brand: f.brand, name: f.name }, lang, shop) };
   if (p && confirmed(p)) return { data: FN.panelData(p, lang) };
-  return { error: 'unknown', query: [f.brand, f.name].filter(Boolean).join(' ') };
+  // No exact match and no notes on the page: the page's perfume name as typed words (shops name perfumes their own way).
+  return query ? byQuery(query, lang) : { error: 'unknown', query: [f.brand, f.name].filter(Boolean).join(' ') };
 }
 
 async function byId(id, lang) {
@@ -225,7 +227,7 @@ async function panelLookup(msg) {
   if (c && !msg.force && Date.now() - c.t < 3600e3) return { ...c.answer, cached: true };
   let answer;
   try {
-    answer = msg.facts ? await byFacts(msg.facts, lang) : msg.id ? await byId(msg.id, lang) : await byQuery(msg.query, lang);
+    answer = msg.facts ? await byFacts(msg.facts, lang, msg.query) : msg.id ? await byId(msg.id, lang) : await byQuery(msg.query, lang);
   } catch { return { error: 'failed' }; }
   if (answer.data) await inlinePictures(answer.data);
   panelCache.set(ck, { t: Date.now(), answer });

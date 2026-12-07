@@ -132,6 +132,16 @@
   const isOwnId = id => typeof id === 'string' && (/^[0-9a-f]{12}$/.test(id) ||
     /^[^|\x00-\x1f]{1,80}\|[^|\x00-\x1f]{1,120}\|(extrait|parfum|edp|edt|edc)?\|[mf]?$/.test(id));
 
+  // The release year a shop states in a "label: value" row ("Year of launch: 2015", "Erscheinungsjahr 2019"), or
+  // null. Collected with the shop facts since 2.0; the database keeps it when shops agree (never from Fragrantica).
+  const YEAR_LABEL = /^(year of (launch|release)|launch year|release year|jaar van (lancering|introductie)|lanceringsjaar|introductiejaar|erscheinungsjahr|année de (lancement|sortie)|año de lanzamiento|anno di lancio|ano de lançamento|rok wprowadzenia)$/i;
+  const launchYear = (label, value) => {
+    if (!YEAR_LABEL.test(String(label || '').replace(/[:：]\s*$/, '').trim())) return null;
+    const years = String(value || '').match(/\b(1[89]\d\d|2\d\d\d)\b/g) || [];
+    const y = years.length === 1 ? +years[0] : 0;
+    return y >= 1900 && y <= new Date().getFullYear() ? y : null;
+  };
+
   // The panel's data (what panel-ui.js renderBody reads) from a GET /catalog/lookup perfume. shopNotes: the shop
   // page's own notes (content.js readFacts), shown instead of ours when the shop lists any.
   const TIERS = { top: 'tierTop', heart: 'tierHeart', base: 'tierBase' };
@@ -470,5 +480,5 @@
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, isOwnId, panelData, loadSettings: load };
+  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, isOwnId, panelData, launchYear, loadSettings: load };
 })();

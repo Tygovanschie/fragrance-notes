@@ -47,7 +47,6 @@
 
     h2 { font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-0.01em; line-height:1.2; margin:0 0 2px; }
     h3 { font-family:var(--display); font-size:14.5px; font-weight:700; letter-spacing:-0.01em; color:var(--fg); margin:16px 0 7px; overflow-wrap:break-word; }
-    h3 { text-transform:lowercase; } h3::first-letter { text-transform:uppercase; }   /* Fragrantica writes some headings in lower case ("main accords") */
     a { color:var(--accent); text-decoration:none; }
     a:hover { text-decoration:underline; }
     .muted { color:var(--muted); font-size:12px; }
@@ -148,7 +147,6 @@
 
     .badge { display:inline-block; margin-inline-start:4px; padding:0 7px; border-radius:999px; background:var(--accent); color:var(--onAccent);
       font-size:10.5px; font-weight:700; vertical-align:1px; }
-    .dupes .simc { background:var(--chip); }
 
     .perml { display:grid; grid-template-columns:auto auto 1fr; min-width:0; gap:3px 12px; font-size:12px; align-items:baseline; }
     .perml .ml { font-weight:600; }
@@ -289,7 +287,7 @@
     .gtrack i { position:absolute; top:50%; width:11px; height:11px; border-radius:50%; background:var(--bg);
       border:2px solid var(--fg); transform:translate(-50%, -50%); }
 
-    /* Similar perfumes and dupes: three small bottle cards side by side. */
+    /* Similar perfumes: three small bottle cards side by side. */
     .sims.row3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
     .row3 .simc { flex-direction:column; align-items:center; text-align:center; gap:5px; padding:8px 6px; min-width:0; overflow:hidden; }
     .row3 .simc img { width:52px; height:52px; border-radius:8px; }
@@ -379,22 +377,20 @@
   const safeColor = (c, fallback) =>
     /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(String(c || '').trim()) ? c.trim() : fallback;
 
-  // Builds the results HTML. `opts.allowRemote` lets the settings preview use https images;
+  // Builds the results HTML (d: FN.panelData). `opts.allowRemote` lets the settings preview use our own https photos;
   // on shop pages only embedded (data:) images are used.
   function renderBody(d, S, opts = {}) {
     const on = S.sections;
-    // Accords: the Fragrance Notes database's own (worked out from the notes shops confirmed) when it knows the
-    // perfume well enough, else Fragrantica's. opts.accords comes from content.js (ownAccords).
-    const accs = opts.accords?.length ? opts.accords : d.accords || [];
+    const accs = d.accords || [];   // worked out from the notes shops confirmed (server/accords.py)
     const simple = S.style === 'simple';   // same layout, but quieter: no emoji, note pictures or colour washes
-    // Dark themes: tone Fragrantica's bright accord colours down by mixing them with the background.
+    // Dark themes: tone the bright accord colours down by mixing them with the background.
     const isDark = !!(FN.THEMES[FN.resolveTheme ? FN.resolveTheme(S) : S.theme] || {}).dark;
     const accBg = c => { const v = safeColor(c, 'var(--soft)'); return isDark ? `color-mix(in oklab, ${v} 58%, var(--bg))` : v; };
     const accFg = c => isDark ? 'var(--fg)' : safeColor(c, 'var(--fg)');
     const L = d.labels || {};
     const T = key => L[key] || FN.t(S.lang, key);
-    const okImg = src => S.style !== 'simple' && src &&
-      (/^data:image\//.test(src) || (opts.allowRemote && /^https:\/\/fimgs\.net\//.test(src)));
+    const okSrc = src => !!src && (/^data:image\//.test(src) || (!!opts.allowRemote && /^https:\/\/api\.fragrancenotes\.app\/photo\//.test(src)));
+    const okImg = src => S.style !== 'simple' && okSrc(src);
 
     // Vote line: "Longevity ●●●●○ Long lasting". The dots show where the average vote sits on the scale
     // (for gender: one dot marks the position between female and male). Click to open all votes.
@@ -418,8 +414,8 @@
         `<div class="vrow ${r.label === v.top ? 'top' : ''}" title="${r.n} votes"><span>${esc(r.label)}</span><span class="bar"><i style="width:${Math.max(3, Math.round(r.n / max * 100))}%"></i></span><em>${fmt(r.n)}</em></div>`
       ).join('')}</div></details>`;
     };
-    // When to wear: seasons and day/night as two groups. Each bar shows its share of that group's votes;
-    // the favourites are highlighted, so the answer is clear at a glance.
+    // When to wear: seasons and day/night as two groups, each bar its share of the group (worked out from the accords,
+    // d.wearEstimated, so the heading says "based on its notes"); the favourites are highlighted.
     const WEAR_ICONS = simple ? ['', '', '', '', '', ''] : ['❄️', '🌱', '☀️', '🍂', '🌞', '🌙'];
     const wearBlock = w => {
       if (!w || !w.some(x => x.n)) return '';
@@ -428,34 +424,21 @@
         const sum = g.reduce((a, x) => a + x.n, 0) || 1, max = Math.max(...g.map(x => x.n), 1);
         return g.map(x => {
           const share = Math.round(x.n / sum * 100), top = x.n >= max * 0.85;
-          return `<div class="wc ${top ? 'hi' : ''}" title="${esc(x.label)}: ${x.n.toLocaleString()} votes (${share}%)"><span class="wp">${share}%</span><div class="track"><div class="fill" style="height:${Math.max(6, Math.round(x.n / max * 100))}%"></div></div>${x.icon ? `<span class="wi">${x.icon}</span>` : ''}<span class="wl">${esc(x.label)}</span></div>`;
+          return `<div class="wc ${top ? 'hi' : ''}" title="${esc(x.label)}: ${share}%"><span class="wp">${share}%</span><div class="track"><div class="fill" style="height:${Math.max(6, Math.round(x.n / max * 100))}%"></div></div>${x.icon ? `<span class="wi">${x.icon}</span>` : ''}<span class="wl">${esc(x.label)}</span></div>`;
         }).join('');
       });
-      return `<h3>${esc(T('wear'))}</h3><div class="wear">${cols[0]}<span class="wsep"></span>${cols[1]}</div>`;
-    };
-
-    // Pros & cons summarised by Fragrantica from reviews; the agree % is from votes on each point.
-    const prosConsBlock = pc => {
-      if (!pc) return '';
-      const L = d.labels || {};
-      const item = (o, cls) => {
-        const tot = o.yes + o.no, pct = tot ? Math.round(o.yes / tot * 100) : 0;
-        return `<li class="${cls}" title="${o.yes.toLocaleString()} 👍 · ${o.no.toLocaleString()} 👎"><span class="pi"><svg viewBox="0 0 10 10" width="8" height="8" aria-hidden="true"><path d="${cls === 'pro' ? 'M5 1v8M1 5h8' : 'M1 5h8'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="pt">${esc(o.text)}</span>${tot ? `<em>${pct}%</em>` : ''}</li>`;
-      };
-      const col = (list, cls, title) => list.length ? `<div class="pcol"><b>${esc(title)}</b><ul>${list.map(o => item(o, cls)).join('')}</ul></div>` : '';
-      return `<h3>${esc(L.prosCons || FN.t(S.lang, 'prosCons'))}</h3><div class="pc">${col(pc.pros, 'pro', L.pros || FN.t(S.lang, 'pros'))}${col(pc.cons, 'con', L.cons || FN.t(S.lang, 'cons'))}</div>`;
+      return `<h3>${esc(T('wear'))}${d.wearEstimated ? ` <small class="muted">· ${esc(FN.t(S.lang, 'fromNotes'))}</small>` : ''}</h3><div class="wear">${cols[0]}<span class="wsep"></span>${cols[1]}</div>`;
     };
 
     const noteChip = n => {
       const name = typeof n === 'string' ? n : n.name;
       const img = typeof n === 'string' ? '' : n.img;
       const url = typeof n === 'string' ? '' : n.url || '';
-      // Every note opens its pop-up: the description comes from fragrancenotes.app, or from Fragrantica when there is a link.
+      // Every note opens its pop-up with its description from fragrancenotes.app.
       const attrs = ` data-note="${esc(url)}" data-name="${esc(name)}" data-img="${esc(okImg(img) ? img : '')}" role="button" tabindex="0"`;
-      const ok = opts.own?.has(name) ? '<i class="ok" aria-hidden="true">✓</i>' : '';
       return okImg(img)
-        ? `<span class="chip nb"${attrs}><img src="${esc(img)}" alt="">${esc(name)}${ok}</span>`
-        : `<span class="chip noimg nb"${attrs}><b class="ni" aria-hidden="true">${esc([...name.trim()][0] || '·')}</b>${esc(name)}${ok}</span>`;
+        ? `<span class="chip nb"${attrs}><img src="${esc(img)}" alt="">${esc(name)}</span>`
+        : `<span class="chip noimg nb"${attrs}><b class="ni" aria-hidden="true">${esc([...name.trim()][0] || '·')}</b>${esc(name)}</span>`;
     };
     const votes = [
       on.longevity && voteBlock(esc(T('longevity')), d.longevity),
@@ -463,11 +446,9 @@
       on.priceValue && voteBlock(esc(T('priceValue')), d.priceValue),
       on.gender && voteBlock(esc(T('gender')), d.gender, true)
     ].filter(Boolean).join('');
-    const photo = on.photo && d.photo && (/^data:image\//.test(d.photo) || (opts.allowRemote && /^https:\/\/fimgs\.net\//.test(d.photo)))
-      ? `<img class="photo" src="${esc(d.photo)}" alt="">` : '';
+    const photo = on.photo && okSrc(d.photo) ? `<img class="photo" src="${esc(d.photo)}" alt="">` : '';
     const maxAcc = Math.max(...accs.map(a => a.width), 1);
-    // badge = show a "dupe" tag (only in the general list; the dupes section's title already says it)
-    const simCard = (s, badge = true) => `<a class="simc" href="${esc(s.url)}" target="_blank" title="${esc((s.brand ? s.brand + ' – ' : '') + s.name)}">${okImg(s.img) ? `<img src="${esc(s.img)}" alt="">` : ''}<span class="t"><span class="n">${esc(s.name)}</span>${s.brand || s.dupe ? `<span class="b"><span class="bn">${esc(s.brand || '')}</span>${badge && s.dupe && on.dupes ? `<span class="badge">${esc(FN.t(S.lang, 'dupe'))}</span>` : ''}</span>` : ''}</span></a>`;
+    const simCard = s => `<a class="simc" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc((s.brand ? s.brand + ' – ' : '') + s.name)}">${okImg(s.img) ? `<img src="${esc(s.img)}" alt="">` : ''}<span class="t"><span class="n">${esc(s.name)}</span>${s.brand ? `<span class="b"><span class="bn">${esc(s.brand)}</span></span>` : ''}</span></a>`;
 
     // Price per ml, from the sizes and prices on the shop page.
     const prices = opts.prices || [];
@@ -632,16 +613,16 @@
       : `<h3>${esc(T('accords'))}</h3><div class="accs">${accs.map(a =>
           `<div class="accbar" title="${esc(a.name)} · ${Math.round(a.width)}%" style="width:${Math.max(30, Math.round(a.width / maxAcc * 100))}%;background:${accBg(a.bg)};color:${accFg(a.fg)}">${esc(a.name)}</div>`).join('')}</div>`;
 
-    // 5. Notes as a pyramid: tier name in a narrow column on the left, notes on the right.
-    // Notes the Fragrance Notes database confirmed (2+ shops agree) get a ✓ (opts.own, see content.js), with a
-    // line under the pyramid saying what it means. Without confirmed notes the panel looks as before.
+    // 5. Notes as a pyramid: tier name in a narrow column on the left, notes on the right. A line under it says where
+    // they come from: the database (confirmed by 2+ shops) or this shop's own page (d.notesFrom).
     const multi = (d.notes || []).length > 1;
     // "Own it? Rate it": opens the perfume's rating page on fragrancenotes.app (only when the database knows it).
     // Sits in the header under the name, so it's seen without scrolling.
     const rateBtn = opts.rate && /^https:\/\/fragrancenotes\.app\//.test(opts.rate)
       ? `<a class="rate" href="${esc(opts.rate)}" target="_blank" rel="noopener">★ ${esc(FN.t(S.lang, 'rateIt'))}</a>` : '';
-    const ownLine = opts.own ? `<div class="own">✓ ${esc(FN.t(S.lang, 'ownNotes'))} (ODbL)</div>` : '';
-    // Which layer each tier is: given by the database pyramid (t.tier); for Fragrantica's, by position when it has all three.
+    const ownLine = d.notesFrom === 'db' ? `<div class="own">✓ ${esc(FN.t(S.lang, 'ownNotes'))} (ODbL)</div>`
+      : d.notesFrom === 'shop' ? `<div class="own">${esc(FN.t(S.lang, 'shopNotes'))}</div>` : '';
+    // Which layer each tier is: given by the pyramid (t.tier); else by position when it has all three.
     const LAYERS = ['top', 'heart', 'base'];
     const layerOf = (t, i) => t.tier || (d.notes.length === 3 ? LAYERS[i] : '');
     const hints = globalThis.FN_TIER_HINTS?.[S.lang] || globalThis.FN_TIER_HINTS?.en || [];
@@ -661,7 +642,7 @@
         <div class="top-info">
           ${photo}
           <div class="ti">
-            <h2><a href="${esc(d.url)}" target="_blank">${esc(d.title || opts.query || '')}</a></h2>
+            <h2>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title || opts.query || '')}</a>` : esc(d.title || opts.query || '')}</h2>
             ${on.meta || dealLabel ? `<div class="meta">${(line => line ? `<span>${line}</span>` : '')([
               on.meta && d.year && esc(d.year),
               on.meta && d.audience && esc(d.audience),
@@ -679,15 +660,12 @@
       ${notesHtml}
 
       ${on.wear ? wearBlock(d.wear) : ''}
-      ${on.prosCons !== false ? prosConsBlock(d.prosCons) : ''}
 
       ${votes ? `<div class="votes">${votes}</div>` : ''}
 
       ${pricesBlock}
 
-      ${on.similar && d.similar?.length ? `<h3>${esc(T('similar'))}</h3><div class="sims row3">${d.similar.slice(0, 3).map(s => simCard(s)).join('')}</div>` : ''}
-
-      ${on.dupes && d.dupes?.length ? `<h3>${esc(FN.t(S.lang, 'dupes'))}</h3><div class="sims row3 dupes">${d.dupes.slice(0, 3).map(s => simCard(s, false)).join('')}</div>` : ''}
+      ${on.similar && d.similar?.length ? `<h3>${esc(T('similar'))}</h3><div class="sims row3">${d.similar.slice(0, 3).map(simCard).join('')}</div>` : ''}
 
       <div class="foot">
         <span class="muted">${esc(FN.t(S.lang, 'data'))}, ${esc(FN.t(S.lang, 'notAffiliated'))}${opts.cached ? ', ' + esc(FN.t(S.lang, 'cached')) : ''}</span>
@@ -699,7 +677,7 @@
   const panelHtml = `
     <div class="rz"></div>
     <div class="head">${flower(16)}<span class="t">Fragrance notes</span><button class="hfav" type="button" title="Favourites">${heartIcon.replace('width="20" height="20"', 'width="15" height="15"')}</button><button class="srch" type="button" title="Search">${searchIcon}</button><button class="gear" title="Settings">${gearIcon}</button><button class="x" type="button" title="Close" aria-label="Close">${closeIcon}</button></div>
-    <form><input name="q" placeholder="Brand + perfume, or a Fragrantica URL"><button>Search</button></form>
+    <form><input name="q" placeholder="Brand + perfume"><button>Search</button></form>
     <div class="body"></div>`;
 
   // Translate the panel's fixed text (title, search box) for the chosen language.

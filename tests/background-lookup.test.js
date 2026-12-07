@@ -61,6 +61,12 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   a = await look({ facts: { brand: 'Creed', name: 'Viking', notes: { top: [], heart: [], base: [] } } });
   assert.deepStrictEqual(a, { error: 'unknown', query: 'Creed Viking' });
 
+  // No exact match and no notes on the page: the page's perfume name is searched like typed words.
+  a = await look({ query: 'Dior Sauvage Eau de Toilette', facts: { brand: 'Dior', name: 'Sauvage Spray', notes: { top: [], heart: [], base: [] } } });
+  assert.strictEqual(a.data.id, 'a9d474f9ba78');
+  a = await look({ query: 'Creed Viking Cologne', facts: { brand: 'Creed', name: 'Viking Cologne', notes: { top: [], heart: [], base: [] } } });
+  assert.deepStrictEqual(a, { error: 'unknown', query: 'Creed Viking Cologne' });
+
   // Typed: several concentrations fit → "Did you mean" with each named; naming one picks it.
   a = await look({ query: 'Dior Sauvage' });
   assert.strictEqual(a.error, 'notfound');
