@@ -263,12 +263,14 @@ async function panelLookup(msg) {
   return answer;
 }
 
-// 2.0 no longer keeps the 14-day Fragrantica results ("c12:…" and older): gone on update.
-chrome.runtime.onInstalled.addListener(async () => {
-  const all = await chrome.storage.local.get(null);
-  const old = Object.keys(all).filter(k => /^c\d+:/.test(k));
-  if (old.length) await chrome.storage.local.remove(old);
-});
+// On install and update: the 1.x Fragrantica caches (results "c12:…", note pages "n2:…", opinions "pc1:…") go, and
+// note descriptions ("n3:…") past their 3 days, which ownNote would fetch again anyway.
+async function dropOldCaches(local = chrome.storage.local, now = Date.now()) {
+  const all = await local.get(null);
+  const old = Object.keys(all).filter(k => /^(c\d+|n2|pc1):/.test(k) || (k.startsWith('n3:') && !(now - all[k]?.t < 3 * 864e5)));
+  if (old.length) await local.remove(old);
+}
+chrome.runtime.onInstalled.addListener(() => dropOldCaches());
 
 // Favourites, price alerts and remembered prices saved under Fragrantica numbers (before 2.0) move to our ids once
 // (FN.migrateIds; ones the database doesn't know stay). While the API can't be reached it tries again next start.

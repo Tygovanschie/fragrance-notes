@@ -164,5 +164,12 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   await g.moveToOwnIds(sync, local);
   assert.deepStrictEqual(plain(sync.o), { 'fav:a9d474f9ba78': { id: 'a9d474f9ba78', name: 'Sauvage Dior', t: 3 }, 'fav:5': { id: '5', name: 'Gone', t: 1 } });
   assert.strictEqual(local.o['fn:ids2'], true);
+
+  // On install and update: 1.x Fragrantica caches go, and note descriptions past their 3 days; everything else stays.
+  const now = Date.now(), old = { t: now - 4 * 864e5, data: 1 }, fresh = { t: now - 864e5, data: 1 };
+  const store = area({ 'c12:en:x': 1, 'n2:https://www.fragrantica.com/notes/a-1.html': 1, 'pc1:31861': old, 'n3:en:bergamot': old,
+    'n3:nl:lemon': fresh, 'fn:installId': 'i', 'fn:seen': {} });
+  await g.dropOldCaches(store, now);
+  assert.deepStrictEqual(Object.keys(store.o).sort(), ['fn:installId', 'fn:seen', 'n3:nl:lemon']);
   console.log('background lookup: all passed');
 })().catch(e => { console.error(e); process.exit(1); });

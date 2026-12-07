@@ -32,7 +32,6 @@
     { key: 'prices', items: [['perMl', 'Price per ml', ''], ['elsewhere', 'Other shops', '']] },
     { key: 'similar', items: [['similar', 'Reminds people of', '']] }
   ];
-  const SECTION_LABELS = Object.fromEntries(SECTION_GROUPS.flatMap(g => g.items.map(([k, t]) => [k, t])));
 
 
   // Each theme sets the panel's CSS variables. Every colour has a light and a dark version.
@@ -106,19 +105,17 @@
     ko: { name: '한국어' }
   };
 
-
-  // Panel text the extension adds itself lives in i18n-panel.js (all 23 languages).
-  // Section titles and vote labels normally come from the Fragrance Notes API in the panel's language; these are fallbacks.
   // Which browser and store this copy came from. The review link points to the store it was installed
   // from; null (no review request) for an unknown ID, such as an unpacked copy.
-  const IS_FIREFOX = typeof chrome !== 'undefined' && !!chrome.runtime?.getURL && chrome.runtime.getURL('').startsWith('moz-extension:');
   const REVIEW_URL = ({
     hhhiolpcmkdkegcmjmpglcnfolohldgc: 'https://chromewebstore.google.com/detail/fragrance-notes/hhhiolpcmkdkegcmjmpglcnfolohldgc/reviews',
     'fragrance-notes@fragrancenotes.app': 'https://addons.mozilla.org/firefox/addon/fragrance-notes/reviews/',
     // Edge Add-ons: add the ID and link here once the listing is live.
   })[typeof chrome !== 'undefined' && chrome.runtime?.id] || null;
 
-  const PANEL_KEYS = ['title', 'search', 'placeholder', 'notes', 'priceValue', 'data', 'cached', 'refresh', 'looking', 'noNotes', 'perMl', 'elsewhere', 'didYouMean', 'notFound', 'rating', 'typeHint', 'reloaded', 'failed', 'notAffiliated', 'great', 'fair', 'over', 'community', 'dealTip', 'lowestKnown', 'cheapestAt', 'typicalAt', 'shareAsk', 'shareAskD', 'shareOn', 'shareNo', 'privacy', 'lowest30', 'cheapestShort', 'typicalShort', 'close', 'fav', 'faved', 'favs', 'tierTop', 'tierHeart', 'tierBase', 'ownNotes', 'shareTeaser', 'rateIt', 'smellsLike', 'comesFrom', 'moreOnSite', 'wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'notInDb', 'lookFrag'];
+  // Panel text the extension adds itself, from i18n-panel.js (23 languages). Section titles and vote labels come from
+  // the Fragrance Notes API in the panel's language; EN_FALLBACK covers them when it sends none.
+  const PANEL_KEYS = ['title', 'search', 'placeholder', 'notes', 'priceValue', 'data', 'cached', 'refresh', 'looking', 'noNotes', 'perMl', 'elsewhere', 'didYouMean', 'notFound', 'rating', 'typeHint', 'reloaded', 'failed', 'notAffiliated', 'great', 'fair', 'over', 'community', 'dealTip', 'lowestKnown', 'typicalAt', 'shareAsk', 'shareAskD', 'shareOn', 'shareNo', 'privacy', 'lowest30', 'cheapestShort', 'typicalShort', 'close', 'fav', 'faved', 'favs', 'tierTop', 'tierHeart', 'tierBase', 'shareTeaser', 'rateIt', 'smellsLike', 'moreOnSite', 'wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'notInDb', 'lookFrag'];
   const EN_FALLBACK = { accords: 'Main accords', longevity: 'Longevity', sillage: 'Sillage', gender: 'Gender', similar: 'Reminds people of' };
   const t = (lang, key) => {
     const table = globalThis.FN_PANEL_I18N || {};
@@ -513,5 +510,5 @@
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, t, isOwnId, panelData, launchYear, migrateIds, loadSettings: load };
+  globalThis.FN = { logo, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, THEMES, LANGS, t, isOwnId, panelData, launchYear, migrateIds, loadSettings: load };
 })();
