@@ -120,7 +120,12 @@ def changes(old, new):
                                              f'for {"men" if new["gender"] == "m" else "women"}'))
     lost = lost_notes(old, new)
     if lost:
-        out.append(("notes", ", ".join(lost), f'{who}: would lose the confirmed note(s) {", ".join(lost)}'))
+        # Where each note came from, so the decision can be made from the review page alone.
+        src = {catalog.note_key(x["name"]) or x.get("en") or catalog.plain(x["name"]):
+               f'only from {x["official"]}, the brand’s own site' if x.get("official") else f'from {x.get("shops", "?")} shops'
+               for t in old["notes"].values() for x in t if x.get("confirmed")}
+        out.append(("notes", ", ".join(lost), f'{who}: would lose the confirmed note(s) {", ".join(lost)} '
+                                              f'({"; ".join(f"{n}: {src.get(n, "?")}" for n in lost)})'))
     return out
 
 
@@ -257,20 +262,20 @@ def run(con, now=None, fixes=None):
     if reason and now < int(meta(con, "brake_pass", 0)):
         reason = ""   # Tygo approved a braked rebuild less than BRAKE_PASS ago
     with con:
-        if reason:
-            set_meta(con, "brake", reason)
-            con.execute("INSERT OR IGNORE INTO gate_review (id, kind, value, detail, first) VALUES ('*','brake','',?,?)",
-                        (f"Nothing was updated on the website: {reason}. Approve if these changes are right "
-                         f"(the items are listed below), reject to keep everything as it is.", now))
-            for i, k, v, t in held:
-                con.execute("INSERT OR IGNORE INTO gate_review (id, kind, value, detail, first) VALUES (?,?,?,?,?)",
-                            (i, k, v, t, now))
-            return f"gate: BRAKE, nothing published ({reason})"
-        con.execute("DELETE FROM gate_meta WHERE k='brake'")
+        # The list always shows what is held now (a change that undid itself leaves it), brake or not.
         firsts = {(r[0], r[1]): r[2] for r in con.execute("SELECT id, kind, first FROM gate_review")}
-        con.execute("DELETE FROM gate_review")
+        con.execute("DELETE FROM gate_review WHERE kind != 'brake'")
         con.executemany("INSERT INTO gate_review (id, kind, value, detail, first) VALUES (?,?,?,?,?)",
                         [(i, k, v, t, firsts.get((i, k), now)) for i, k, v, t in held])
+        if reason:
+            set_meta(con, "brake", reason)
+            con.execute("INSERT INTO gate_review (id, kind, value, detail, first) VALUES ('*','brake','',?,?)"
+                        " ON CONFLICT (id, kind) DO UPDATE SET detail=excluded.detail",
+                        (f"Nothing was updated on the website: {reason}. Approve or reject the items below, then approve "
+                         f"this to let the website update (what you rejected stays as it is).", now))
+            return f"gate: BRAKE, nothing published ({reason})"
+        con.execute("DELETE FROM gate_meta WHERE k='brake'")
+        con.execute("DELETE FROM gate_review WHERE kind='brake'")
         changed = 0
         for i, p in show.items():
             if pub.get(i) != p:
@@ -331,6 +336,8 @@ def decide(con, pid, kind, value, decision, now=None):
         else:
             con.execute("INSERT OR REPLACE INTO gate_decision (id, kind, value, decision, day) VALUES (?,?,?,?,date('now'))",
                         (pid, kind, value, decision))
+            # Off the page at once: with the brake on, run() below keeps the list as it was.
+            con.execute("DELETE FROM gate_review WHERE id=? AND kind=?", (pid, kind))
     run(con, now)
     return True
 

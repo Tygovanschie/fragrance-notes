@@ -674,6 +674,33 @@ class Gate(unittest.TestCase):
         self.assertIsNone(self.gate.status(self.con)["brake"])
         self.assertIn("Luna Rossa Ocean", [p["name"] for p in self.shown().values()])
 
+    def test_a_decision_under_the_brake_shows_at_once(self):
+        # 2026-12-07: with the brake on, a rejected item stayed on the review page ("nothing happened").
+        for i in range(12):
+            self.perfume(self.con, "Brand", f"Perfume {chr(65 + i)}", install=f"x{i}")
+        catalog.build(self.con)
+        self.run_gate()
+        self.con.execute("UPDATE catalog SET name = name || ' Wrong'")
+        self.assertIn("BRAKE", self.run_gate(now=1000))
+        item = next(it for it in self.gate.open_items(self.con) if it["kind"] == "name")
+        self.assertTrue(self.gate.decide(self.con, item["id"], "name", item["value"], "reject", now=2000))
+        self.assertNotIn(item["id"], [it["id"] for it in self.gate.open_items(self.con)])
+        self.assertTrue(self.gate.status(self.con)["brake"])                    # the brake itself still needs an OK
+        # A change that undid itself (the next rebuild has the old name again) leaves the list, brake or not.
+        self.con.execute("UPDATE catalog SET name = replace(name, ' Wrong', '')")
+        self.assertIn("BRAKE", self.run_gate(now=3000))
+        self.assertEqual([it["kind"] for it in self.gate.open_items(self.con)], ["brake"])
+
+    def test_a_lost_note_says_where_it_came_from(self):
+        old = {"brand": "Chanel", "name": "N°5", "notes": {"top": [
+            {"name": "Apple", "en": "apple", "confirmed": True, "official": "chanel.com", "shops": 1},
+            {"name": "Rose", "en": "rose", "confirmed": True, "shops": 3}], "heart": [], "base": []}}
+        new = {"brand": "Chanel", "name": "N°5", "notes": {"top": [], "heart": [], "base": []}}
+        [(kind, value, detail)] = self.gate.changes(old, new)
+        self.assertEqual((kind, value), ("notes", "apple, rose"))                # the decision key stays the same
+        self.assertIn("apple: only from chanel.com", detail)
+        self.assertIn("rose: from 3 shops", detail)
+
     def test_nightly_name_fix_only_removes_words(self):
         self.perfume(self.con, "Hugo Boss", "Bottled Parfum (Neutral Box)", install="c")
         catalog.build(self.con)
