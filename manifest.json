@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fragrance Notes",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "homepage_url": "https://fragrancenotes.app",
   "description": "See a perfume's notes, accords, longevity and similar scents while you shop, right on the product page.",
   "permissions": [
@@ -12,36 +12,9 @@
     "alarms"
   ],
   "optional_permissions": ["notifications"],
-  "host_permissions": [
-    "https://www.fragrantica.com/*",
-    "https://www.fragrantica.nl/*",
-    "https://www.fragrantica.de/*",
-    "https://www.fragrantica.fr/*",
-    "https://www.fragrantica.es/*",
-    "https://www.fragrantica.it/*",
-    "https://www.fragrantica.com.br/*",
-    "https://www.fragrantica.pl/*",
-    "https://www.fragrantica.cz/*",
-    "https://www.fragrantica.ro/*",
-    "https://www.fragrantica.hu/*",
-    "https://www.fragrantica.se/*",
-    "https://www.fragrantica.gr/*",
-    "https://www.fragrantica.tr/*",
-    "https://www.fragrantica.ru/*",
-    "https://www.fragrantica.ua/*",
-    "https://www.punmiris.com/*",
-    "https://www.fragrantica.mn/*",
-    "https://www.fragranticarabia.com/*",
-    "https://www.fragrantica.co.il/*",
-    "https://www.fragrantica.asia/*",
-    "https://www.fragrantica.jp/*",
-    "https://www.fragrantica.kr/*",
-    "https://www.bing.com/*",
-    "https://fimgs.net/*"
-  ],
   "background": {
     "service_worker": "background.js",
-    "scripts": ["settings.js", "i18n-settings.js", "background.js"]
+    "scripts": ["settings.js", "i18n-settings.js", "i18n-panel.js", "background.js"]
   },
   "action": {
     "default_title": "Fragrance Notes",
