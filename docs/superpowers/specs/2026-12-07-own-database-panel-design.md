@@ -55,7 +55,7 @@ from shop pages, so the panel should run on that and help it grow.
 | Longevity, sillage, value, gender | Fragrantica votes | Site votes, same scales and labels as the site's perfume page |
 | Accords | Fragrantica | Database accords (already used when known) |
 | Notes pyramid | Fragrantica | Database confirmed notes per tier; step 2: the shop's own notes |
-| When to wear (seasons, day/night) | Fragrantica | Not available: hidden |
+| When to wear (seasons, day/night) | Fragrantica | Worked out on the server from the perfume's accords (Tygo chose this over votes, 2026-12-07: the site has 5 votes): each accord leans toward seasons and day or night (citrus, aquatic: summer, day; vanilla, amber, oud: winter, night), weighted by the accord's share. Same bars as now, labelled "based on its notes". Voting on it can come later. |
 | Pros & cons | Fragrantica | Not available: hidden |
 | Similar perfumes | Fragrantica | The site's "Smells similar" (top 3), linking to their pages on fragrancenotes.app |
 | Dupes | Fragrantica | Not available: hidden |
@@ -64,7 +64,7 @@ from shop pages, so the panel should run on that and help it grow.
 | Prices | Keyed by Fragrantica number | Same display, keyed by our id |
 | Search box in the panel | Bing + Fragrantica | Searches the database (brand, name, note), results to pick from |
 
-Sections with no data don't show, as now. *(My call)* their switches (When to wear, Pros & cons, Dupes) leave the
+Sections with no data don't show, as now. *(My call)* their switches (Pros & cons, Dupes) leave the
 settings page; the settings preview uses a sample in the new shape.
 
 ## Ids
