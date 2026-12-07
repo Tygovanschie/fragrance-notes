@@ -705,6 +705,16 @@ class Gate(unittest.TestCase):
         self.assertEqual((kind, value), ("notes", "apple, rose"))                # the decision key stays the same
         self.assertIn("apple: only from chanel.com", detail)
         self.assertIn("rose: from 3 shops", detail)
+        # From the brand site's page text rather than its notes list: say so, and on how many of its perfumes.
+        add(self.con, "versace.com", "Versace", "Bright Crystal", top=["Yuzu"], mentioned=["Yuzu", "Date"], install="v")
+        add(self.con, "versace.com", "Versace", "Eros", top=["Mint"], mentioned=["Date"], install="v")
+        add(self.con, "versace.com", "Versace", "Dylan Blue", top=["Fig"], install="v")
+        seen = self.gate.site_mentions(self.con)
+        self.assertEqual(seen[("versace.com", "date")], (2, 3))
+        self.assertNotIn(("versace.com", "yuzu"), seen)                          # also in its notes list
+        old["notes"]["top"][0].update(name="Date", en="date", official="versace.com")
+        [(_, _, detail)] = self.gate.changes(old, new, seen)
+        self.assertIn("date: only in versace.com’s page text, not a notes list (on 2 of its 3 perfumes)", detail)
 
     def test_nightly_name_fix_only_removes_words(self):
         self.perfume(self.con, "Hugo Boss", "Bottled Parfum (Neutral Box)", install="c")

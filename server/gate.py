@@ -107,8 +107,28 @@ def lost_notes(old, new):
     return sorted(n for n in confirmed_notes(old) - now if not any(catalog.parent_of(c, {n}) == n for c in now))
 
 
-def changes(old, new):
-    """[(kind, value, detail)]: what changed on a published perfume that could be a mistake."""
+def site_mentions(con):
+    """{(brand site, note key): (perfumes whose page has the word only in its text, perfumes of that site)}: for the
+    review page, to tell a brand's page word from its notes list ("date" on 14 of 14 versace.com perfumes)."""
+    only, total = {}, {}
+    for shop, brand, name, notes in con.execute("SELECT shop, brand, name, notes FROM facts"):
+        if not catalog.is_official(shop, brand):
+            continue
+        try:
+            d = json.loads(notes)
+        except ValueError:
+            continue
+        total.setdefault(shop, set()).add(catalog.plain(name))
+        listed = {catalog.note_key(x) for t in ("top", "heart", "base") for x in d.get(t, [])}
+        for n in d.get("mentioned", []):
+            k = catalog.note_key(n)
+            if k and k not in listed:
+                only.setdefault((shop, k), set()).add(catalog.plain(name))
+    return {k: (len(v), len(total[k[0]])) for k, v in only.items()}
+
+
+def changes(old, new, seen=None):
+    """[(kind, value, detail)]: what changed on a published perfume that could be a mistake. seen: site_mentions()."""
     out, who = [], f'{old["brand"]} {old["name"]}'
     if catalog.plain(old["name"]) != catalog.plain(new["name"]):
         out.append(("name", new["name"], f'{old["brand"]}: “{old["name"]}” would become “{new["name"]}”'))
@@ -122,9 +142,15 @@ def changes(old, new):
     lost = lost_notes(old, new)
     if lost:
         # Where each note came from, so the decision can be made from the review page alone.
-        src = {catalog.note_key(x["name"]) or x.get("en") or catalog.plain(x["name"]):
-               f'only from {x["official"]}, the brand’s own site' if x.get("official") else f'from {x.get("shops", "?")} shops'
-               for t in old["notes"].values() for x in t if x.get("confirmed")}
+        def source(k, x):
+            if not x.get("official"):
+                return f'from {x.get("shops", "?")} shops'
+            if (x["official"], k) in (seen or {}):
+                a, b = seen[(x["official"], k)]
+                return f'only in {x["official"]}’s page text, not a notes list (on {a} of its {b} perfumes)'
+            return f'only from {x["official"]}, the brand’s own site'
+        src = {k: source(k, x) for t in old["notes"].values() for x in t if x.get("confirmed")
+               for k in [catalog.note_key(x["name"]) or x.get("en") or catalog.plain(x["name"])]}
         out.append(("notes", ", ".join(lost), f'{who}: would lose the confirmed note(s) {", ".join(lost)} '
                                               f'({"; ".join(f"{n}: {src.get(n, "?")}" for n in lost)})'))
     return out
@@ -216,6 +242,7 @@ def run(con, now=None, fixes=None):
             set_meta(con, "version", now)
         return f"gate: first run, {len(cur)} pages published as they are"
 
+    seen = site_mentions(con)
     show, held = {}, []   # held: (id, kind, value, detail)
     for i, p in cur.items():
         old = pub.get(i)
@@ -231,7 +258,7 @@ def run(con, now=None, fixes=None):
             elif d != "reject":
                 held.append((i, "new", value, f'{p["brand"]} {p["name"]}: {"; ".join(probs)}'))
             continue
-        open_ = [(k, v, t) for k, v, t in changes(old, p) if dec.get((i, k, v)) != "approve"]
+        open_ = [(k, v, t) for k, v, t in changes(old, p, seen) if dec.get((i, k, v)) != "approve"]
         show[i] = old if open_ else p
         held += [(i, k, v, t) for k, v, t in open_ if dec.get((i, k, v)) != "reject"]
     for i, old in pub.items():
