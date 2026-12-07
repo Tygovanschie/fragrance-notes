@@ -7,7 +7,7 @@ const S = { ...FN.DEFAULTS, lang: 'nl', sections: { ...FN.DEFAULTS.sections } };
 
 let html = FN_UI.renderBody(FN.panelData(p, 'nl'), S, {});
 assert.ok(html.includes(FN.t('nl', 'fromNotes')), 'wear says it is worked out from the notes');
-assert.ok(html.includes(FN.t('nl', 'ownNotes')), 'database notes say so');
+assert.ok(!html.includes('(ODbL)</div>') && !html.includes(FN.t('nl', 'ownNotes')), 'no confirmed-by line under database notes');
 assert.ok(html.includes(p.labels.accords), 'accords heading from the API');
 assert.ok(html.includes('Dior Sauvage'));
 assert.ok(!/https:\/\/api\.fragrancenotes\.app\/photo/.test(html), 'on shop pages only data: pictures');

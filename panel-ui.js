@@ -656,8 +656,7 @@
     // Sits in the header under the name, so it's seen without scrolling.
     const rateBtn = opts.rate && /^https:\/\/fragrancenotes\.app\//.test(opts.rate)
       ? `<a class="rate" href="${esc(opts.rate)}" target="_blank" rel="noopener">★ ${esc(FN.t(S.lang, 'rateIt'))}</a>` : '';
-    const ownLine = d.notesFrom === 'db' ? `<div class="own">✓ ${esc(FN.t(S.lang, 'ownNotes'))} (ODbL)</div>`
-      : d.notesFrom === 'shop' ? `<div class="own">${esc(FN.t(S.lang, 'shopNotes'))}</div>` : '';
+    const ownLine = d.notesFrom === 'shop' ? `<div class="own">${esc(FN.t(S.lang, 'shopNotes'))}</div>` : '';
     // Which layer each tier is: given by the pyramid (t.tier); else by position when it has all three.
     const LAYERS = ['top', 'heart', 'base'];
     const layerOf = (t, i) => t.tier || (d.notes.length === 3 ? LAYERS[i] : '');

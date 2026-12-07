@@ -344,6 +344,10 @@
   const LABEL_SPLIT = new RegExp('(?<=[.!?])\\s+|\\n+|(?=\\b(?:(?:notes?|notas?|note|nuty)\\s+(?:de\\s+|di\\s+)?)?(?:t[eê]te|c(?:oe|œ)ur|fond|top|head|heart|middle|base|kop|hart|basis|testa|cuore|fondo|salida|coraz[oó]n|kopf|herz|g[łl]owy|serca|bazy)(?:\\s?(?:notes?|noten|noot))?\\s*:)'
     + '|(?=(?:' + Object.values(TIER_WORDS).flat().map(escRe).join('|') + ')\\s*[:：])', 'iu');
   const TIER_PLAIN = Object.fromEntries(Object.entries(TIER_WORDS).map(([k, ws]) => [k, ws.map(w => plainText(w)).filter(Boolean)]));
+  // A description that names notes without a layer: "met tonen van perzik, sinaasappel, kamperfoelie en amber"
+  // (douglas.nl body mists), "with notes of …", "Noten von …". Only the known note words after the cue count; they are
+  // shown as notes without a layer (the server only takes such notes from a brand's own site into the database).
+  const DESC_CUE = /\b(?:tonen|noten|toetsen|accenten|nuances?|hints?|notes?|accords?|akkoorden|notas|note|noty|tone|nuty) (?:van|of|de|des|du|von|di|aus|z)\b/;
   function textNotes() {
     const found = {};
     const blocks = [...document.querySelectorAll('p, li, div, section, article, span, dd, td')].filter(el => {
@@ -360,6 +364,11 @@
         let tier = LABEL_TIER(sentence), at = -1;
         if (!tier) for (const [k, re] of TIER_CUES) { const m = p.match(re); if (m && (at < 0 || m.index < at)) { tier = k; at = m.index; } }
         if (!tier) tier = Object.keys(TIER_PLAIN).find(k => TIER_PLAIN[k].some(w => ` ${p} `.includes(` ${w} `))) || null;
+        const cue = !tier && p.match(DESC_CUE);
+        if (cue) {
+          const list = found.mentioned || (found.mentioned = []);
+          for (const n of knownIn(p.slice(cue.index + cue[0].length))) if (!PROSE_NOISE.has(n.toLowerCase()) && !list.includes(n) && list.length < 15) list.push(n);
+        }
         if (!tier) continue;
         const list = found[tier] || (found[tier] = []);
         // Everyday words that are also note names ("sale" is Italian salt, "sea", "room") only count in a notes list.
@@ -455,7 +464,7 @@
     return names.join(' ').slice(0, 300);
   }
   function readFacts(cur, prices) {
-    const notes = readNotes();
+    const notes = readNotes(), brandNotes = mentionedNotes();
     const h1 = document.querySelector('h1')?.textContent || '';
     return {
       brand: String(cur.brand || '').slice(0, 80),
@@ -464,7 +473,7 @@
       gender: genderOf(`${h1} ${cur.crumbs || ''} ${ldCrumbs()}`),
       sizes: [...new Set(prices.map(p => p.ml).filter(ml => ml > 0 && ml <= 1000))].slice(0, 8),
       gtins: readGtins(cur.product),
-      notes: { top: notes.top || [], heart: notes.heart || [], base: notes.base || [], mentioned: mentionedNotes() },
+      notes: { top: notes.top || [], heart: notes.heart || [], base: notes.base || [], mentioned: brandNotes.length ? brandNotes : notes.mentioned || [] },
       families: notes.family || [],
       lang: (document.documentElement.lang || '').slice(0, 5).toLowerCase(),
       year: readYear()
