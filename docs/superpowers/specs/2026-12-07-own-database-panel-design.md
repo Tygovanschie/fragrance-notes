@@ -59,7 +59,7 @@ from shop pages, so the panel should run on that and help it grow.
 | Pros & cons | Fragrantica | Not available: hidden |
 | Similar perfumes | Fragrantica | The site's "Smells similar" (top 3), linking to their pages on fragrancenotes.app |
 | Dupes | Fragrantica | Not available: hidden |
-| Year, audience | Fragrantica | Gender from the database; year not available |
+| Year | Fragrantica | Collected from now on (Tygo, 2026-12-07: "I want release year"): shop pages that state a launch year send it with the facts (opt-in, like notes). The database shows it when at least one shop states it and no shop states another year; empty until then. Not copied from Fragrantica. |
 | Note pop-up | Site text, else Fragrantica | Site text only (already preferred) |
 | Prices | Keyed by Fragrantica number | Same display, keyed by our id |
 | Search box in the panel | Bing + Fragrantica | Searches the database (brand, name, note), results to pick from |
@@ -83,6 +83,7 @@ settings page; the settings preview uses a sample in the new shape.
   the panel's language where the site has translations: the perfume as now plus votes summary, top-3 similar
   (name, brand, site url, photo url), photo url, site url (published perfumes only, as now for "Rate it"), and the
   `key` for unknown perfumes. Extra fields don't bother 1.5 clients.
+- Facts (`POST /facts`) accept an optional `year`; the catalog keeps the year the shops agree on.
 - Search for the panel: the database search (an existing endpoint) returning id, brand, name, concentration, photo.
   A lookup by id for a picked result.
 - Prices: reports and reads accept a database id or name key as well as Fragrantica numbers; a read for an id also

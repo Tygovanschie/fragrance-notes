@@ -89,6 +89,9 @@ data shape with the pure `FN.panelData` (settings.js), inlines the pictures, and
     catalog perfume whose `fragrantica` list holds it); they win over brand/name. Answer:
     `{"perfume": enrich(...) | None, "key": name_key(...) | None}` (`key` only when `perfume` is None).
   - `/photo/...` responses send `Access-Control-Allow-Origin: *` (the extension inlines them as data: URLs).
+  - Release year, collected from now on: `POST /facts` accepts optional `"year"` (int, 1900 to this year; else 400);
+    the facts table gets `year INTEGER` (added with `ALTER TABLE` when missing, in `init_db`); `catalog.combine`
+    sets `"year"`: the one year the rows state when they all agree, else None; the lookup answer carries it.
 
 - [ ] **Step 1: Write the failing tests** in `test_pages.py`:
 
@@ -137,6 +140,16 @@ def test_wear_estimate(self):
     self.assertGreater(n(cold, "night"), n(cold, "day"))
     self.assertIsNone(panel_api.wear({"notes": {"top": [], "heart": [], "base": []}, "families": []}))
 
+def test_release_year_when_shops_agree(self):
+    pid = self.pid("Intensely")
+    with app.db() as con:
+        con.execute("UPDATE facts SET year=2019 WHERE name LIKE '%Intensely%'"); catalog.build(con); con.commit()
+    pages._cache["stamp"] = None
+    self.assertEqual(get_json(f"/catalog/lookup?id={pid}")[1]["perfume"]["year"], 2019)
+    with app.db() as con:
+        con.execute("UPDATE facts SET year=2020 WHERE shop='notino.nl' AND name LIKE '%Intensely%'"); catalog.build(con); con.commit()
+    self.assertIsNone(get_json(f"/catalog/lookup?id={pid}")[1]["perfume"]["year"])
+
 def test_photo_allows_the_extension(self):
     # any /photo/ address the fixtures produce (or a 404 for an unknown one) carries the header
     req = urllib.request.Request(BASE + "/photo/unknown", method="GET")
@@ -148,7 +161,9 @@ def test_photo_allows_the_extension(self):
 Add `get_json(path) -> (status, dict)` next to `get` in test_pages.py, and `import panel_api, votes`. Adjust the
 fixture shape in `test_wear_estimate` to what `accords.main_accords` reads, if it reads other fields.
 
-- [ ] **Step 2: Run** `test_pages.py` (see "How to run the checks"). Expected: the five new tests fail
+In `test_api.py` `test_validation`, add: a fact with `year: 1700` and one with `year: "abc"` get 400; `year: 2019` gets 200.
+
+- [ ] **Step 2: Run** `test_pages.py` (see "How to run the checks"). Expected: the six new tests fail
   (`ModuleNotFoundError: panel_api` first).
 
 - [ ] **Step 3: Implement `server/panel_api.py`** with the interfaces above and this table (the spec's examples;
@@ -303,7 +318,7 @@ def test_price_ids_reject_junk(self):
     else null), `wear` (6 × `{label: FN.t(lang, key), n}` or []), `wearEstimated: true`, `accords`
     (`{name, width, bg, fg}`), `notes` (tiers `{tier, label: FN.t(lang,'tierTop'|'tierHeart'|'tierBase'),
     names: [{name: n.label || n.name, img: n.photo || '', url: ''}]}`, confirmed notes only), `notesFrom` ('db' or
-    'shop'), `similar` (`{name, brand, url, img: photo || ''}`), `labels` (p.labels plus `wear: FN.t(lang,'wear')`), `year: ''` and `audience: ''` (the database has no year; gender shows as the gender vote line).
+    'shop'), `similar` (`{name, brand, url, img: photo || ''}`), `labels` (p.labels plus `wear: FN.t(lang,'wear')`), `year` (`String(p.year)` or ''), `audience: ''` (gender shows as the gender vote line).
   - With `shopNotes` (readFacts' `notes`: `{top, heart, base, mentioned}` arrays of strings), `notes` come from it
     instead: tiers that have notes, or, when no tier has any, one tier `{tier: '', label: '', names: mentioned}`;
     `notesFrom: 'shop'`. p may then be a minimal `{key, brand, name}`.
@@ -372,6 +387,10 @@ def test_price_ids_reject_junk(self):
   lists candidates (name + brand, no pictures); `unknown` shows `notInDb` and a link
   `https://www.fragrantica.com/search/?query=${encodeURIComponent(query)}` with text `lookFrag ↗`
   (target `_blank`, `rel="noopener noreferrer"`). Facts sharing sends `perfumeId: ''` as before.
+- [ ] **Step 1b: Release year in readFacts**: `year` = a 4-digit year 1900..this year from a "label: value" row whose
+  label is a launch-year label (en: year of launch/release, launch year; nl: jaar van lancering/introductie,
+  lanceringsjaar; de: Erscheinungsjahr; fr: année de lancement/sortie; es: año de lanzamiento; it: anno di lancio;
+  pt: ano de lançamento; pl: rok wprowadzenia), else null; background `shareFacts` passes it through.
 - [ ] **Step 2: Note pop-up**: only `ownNote`; without a description it shows the note's name alone.
 - [ ] **Step 3: panel-ui.js**: under the pyramid, `d.notesFrom === 'shop'` shows `FN.t(lang,'shopNotes')` in place
   of the ✓ line (and the ✓ line shows for `'db'`); the wear heading gets `· ${FN.t(lang,'fromNotes')}` when
