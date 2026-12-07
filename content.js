@@ -285,8 +285,15 @@
         }
         // An empty box followed by the next box's label ("Geurfamilie" then "SUBFAMILIE" on Parfumerie.nl) is no value.
         if (Object.values(NOTE_LABELS).some(re => re.test(value)) || /^(sub ?)?famil(y|ie|le|ia)\b/i.test(value)) value = '';
-        // parfumwebshop.nl puts all tiers in one line under "Top noten": stop at the next tier's label.
-        value = value.split(/\s(?:top|kop|hoofd|hart|basis|heart|middle|base)\s?(?:noten|notes|noot|note)\s*:/i)[0];
+        // All tiers in one line or paragraph (parfumwebshop.nl "Top noten: … Hart noten: …", Douglas "…;<br>Hartnoten: …"):
+        // this tier stops at the next label, and the tiers after it are read from the same text.
+        const parts = value.split(/(?<!\p{L})(top|kop|hoofd|hart|basis|heart|middle|base)\s?(?:noten|notes|noot|note)\s*:/iu);
+        value = parts[0];
+        for (let i = 1; i < parts.length; i += 2) {
+          const t = /^(top|kop|hoofd)/i.test(parts[i]) ? 'top' : /^(hart|heart|middle)/i.test(parts[i]) ? 'heart' : 'base';
+          const more = splitNotes(parts[i + 1]);
+          if (t !== k && !found[t] && more.length && !more.some(x => x.split(/\s+/).length > 4)) found[t] = more;
+        }
         const list = value && value.length <= 300 ? splitNotes(value) : [];
         // A story instead of a list ("Topnoten: De geur opent met de citrusachtige, houtachtige …"): not notes. A
         // later list on the page (Parfumwebshop has both) still counts.
@@ -867,11 +874,28 @@
     pill.classList.remove('loading');
     if (!res || res.error) {
       renderError(res || { error: 'failed' }, query);
+      if (res?.error === 'unknown' && msg.facts && !Object.values(msg.facts.notes).some(l => l.length)) notesLater(query);
       return;
     }
     render(res.data, !!res.cached, query);
     setReady(true);
     if (S.autoOpen && panel.hidden && !userClosed && current.show) open(false);
+  }
+
+  // A perfume the database doesn't know, read before the shop rendered its notes (Douglas shows the name first when
+  // moving within the shop): look again for a few seconds and ask once more as soon as the notes are there.
+  function notesLater(query, delays = [800, 2000, 4000, 7000]) {
+    const url = location.href;
+    const step = i => {
+      if (i >= delays.length) return;
+      setTimeout(() => {
+        if (location.href !== url || loadedFor !== query || loadedId || lastRender) return;   // moved on, or searched
+        const n = readNotes();
+        if ([n.top, n.heart, n.base, n.mentioned, mentionedNotes()].some(l => l?.length)) lookup(query);
+        else step(i + 1);
+      }, delays[i] - (delays[i - 1] || 0));
+    };
+    step(0);
   }
 
   // ---------- rendering ----------

@@ -20,11 +20,13 @@ import { EmailMessage } from "cloudflare:email";
 
 const API = "https://api.fragrancenotes.app";
 const FROM = "alerts@fragrancenotes.app";
+// Workers send no User-Agent, and the zone blocks requests without one (firewall rule since 2026-12-06).
+const UA = { "User-Agent": "fragrancenotes-worker" };
 
 async function healthy() {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const r = await fetch(`${API}/health`, { cf: { cacheTtl: 0 }, signal: AbortSignal.timeout(10000) });
+      const r = await fetch(`${API}/health`, { headers: UA, cf: { cacheTtl: 0 }, signal: AbortSignal.timeout(10000) });
       if (r.ok) return true;
     } catch (err) { /* try once more */ }
     await new Promise((resolve) => setTimeout(resolve, 20000));
@@ -63,7 +65,7 @@ function reviewUrl(env) {
 async function brakeAlert(env) {
   let st;
   try {
-    const r = await fetch(`${API}/review/status`, { cf: { cacheTtl: 0 }, signal: AbortSignal.timeout(10000) });
+    const r = await fetch(`${API}/review/status`, { headers: UA, cf: { cacheTtl: 0 }, signal: AbortSignal.timeout(10000) });
     if (!r.ok) return;
     st = await r.json();
   } catch (err) { return; }
@@ -86,7 +88,7 @@ async function digest(env) {
   if ((await env.STATE.get("digestSent")) === today) return;
   let d;
   try {
-    const r = await fetch(`${API}/maintenance/week?days=${DIGEST_DAYS}`, { signal: AbortSignal.timeout(15000) });
+    const r = await fetch(`${API}/maintenance/week?days=${DIGEST_DAYS}`, { headers: UA, signal: AbortSignal.timeout(15000) });
     if (!r.ok) return;
     d = await r.json();
   } catch (err) { return; }   // the server is down: the down-alert covers that; try again in 5 minutes
@@ -144,7 +146,7 @@ export default {
       await env.STATE.put("downSince", now);
       await mail(env, "Fragrance Notes API is down",
         `api.fragrancenotes.app/health did not answer (checked twice, 20 s apart) at ${now}.\n\n` +
-        "The extension still works without it (Fragrantica data), but price comparison, confirmed notes and the " +
+        "The extension panel can only show notes a shop page lists itself; lookups, prices and the " +
         "website (fragrancenotes.app comes from the same server) are unavailable.\n\n" +
         "Check the server (ubuntu-t): docker ps, docker logs fragrance-api, docker logs fragrance-cloudflared.");
     } else if (ok && downSince) {
