@@ -16,4 +16,8 @@ assert.strictEqual(t('nl', 'lookFrag'), 'Opzoeken op Fragrantica');
 assert.strictEqual(t('cs', 'smellsLike'), t('en', 'smellsLike'));   // no 1.4 texts in Czech: English, as before
 assert.strictEqual(t('cs', 'wear'), 'Kdy nosit');
 assert.strictEqual(t('de', 'smellsLike'), 'Wie es riecht');
+// Texts no code reads since 2.0 are gone (t() then answers the key itself).
+for (const k of ['pros', 'cons', 'prosCons', 'dupes', 'dupe', 'blocked', 'unreadable', 'openFrag']) assert.strictEqual(t('en', k), k, k);
+// The texts around them stay in place.
+assert.deepStrictEqual([t('nl', 'shareTeaser'), t('cs', 'rateIt'), t('ja', 'failed')], ['Prijzen vergelijken met andere gebruikers', 'Máte ho? Ohodnoťte ho', '問題が発生しました。少し待ってからもう一度お試しください。']);
 console.log('panel texts ok');

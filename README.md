@@ -1,10 +1,10 @@
 # Fragrance Notes
 
-A browser extension that shows what a perfume smells like while you shop. On a perfume product page it adds a small button with the Fragrance Notes logo (fn); click it for the perfume's notes, accords, longevity, sillage, when to wear it, pros & cons and similar perfumes — all from [Fragrantica](https://www.fragrantica.com).
+A browser extension that shows what a perfume smells like while you shop. On a perfume product page it adds a small button with the Fragrance Notes logo (fn); click it for the perfume's notes, accords, when to wear it, the votes and similar perfumes — all from the open [Fragrance Notes database](https://fragrancenotes.app/database), which shops and users build together.
 
 Website: https://fragrancenotes.app
 
-Data from Fragrantica. Not affiliated with Fragrantica.
+Data: Fragrance Notes (ODbL), with photos from Open Beauty Facts and Wikimedia Commons. Not affiliated with Fragrantica.
 
 ## Install
 
@@ -18,11 +18,11 @@ Works in Chrome, Edge, Brave, Opera, Vivaldi and Arc (version 102 or newer).
 1. Open a perfume on a shop such as Douglas, Notino, Sephora, Skins or De Bijenkorf.
 2. The Fragrance Notes button (the fn logo) appears in the corner. A green dot on it means the results are ready.
 3. Click it to open the panel:
-   - **Summary:** rating, longevity, sillage and the best seasons.
-   - **Main accords** and the **notes pyramid** (click a note for its scent description).
-   - **When to wear**, **pros & cons** and the **votes** (click a line for all votes).
+   - **Summary:** rating, longevity, sillage and the best seasons (votes from fragrancenotes.app, once a perfume has them).
+   - **Main accords** and the **notes pyramid** (click a note for its scent description). When the database doesn't know the perfume yet, the shop's own notes; when there are none, a link to look it up on Fragrantica.
+   - **When to wear** (worked out from the accords) and the **votes** (click a line for all votes).
    - **Prices** for each size on this shop. With price sharing on: how each size compares with other shops in your country, and the lowest price in the last 30 days.
-   - **Reminds people of** and **cheaper alternatives (dupes)**.
+   - **Smells similar**: perfumes from the database whose notes and accords are closest.
 
 The toolbar menu (click the extension icon) shows the perfume on the current page, lets you look up any perfume, turns the extension on or off, and adds the current site if it isn't supported yet.
 
@@ -30,7 +30,7 @@ The toolbar menu (click the extension icon) shows the perfume on the current pag
 
 Right-click the icon → *Options*, or use the gear in the panel or menu.
 
-- **General:** language (any of Fragrantica's 23 languages), automatic search, open on click or automatically, keyboard shortcut.
+- **General:** language (23 languages), automatic search, open on click or automatically, keyboard shortcut.
 - **Look:** colour theme (Plum, Iris, Amber, Minimal — each light and dark, or automatic), Rich or Simple style, accords as bars or a colour strip.
 - **Panel:** corner and size.
 - **What to show:** turn each part of the panel on or off.
@@ -39,9 +39,18 @@ Right-click the icon → *Options*, or use the gear in the panel or menu.
 
 ## Privacy
 
-The extension reads the perfume name and prices on shop product pages, looks the perfume up on Bing and Fragrantica, and saves results locally for 14 days. It also asks the Fragrance Notes database about the perfume and about notes you click, anonymously: no install ID, nothing stored, and the question is not logged. There is no account, tracking or advertising.
+The extension reads the perfume name and prices on shop product pages and asks the Fragrance Notes database about the perfume, searches you type and notes you click, anonymously: no install ID, nothing stored, and the question is not logged. Since 2.0 it doesn't contact Fragrantica or Bing at all. There is no account, tracking or advertising.
 
 Price sharing is off until you turn it on. Then only the perfume, size, price and shop are sent to the Fragrance Notes price server, with a random install ID and nothing about you. See the [privacy policy](PRIVACY.md).
+
+## What's new in 2.0
+
+- Everything in the panel comes from the open Fragrance Notes database (api.fragrancenotes.app): no hidden Fragrantica tab, no Bing search, so it is faster and nothing is read from Fragrantica any more.
+- On a shop page: the database's notes when it knows the perfume; else the notes the shop lists, marked as the shop's; else a link to look it up on Fragrantica (a normal tab, only when you click it).
+- When to wear is worked out from the perfume's accords (marked "based on its notes"). Pros & cons and dupes are gone; they were Fragrantica's.
+- Searches in the panel find perfumes in the database; the toolbar menu's search opens fragrancenotes.app/database.
+- Favourites, price alerts and remembered prices move to the database's ids on update. Favourites it doesn't know yet stay in the list and are looked up by name.
+- With sharing on, the release year a shop states goes with the shared facts.
 
 ## What's new in 1.5
 
@@ -103,7 +112,7 @@ Run `make-zip.ps1` in PowerShell. It builds `fragrance-notes-<version>.zip` next
 
 ## License
 
-[MIT](LICENSE) © 2026 Tygo van Schie. Perfume data belongs to Fragrantica and is not covered by this license.
+[MIT](LICENSE) © 2026 Tygo van Schie. The perfume database is published under the Open Database License (ODbL), see fragrancenotes.app.
 
 ## Firefox and Edge (1.2)
 

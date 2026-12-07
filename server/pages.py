@@ -2000,7 +2000,7 @@ def note_page(con, slug_, lang="en"):
 
 def note_info(con, key, lang="en"):
     """A note for the extension's note pop-up: how it smells, where it comes from, its photo and page on the site.
-    None when the site has no page for it (the extension then shows Fragrantica's note facts, as before)."""
+    None when the site has no page for it (the extension then shows only the note's name)."""
     lang = lang if lang in LANGS else "en"
     key = catalog.note_key(key) or " ".join(catalog.plain(key).split())   # "Ceder", "cedarwood" → "cedar"
     if key not in index(con)["notes"]:
