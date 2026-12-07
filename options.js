@@ -45,7 +45,7 @@
     pr('.theme').textContent = FN_UI.themeCss(FN.resolveTheme(S));
     pr('.panel').classList.toggle('simple', S.style === 'simple');
     pr('.stage').className = 'stage ' + (S.position[1] === 'l' ? 'l' : 'r');
-    pr('.body').innerHTML = FN_UI.renderBody(FN_exampleFor(S.lang), S, { allowRemote: true, noRefresh: true, prices: FN_EXAMPLE_PRICES, elsewhere: FN_EXAMPLE_ELSEWHERE, community: S.sharePrices ? FN_EXAMPLE_COMMUNITY : null, pricesOpen: false });
+    pr('.body').innerHTML = FN_UI.renderBody(FN.panelData(FN_EXAMPLE[S.lang] || FN_EXAMPLE.en, S.lang), S, { allowRemote: true, noRefresh: true, prices: FN_EXAMPLE_PRICES, elsewhere: FN_EXAMPLE_ELSEWHERE, community: S.sharePrices ? FN_EXAMPLE_COMMUNITY : null, pricesOpen: false });
     FN_UI.localizeChrome(previewRoot, S.lang);
     $('cornerName').textContent = st(S.position);
   }

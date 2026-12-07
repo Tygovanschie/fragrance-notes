@@ -43,6 +43,7 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   assert.strictEqual(a.data.id, 'a9d474f9ba78');
   assert.strictEqual(a.data.notesFrom, 'db');
   assert.ok(a.data.photo.startsWith('data:image/jpeg;base64,'));
+  assert.strictEqual(a.data.photoUrl, 'https://api.fragrancenotes.app/photo/1.jpg?w=400');   // kept with a favourite
   assert.ok(a.data.notes[0].names[0].img.startsWith('data:'));
   assert.ok(asked.at(-1).startsWith('/catalog/lookup?brand=Dior&name=Sauvage&conc=edt&gender=m&lang=nl'), asked.at(-1));
   // The same again comes from memory; Refresh (force) asks again.
@@ -86,5 +87,16 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   // No connection: "failed", not a crash.
   down = true;
   assert.deepStrictEqual(await look({ query: 'something new' }), { error: 'failed' });
+
+  // Favourites saved under Fragrantica numbers move to our ids once; offline it waits for the next start.
+  const area = o => ({ o, get: async k => (k ? { [k]: o[k] } : { ...o }), set: async x => Object.assign(o, x), remove: async ks => ks.forEach(k => delete o[k]) });
+  const sync = area({ 'fav:31861': { id: '31861', url: 'u', name: 'Sauvage Dior', t: 3 }, 'fav:5': { id: '5', name: 'Gone', t: 1 } }), local = area({});
+  await g.moveToOwnIds(sync, local);
+  assert.ok(!local.o['fn:ids2'], 'offline: not marked done');
+  assert.ok(sync.o['fav:31861']);
+  down = false;
+  await g.moveToOwnIds(sync, local);
+  assert.deepStrictEqual(plain(sync.o), { 'fav:a9d474f9ba78': { id: 'a9d474f9ba78', name: 'Sauvage Dior', t: 3 }, 'fav:5': { id: '5', name: 'Gone', t: 1 } });
+  assert.strictEqual(local.o['fn:ids2'], true);
   console.log('background lookup: all passed');
 })().catch(e => { console.error(e); process.exit(1); });

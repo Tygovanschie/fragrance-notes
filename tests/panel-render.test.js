@@ -20,4 +20,13 @@ html = FN_UI.renderBody(FN.panelData({ key: 'creed|aventus|edp|m', brand: 'Creed
 assert.ok(html.includes(FN.t('nl', 'shopNotes')), 'shop notes say so');
 assert.ok(!html.includes(FN.t('nl', 'ownNotes')));
 assert.ok(!html.includes('<a href=""'), 'no empty title link for a perfume without a page');
+// The settings preview (options.js): the sample in every panel language, with its votes and our photos.
+const ex = require('./load')('settings.js', 'i18n-panel.js', 'panel-ui.js', 'example-data.js');
+for (const lang of Object.keys(ex.FN.LANGS)) {
+  const sample = ex.FN_EXAMPLE[lang];
+  assert.ok(sample, 'sample for ' + lang);
+  const out = ex.FN_UI.renderBody(ex.FN.panelData(sample, lang), { ...S, lang }, { allowRemote: true, noRefresh: true });
+  assert.ok(out.includes(ex.FN.t(lang, 'fromNotes')) && out.includes(sample.votes.longevity.top) && out.includes(sample.labels.accords), lang);
+  assert.ok(out.includes('https://api.fragrancenotes.app/photo/') && !/fragrantica|fimgs/i.test(out), lang);
+}
 console.log('panel render: all passed');

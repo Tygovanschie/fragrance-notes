@@ -36,19 +36,19 @@
 
   // Firefox can install the extension without access to the sites (or the user can take it away later).
   // Then ask here; in Chrome and Edge this is granted at install, so the card stays hidden.
-  // The check uses the Fragrantica/Bing permissions: Firefox doesn't report shop-site access granted through
-  // content scripts via permissions.contains, so checking those would keep the card up after Allow.
+  // Firefox may keep reporting shop-site access granted through content scripts as missing in permissions.contains,
+  // so a granted request is remembered (fn:permOk) to keep the card from coming back after Allow.
   const m = chrome.runtime.getManifest();
-  const needed = m.host_permissions || [];
-  const origins = [...new Set([...needed, ...(m.content_scripts || []).flatMap(c => c.matches || [])])];
+  const origins = [...new Set((m.content_scripts || []).flatMap(c => c.matches || []))];
   const perm = document.getElementById('perm');
   const permGo = document.getElementById('permGo');
   const permText = perm.querySelector('p');
   const done = () => { permText.textContent = st('wel_permOk'); permGo.hidden = true; perm.classList.add('ok'); };
-  chrome.permissions.contains({ origins: needed }).then(ok => { perm.hidden = ok; }).catch(() => {});
+  Promise.all([chrome.storage.local.get('fn:permOk'), chrome.permissions.contains({ origins })])
+    .then(([s, ok]) => { perm.hidden = ok || !!s['fn:permOk']; }).catch(() => {});
   permGo.addEventListener('click', () => {
     chrome.permissions.request({ origins })
-      .then(ok => ok ? done() : null)
+      .then(ok => { if (ok) { chrome.storage.local.set({ 'fn:permOk': true }).catch(() => {}); done(); } })
       .catch(err => { console.warn('Fragrance Notes: permission request failed', err); });
   });
 

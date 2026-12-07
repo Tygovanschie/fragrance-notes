@@ -27,7 +27,7 @@
     $('empty').hidden = list.length > 0;
     $('grid').innerHTML = list.map(f => `
       <li class="card${picked.has(f.id) ? ' sel' : ''}" data-id="${esc(f.id)}">
-        <img src="${esc(f.img)}" alt="" loading="lazy">
+        ${ourPhoto(f.img) ? `<img src="${esc(f.img)}" alt="" loading="lazy">` : ''}
         <div class="l">
           <b>${esc(f.name)}</b>
           <div class="acts">
@@ -79,10 +79,18 @@
   const hideBroken = root => root.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.style.visibility = 'hidden'; }));
 
   // ---------- details / comparison ----------
+  // By our id (or a Fragrantica number the update couldn't move yet); else by the saved name.
+  const ourPhoto = src => /^https:\/\/api\.fragrancenotes\.app\/photo\//.test(src || '');
   const load = f => {
     if (!loaded.has(f.id)) {
-      loaded.set(f.id, chrome.runtime.sendMessage({ type: 'lookup', query: f.url, lang: S.lang })
-        .then(r => (r && r.data ? r.data : null)).catch(() => null));
+      const ask = FN.isOwnId(f.id) || /^\d+$/.test(f.id) ? { id: f.id } : { query: f.name };
+      loaded.set(f.id, chrome.runtime.sendMessage({ type: 'lookup', ...ask, lang: S.lang })
+        .then(r => {
+          const d = r && r.data ? r.data : null;
+          // Favourites moved from 2.0's update have no photo yet: keep the one this lookup found.
+          if (d && !f.img && ourPhoto(d.photoUrl)) chrome.storage.sync.set({ ['fav:' + f.id]: { ...f, img: d.photoUrl } }).catch(() => {});
+          return d;
+        }).catch(() => null));
     }
     return loaded.get(f.id);
   };
@@ -206,20 +214,16 @@
     (open?.closest('tr.noterow') || open)?.remove();
     if (same) return;
     chip.classList.add('on');
-    const { note: url, name, img } = chip.dataset;
+    const { name, img } = chip.dataset;
     const pop = document.createElement('div');
     pop.className = 'notepop';
-    // First the note's page on fragrancenotes.app, else Fragrantica's note facts (as in the panel).
-    const ck = S.lang + '|' + (url || name);
+    // The note's page on fragrancenotes.app (as in the panel); only its name when the site has none.
+    const ck = S.lang + '|' + name;
     const fill = info => {
       const own = info?.own;
-      const link = own ? `<a href="${esc(own.url)}" target="_blank" rel="noopener">fragrancenotes.app ↗</a>`
-        : url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Fragrantica ↗</a>` : '';
-      const facts = own
-        ? [own.smell && { label: FN.t(S.lang, 'smellsLike'), text: FN.firstSentence(own.smell) }].filter(Boolean)   // short while shopping; the rest on the site
-        : info?.facts || [];
-      pop.innerHTML = `${img ? `<img src="${esc(img)}" alt="">` : '<span></span>'}<div><div class="nn"><span>${esc(name)}${
-        !own && info?.latin ? ` <i class="lat">${esc(info.latin)}</i>` : ''}</span>${link}</div>${
+      const link = own ? `<a href="${esc(own.url)}" target="_blank" rel="noopener">fragrancenotes.app ↗</a>` : '';
+      const facts = own?.smell ? [{ label: FN.t(S.lang, 'smellsLike'), text: FN.firstSentence(own.smell) }] : [];   // short while shopping; the rest on the site
+      pop.innerHTML = `${img ? `<img src="${esc(img)}" alt="">` : '<span></span>'}<div><div class="nn"><span>${esc(name)}</span>${link}</div>${
         !info ? `<span class="muted">${esc(st('fav_loading'))}</span>`
         : facts.map(f => `<div class="nl">${esc(f.label)}</div><div>${esc(f.text)}</div>`).join('')}</div>`;
     };
@@ -232,10 +236,9 @@
       after.after(tr);
     } else after.appendChild(pop);
     if (!noteCache.has(ck)) {
-      const ask = m => chrome.runtime.sendMessage(m).catch(() => null);
       (async () => {
-        const own = await ask({ type: 'ownNote', key: name, lang: S.lang });
-        const info = own?.smell ? { own } : url ? (await ask({ type: 'note', url })) || {} : {};
+        const own = await chrome.runtime.sendMessage({ type: 'ownNote', key: name, lang: S.lang }).catch(() => null);
+        const info = own?.smell ? { own } : {};
         noteCache.set(ck, info);
         if (pop.isConnected) fill(info);
       })();
@@ -244,10 +247,10 @@
 
   // ---------- comparison ----------
   const safeColor = c => (/^(rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|#[0-9a-f]{3,8})$/i.test(String(c || '').trim()) ? c : 'var(--soft)');
-  const okImg = src => /^data:image\//.test(src || '') || /^https:\/\/fimgs\.net\//.test(src || '');
+  const okImg = src => /^data:image\//.test(src || '') || ourPhoto(src);
 
   // Notes count as the same when their words match, or when one is a more precise name of the other
-  // ("Bergamot" and "Calabrian Bergamot"). Fragrantica uses both for the same ingredient.
+  // ("Bergamot" and "Calabrian Bergamot"): shops use both for the same ingredient.
   const noteWords = n => String(n?.name || n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .split(/[^a-z0-9Ѐ-ӿͰ-Ͽ֐-׿؀-ۿ぀-ヿ一-鿿가-힯]+/).filter(Boolean);
   const sameNote = (a, b) => {
@@ -262,9 +265,10 @@
 
   // Where the average vote sits: 1 … number of options (e.g. 3.4 of 5).
   const voteScore = v => {
-    if (!v?.rows?.length || !v.total) return null;
-    const mean = v.rows.reduce((s, r, i) => s + (i + 1) * r.n, 0) / v.total;
-    return { mean, of: v.rows.length, top: v.top, rows: v.rows, total: v.total };
+    const total = (v?.rows || []).reduce((s, r) => s + r.n, 0);
+    if (!total) return null;
+    const mean = v.rows.reduce((s, r, i) => s + (i + 1) * r.n, 0) / total;
+    return { mean, of: v.rows.length, top: v.top, rows: v.rows, total };
   };
 
   function showCompare(body, favs, data, prices) {
@@ -280,9 +284,8 @@
     const common = data.every(Boolean) ? firstNotes.filter(a => data.slice(1).every(d => notesOf(d).some(b => sameNote(a, b)))) : [];
     const isCommon = note => common.some(c => sameNote(c, note));
     const noteChip = note => {
-      const url = note.url || '';
       const img = okImg(note.img) ? note.img : '';
-      return `<span class="chip nchip${isCommon(note) ? ' shared' : ''}${url ? ' nb' : ''}"${url ? ` data-note="${esc(url)}" data-name="${esc(note.name)}" data-img="${esc(img)}" role="button" tabindex="0"` : ''}>${
+      return `<span class="chip nchip nb${isCommon(note) ? ' shared' : ''}" data-name="${esc(note.name)}" data-img="${esc(img)}" role="button" tabindex="0">${
         img ? `<img src="${esc(img)}" alt="">` : ''}${esc(note.name)}</span>`;
     };
 
@@ -292,7 +295,8 @@
       const d = data[i];
       const meta = d ? [d.year, d.audience, d.rating && `★ ${d.rating}`].filter(Boolean).map(esc).join(' · ') : '';
       return `<td class="who" data-id="${esc(f.id)}"><button class="x" type="button" title="${esc(st('fav_rmCmp'))}" aria-label="${esc(st('fav_rmCmp'))}">×</button>
-        <img src="${esc(f.img)}" alt=""><a href="${esc(d?.url || f.url)}" target="_blank" rel="noopener">${esc(d?.title || f.name)}</a>${meta ? `<small>${meta}</small>` : ''}</td>`;
+        ${okImg(d?.photo) ? `<img src="${esc(d.photo)}" alt="">` : ourPhoto(f.img) ? `<img src="${esc(f.img)}" alt="">` : ''}${
+        d?.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>` : `<b>${esc(d?.title || f.name)}</b>`}${meta ? `<small>${meta}</small>` : ''}</td>`;
     }).join('')}<td class="slot">${addSelect()}</td></tr>`);
 
     // Price
@@ -379,6 +383,6 @@
 
   // Opened from a price-alert notification (favourites.html#<id>): straight to that perfume.
   await showList();
-  const fromAlert = location.hash.slice(1);
-  if (/^\d+$/.test(fromAlert)) showItems([fromAlert]);
+  const fromAlert = decodeURIComponent(location.hash.slice(1));
+  if (FN.isOwnId(fromAlert) || /^\d+$/.test(fromAlert)) showItems([fromAlert]);
 })();

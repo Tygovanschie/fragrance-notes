@@ -10,14 +10,14 @@
     style: 'rich',         // 'rich' (photos + accord colours) | 'simple'
     accStyle: 'strip',     // accords as one colour 'strip' or 'bars'
     themeAuto: false,      // follow the system's light/dark mode (uses the light or dark version of the chosen colour)
-    lang: 'en',            // Fragrantica language site to read from
+    lang: 'en',            // the panel's and the settings' language
     shortcut: '',          // keyboard shortcut to show/hide the panel, e.g. "Alt+F" (empty = none)
     sharePrices: false,    // opt-in: share prices seen on built-in shops anonymously, and show other users' prices
     shareFacts: false,     // opt-in: send the facts a built-in shop shows about a perfume to the open perfume database
     shareAsked: false,     // the one-time card in the panel asking to turn sharing on was answered
     sections: {
-      summary: true, photo: true, meta: true, perMl: true, elsewhere: true, accords: true, notes: true, wear: true, prosCons: true,
-      longevity: true, sillage: true, priceValue: true, gender: true, dupes: true, similar: true
+      summary: true, photo: true, meta: true, perMl: true, elsewhere: true, accords: true, notes: true, wear: true,
+      longevity: true, sillage: true, priceValue: true, gender: true, similar: true
     }
   };
 
@@ -27,10 +27,10 @@
       ['photo', 'Perfume photo', ''], ['meta', 'Year, gender & rating', ''], ['summary', 'Summary', '']
     ] },
     { key: 'scent', items: [['accords', 'Main accords', ''], ['notes', 'Notes', '']] },
-    { key: 'wear', items: [['wear', 'When to wear', ''], ['prosCons', 'Pros & cons', '']] },
+    { key: 'wear', items: [['wear', 'When to wear', '']] },
     { key: 'votes', items: [['longevity', 'Longevity', ''], ['sillage', 'Sillage', ''], ['priceValue', 'Price value', ''], ['gender', 'Gender', '']] },
     { key: 'prices', items: [['perMl', 'Price per ml', ''], ['elsewhere', 'Other shops', '']] },
-    { key: 'similar', items: [['similar', 'Reminds people of', ''], ['dupes', 'Cheaper alternatives (dupes)', '']] }
+    { key: 'similar', items: [['similar', 'Reminds people of', '']] }
   ];
   const SECTION_LABELS = Object.fromEntries(SECTION_GROUPS.flatMap(g => g.items.map(([k, t]) => [k, t])));
 
@@ -79,36 +79,36 @@
     }
   };
 
-  // Fragrantica's language sites (from the hreflang links on its pages): host + perfume path.
+  // The panel's languages (i18n-panel.js has all of them; the settings page falls back to English).
   const LANGS = {
-    en: { name: 'English', host: 'www.fragrantica.com', path: 'perfume' },
-    nl: { name: 'Nederlands', host: 'www.fragrantica.nl', path: 'parfum' },
-    de: { name: 'Deutsch', host: 'www.fragrantica.de', path: 'Parfum' },
-    fr: { name: 'Français', host: 'www.fragrantica.fr', path: 'parfum' },
-    es: { name: 'Español', host: 'www.fragrantica.es', path: 'perfume' },
-    it: { name: 'Italiano', host: 'www.fragrantica.it', path: 'perfume' },
-    pt: { name: 'Português (Brasil)', host: 'www.fragrantica.com.br', path: 'perfume' },
-    pl: { name: 'Polski', host: 'www.fragrantica.pl', path: 'perfumy' },
-    cs: { name: 'Čeština', host: 'www.fragrantica.cz', path: 'perfume' },
-    ro: { name: 'Română', host: 'www.fragrantica.ro', path: 'parfum' },
-    hu: { name: 'Magyar', host: 'www.fragrantica.hu', path: 'perfumes' },
-    sv: { name: 'Svenska', host: 'www.fragrantica.se', path: 'perfumes' },
-    el: { name: 'Ελληνικά', host: 'www.fragrantica.gr', path: 'perfume' },
-    tr: { name: 'Türkçe', host: 'www.fragrantica.tr', path: 'perfumes' },
-    ru: { name: 'Русский', host: 'www.fragrantica.ru', path: 'perfume' },
-    uk: { name: 'Українська', host: 'www.fragrantica.ua', path: 'perfumes' },
-    sr: { name: 'Srpski', host: 'www.punmiris.com', path: 'parfem' },
-    mn: { name: 'Монгол', host: 'www.fragrantica.mn', path: 'perfumes' },
-    ar: { name: 'العربية', host: 'www.fragranticarabia.com', path: 'perfumes' },
-    he: { name: 'עברית', host: 'www.fragrantica.co.il', path: 'perfumes' },
-    zh: { name: '中文', host: 'www.fragrantica.asia', path: 'perfume' },
-    ja: { name: '日本語', host: 'www.fragrantica.jp', path: 'perfume' },
-    ko: { name: '한국어', host: 'www.fragrantica.kr', path: 'perfumes' }
+    en: { name: 'English' },
+    nl: { name: 'Nederlands' },
+    de: { name: 'Deutsch' },
+    fr: { name: 'Français' },
+    es: { name: 'Español' },
+    it: { name: 'Italiano' },
+    pt: { name: 'Português (Brasil)' },
+    pl: { name: 'Polski' },
+    cs: { name: 'Čeština' },
+    ro: { name: 'Română' },
+    hu: { name: 'Magyar' },
+    sv: { name: 'Svenska' },
+    el: { name: 'Ελληνικά' },
+    tr: { name: 'Türkçe' },
+    ru: { name: 'Русский' },
+    uk: { name: 'Українська' },
+    sr: { name: 'Srpski' },
+    mn: { name: 'Монгол' },
+    ar: { name: 'العربية' },
+    he: { name: 'עברית' },
+    zh: { name: '中文' },
+    ja: { name: '日本語' },
+    ko: { name: '한국어' }
   };
-  const LANG_HOSTS = Object.values(LANGS).map(l => l.host);
+
 
   // Panel text the extension adds itself lives in i18n-panel.js (all 23 languages).
-  // Section titles and vote labels normally come from Fragrantica; these are fallbacks.
+  // Section titles and vote labels normally come from the Fragrance Notes API in the panel's language; these are fallbacks.
   // Which browser and store this copy came from. The review link points to the store it was installed
   // from; null (no review request) for an unknown ID, such as an unpacked copy.
   const IS_FIREFOX = typeof chrome !== 'undefined' && !!chrome.runtime?.getURL && chrome.runtime.getURL('').startsWith('moz-extension:');
@@ -128,7 +128,7 @@
   };
 
   // Extension 2.0: our own perfume id (12 hex) or the name key of a perfume the database doesn't know yet (as the
-  // server's KEY_RE). Fragrantica numbers (1.x favourites and alerts) are not.
+  // server's KEY_RE). Fragrantica numbers (1.x favourites and alerts, see migrateIds) are not.
   const isOwnId = id => typeof id === 'string' && (/^[0-9a-f]{12}$/.test(id) ||
     /^[^|\x00-\x1f]{1,80}\|[^|\x00-\x1f]{1,120}\|(extrait|parfum|edp|edt|edc)?\|[mf]?$/.test(id));
 
@@ -245,10 +245,10 @@
     const key = dark ? base + 'Dark' : base;
     return THEMES[key] ? key : S.theme;
   };
-  // Shared prices ("Share prices anonymously"). Only used when the user turns that setting on.
+  // The Fragrance Notes API: the panel's data for everyone; shared prices and facts only when the user turns that on.
   const API_BASE = 'https://api.fragrancenotes.app';
-  // "Own database first": the panel shows the Fragrance Notes database's notes instead of Fragrantica's when
-  // at least this many of them are confirmed (two or more shops agree). Fewer: Fragrantica's notes, as before.
+  // The panel shows the database's notes when at least this many are confirmed (two or more shops agree); with fewer,
+  // the shop page's own notes when it lists them (background.js byFacts).
   const OWN_MIN_CONFIRMED = 3;
   // The Fragrance Notes logo (fn monogram, as the extension icon; source in fragrance-notes-mockups/logo-source).
   // Small sizes use the version with bigger letters. size: pixels, or a CSS length such as "1.2em".
@@ -323,15 +323,15 @@
     const p = h.split('.');
     return TLD_COUNTRY[p.slice(-2).join('.')] || TLD_COUNTRY[p[p.length - 1]] || '';
   };
-  // Favourites: one small entry per perfume in chrome.storage.sync ("fav:<Fragrantica id>"), so they follow
-  // the user to other computers signed in to the same browser account. The perfume details themselves are
-  // looked up again when needed (and come from the 14-day cache when recent).
+  // Favourites: one small entry per perfume in chrome.storage.sync ("fav:<our id or name key>", see isOwnId), so they
+  // follow the user to other computers signed in to the same browser account. The perfume details themselves are
+  // looked up again when needed.
   const FAV_MAX = 400;   // storage.sync allows 512 items in total
   const favs = {
     async all() {
       try {
         const o = await chrome.storage.sync.get(null);
-        return Object.keys(o).filter(k => k.startsWith('fav:')).map(k => o[k]).filter(f => f && f.url).sort((a, b) => b.t - a.t);
+        return Object.keys(o).filter(k => k.startsWith('fav:')).map(k => o[k]).filter(f => f && f.id).sort((a, b) => b.t - a.t);
       } catch { return []; }
     },
     async has(id) {
@@ -339,14 +339,42 @@
       try { return !!(await chrome.storage.sync.get('fav:' + id))['fav:' + id]; } catch { return false; }
     },
     async add(d) {
-      const id = (String(d?.url || '').match(/-(\d+)\.html/) || [])[1];
-      if (!id) return false;
+      const id = d?.id;
+      if (!isOwnId(id)) return false;
       if ((await favs.all()).length >= FAV_MAX) return false;
-      const entry = { id, url: d.url, name: String(d.title || '').slice(0, 120), img: `https://fimgs.net/mdimg/perfume-thumbs/375x500.${id}.jpg`, t: Date.now() };
+      const img = /^https:\/\/api\.fragrancenotes\.app\/photo\//.test(d.photoUrl || '') ? d.photoUrl.slice(0, 200) : '';
+      const entry = { id, name: String(d.title || '').slice(0, 120), img, t: Date.now() };
       try { await chrome.storage.sync.set({ ['fav:' + id]: entry }); return true; } catch { return false; }
     },
     async remove(id) { try { await chrome.storage.sync.remove(['fav:' + id, 'alert:' + id]); } catch {} }
   };
+
+  // Before 2.0 favourites, price alerts and remembered prices were saved under Fragrantica perfume numbers. This moves
+  // each one to our id where resolve(number) finds it (background.js asks the API once, on update); entries it can't
+  // map stay as they are. Returns what to write and which keys to delete; store is a storage area's contents.
+  async function migrateIds(store, resolve) {
+    const set = {}, remove = [], ids = new Map();
+    const idOf = async n => { if (!ids.has(n)) ids.set(n, await resolve(n).catch(() => null)); return ids.get(n); };
+    for (const [k, v] of Object.entries(store)) {
+      const m = k.match(/^(fav|alert):(\d+)$/);
+      const id = m && await idOf(m[2]);
+      if (!id) continue;
+      set[`${m[1]}:${id}`] = m[1] === 'fav' ? { id, name: v?.name || '', t: v?.t || 0 } : v;
+      remove.push(k);
+    }
+    const seen = store['fn:seen'];
+    if (seen) {
+      const next = {};
+      let moved = false;
+      for (const [k, rows] of Object.entries(seen)) {
+        const id = /^\d+$/.test(k) && await idOf(k);
+        if (id) moved = true;
+        next[id || k] = [...(next[id || k] || []), ...rows];
+      }
+      if (moved) set['fn:seen'] = next;
+    }
+    return { set, remove };
+  }
 
   // Brands' own websites (the same list as OFFICIAL_SITES in server/catalog.py): there the notes in the product text
   // count as official, so the extension also sends the notes the text names ("mentioned", without a tier).
@@ -480,5 +508,5 @@
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, isOwnId, panelData, launchYear, loadSettings: load };
+  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, t, isOwnId, panelData, launchYear, migrateIds, loadSettings: load };
 })();

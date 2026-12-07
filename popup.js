@@ -141,10 +141,10 @@
     e.preventDefault();
     const q = $('q').value.trim();
     if (!q) return;
-    // In the panel on this page when it's there; otherwise on Fragrantica.
+    // In the panel on this page when it's there; otherwise in the database on fragrancenotes.app.
     const ok = status && S.enabled ? await ask({ type: 'fn:search', query: q }) : null;
     if (!ok) {
-      chrome.tabs.create({ url: `https://www.fragrantica.com/search/?query=${encodeURIComponent(q)}` });
+      chrome.tabs.create({ url: `https://fragrancenotes.app/database?q=${encodeURIComponent(q)}` });
     }
     window.close();
   });

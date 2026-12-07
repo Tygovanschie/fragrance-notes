@@ -75,4 +75,28 @@ same([d.rating, d.wear, d.similar, d.accords], ['', [], [], []]);
 
 for (const id of ['a9d474f9ba78', key, 'gucci|guilty||']) assert.strictEqual(FN.isOwnId(id), true, id);
 for (const id of ['64501', 'x|y', '', 'A9D474F9BA78', 'a|b|eau|m', undefined]) assert.strictEqual(FN.isOwnId(id), false, String(id));
-console.log('panel-data: all passed');
+// Favourites, alerts and remembered prices saved under Fragrantica numbers move to our ids (once, on update).
+(async () => {
+  const seenOld = [{ per: 1.2, ml: 100, t: 1 }], seenOther = [{ per: 2, ml: 50, t: 2 }];
+  const store = {
+    'fav:64501': { id: '64501', url: 'https://www.fragrantica.com/perfume/Dior/Sauvage-31861.html', name: 'Sauvage Dior', img: 'https://fimgs.net/x.jpg', t: 5 },
+    'alert:64501': { ml: 100, price: 80, cur: 'EUR', t: 6 },
+    'fav:99999': { id: '99999', url: 'u', name: 'Unknown', t: 7 },
+    'fav:a9d474f9ba78': undefined,
+    'fn:seen': { 64501: seenOld, 99999: seenOther },
+    settings: { lang: 'nl' }
+  };
+  delete store['fav:a9d474f9ba78'];
+  const asked = [];
+  const r = await FN.migrateIds(store, async n => { asked.push(n); return n === '64501' ? 'a9d474f9ba78' : null; });
+  same(r.set['fav:a9d474f9ba78'], { id: 'a9d474f9ba78', name: 'Sauvage Dior', t: 5 });
+  same(r.set['alert:a9d474f9ba78'], { ml: 100, price: 80, cur: 'EUR', t: 6 });
+  same(r.set['fn:seen'], { a9d474f9ba78: seenOld, 99999: seenOther });
+  same(r.remove.sort(), ['alert:64501', 'fav:64501']);
+  assert.ok(!('fav:99999' in r.set) && !r.remove.includes('fav:99999'), 'unmapped favourites stay');
+  same(asked.sort(), ['64501', '99999']);   // each number asked once
+
+  // Nothing to move: nothing set or removed.
+  same(await FN.migrateIds({ 'fav:a9d474f9ba78': { id: 'a9d474f9ba78' }, 'fn:seen': { a9d474f9ba78: seenOld } }, async () => 'x'), { set: {}, remove: [] });
+  console.log('panel-data: all passed');
+})().catch(e => { console.error(e); process.exit(1); });

@@ -167,6 +167,7 @@ async function inlinePictures(d) {
   const urls = [...new Set([...items.map(x => x.img), d.photo].filter(u => /^https:\/\//.test(u || '')))].slice(0, 41);
   const map = Object.fromEntries(await Promise.all(urls.map(async u => [u, await toDataUrl(u)])));
   items.forEach(x => { x.img = map[x.img] || ''; });
+  d.photoUrl = /^https:\/\/api\.fragrancenotes\.app\/photo\//.test(d.photo) ? d.photo : '';   // a favourite keeps this one
   d.photo = map[d.photo] || '';
   return d;
 }
@@ -241,6 +242,22 @@ chrome.runtime.onInstalled.addListener(async () => {
   const old = Object.keys(all).filter(k => /^c\d+:/.test(k));
   if (old.length) await chrome.storage.local.remove(old);
 });
+
+// Favourites, price alerts and remembered prices saved under Fragrantica numbers (before 2.0) move to our ids once
+// (FN.migrateIds; ones the database doesn't know stay). While the API can't be reached it tries again next start.
+async function moveToOwnIds(sync = chrome.storage.sync, local = chrome.storage.local) {
+  if ((await local.get('fn:ids2'))['fn:ids2']) return;
+  let failed = false;
+  const resolve = n => api(`/catalog/lookup?fragrantica=${n}`).then(r => r?.perfume?.id || null, () => { failed = true; return null; });
+  for (const area of [sync, local]) {
+    const { set, remove } = await FN.migrateIds(await area.get(null), resolve);
+    if (Object.keys(set).length) await area.set(set);
+    if (remove.length) await area.remove(remove);
+  }
+  if (!failed) await local.set({ 'fn:ids2': true });
+}
+chrome.runtime.onInstalled.addListener(() => moveToOwnIds().catch(() => {}));
+chrome.runtime.onStartup.addListener(() => moveToOwnIds().catch(() => {}));
 
 // The note pop-up: the Fragrance Notes description of a note (how it smells, where it comes from) and its page on
 // fragrancenotes.app. Anonymous like the lookup above: only the note's name and the language, no install id.
@@ -431,7 +448,7 @@ function listenAlertClicks() {
   alertClicksOn = true;
   chrome.notifications.onClicked.addListener(id => {
     if (!id.startsWith('alert:')) return;
-    chrome.tabs.create({ url: chrome.runtime.getURL('favourites.html#' + id.slice(6)) }).catch(() => {});
+    chrome.tabs.create({ url: chrome.runtime.getURL('favourites.html#' + encodeURIComponent(id.slice(6))) }).catch(() => {});
     chrome.notifications.clear(id);
   });
 }
