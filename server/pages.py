@@ -1732,7 +1732,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 
     price_html, offers = "", None
     low_html = ""   # the lowest price next to the name, linking to the price card
-    st = prices(p["fragrantica"][0]) if prices and p.get("fragrantica") else None
+    st = prices(p["id"]) if prices else None
     rows = best_prices(st)
     if rows:
         cur = st.get("currency")
@@ -2119,7 +2119,7 @@ def card(con, p, prices=None, lang="en", href=None, rate=""):
     conf = [note_name(n["en"], lang) if n.get("en") else n["name"] for tr in p["notes"].values() for n in tr
             if n["confirmed"] or href]
     tail = f'<p class="p"><span></span><b class="rate">{e(rate)}</b></p>' if rate else ""
-    st = prices(p["fragrantica"][0]) if prices and p.get("fragrantica") else None
+    st = prices(p["id"]) if prices else None
     rows = best_prices(st)
     if rows:
         m, low, *_ = min(rows, key=lambda r: (abs(r[0] - 100), r[0]))
@@ -3030,7 +3030,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
             vhtml = "".join(rows)
         else:
             vhtml = f'<p class="muted">{c["noVotes"]}</p>'
-        st = prices(p["fragrantica"][0]) if prices and p.get("fragrantica") else None
+        st = prices(p["id"]) if prices else None
         best = best_prices(st)
         if best:
             m, low, *_ = min(best, key=lambda r: (abs(r[0] - 100), r[0]))

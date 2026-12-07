@@ -58,7 +58,7 @@ def search(con, q):
 
 
 def perfume(con, pid, prices=None):
-    """One published perfume, or None. prices(fragrantica_id) is app.page_prices for the visitor's country."""
+    """One published perfume, or None. prices(perfume_id) is app.page_prices for the visitor's country."""
     idx = pages.index(con)
     p = idx["byId"].get(pid)
     if not p:
@@ -82,7 +82,7 @@ def perfume(con, pid, prices=None):
     out = {**summary(con, p), "photo": _photo(con, p, 400), "accords": _accords(p),
            "gender": t["gender"].get(p.get("gender") or "", ""), "sizes": p.get("sizes") or [],
            "tiers": tiers, "url": SITE + pages.perfume_path(p), "prices": None}
-    st = prices(p["fragrantica"][0]) if prices and p.get("fragrantica") else None
+    st = prices(p["id"]) if prices else None
     if st and st.get("currency"):
         sizes = []
         for s in st.get("sizes") or []:

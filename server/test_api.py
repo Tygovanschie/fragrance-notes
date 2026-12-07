@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -401,6 +402,45 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(report(headers={"Origin": "https://evil.example"})[0], 403)
         code, _, h = report(headers={"Origin": ORIGIN})
         self.assertEqual((code, h["Access-Control-Allow-Origin"]), (201, ORIGIN))
+
+    # Prices by our own perfume id (extension 2.0), a name key before the database knows the perfume, and old
+    # clients' Fragrantica numbers: all count together for one perfume.
+    def build_one(self):
+        fact()
+        fact(shop="notino.nl", notes={"top": ["Rum"], "heart": ["Davana"], "base": []})
+        with app.db() as con:
+            app.catalog.build(con)
+            return con.execute("SELECT id FROM catalog").fetchone()[0]
+
+    def test_prices_by_own_id_and_old_number_combine(self):
+        pid = self.build_one()
+        self.assertEqual(report(pid=64501, shop="douglas.nl", price=300)[0], 201)   # an old client
+        self.assertEqual(report(pid=pid, shop="notino.nl", price=280)[0], 201)      # a new client
+        for ask in (pid, "64501"):
+            self.assertEqual(call("GET", f"/prices/{ask}")[1]["count"], 2, ask)
+        self.assertEqual(call("GET", f"/prices/{pid}")[1]["perfumeId"], pid)
+        self.assertEqual(app.page_prices(pid)["count"], 2)
+
+    def test_prices_by_name_key_move_to_the_id_later(self):
+        key = app.panel_api.name_key(FACT["brand"], FACT["name"], "parfum", "m")   # what /catalog/lookup says
+        self.assertEqual(report(pid=key, shop="douglas.nl")[0], 201)                 # before the database knows it
+        self.assertEqual(call("GET", "/prices/" + urllib.parse.quote(key, safe=""))[1]["count"], 1)
+        pid = self.build_one()
+        with app.db() as con:
+            self.assertIn(key, [r[0] for r in con.execute("SELECT key FROM catalog_keys WHERE id=?", (pid,))])
+        self.assertEqual(call("GET", f"/prices/{pid}")[1]["count"], 1)
+
+    def test_prices_follow_a_moved_id(self):
+        with app.db() as con:
+            app.catalog.init(con)
+            con.execute("INSERT OR REPLACE INTO catalog_moved VALUES ('aaaaaaaaaaaa', 'bbbbbbbbbbbb', '2026-12-07')")
+            self.assertIn("c:aaaaaaaaaaaa", app.price_ids(con, "bbbbbbbbbbbb"))
+            self.assertEqual(app.price_key(con, "aaaaaaaaaaaa"), "c:bbbbbbbbbbbb")
+
+    def test_price_ids_reject_junk(self):
+        for bad in ("abc", "x|y", "a|b|eau|m", "1" * 13, "c:aaaaaaaaaaaa", "AAAAAAAAAAAA"):
+            self.assertEqual(report(pid=bad)[0], 422, bad)
+        self.assertEqual(call("GET", "/prices/abc")[0], 404)
 
     def test_firefox_origins(self):
         moz = f"moz-extension://{uuid.uuid4()}"

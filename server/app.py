@@ -55,7 +55,7 @@ import votes
 import views
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 DB_PATH = os.environ.get("DB_PATH", "/data/prices.db")
 SALT_PATH = os.environ.get("SALT_PATH", os.path.join(os.path.dirname(DB_PATH), "salt"))
@@ -126,7 +126,10 @@ EUR_PER = {"EUR": 1, "USD": 0.9, "GBP": 1.15, "CHF": 1.05, "PLN": 0.23, "SEK": 0
 PER_ML_EUR = (0.03, 150.0)   # nothing sells below 3 cents or above 150 euro per ml
 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
-ID_RE = re.compile(r"^[1-9][0-9]{0,8}$")
+ID_RE = re.compile(r"^[1-9][0-9]{0,8}$")   # a Fragrantica perfume number (extension 1.x)
+# Our own perfume id (catalog.perfume_id) and the name key of a perfume the catalog doesn't know yet (panel_api.name_key).
+OWN_ID_RE = re.compile(r"^[0-9a-f]{12}$")
+KEY_RE = re.compile(r"^[^|\x00-\x1f]{1,80}\|[^|\x00-\x1f]{1,120}\|(extrait|parfum|edp|edt|edc)?\|[mf]?$")
 # Photos may be read by the extension (it turns them into data: URLs for the panel on shop pages).
 ANY_ORIGIN = [("Access-Control-Allow-Origin", "*")]
 HOST_RE = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
@@ -160,11 +163,46 @@ def listed(shop):
     return shop in SHOPS
 
 
-def hidden_shops(con, pid, cur, since):
+def in_ids(ids):
+    return f"perfume_id IN ({','.join('?' * len(ids))})"
+
+
+def price_key(con, raw):
+    """How a perfume's prices are stored: a Fragrantica number (extension 1.x) as an int, our own id as "c:<id>" (the
+    id it merged into, if it did), a name key the catalog doesn't know yet as "k:<key>". The prefixes keep text ids
+    from ever looking like numbers in the INTEGER columns."""
+    if ID_RE.match(raw):
+        return int(raw)
+    if OWN_ID_RE.match(raw):
+        return "c:" + (catalog.moved_to(con, raw) or raw)
+    if KEY_RE.match(raw):
+        r = con.execute("SELECT id FROM catalog_keys WHERE key=?", (raw,)).fetchone()
+        return "c:" + r[0] if r else "k:" + raw
+    raise Invalid("perfumeId must be a Fragrance Notes id, name key or Fragrantica number")
+
+
+def price_ids(con, raw):
+    """Every id one perfume's prices are stored under: its own id, ids that merged into it, its name keys and its
+    Fragrantica numbers, so prices sent before and after the catalog knew it (or by 1.x clients) count together."""
+    k = price_key(con, raw)
+    if isinstance(k, int):
+        p = panel_api.by_fragrantica(con, k)
+        pid = p["id"] if p else None
+    else:
+        pid = k[2:] if k.startswith("c:") else None
+    if not pid:
+        return [k]
+    ids = ["c:" + pid] + ["c:" + r[0] for r in con.execute("SELECT old FROM catalog_moved WHERE new=?", (pid,))]
+    ids += ["k:" + r[0] for r in con.execute("SELECT key FROM catalog_keys WHERE id=?", (pid,))]
+    p = catalog.perfume(con, pid)
+    return list(dict.fromkeys(ids + (p["fragrantica"] if p else [])))
+
+
+def hidden_shops(con, ids, cur, since):
     """Shops outside shops.txt that fewer than UNLISTED_MIN_INSTALLS installs reported this perfume at (not shown yet)."""
     return {s for s, n in con.execute(
-        "SELECT shop, COUNT(DISTINCT install) FROM reports WHERE perfume_id=? AND currency=? AND t>=? GROUP BY shop",
-        (pid, cur, since)) if not listed(s) and n < UNLISTED_MIN_INSTALLS}
+        f"SELECT shop, COUNT(DISTINCT install) FROM reports WHERE {in_ids(ids)} AND currency=? AND t>=? GROUP BY shop",
+        (*ids, cur, since)) if not listed(s) and n < UNLISTED_MIN_INSTALLS}
 
 
 def load_salt():
@@ -385,8 +423,8 @@ def validate(body):
     pid = body.get("perfumeId")
     if isinstance(pid, int) and not isinstance(pid, bool):
         pid = str(pid)
-    if not isinstance(pid, str) or not ID_RE.match(pid):
-        raise Invalid("perfumeId must be a Fragrantica perfume number")
+    if not isinstance(pid, str) or not (ID_RE.match(pid) or OWN_ID_RE.match(pid) or KEY_RE.match(pid)):
+        raise Invalid("perfumeId must be a Fragrance Notes id, name key or Fragrantica number")
     ml = num(body.get("ml"), "ml", 0.5, 1000)
     price = num(body.get("price"), "price", 0.01, 10_000_000)
     cur = body.get("currency")
@@ -395,7 +433,7 @@ def validate(body):
     per_eur = price / ml * EUR_PER[cur]
     if not (PER_ML_EUR[0] <= per_eur <= PER_ML_EUR[1]):
         raise Invalid("price per ml is not plausible")
-    return int(pid), round(ml, 2), round(price, 2), cur, shop_of(body.get("shop"))
+    return pid, round(ml, 2), round(price, 2), cur, shop_of(body.get("shop"))
 
 
 FACT_FIELDS = {"shop", "perfumeId", "brand", "name", "conc", "gender", "sizes", "gtins", "notes", "families", "lang", "year"}
@@ -580,35 +618,35 @@ def facts_stats():
     return data
 
 
-def page_prices(fragrantica_id, visitor=None, region=None):
+def page_prices(perfume_id, visitor=None, region=None):
     """Price stats for a perfume page (pages.py) plus "history": per size the lowest price of each day in the window
     (all shown shops together), for the price chart. Only the prices for one country (regions.pick: the visitor's,
     the one picked in the menu, or the eurozone), never mixed currencies; "region" says which, and where else there
     are prices. Without a visitor country (tests, the API): the most-reported currency, as before."""
-    pid = int(fragrantica_id)
     since = now_ms() - WINDOW_DAYS * 86400_000
     with db() as con:
+        ids = price_ids(con, perfume_id)
         available = {}
-        for shop, cur in con.execute("SELECT DISTINCT shop, currency FROM reports WHERE perfume_id=? AND t>=?", (pid, since)):
+        for shop, cur in con.execute(f"SELECT DISTINCT shop, currency FROM reports WHERE {in_ids(ids)} AND t>=?", (*ids, since)):
             available.setdefault(regions.country_of(shop, cur), cur)
     countries, kind = regions.pick(available, visitor, region)
     region_info = {"kind": kind, "want": (region or visitor or "").upper(), "shown": sorted(countries or available),
                    "available": available}
     if kind == "none":
-        return {"perfumeId": str(pid), "currency": None, "count": 0, "sizes": [], "history": {}, "region": region_info}
+        return {"perfumeId": perfume_id, "currency": None, "count": 0, "sizes": [], "history": {}, "region": region_info}
     cur = available[next(iter(countries))] if countries else None
-    out = stats(pid, cur, countries)
+    out = {**stats(ids, cur, countries), "perfumeId": perfume_id}
     cur = out.get("currency")
     region_info["shown"] = sorted(countries) if countries else sorted(c for c, x in available.items() if x == cur)
     history = defaultdict(list)
     if cur:
         lows = defaultdict(lambda: None)
         with db() as con:
-            hide = hidden_shops(con, pid, cur, since)
+            hide = hidden_shops(con, ids, cur, since)
             # The chart shows all the history kept (RETENTION_DAYS), not just the 30 days of the table.
             for ml, day, shop, low in con.execute(
-                    "SELECT ml, day, shop, MIN(price) FROM daily_lows WHERE perfume_id=? AND currency=? AND day>=? "
-                    "GROUP BY ml, day, shop", (pid, cur, day_of(now_ms() - RETENTION_DAYS * 86400_000))):
+                    f"SELECT ml, day, shop, MIN(price) FROM daily_lows WHERE {in_ids(ids)} AND currency=? AND day>=? "
+                    "GROUP BY ml, day, shop", (*ids, cur, day_of(now_ms() - RETENTION_DAYS * 86400_000))):
                 if shop not in hide and (countries is None or regions.country_of(shop, cur) in countries):
                     k = (ml, day)
                     lows[k] = low if lows[k] is None else min(lows[k], low)
@@ -619,28 +657,29 @@ def page_prices(fragrantica_id, visitor=None, region=None):
     return out
 
 
-def stats(pid, currency=None, countries=None):
-    """countries: only prices for these countries (regions.country_of), e.g. {"NL"}; None: all of the currency."""
+def stats(ids, currency=None, countries=None):
+    """ids: what one perfume's prices are stored under (price_ids). countries: only prices for these countries
+    (regions.country_of), e.g. {"NL"}; None: all of the currency."""
     since = now_ms() - WINDOW_DAYS * 86400_000
     with db() as con:
         curs = [r[0] for r in con.execute(
-            "SELECT currency FROM reports WHERE perfume_id=? AND t>=? GROUP BY currency ORDER BY COUNT(*) DESC",
-            (pid, since))]
+            f"SELECT currency FROM reports WHERE {in_ids(ids)} AND t>=? GROUP BY currency ORDER BY COUNT(*) DESC",
+            (*ids, since))]
         cur = currency if currency in curs else (curs[0] if curs and not currency else currency)
         all_rows = con.execute(
-            "SELECT ml, price, per_ml, shop, install, t FROM reports WHERE perfume_id=? AND currency=? AND t>=?",
-            (pid, cur, since)).fetchall() if cur else []
+            f"SELECT ml, price, per_ml, shop, install, t FROM reports WHERE {in_ids(ids)} AND currency=? AND t>=?",
+            (*ids, cur, since)).fetchall() if cur else []
         if countries is not None:
             all_rows = [r for r in all_rows if regions.country_of(r["shop"], cur) in countries]
-        hide = hidden_shops(con, pid, cur, since) if cur else set()
+        hide = hidden_shops(con, ids, cur, since) if cur else set()
         all_rows = [r for r in all_rows if r["shop"] not in hide]
         history = defaultdict(list)   # (ml, shop) -> daily lowest prices in the window
         for ml, shop, price in (con.execute(
-                "SELECT ml, shop, price FROM daily_lows WHERE perfume_id=? AND currency=? AND day>=?",
-                (pid, cur, day_of(since))) if cur else []):
+                f"SELECT ml, shop, price FROM daily_lows WHERE {in_ids(ids)} AND currency=? AND day>=?",
+                (*ids, cur, day_of(since))) if cur else []):
             if shop not in hide and (countries is None or regions.country_of(shop, cur) in countries):
                 history[(ml, shop)].append(price)
-    out = {"perfumeId": str(pid), "currency": cur, "currencies": curs, "days": WINDOW_DAYS, "count": len(all_rows)}
+    out = {"perfumeId": str(ids[0]), "currency": cur, "currencies": curs, "days": WINDOW_DAYS, "count": len(all_rows)}
     if not all_rows:
         return out
     r4 = lambda x: round(x, 4)
@@ -735,6 +774,7 @@ def add_report(install, pid, ml, price, cur, shop):
     # No outlier check here: odd prices are stored and only left out in stats() (see OUTLIER_LOW).
     per, t = price / ml, now_ms()
     with db() as con:
+        pid = price_key(con, pid)
         con.execute("""INSERT INTO reports (perfume_id, ml, price, currency, per_ml, shop, install, t)
             VALUES (?,?,?,?,?,?,?,?)
             ON CONFLICT (install, perfume_id, shop, ml) DO UPDATE SET
@@ -858,15 +898,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.page_get(u)
         if self.static_get(u):
             return
-        m = re.fullmatch(r"/prices/([0-9]+)", u.path)
-        if not m or not ID_RE.match(m.group(1)):
+        m = re.fullmatch(r"/prices/([^/]+)", u.path)
+        raw = unquote(m.group(1)) if m else ""
+        if not (ID_RE.match(raw) or OWN_ID_RE.match(raw) or KEY_RE.match(raw)):
             if (self.headers.get("Host") or "").split(":")[0] == SITE_HOST:   # a person on the website: a real page
                 return self.send(404, pages.not_found("en"), "text/html; charset=utf-8", "public, max-age=300")
             return self.reply(404, {"error": "not found"})
         cur = (parse_qs(u.query).get("currency") or [None])[0]
         if cur is not None and cur not in EUR_PER:
             return self.reply(400, {"error": "unknown currency"})
-        self.reply(200, stats(int(m.group(1)), cur), [("Cache-Control", "public, max-age=300")])
+        with db() as con:
+            ids = price_ids(con, raw)
+        self.reply(200, {**stats(ids, cur), "perfumeId": raw}, [("Cache-Control", "public, max-age=300")])
 
     def send(self, code, data, ctype, cache="public, max-age=600", headers=()):
         if isinstance(data, str):
