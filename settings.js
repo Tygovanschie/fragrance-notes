@@ -127,6 +127,35 @@
     return EN_FALLBACK[key] || key;
   };
 
+  // Extension 2.0: our own perfume id (12 hex) or the name key of a perfume the database doesn't know yet (as the
+  // server's KEY_RE). Fragrantica numbers (1.x favourites and alerts) are not.
+  const isOwnId = id => typeof id === 'string' && (/^[0-9a-f]{12}$/.test(id) ||
+    /^[^|\x00-\x1f]{1,80}\|[^|\x00-\x1f]{1,120}\|(extrait|parfum|edp|edt|edc)?\|[mf]?$/.test(id));
+
+  // The panel's data (what panel-ui.js renderBody reads) from a GET /catalog/lookup perfume. shopNotes: the shop
+  // page's own notes (content.js readFacts), shown instead of ours when the shop lists any.
+  const TIERS = { top: 'tierTop', heart: 'tierHeart', base: 'tierBase' };
+  const panelData = (p, lang, shopNotes = null) => {
+    const v = p.votes || {};
+    const chip = (name, img) => ({ name, img: img || '', url: '' });
+    const fromShop = !!shopNotes && ['top', 'heart', 'base', 'mentioned'].some(k => shopNotes[k]?.length);
+    const tiers = list => Object.keys(TIERS).map(k => ({ tier: k, label: t(lang, TIERS[k]), names: list(k) })).filter(x => x.names.length);
+    let notes = fromShop ? tiers(k => (shopNotes[k] || []).map(n => chip(n)))
+      : tiers(k => (p.notes?.[k] || []).filter(n => n.confirmed).map(n => chip(n.label || n.name, n.photo)));
+    if (fromShop && !notes.length) notes = [{ tier: '', label: '', names: shopNotes.mentioned.map(n => chip(n)) }];
+    return {
+      id: p.id || p.key, title: `${p.brand} ${p.name}`, url: p.url || '', photo: p.photo || '',
+      rating: v.rating ? v.rating.avg.toFixed(1) : '', ratingCount: v.rating ? v.rating.n : 0,
+      longevity: v.longevity || null, sillage: v.sillage || null, priceValue: v.value || null, gender: v.gender || null,
+      wear: (p.wear || []).map(w => ({ label: t(lang, w.key), n: w.n })), wearEstimated: true,
+      accords: (p.accords || []).map(({ name, width, bg, fg }) => ({ name, width, bg, fg })),
+      notes, notesFrom: fromShop ? 'shop' : 'db',
+      similar: (p.similar || []).map(x => ({ name: x.name, brand: x.brand, url: x.url, img: x.photo || '' })),
+      labels: { ...(p.labels || {}), wear: t(lang, 'wear') },
+      year: p.year ? String(p.year) : '', audience: '',
+    };
+  };
+
   async function load() {
     try {
       const { settings } = await chrome.storage.sync.get('settings');
@@ -441,5 +470,5 @@
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, loadSettings: load };
+  globalThis.FN = { logo, swapFlower, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, IS_FIREFOX, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, SECTION_LABELS, THEMES, LANGS, LANG_HOSTS, t, isOwnId, panelData, loadSettings: load };
 })();
