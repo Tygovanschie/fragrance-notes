@@ -1,0 +1,151 @@
+"""crawl_notino.py: reading a Notino product page, matching it to the perfume we miss, and stopping when blocked."""
+import datetime
+import json
+import os
+import sqlite3
+import tempfile
+import unittest
+
+import crawl_brands as cb
+import crawl_notino as cn
+
+LD = {"@context": "https://schema.org", "@type": "Product", "gtin13": "03605522040588",
+      "category": "Eau de Toilette voor Mannen ", "name": "Armani Emporio Stronger With You",
+      "brand": {"@type": "Brand", "name": "Armani"},
+      "offers": [{"@type": "Offer", "name": "Armani Emporio Stronger With You 100 ml"},
+                 {"@type": "Offer", "name": "Armani Emporio Stronger With You 50 ml"}]}
+# The shape of the real page (2026-12-08): the tier label with a tooltip in one cell, the notes in the next.
+PAGE = (f'<html><script type="application/ld+json">{json.dumps(LD)}</script><table>'
+        '<tr><td class="a">Topnoten<div class="d"><div>Topnoten - Zijn de geuren die in de eerste minuten …</div></div></td>'
+        '<td class="c1egxfdy">Kardemom, Roze Peper , Viooltjesblad , Munt </td></tr>'
+        '<tr><td class="a">Hartnoten<div>Hartnoten - …</div></td><td class="c1egxfdy">Salie , Meloen , Ananas </td></tr>'
+        '<tr><td class="a">Basisnoten<div>…</div></td><td class="c1egxfdy">Vanille , Kastanje , Ceder , Belambra Hout </td></tr>'
+        '</table></html>')
+SEARCH = ('<a href="/armani/emporio-stronger-with-you-intensely-eau-de-parfum-voor-mannen/p-16286591/">'
+          '<a href="/armani/emporio-stronger-with-you-absolutely-parfum-voor-mannen/p-16067709/">'
+          '<a href="/armani/emporio-stronger-with-you-eau-de-toilette-voor-mannen/p-650688/">'
+          '<a href="/armani/emporio-because-its-you-eau-de-parfum-voor-vrouwen/p-652812/">')
+ITEM = {"id": "b32aac0729de", "brand": "Armani", "name": "Stronger With You", "conc": "edt", "seen": ["douglas.nl"]}
+
+
+class FakeShop:
+    def __init__(self, block_at=None):
+        self.urls, self.block_at = [], block_at
+
+    def search(self, item):
+        self.urls.append("search")
+        if self.block_at == "search":
+            raise cn.Blocked("HTTP 429")
+        return SEARCH
+
+    def product(self, url):
+        self.urls.append(url)
+        return PAGE
+
+
+class Crawl(unittest.TestCase):
+    def test_reads_a_product_page(self):
+        f = cn.parse_product(PAGE)
+        self.assertEqual((f["shop"], f["brand"], f["conc"], f["gender"], f["sizes"], f["gtins"]),
+                         ("notino.nl", "Armani", "edt", "m", [50.0, 100.0], ["3605522040588"]))
+        self.assertEqual(f["notes"]["top"], ["Kardemom", "Roze Peper", "Viooltjesblad", "Munt"])
+        self.assertEqual(f["notes"]["base"], ["Vanille", "Kastanje", "Ceder", "Belambra Hout"])
+        self.assertIsNone(cn.parse_product("<html>a search page</html>"))
+
+    def test_only_the_same_perfume(self):
+        f = cn.parse_product(PAGE)
+        self.assertTrue(cn.same_perfume(ITEM, f))
+        self.assertFalse(cn.same_perfume({**ITEM, "name": "Stronger With You Intensely"}, f))
+        self.assertFalse(cn.same_perfume({**ITEM, "conc": "edp"}, f))
+
+    def test_candidates_from_search(self):
+        got = cn.candidates(SEARCH, ITEM)
+        self.assertEqual(got, ["https://www.notino.nl/armani/emporio-stronger-with-you-eau-de-toilette-voor-mannen/p-650688/"])
+        self.assertEqual(cn.candidates(SEARCH, {**ITEM, "name": "Stronger With You Intensely", "conc": "edp"}),
+                         ["https://www.notino.nl/armani/emporio-stronger-with-you-intensely-eau-de-parfum-voor-mannen/p-16286591/"])
+
+    def _run(self, shop, items):
+        old = (cn.DB, cn.STATE, cn.missing.todo, cn.send)
+        sent = []
+        with tempfile.TemporaryDirectory() as d:
+            cn.DB, cn.STATE = os.path.join(d, "prices.db"), os.path.join(d, "crawl_notino.json")
+            sqlite3.connect(cn.DB).close()
+            cn.missing.todo = lambda con: ([], items)
+            cn.send = lambda facts: sent.append(facts) or 201
+            try:
+                line = cn.run(shop=shop, today=datetime.date(2026, 12, 8))
+                again = cn.run(shop=shop, today=datetime.date(2026, 12, 9))
+            finally:
+                cn.DB, cn.STATE, cn.missing.todo, cn.send = old
+        return line, again, sent
+
+    def test_sends_once_and_skips_shops_that_did(self):
+        shop = FakeShop()
+        line, again, sent = self._run(shop, [ITEM, {**ITEM, "id": "x", "seen": ["notino.nl"]}])
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0]["notes"]["heart"], ["Salie", "Meloen", "Ananas"])
+        self.assertIn("1 sent", line)
+        self.assertIn("(0 to try)", again)          # tried once: not again the next night
+
+    def test_stops_when_blocked(self):
+        line, again, sent = self._run(FakeShop(block_at="search"), [ITEM])
+        self.assertEqual(sent, [])
+        self.assertIn("stopped: HTTP 429", line)
+        self.assertIn("(1 to try)", again)          # not marked as tried
+
+
+def brand_page(name, body, ld_type="Product", description=""):
+    ld = {"@context": "https://schema.org", "@type": ld_type, "name": name, "description": description}
+    return (f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body>'
+            '<header><nav><a>Top Handle Bags</a><a>Base Camp</a></nav></header>' + body + '</body></html>')
+
+
+# The shapes of the real pages (2026-12-08): lattafa-usa.com, armaf.com, arianagrandefragrances.com, burberry.com.
+LATTAFA = brand_page("Khamrah", '<div><h3>Top Notes</h3><p>Cinnamon, Nutmeg, Bergamot</p><h3>Middle Notes</h3>'
+                     '<p>Dates, Praline, Tuberose</p><h3>Base Notes</h3><p>Vanilla, Tonka Bean, Amberwood</p></div>'
+                     '<h2>You may also like</h2><div><h3>Top Notes</h3><p>Rose, Oud</p></div>', "ProductGroup")
+ARMAF = brand_page("Odyssey Artisto", '<li>Top Notes</li><li>Bergamot</li><li>Nutty Notes</li><li>Sage</li><li>Middle Notes</li>'
+                   '<li>Coconut</li><li>Base Notes</li><li>Amber</li><li>Vanilla</li><li>Add to cart</li>')
+# No ld+json there: the Open Graph tags say it's a product.
+ARIANA = ('<html><meta property="og:type" content="product"><meta property="og:title" content="Cloud">'
+          '<p>Top: Lavender, Pear, Bergamot</p><p>Mid: Coconut, Praline</p><p>Base: Cashmere</p></html>')
+BURBERRY = brand_page("Burberry Goddess Amber Vanilla Eau de Parfum Intense 50ml - Women | Burberry® Official", "<p>Free delivery</p>",
+                      description="At the top, a luminous lavender essence meets a maple syrup accord, with vanilla.")
+
+
+class Brands(unittest.TestCase):
+    def test_reads_labelled_lists(self):
+        it = {"brand": "Lattafa", "name": "Khamrah", "conc": "edp"}
+        f, why = cb.parse_page(LATTAFA, it, False)
+        self.assertEqual(f["notes"]["top"], ["Cinnamon", "Nutmeg", "Bergamot"])   # not the next product's
+        self.assertEqual(f["notes"]["base"], ["Vanilla", "Tonka Bean", "Amberwood"])
+        f, _ = cb.parse_page(ARMAF, {"brand": "Armaf", "name": "Odyssey Artisto", "conc": "edp"}, False)
+        self.assertEqual((f["notes"]["top"], f["notes"]["base"]), (["Bergamot", "Sage"], ["Amber", "Vanilla"]))
+        f, _ = cb.parse_page(ARIANA, {"brand": "Ariana Grande", "name": "Cloud", "conc": "edp"}, False)
+        self.assertEqual((f["notes"]["heart"], f["notes"]["base"]), (["Coconut", "Praline"], ["Cashmere"]))
+
+    def test_description_when_no_lists(self):
+        it = {"brand": "Burberry", "name": "Goddess Amber Vanilla Intense", "conc": "edp"}
+        f, why = cb.parse_page(BURBERRY, it, True)       # the page says Eau de Parfum: no doubt about the concentration
+        self.assertEqual(f["notes"]["mentioned"], ["lavender", "maple syrup", "vanilla"])
+        self.assertEqual((f["notes"]["top"], f["name"]), ([], "Goddess Amber Vanilla Intense"))
+
+    def test_only_the_same_perfume(self):
+        it = {"brand": "Lattafa", "name": "Ana Abiyedh", "conc": "edp"}
+        self.assertEqual(cb.parse_page(brand_page("Ana Abiyedh Coral", "<p>Top: Coral</p>"), it, False)[1],
+                         "other perfume: Ana Abiyedh Coral")
+        burberry = {"brand": "Burberry", "name": "Goddess Amber Vanilla Intense", "conc": "parfum"}
+        self.assertEqual(cb.parse_page(BURBERRY, burberry, False)[1], "other concentration: edp")
+        self.assertEqual(cb.parse_page(ARIANA, {"brand": "Ariana Grande", "name": "Cloud", "conc": "edp"}, True)[1],
+                         "concentration unknown")   # we know Cloud in two concentrations and the page doesn't say
+        self.assertEqual(cb.parse_page("<p>Top: Rose</p>", it, False)[1], "not a product page")
+
+    def test_candidates_from_sitemap(self):
+        urls = ["https://www.lattafa-usa.com/products/ana-abiyedh-coral", "https://www.lattafa-usa.com/products/ana-abiyedh",
+                "https://www.lattafa-usa.com/products/khamrah-qahwa", "https://www.lattafa-usa.com/products/khamrah"]
+        self.assertEqual(cb.candidates(urls, {"brand": "Lattafa", "name": "Ana Abiyedh"}), urls[1::-1])
+        self.assertEqual(cb.candidates(urls, {"brand": "Lattafa", "name": "Khamrah"}), [urls[3], urls[2]])
+
+
+if __name__ == "__main__":
+    unittest.main()
