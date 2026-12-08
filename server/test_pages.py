@@ -1212,6 +1212,24 @@ class PagesTest(unittest.TestCase):
         self.assertNotIn("smell_de", en)
         self.assertNotIn("smell_de", changed)
 
+    def test_morning_digest_sees_the_midnight_run(self):
+        # The run at 00:00 Dutch time is 23:00 UTC, so it files its work under the day before; the 07:00 UTC digest
+        # (days=1) must still show it, and must not show the run before the previous digest.
+        import maintenance, datetime
+        old = maintenance.AUTO_DB
+        with tempfile.TemporaryDirectory() as d:
+            maintenance.AUTO_DB = os.path.join(d, "auto.db")
+            try:
+                con = maintenance.open_rw()
+                con.execute("INSERT INTO changes VALUES ('2026-12-07', 'note text nl', 'black pepper', 'new text')")
+                con.execute("INSERT INTO changes VALUES ('2026-12-06', 'note text nl', 'old', 'mailed yesterday')")
+                con.commit()
+                con.close()
+                got = maintenance.week(today=datetime.date(2026, 12, 8), days=1)
+            finally:
+                maintenance.AUTO_DB = old
+        self.assertEqual([c["item"] for c in got["changes"]], ["black pepper"])
+
     def test_nightly_maintenance(self):
         import maintenance
         old = maintenance.AUTO_DB
