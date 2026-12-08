@@ -283,6 +283,24 @@ class Build(unittest.TestCase):
                            ("Libre Refillable - Summer Deal", "Libre"), ("Sunset", "Sunset"), ("Jet Set", "Jet Set")]:
             self.assertEqual(catalog.strip_promo(raw), clean, raw)
 
+    def test_unknown_note_spellings_of_known_notes(self):
+        # The night job's unknown list of 2026-12-08: spellings of notes we know, and one word that is no note.
+        for raw, key in [("cedar wood", "cedar"), ("Oud wood", "oud"), ("cinnamon bark oil", "cinnamon"), ("Rozenblaadjes", "rose"),
+                         ("warme aroma's van amber", "amber"), ("CHINESE ROZE PIOENROOS", "peony"), ("Spaanse Peper", "chili pepper"),
+                         ("Orris Germanica Resinoid", "iris"), ("Sensuele", "")]:
+            self.assertEqual(catalog.note_key(raw), key, raw)
+        self.assertNotEqual(catalog.note_key("cedarwood Alaska"), "cedar")   # another tree
+
+    def test_douglas_product_types(self):
+        # Review page 2026-12-07: a purse spray is the perfume itself, a body oil is another product.
+        import obf
+        for raw, clean in [("N°5 Tasverstuiver", "N°5"), ("Libre Reisverstuiver", "Libre"), ("Good Girl Purse Spray", "Good Girl")]:
+            self.assertEqual(catalog.strip_promo(raw), clean, raw)
+        for name in ["1957 Geparfumeerde Olie Voor Het Lichaam", "Coco Mademoiselle Body Oil", "Libre Huile pour le Corps", "Black Opium Hair Oil"]:
+            self.assertTrue(obf.not_perfume("Chanel", name), name)
+        for name in ["Burberry Body", "Oud Wood", "Olie"]:
+            self.assertFalse(obf.not_perfume("X", name), name)
+
     def test_shop_words_and_collection_names_tygo_picked(self):
         # From the maintenance email of 2026-11-26: VERSTUIVER and "kopen" are shop words, "Signature Fragrances"
         # a Tom Ford collection label, "J.P. Gaultier" the house; "Absolutely" is part of the name.

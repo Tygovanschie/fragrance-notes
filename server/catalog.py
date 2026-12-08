@@ -76,7 +76,7 @@ NAME_FILLER = {"pour", "for", "voor", "fur", "per", "para", "spray", "vapo", "va
 PROMO_TAIL = re.compile(r"[\s,]*[-–(\[/]?\s*\b(?:summer deal|winter deal|black friday deal|deal|actie|aanbieding|"
                         r"rechargeable|refillable|refill|recharge|navulbaar|nachfullbar|nachfüllbar|"
                         r"travel(?: size| spray| edition)?|new in box|brand new|tester|gift ?set|coffret|"
-                        r"parf[uü]m(?:[uü])? seti|seti|verstuiver|kopen)\b\s*[)\]]?\s*$", re.I)
+                        r"parf[uü]m(?:[uü])? seti|seti|(?:handtas|tas|reis)?verstuiver|purse spray|kopen)\b\s*[)\]]?\s*$", re.I)
 # Collection names that some shops put in front of the name and others leave out ("Signature Fragrances Ombré
 # Leather" at Douglas, "Ombré Leather" at Tom Ford): name_key and the displayed name leave them out.
 LINE_PREFIX = {"tom ford": re.compile(r"^\s*(?:signature fragrances?|signature collection|private blend)\b[\s:–-]*", re.I)}
@@ -128,7 +128,7 @@ NOTE_DESCRIPTORS = {
     "grand", "vert", "zand", "coeur", "kostbare", "essences", "houtachtige", "houtachtig", "sensuele", "witte",
 }
 # Things shops list as a note that aren't one ("Bovenlichaam" from a description, a lone "Noot").
-NOTE_JUNK = {"bovenlichaam", "lichaam", "huid", "skin", "body", "geur", "scent", "parfum", "perfume", "fragrance"}
+NOTE_JUNK = {"sensuele", "bovenlichaam", "lichaam", "huid", "skin", "body", "geur", "scent", "parfum", "perfume", "fragrance"}
 # Words in front of a note that don't change it: "compositie van zure kersen" (Notino) = "zure kersen".
 NOTE_PREFIX = re.compile(r"^(?:compositie|composition|trio|duo|combinatie|combination|melange|mix|blend|accord|akkoord|akkord)"
                          r"(?: (?:van|of|de|d|di|von|aus))? ")
@@ -145,7 +145,7 @@ glazed chestnut: geglazuurde kastanje | geglazuurde kastanjes | gekristalliseerd
 bourbon vanilla: bourbon vanille | bourbonvanille | bourbon vanilla | vanille bourbon | vanilla bourbon | vainilla bourbon
 frangipani: frangipani | frangipanier | plumeria | frangipane bloem
 lavender: lavendel | lavender | lavande | lavanda
-cinnamon: kaneel | cinnamon | zimt | cannelle | canela | cannella
+cinnamon: kaneel | cinnamon | zimt | cannelle | canela | cannella | cinnamon bark
 sage: salie | sage | salbei | sauge | salvia
 pepper: peper | peperkorrel | peperkorrels | pepper | peppercorn | peppercorns | pfeffer | poivre | pimienta | pepe | pimenta
 pink pepper: roze peper | roze peperkorrel | roze peperkorrels | pink pepper | pink peppercorn | pink peppercorns | rosa pfeffer | rosa pepper | baies roses | poivre rose | pimienta rosa | pepe rosa
@@ -153,10 +153,10 @@ black pepper: zwarte peper | black pepper | schwarzer pfeffer | poivre noir | pi
 cardamom: kardemom | kardemon | cardamom | kardamom | cardamome | cardamomo
 juniper: jeneverbes | jeneverbessen | jenever | jeneverstruik | juniper | juniper berry | juniper berries | wacholder | wacholderbeere | genievre | baies de genievre | enebro | ginepro
 ginger: gember | ginger | ingwer | gingembre | jengibre | zenzero
-bergamot: bergamot | bergamotte | bergamota | bergamotto | calabrian bergamot | calabrian bergamot heart | bergamot heart | bergamotto di calabria
-lemon: citroen | lemon | zitrone | citron | limon | limone
-mandarin: mandarijn | mandarin | mandarine | mandarina | mandarino
-orange: sinaasappel | oranje | orange | naranja | arancia
+bergamot: bergamot | bergamotte | bergamota | bergamotto | calabrian bergamot | calabrian bergamot heart | bergamot heart | bergamotto di calabria | bergamot italy
+lemon: citroen | lemon | zitrone | citron | limon | limone | lemon primofiore
+mandarin: mandarijn | mandarin | mandarine | mandarina | mandarino | mandarin yellow | mandarin juice natsource
+orange: sinaasappel | oranje | orange | naranja | arancia | sweet orange
 grapefruit: grapefruit | pompelmoes | pamplemousse | pomelo | pompelmo
 apple: appel | apple | apfel | pomme | manzana | mela
 pear: peer | pear | birne | poire | pera
@@ -168,8 +168,8 @@ raspberry: framboos | frambozen | raspberry | himbeere | framboise | frambuesa |
 pineapple: ananas | pineapple | pina
 coconut: kokos | kokosnoot | kokoshout | coconut | kokosnuss | noix de coco | coco | cocco
 passion fruit: passievrucht | maracuja | passion fruit | passionsfrucht | fruit de la passion | fruta de la pasion | frutto della passione
-rose: roos | rozen | rose | roses | rosa | rosen
-jasmine: jasmijn | jasmine | jasmin | jazmin | gelsomino
+rose: roos | rozen | rose | roses | rosa | rosen | rozenblaadjes | red roses
+jasmine: jasmijn | jasmine | jasmin | jazmin | gelsomino | jasmine petals | jasmine morning
 orange blossom: oranjebloesem | oranje bloesem | oranjebloem | sinaasappelbloesem | sinaasappelboom bloesem | orange blossom | orangenblute | orangenbluete | fleur d oranger | azahar | fiori d arancio | fiore d arancio
 tuberose: tuberoos | tuberose | tuberosa | tubereuse
 violet: viooltje | viooltjes | violet | veilchen | violette | violeta | violetta
@@ -177,10 +177,10 @@ lily of the valley: lelietje van dalen | lily of the valley | maiglockchen | mug
 patchouli: patchoeli | patchouli | pachuli | patchouly | patchuli | pathouli
 vetiver: vetiver | vetivert | vetyver
 sandalwood: sandelhout | sandalwood | sandelholz | bois de santal | santal | sandalo
-cedar: ceder | cederhout | cedar | cedarwood | zeder | zedernholz | cedre | bois de cedre | cedro
-oud: oud | oudh | agarwood | oudhout | adlerholz | bois d oud
-amber: amber | barnsteen | ambra | ambre | ambar | amberachtig | amberachtige | ambery | ambrato
-musk: muskus | musk | moschus | musc | almizcle | muschio
+cedar: ceder | cederhout | cedar | cedarwood | zeder | zedernholz | cedre | bois de cedre | cedro | cedar wood
+oud: oud | oudh | agarwood | oudhout | adlerholz | bois d oud | oud wood
+amber: amber | barnsteen | ambra | ambre | ambar | amberachtig | amberachtige | ambery | ambrato | aroma s van amber
+musk: muskus | musk | moschus | musc | almizcle | muschio | muskustonen
 leather: leer | leren | leather | leder | cuir | cuero | cuoio | leerachtig | leerachtige | leathery | ledrig | saffiano leather | vegetal leather | vegetable leather
 tobacco: tabak | tabaksbladeren | tabaksblad | tobacco | tabac | tabaco | tabacco
 honey: honing | honey | honig | miel | miele
@@ -189,7 +189,7 @@ coffee: koffie | coffee | kaffee | cafe | caffe
 cocoa: cacao | cocoa | kakao
 chocolate: chocolade | chocolate | schokolade | chocolat | cioccolato
 almond: amandel | almond | mandel | amande | almendra | mandorla
-benzoin: benzoe | benzoine | benzoin | benjoin | benjui | benzoino
+benzoin: benzoe | benzoine | benzoin | benjoin | benjui | benzoino | benzoin resinoid
 incense: wierook | incense | weihrauch | encens | incienso | incenso
 myrrh: mirre | myrrh | myrrhe | mirra
 oakmoss: eikenmos | eiken mos | eikmos | oakmoss | oak moss | eichenmoos | mousse de chene | musgo de roble | muschio di quercia
@@ -208,12 +208,12 @@ saffron: saffraan | saffron | safran | azafran | zafferano
 clove: kruidnagel | kruidnagels | clove | cloves | nelke | gewurznelke | clou de girofle | clavo | chiodi di garofano
 nutmeg: nootmuskaat | nutmeg | muskatnuss | noix de muscade | nuez moscada | noce moscata
 maple syrup: ahornsiroop | maple syrup | ahornsirup | sirop d erable | jarabe de arce | sciroppo d acero
-iris: iris | irissen | irisbloem | iriswortel | orris | orriswortel | orris root | iris pallida | racine d iris | iriswurzel | giaggiolo
+iris: iris | irissen | irisbloem | iriswortel | orris | orriswortel | orris root | iris pallida | racine d iris | iriswurzel | giaggiolo | orris butter | orris germanica resinoid
 neroli: neroli | neroliolie | neroli oil | neroli bigarade | neroli milk
 petitgrain: petitgrain | petit grain
 ylang ylang: ylang ylang | ylang | ilang ilang | ylangylang
 magnolia: magnolia | magnolie
-peony: pioen | pioenroos | pioenrozen | peony | peonies | pfingstrose | pivoine | peonia
+peony: pioen | pioenroos | pioenrozen | peony | peonies | pfingstrose | pivoine | peonia | chinese roze pioenroos
 freesia: fresia | freesia | freesie
 lily: lelie | lelies | lily | lilies | lilie | lis | lys | giglio
 water lily: waterlelie | water lily | nenuphar | seerose | ninfea
@@ -222,7 +222,7 @@ gardenia: gardenia | gardenie
 osmanthus: osmanthus | osmanthe | osmanto
 mimosa: mimosa | mimose
 lilac: sering | seringen | lilac | flieder | lilas | lila
-hyacinth: hyacint | hyacinth | hyazinthe | jacinthe | jacinto | giacinto
+hyacinth: hyacint | hyacinth | hyazinthe | jacinthe | jacinto | giacinto | blue hyacinth
 narcissus: narcis | narcissen | narcissus | narzisse | narcisse | narciso
 orchid: orchidee | orchideeen | orchid | orchidee noire | orquidea | orchidea
 honeysuckle: kamperfoelie | honeysuckle | geissblatt | chevrefeuille | madreselva | caprifoglio
@@ -230,7 +230,7 @@ heliotrope: heliotroop | heliotrope | heliotrop | heliotropo
 carnation: anjer | anjers | carnation | oeillet | clavel | garofano
 cyclamen: cyclaam | cyclamen | alpenveilchen
 champaca: champaca | champak
-ambrette: ambrette | ambrettezaad | muskuszaad | ambrette seed | graine d ambrette
+ambrette: ambrette | ambrettezaad | muskuszaad | ambrette seed | graine d ambrette | ambrette seeds
 lime: limoen | limoenen | lime | limette | citron vert | lima | limetta
 yuzu: yuzu
 bitter orange: bittere sinaasappel | bitter orange | bigarade | bitterorange | orange amere | naranja amarga | arancia amara
@@ -242,7 +242,7 @@ lemongrass: citroengras | lemongrass | zitronengras | citronnelle | hierba limon
 fig: vijg | vijgen | vijgenblad | fig | fig leaf | feige | figue | higo | fico
 banana: banaan | banana | banane
 mango: mango | mangue
-lychee: lychee | litchi | lychees
+lychee: lychee | litchi | lychees | fruitige lychee
 blackberry: braam | bramen | blackberry | brombeere | mure | mora
 strawberry: aardbei | aardbeien | strawberry | erdbeere | fraise | fresa | fragola
 apricot: abrikoos | abrikozen | apricot | aprikose | abricot | albaricoque | albicocca
@@ -268,7 +268,7 @@ wine: wijn | wine | wein | vin | vino
 champagne: champagne
 anise: anijs | anise | anis | anice
 star anise: steranijs | star anise | sternanis | badiane | anis estrellado | anice stellato
-coriander: koriander | coriander | coriandre | cilantro | coriandolo
+coriander: koriander | coriander | coriandre | cilantro | coriandolo | coriander seeds
 cumin: komijn | cumin | kreuzkummel | comino
 caraway: karwij | karwijzaad | caraway | kummel | carvi | alcaravea
 tarragon: dragon | tarragon | estragon | artemisia dracunculus | dragoncello
@@ -334,7 +334,7 @@ lavandin: lavandin
 peppermint: pepermunt | peppermint | pfefferminze | pfefferminz | menthe poivree | menta piperita
 sichuan pepper: sichuan peper | szechuan peper | sichuan pepper | szechuan pepper | sichuanpfeffer | poivre de sichuan
 white pepper: witte peper | white pepper | weisser pfeffer | poivre blanc | pimienta blanca | pepe bianco
-chili pepper: chilipeper | chili peper | chili | chili pepper | chilischote | piment | rode peper | red pepper | roter pfeffer | poivre rouge
+chili pepper: chilipeper | chili peper | chili | chili pepper | chilischote | piment | rode peper | red pepper | roter pfeffer | poivre rouge | spaanse peper
 jasmine sambac: sambac | jasmijn sambac | sambac jasmijn | jasmine sambac | sambac jasmine | jasmin sambac
 green apple: groene appel | green apple | gruner apfel | pomme verte | manzana verde | mela verde
 green mandarin: groene mandarijn | green mandarin | grune mandarine | mandarine verte | mandarina verde

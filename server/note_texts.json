@@ -254,5 +254,185 @@
     "source": "https://en.wikipedia.org/wiki/Viola_odorata",
     "sourceName": "Wikipedia",
     "license": "CC BY-SA 4.0"
+  },
+  "wormwood": {
+    "smell": "Wormwood smells bitter, green and herbal, like crushed leaves with a sharp, almost medicinal edge. It's the plant behind absinthe, and in a perfume it adds a dry, slightly wild bite.",
+    "origin": "Artemisia absinthium, a silvery plant from Europe and Asia. Perfumers use an essential oil distilled from its leaves and flowering tops, in small amounts because it is strong.",
+    "smell_nl": "Alsem ruikt bitter, groen en kruidig, als fijngewreven blaadjes met een scherp, bijna medicinaal randje. Het is de plant achter absint, en in een parfum geeft het een droge, ietwat wilde beet.",
+    "origin_nl": "Artemisia absinthium, een zilvergrijze plant uit Europa en Azië. Parfumeurs gebruiken een etherische olie uit de bladeren en bloeiende toppen, in kleine hoeveelheden omdat hij sterk is."
+  },
+  "thyme": {
+    "smell": "Thyme smells warm and herbal, like the dried herb in a kitchen jar, with a sharp, slightly medicinal side. It gives a perfume a sunny, Mediterranean, slightly spicy feel.",
+    "origin": "Thymus vulgaris, a small shrub from the Mediterranean. Perfumers use an essential oil distilled from its leaves and flowers; thymol gives it its sharp edge.",
+    "smell_nl": "Tijm ruikt warm en kruidig, als het gedroogde kruid uit een potje in de keuken, met een scherpe, licht medicinale kant. Het geeft een parfum een zonnig, mediterraan, licht kruidig gevoel.",
+    "origin_nl": "Thymus vulgaris, een kleine struik uit het Middellandse Zeegebied. Parfumeurs gebruiken een etherische olie uit de bladeren en bloemen; thymol geeft hem zijn scherpe randje."
+  },
+  "amberwood": {
+    "smell": "Amberwood smells dry, woody and warm, with a radiant, slightly salty glow that lingers on skin and clothes. It's a base note that makes a perfume feel bigger and last longer.",
+    "origin": "Not a tree: amberwood is a woody-amber effect built from aroma materials made in a lab, such as Ambroxan and other woody ambers.",
+    "smell_nl": "Amberhout ruikt droog, houtig en warm, met een stralende, licht zoute gloed die op huid en kleding blijft hangen. Het is een basisnoot die een parfum groter laat voelen en langer laat blijven.",
+    "origin_nl": "Geen boom: amberhout is een houtig-amberachtig effect, opgebouwd uit geurstoffen uit het lab, zoals Ambroxan en andere houtige ambers."
+  },
+  "aquatic": {
+    "smell": "Aquatic notes smell like sea air and wet stones: fresh, watery and slightly salty, with a cool, clean feel. They became popular in the 1990s and give a perfume an airy, summery freshness.",
+    "origin": "There is no oil of water: the effect is built from aroma materials made in a lab, most famously Calone, which smells of sea breeze and melon.",
+    "smell_nl": "Aquatische noten ruiken naar zeelucht en natte stenen: fris, waterig en licht zout, met een koel, schoon gevoel. Ze werden populair in de jaren negentig en geven een parfum een luchtige, zomerse frisheid.",
+    "origin_nl": "Er bestaat geen olie van water: het effect wordt opgebouwd uit geurstoffen uit het lab, het bekendst Calone, dat naar zeebries en meloen ruikt."
+  },
+  "glazed chestnut": {
+    "smell": "Glazed chestnut smells like marrons glacés: roasted chestnuts cooked in sugar syrup, nutty and creamy with a vanilla-like sweetness. It's a gourmand base note that makes a perfume feel cosy and edible.",
+    "origin": "Chestnuts give no oil for perfume: the note is an accord of nutty, caramel and vanilla materials, many of them made in a lab.",
+    "smell_nl": "Geglaceerde kastanje ruikt naar marrons glacés: geroosterde kastanjes gekookt in suikerstroop, nootachtig en romig met een vanilleachtige zoetheid. Het is een gourmand basisnoot die een parfum knus en bijna eetbaar maakt.",
+    "origin_nl": "Kastanjes leveren geen olie voor parfum: de noot is een akkoord van nootachtige, karamel- en vanillegeuren, veel daarvan uit het lab."
+  },
+  "benzoin": {
+    "smell": "Benzoin smells warm, sweet and balsamic, like vanilla with a soft, resinous, slightly smoky side. It's a base note that rounds a perfume off and helps it last.",
+    "origin": "A resin that seeps from the bark of Styrax trees in Laos, Thailand and Sumatra. Perfumers dissolve it into a thick resinoid.",
+    "smell_nl": "Benzoë ruikt warm, zoet en balsemachtig, als vanille met een zachte, harsige, licht rokerige kant. Het is een basisnoot die een parfum afrondt en langer laat blijven.",
+    "origin_nl": "Een hars die uit de bast van Styrax-bomen in Laos, Thailand en Sumatra komt. Parfumeurs lossen hem op tot een dikke resinoïde."
+  },
+  "birch": {
+    "smell": "Birch smells smoky and tarry, like a campfire and a worn leather saddle. It's the classic base of leather perfumes and gives them a dark, dry edge.",
+    "origin": "Birch tar: the bark and wood of birch trees are heated without air until a dark, smoky oil comes out. It is refined before it goes into perfume.",
+    "smell_nl": "Berk ruikt rokerig en teerachtig, als een kampvuur en een versleten leren zadel. Het is de klassieke basis van leerparfums en geeft ze een donker, droog randje.",
+    "origin_nl": "Berkenteer: bast en hout van berken worden zonder lucht verhit tot er een donkere, rokerige olie uitkomt. Die wordt gezuiverd voordat hij in parfum gaat."
+  },
+  "blackcurrant bud": {
+    "smell": "Blackcurrant bud smells green and tart, like crushing a leaf from a currant bush, with a juicy fruit note and a slightly sharp, catty edge. It makes a top or heart feel lively and green.",
+    "origin": "The winter buds of the blackcurrant bush (Ribes nigrum), mainly from Burgundy in France. Perfumers use an absolute extracted from the buds.",
+    "smell_nl": "Zwarte bessenknop ruikt groen en zuur, als een fijngewreven blad van een bessenstruik, met een sappige fruittoon en een licht scherp, katachtig randje. Het maakt een top of hart levendig en groen.",
+    "origin_nl": "De winterknoppen van de zwarte bessenstruik (Ribes nigrum), vooral uit Bourgondië in Frankrijk. Parfumeurs gebruiken een absolue uit de knoppen."
+  },
+  "castoreum": {
+    "smell": "Castoreum smells animalic and leathery, with a smoky, birch-tar side and a warm, skin-like depth. In small amounts it makes a leather or amber base feel richer and more alive.",
+    "origin": "It once came from the scent glands of beavers. Today perfumers almost always use a replacement built from other materials, many made in a lab.",
+    "smell_nl": "Castoreum ruikt dierlijk en leerachtig, met een rokerige berkenteerkant en een warme, huidachtige diepte. In kleine hoeveelheden maakt het een leer- of amberbasis rijker en levendiger.",
+    "origin_nl": "Vroeger kwam het uit de geurklieren van bevers. Nu gebruiken parfumeurs bijna altijd een vervanger, opgebouwd uit andere stoffen, veel daarvan uit het lab."
+  },
+  "leather": {
+    "smell": "Leather smells like a new jacket or a car's seats: dry, slightly smoky and animalic, sometimes soft and suede-like, sometimes dark and tarry. It sits in the base and gives a perfume a bold, grown-up character.",
+    "origin": "No oil is taken from leather: the note is built from birch tar, smoky and animalic materials, and leathery molecules made in a lab, such as isobutyl quinoline.",
+    "smell_nl": "Leer ruikt als een nieuwe jas of autostoelen: droog, licht rokerig en dierlijk, soms zacht als suède, soms donker en teerachtig. Het zit in de basis en geeft een parfum een stoer, volwassen karakter.",
+    "origin_nl": "Uit leer wordt geen olie gehaald: de noot wordt opgebouwd uit berkenteer, rokerige en dierlijke stoffen, en leerachtige moleculen uit het lab, zoals isobutylchinoline."
+  },
+  "praline": {
+    "smell": "Praline smells like toasted hazelnuts in caramelised sugar, nutty and buttery like the filling of a chocolate. It's a gourmand note that makes a perfume warm and sweet.",
+    "origin": "An accord: perfumers combine nutty, caramel and vanilla materials, many of them made in a lab, to recreate the confection.",
+    "smell_nl": "Praline ruikt naar geroosterde hazelnoten in gekaramelliseerde suiker, nootachtig en boterig als de vulling van een bonbon. Het is een gourmand noot die een parfum warm en zoet maakt.",
+    "origin_nl": "Een akkoord: parfumeurs combineren nootachtige, karamel- en vanillegeuren, veel daarvan uit het lab, om het snoepgoed na te maken."
+  },
+  "vetiver": {
+    "smell": "Vetiver smells earthy and woody, like damp roots and soil, with a smoky side and a fresh, grapefruit-like edge. It's a base note that gives a perfume a dry, elegant backbone.",
+    "origin": "Chrysopogon zizanioides, a tall grass grown in Haiti, Java and India. Perfumers use an oil distilled from its dried roots.",
+    "smell_nl": "Vetiver ruikt aards en houtig, als vochtige wortels en aarde, met een rokerige kant en een fris, grapefruitachtig randje. Het is een basisnoot die een parfum een droge, elegante ruggengraat geeft.",
+    "origin_nl": "Chrysopogon zizanioides, een hoog gras dat in Haïti, Java en India wordt verbouwd. Parfumeurs gebruiken een olie uit de gedroogde wortels."
+  },
+  "bourbon geranium": {
+    "smell": "Bourbon geranium smells rosy and green at once, like a rose petal rubbed with fresh leaves, with a slightly minty edge. It brightens the heart of a perfume and sits well next to woods and citrus.",
+    "origin": "Geranium (Pelargonium) grown on Réunion, the island once called Île Bourbon. Perfumers use an essential oil distilled from its leaves and stems.",
+    "smell_nl": "Bourbongeranium ruikt tegelijk rozig en groen, als een rozenblaadje gewreven met verse bladeren, met een licht muntachtig randje. Het maakt het hart van een parfum helderder en past goed bij hout en citrus.",
+    "origin_nl": "Geranium (Pelargonium) van Réunion, het eiland dat vroeger Île Bourbon heette. Parfumeurs gebruiken een etherische olie uit de bladeren en stengels."
+  },
+  "akigalawood": {
+    "smell": "Akigalawood smells woody and peppery, with a spicy, slightly smoky side that recalls agarwood. It's a base note that gives a perfume a warm, modern woody depth.",
+    "origin": "A material from the fragrance house Givaudan, made from patchouli oil that is changed with natural enzymes.",
+    "smell_nl": "Akigalawood ruikt houtig en peperig, met een kruidige, licht rokerige kant die aan agarhout doet denken. Het is een basisnoot die een parfum een warme, moderne houtige diepte geeft.",
+    "origin_nl": "Een grondstof van het geurhuis Givaudan, gemaakt van patchouliolie die met natuurlijke enzymen wordt veranderd."
+  },
+  "blood mandarin": {
+    "smell": "Blood mandarin smells like a ripe mandarin with a redder, juicier side, tangy with a berry-like edge. It's a bright top note that makes the opening of a perfume feel fresh and fruity.",
+    "origin": "Mandarins with red-tinged flesh. In perfume the note usually comes from mandarin oil pressed from the peel, rounded off with fruity materials.",
+    "smell_nl": "Bloedmandarijn ruikt als een rijpe mandarijn met een rodere, sappigere kant, fris-zuur met een besachtig randje. Het is een heldere topnoot die de opening van een parfum fris en fruitig maakt.",
+    "origin_nl": "Mandarijnen met roodachtig vruchtvlees. In parfum komt de noot meestal van mandarijnolie uit de schil, afgerond met fruitige geurstoffen."
+  },
+  "cashmeran": {
+    "smell": "Cashmeran smells soft, musky and woody, with a powdery, slightly spicy warmth, like a cashmere sweater. It's a base note that makes a perfume feel cosy and close to the skin.",
+    "origin": "An aroma material made in a lab, created by the fragrance house IFF in the 1970s.",
+    "smell_nl": "Cashmeran ruikt zacht, muskusachtig en houtig, met een poederige, licht kruidige warmte, als een kasjmier trui. Het is een basisnoot die een parfum knus en dicht op de huid laat voelen.",
+    "origin_nl": "Een geurstof uit het lab, in de jaren zeventig gemaakt door het geurhuis IFF."
+  },
+  "cinnamon liqueur": {
+    "smell": "Cinnamon liqueur smells like warm cinnamon soaked in a sweet spirit, spicy and boozy at once. It gives a perfume a festive, warming heart.",
+    "origin": "An accord: perfumers combine cinnamon oil or cinnamon-like materials with boozy, sweet notes, many made in a lab.",
+    "smell_nl": "Kaneellikeur ruikt naar warme kaneel gedrenkt in een zoete drank, kruidig en drankachtig tegelijk. Het geeft een parfum een feestelijk, verwarmend hart.",
+    "origin_nl": "Een akkoord: parfumeurs combineren kaneelolie of kaneelachtige stoffen met drankachtige, zoete noten, veel daarvan uit het lab."
+  },
+  "cypriol": {
+    "smell": "Cypriol smells smoky, woody and earthy, with a leathery, almost incense-like dryness. It's a base note that gives a perfume a dark, oud-like depth.",
+    "origin": "Cyperus scariosus, a sedge from India also called nagarmotha. Perfumers use an oil distilled from its roots.",
+    "smell_nl": "Cypriol ruikt rokerig, houtig en aards, met een leerachtige, bijna wierookachtige droogte. Het is een basisnoot die een parfum een donkere, oudachtige diepte geeft.",
+    "origin_nl": "Cyperus scariosus, een cypergras uit India dat ook nagarmotha heet. Parfumeurs gebruiken een olie uit de wortels."
+  },
+  "guaiac wood": {
+    "smell": "Guaiac wood smells smoky and woody, with a soft, rosy side and a slightly tarry warmth. It's a base note that gives a perfume a mellow, smouldering depth.",
+    "origin": "Bulnesia sarmientoi, a tree from the Gran Chaco in Paraguay and Argentina. Perfumers use an oil distilled from its wood.",
+    "smell_nl": "Guajakhout ruikt rokerig en houtig, met een zachte, rozige kant en een licht teerachtige warmte. Het is een basisnoot die een parfum een zachte, smeulende diepte geeft.",
+    "origin_nl": "Bulnesia sarmientoi, een boom uit de Gran Chaco in Paraguay en Argentinië. Parfumeurs gebruiken een olie uit het hout."
+  },
+  "hedione": {
+    "smell": "Hedione smells like a light, airy jasmine with a fresh, lemony side, more glow than flower. It makes a perfume feel bright and transparent and helps the other notes spread.",
+    "origin": "An aroma material made in a lab, created by Firmenich in the 1960s and made famous by Eau Sauvage.",
+    "smell_nl": "Hedione ruikt als lichte, luchtige jasmijn met een frisse, citroenachtige kant, meer gloed dan bloem. Het maakt een parfum helder en transparant en helpt de andere noten zich te verspreiden.",
+    "origin_nl": "Een geurstof uit het lab, in de jaren zestig gemaakt door Firmenich en beroemd geworden door Eau Sauvage."
+  },
+  "honey": {
+    "smell": "Honey in perfume smells rich and waxy, like a honeycomb, with a warm, slightly animalic edge rather than plain sugar. It gives a perfume a golden, sensual depth.",
+    "origin": "Honey itself isn't used: the note comes from beeswax absolute and from materials made in a lab that recreate its smell.",
+    "smell_nl": "Honing ruikt in parfum vol en wasachtig, als een honingraat, met een warm, licht dierlijk randje in plaats van gewone suiker. Het geeft een parfum een gouden, sensuele diepte.",
+    "origin_nl": "Honing zelf wordt niet gebruikt: de noot komt van bijenwas-absolue en van geurstoffen uit het lab die de geur nabootsen."
+  },
+  "jasmine sambac": {
+    "smell": "Jasmine sambac smells heady and fruity, like jasmine tea, with a green, slightly orange-blossom-like freshness. It's a rich heart note that makes a perfume feel lush and floral.",
+    "origin": "Jasminum sambac, Arabian jasmine, grown mainly in India. Perfumers use an absolute extracted from the flowers, which are picked at night.",
+    "smell_nl": "Jasmijn sambac ruikt bedwelmend en fruitig, als jasmijnthee, met een groene, licht oranjebloesemachtige frisheid. Het is een rijke hartnoot die een parfum weelderig en bloemig maakt.",
+    "origin_nl": "Jasminum sambac, Arabische jasmijn, vooral uit India. Parfumeurs gebruiken een absolue uit de bloemen, die 's nachts worden geplukt."
+  },
+  "lavandin": {
+    "smell": "Lavandin smells like lavender with more camphor: sharper, more herbal and a little medicinal. It gives a perfume a clean, aromatic freshness.",
+    "origin": "A hybrid of true lavender and spike lavender, grown in Provence. Perfumers use an essential oil distilled from its flowering stems.",
+    "smell_nl": "Lavandin ruikt als lavendel met meer kamfer: scherper, kruidiger en een beetje medicinaal. Het geeft een parfum een schone, aromatische frisheid.",
+    "origin_nl": "Een kruising van echte lavendel en spijklavendel, verbouwd in de Provence. Parfumeurs gebruiken een etherische olie uit de bloeiende stengels."
+  },
+  "leather vanilla": {
+    "smell": "Leather vanilla smells like soft leather wrapped in warm vanilla: smoky and animalic on one side, creamy and sweet on the other. It's a base accord that makes a perfume feel smooth and sensual.",
+    "origin": "An accord: perfumers pair leathery materials, such as birch tar and leather molecules made in a lab, with vanilla or vanillin.",
+    "smell_nl": "Leer-vanille ruikt naar zacht leer gehuld in warme vanille: rokerig en dierlijk aan de ene kant, romig en zoet aan de andere. Het is een basisakkoord dat een parfum zacht en sensueel maakt.",
+    "origin_nl": "Een akkoord: parfumeurs combineren leerachtige stoffen, zoals berkenteer en leermoleculen uit het lab, met vanille of vanilline."
+  },
+  "mahogany": {
+    "smell": "Mahogany smells dry and woody, like polished furniture, with a warm, reddish, slightly spicy depth. It's a base note that gives a perfume a solid, classic woody feel.",
+    "origin": "Mahogany gives no perfume oil: the note is a woody accord built from cedar, other woods and materials made in a lab.",
+    "smell_nl": "Mahonie ruikt droog en houtig, als gepoetst meubilair, met een warme, roodachtige, licht kruidige diepte. Het is een basisnoot die een parfum een stevig, klassiek houtig gevoel geeft.",
+    "origin_nl": "Mahonie levert geen parfumolie: de noot is een houtig akkoord, opgebouwd uit ceder, ander hout en geurstoffen uit het lab."
+  },
+  "mandarin": {
+    "smell": "Mandarin smells like peeling a ripe mandarin: juicy, tangy and softer and rounder than orange. It's a top note that gives a perfume a cheerful, sparkling opening.",
+    "origin": "Citrus reticulata, grown around the Mediterranean, in South America and Asia. Perfumers use an oil cold-pressed from the peel.",
+    "smell_nl": "Mandarijn ruikt als het pellen van een rijpe mandarijn: sappig, fris-zuur en zachter en ronder dan sinaasappel. Het is een topnoot die een parfum een vrolijke, sprankelende opening geeft.",
+    "origin_nl": "Citrus reticulata, verbouwd rond de Middellandse Zee, in Zuid-Amerika en Azië. Parfumeurs gebruiken een olie die koud uit de schil wordt geperst."
+  },
+  "mint": {
+    "smell": "Mint smells like a crushed fresh mint leaf: cooling, green and bright, with the tingle of menthol. It's a top note that makes a perfume feel instantly fresh.",
+    "origin": "Plants of the Mentha family, such as spearmint and peppermint. Perfumers use essential oils distilled from the leaves.",
+    "smell_nl": "Munt ruikt als een fijngewreven vers muntblad: verkoelend, groen en helder, met de tinteling van menthol. Het is een topnoot die een parfum meteen fris maakt.",
+    "origin_nl": "Planten uit de Mentha-familie, zoals groene munt en pepermunt. Parfumeurs gebruiken etherische oliën uit de bladeren."
+  },
+  "nylon": {
+    "smell": "Nylon is a fantasy note for the clean, warm smell of freshly ironed synthetic fabric, slightly powdery and a little metallic. It gives a perfume a modern, skin-close feel.",
+    "origin": "Nylon gives off no scent of its own worth bottling: the note is built from aldehydes, musks and other materials made in a lab.",
+    "smell_nl": "Nylon is een fantasienoot voor de schone, warme geur van pas gestreken synthetische stof, licht poederig en een tikje metaalachtig. Het geeft een parfum een modern gevoel dicht op de huid.",
+    "origin_nl": "Nylon heeft zelf geen geur die het bottelen waard is: de noot wordt opgebouwd uit aldehyden, musks en andere stoffen uit het lab."
+  },
+  "patchouli": {
+    "smell": "Patchouli smells earthy and woody, like damp forest soil, with a dark, slightly sweet side that can recall cocoa. It's a base note that gives a perfume depth and staying power.",
+    "origin": "Pogostemon cablin, a bushy herb grown mainly in Indonesia. Perfumers use an oil distilled from its dried, slightly fermented leaves.",
+    "smell_nl": "Patchoeli ruikt aards en houtig, als vochtige bosgrond, met een donkere, licht zoete kant die aan cacao kan doen denken. Het is een basisnoot die een parfum diepte en houvast geeft.",
+    "origin_nl": "Pogostemon cablin, een struikachtig kruid dat vooral in Indonesië wordt verbouwd. Parfumeurs gebruiken een olie uit de gedroogde, licht gefermenteerde bladeren."
+  },
+  "rose oud": {
+    "smell": "Rose oud smells like a deep red rose laid over smoky, resinous wood: floral and dark at the same time. It's the classic pairing of Middle Eastern perfumery and gives a perfume a rich, opulent heart.",
+    "origin": "An accord: rose oil or absolute combined with oud (agarwood), or with oud-like materials made in a lab.",
+    "smell_nl": "Roos-oud ruikt als een diep rode roos op rokerig, harsig hout: bloemig en donker tegelijk. Het is de klassieke combinatie uit de Midden-Oosterse parfumerie en geeft een parfum een rijk, weelderig hart.",
+    "origin_nl": "Een akkoord: rozenolie of -absolue gecombineerd met oud (agarhout), of met oudachtige stoffen uit het lab."
   }
 }

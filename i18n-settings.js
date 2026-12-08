@@ -380,14 +380,14 @@ Object.entries({
 
 // Added in 1.1.1: the review request in the toolbar menu (after 10 perfumes looked up).
 Object.entries({
-  en: { p_revT: 'Enjoying Fragrance Notes? A review in the Chrome Web Store helps a lot.', p_revGo: 'Write a review', p_revClose: 'Close' },
-  nl: { p_revT: 'Blij met Fragrance Notes? Een review in de Chrome Web Store helpt enorm.', p_revGo: 'Review schrijven', p_revClose: 'Sluiten' },
-  de: { p_revT: 'Gefällt dir Fragrance Notes? Eine Bewertung im Chrome Web Store hilft sehr.', p_revGo: 'Bewerten', p_revClose: 'Schließen' },
-  fr: { p_revT: 'Vous aimez Fragrance Notes ? Un avis sur le Chrome Web Store aide beaucoup.', p_revGo: 'Laisser un avis', p_revClose: 'Fermer' },
-  es: { p_revT: '¿Te gusta Fragrance Notes? Una reseña en la Chrome Web Store ayuda mucho.', p_revGo: 'Escribir una reseña', p_revClose: 'Cerrar' },
-  it: { p_revT: 'Ti piace Fragrance Notes? Una recensione sul Chrome Web Store aiuta molto.', p_revGo: 'Scrivi una recensione', p_revClose: 'Chiudi' },
-  pt: { p_revT: 'Gostando do Fragrance Notes? Uma avaliação na Chrome Web Store ajuda muito.', p_revGo: 'Escrever avaliação', p_revClose: 'Fechar' },
-  pl: { p_revT: 'Podoba ci się Fragrance Notes? Opinia w Chrome Web Store bardzo pomaga.', p_revGo: 'Napisz opinię', p_revClose: 'Zamknij' }
+  en: { p_revT: 'Enjoying Fragrance Notes? A review in the store helps a lot.', p_revGo: 'Write a review', p_revClose: 'Close' },
+  nl: { p_revT: 'Blij met Fragrance Notes? Een review in de store helpt enorm.', p_revGo: 'Review schrijven', p_revClose: 'Sluiten' },
+  de: { p_revT: 'Gefällt dir Fragrance Notes? Eine Bewertung im Store hilft sehr.', p_revGo: 'Bewerten', p_revClose: 'Schließen' },
+  fr: { p_revT: 'Vous aimez Fragrance Notes ? Un avis sur la boutique d’extensions aide beaucoup.', p_revGo: 'Laisser un avis', p_revClose: 'Fermer' },
+  es: { p_revT: '¿Te gusta Fragrance Notes? Una reseña en la tienda ayuda mucho.', p_revGo: 'Escribir una reseña', p_revClose: 'Cerrar' },
+  it: { p_revT: 'Ti piace Fragrance Notes? Una recensione nello store aiuta molto.', p_revGo: 'Scrivi una recensione', p_revClose: 'Chiudi' },
+  pt: { p_revT: 'Gostando do Fragrance Notes? Uma avaliação na loja ajuda muito.', p_revGo: 'Escrever avaliação', p_revClose: 'Fechar' },
+  pl: { p_revT: 'Podoba ci się Fragrance Notes? Opinia w sklepie bardzo pomaga.', p_revGo: 'Napisz opinię', p_revClose: 'Zamknij' }
 }).forEach(([lang, add]) => Object.assign(FN_SETTINGS_I18N[lang], add));
 
 // Added in 1.2: shown on the welcome page when the browser hasn't granted the shop sites (Firefox lets people turn this off).
