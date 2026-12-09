@@ -155,6 +155,19 @@ class Brands(unittest.TestCase):
         self.assertEqual(cb.parse_page(BURBERRY, {"brand": "Burberry", "name": "Goddess Amber Vanilla Intense", "conc": "edp"},
                                        False, "", True)[1], "no notes")   # a shop's story has no layers: not sent
 
+    def test_list_without_a_layer(self):
+        # skins.nl: "Geurnoten" and the notes as pills, no layers (2026-12-09).
+        page = ('<html><meta property="og:type" content="product"><meta property="og:title" content="Vanilla Powder Eau de Parfum">'
+                '<div><span>Geurfamilie</span><span>Zacht amber</span></div>'
+                '<div><span class="label">Geurnoten</span><ul><li>Kokosnoot</li><li>Madagascar vanille</li><li>Witte muskus</li></ul></div>'
+                '<p>Bestel vandaag</p></html>')
+        it = {"brand": "Matiere Premiere", "name": "Vanilla Powder", "conc": "edp"}
+        f, why = cb.parse_page(page.replace("Vanilla Powder Eau", "Matiere Premiere Vanilla Powder Eau"), it, False, "", True)
+        self.assertEqual(why, "ok")
+        self.assertEqual(f["notes"]["listed"], ["Kokosnoot", "Madagascar vanille", "Witte muskus"])
+        self.assertEqual((f["notes"]["top"], f["notes"]["mentioned"]), ([], []))
+        self.assertIn("skins.nl", cb.SHOPS)
+
     def test_candidates_from_sitemap(self):
         urls = ["https://www.lattafa-usa.com/products/ana-abiyedh-coral", "https://www.lattafa-usa.com/products/ana-abiyedh",
                 "https://www.lattafa-usa.com/products/khamrah-qahwa", "https://www.lattafa-usa.com/products/khamrah"]

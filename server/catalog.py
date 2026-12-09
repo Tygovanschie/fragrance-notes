@@ -759,12 +759,16 @@ def merge_notes(rows):
     - a note goes in the tier most shops give; an even split goes to where it usually sits;
     - it is confirmed once CONFIRM_SHOPS different shops name it, in whichever tier, or at once when the brand's own
       website names it (OFFICIAL_SITES); the official tier then wins, and a note the brand only mentions in its
-      text (no tier) goes where the shops put it, or else where it usually sits."""
+      text (no tier) goes where the shops put it, or else where it usually sits;
+    - a shop's list without a layer ("listed") counts as that shop naming the note, for any shop, and is placed
+      the same way as the brand's text notes."""
     official = {r["shop"] for r in rows if is_official(r["shop"], r.get("brand") or "")}
     entries = [(r["shop"], tier, note_key(n), n) for r in rows for tier in ("top", "heart", "base")
                for n in tier_notes(r["notes"].get(tier, []), tier)]
     entries += [(r["shop"], None, note_key(n), n) for r in rows if r["shop"] in official
                 for n in r["notes"].get("mentioned", []) if plain(n) not in PROSE_NOISE]
+    # A labelled list without a layer (skins.nl "Geurnoten"), from any shop: it names the notes, it doesn't place them.
+    entries += [(r["shop"], None, note_key(n), n) for r in rows for n in r["notes"].get("listed", [])]
     entries = [x for x in entries if x[2]]
     keys = {k for _, _, k, _ in entries}
     children = defaultdict(set)

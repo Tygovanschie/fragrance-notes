@@ -29,17 +29,20 @@ SITES = {"lattafa-usa.com": "https://www.lattafa-usa.com", "arianagrandefragranc
          "armaf.com": "https://armaf.com", "swissarabian.com": "https://swissarabian.com",
          "burberry.com": "https://row.burberry.com"}
 # Shops that put the notes in the product page (tested 2026-12-08). Each counts as one shop: a note still needs a
-# second shop or the brand. Not parfumcity.nl (its notes are Fragrantica's text) nor any notino.* (notino.nl blocks us).
+# second shop or the brand. skins.nl lists notes without a layer ("listed", 2026-12-09). Not parfumcity.nl (its notes are Fragrantica's text) nor any notino.* (notino.nl blocks us).
 SHOPS = {"escentual.com": "https://escentual.com", "perfumania.com": "https://perfumania.com",
          "mecca.com": "https://www.mecca.com", "lyko.com": "https://lyko.com",
-         "ausliebezumduft.de": "https://www.ausliebezumduft.de"}   # not lookfantastic.nl: its sitemap led to category pages only
+         "ausliebezumduft.de": "https://www.ausliebezumduft.de", "skins.nl": "https://www.skins.nl"}   # not lookfantastic.nl: its sitemap led to category pages only
 MAX_SITEMAPS = 10
 MAX_PAGES = 40   # product pages opened per site per night
 # Also the Scandinavian words on lyko.com ("Top:", "Hjerte:", "Base:").
 LABELS = {"top": r"top|topp|head", "heart": r"heart|middle|mid|hjerte|hjärta", "base": r"base|bas"}
 # "Top Notes", "Base Note:", "Mid: Coconut, Praline": a label alone on its line, or with a colon before the notes
-# (so "Top Handle Bags" in burberry.com's menu is no label).
-LABEL = re.compile(r"^(?:(top|topp|head|heart|middle|mid|hjerte|hjärta|base|bas)(?:\s+notes?)?|notes?\s+de\s+(t[eê]te|c(?:oe|œ)ur|fond))\s*(?:$|[:：]\s*(.*)$)", re.I)
+# (so "Top Handle Bags" in burberry.com's menu is no label). The third group is a list without a layer (skins.nl
+# "Geurnoten"; the same words as content.js's "listed" label), sent as "listed".
+LABEL = re.compile(r"^(?:(top|topp|head|heart|middle|mid|hjerte|hjärta|base|bas)(?:\s+notes?)?|notes?\s+de\s+(t[eê]te|c(?:oe|œ)ur|fond)|"
+                   r"(fragrance notes|scent notes|key notes|main notes|geur ?noten|duft ?noten|notes olfactives|notas olfativas|"
+                   r"note olfattive|nuty zapachowe|doftnoter|duftnoter|tuoksunuotit))\s*(?:$|[:：]\s*(.*)$)", re.I)
 # Where the product ends and other products start: their notes are not this perfume's.
 OTHERS = re.compile(r"^(?:you may also like|more by|related products|recommended|customers also|complete the look|"
                     r"frequently bought|recently viewed)", re.I)
@@ -104,10 +107,10 @@ def label_notes(ls):
         if not m:
             continue
         g = m.group(1) or m.group(2)
-        tier = tier_of(g) or ("top" if g.lower().startswith("t") else "heart" if g.lower().startswith("c") else "base")
+        tier = "listed" if m.group(3) else tier_of(g) or ("top" if g.lower().startswith("t") else "heart" if g.lower().startswith("c") else "base")
         if tier in found:
             continue
-        rest = (m.group(3) or "").strip()
+        rest = (m.group(4) or "").strip()
         if rest:
             notes = cn_split(rest)
         else:

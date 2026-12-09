@@ -89,6 +89,15 @@ async function sharePrices(perfumeId, prices, pageUrl) {
 // (name, brand, concentration, sizes, barcode, the notes and family it lists). Nothing about the user;
 // the random install id only lets the server limit how much one install sends.
 const strList = (a, max, len) => (Array.isArray(a) ? a : []).map(x => String(x).trim().slice(0, len)).filter(Boolean).slice(0, max);
+// The notes of a facts body. "mentioned" (note words from a text) only from a brand's own site; "listed" (a shop's
+// labelled list without a layer, skins.nl "Geurnoten") from any shop, and only when there is one: servers before
+// 2026-12-09 refuse the key.
+function factNotes(f, host) {
+  const n = { top: strList(f.notes?.top, 15, 40), heart: strList(f.notes?.heart, 15, 40), base: strList(f.notes?.base, 15, 40),
+    mentioned: FN.officialSite(host) ? strList(f.notes?.mentioned, 20, 40) : [] };
+  const listed = strList(f.notes?.listed, 20, 40);
+  return listed.length ? { ...n, listed } : n;
+}
 async function shareFacts(perfumeId, f, pageUrl) {
   if (!f || typeof f !== 'object' || !await sharing()) return;
   let host;
@@ -104,8 +113,7 @@ async function shareFacts(perfumeId, f, pageUrl) {
     gender: ['m', 'f', 'u'].includes(f.gender) ? f.gender : null,
     sizes: (Array.isArray(f.sizes) ? f.sizes : []).map(Number).filter(x => x > 0 && x <= 1000).slice(0, 8),
     gtins: strList(f.gtins, 8, 14).filter(g => /^\d{8,14}$/.test(g)),
-    notes: { top: strList(f.notes?.top, 15, 40), heart: strList(f.notes?.heart, 15, 40), base: strList(f.notes?.base, 15, 40),
-      mentioned: FN.officialSite(host) ? strList(f.notes?.mentioned, 20, 40) : [] },
+    notes: factNotes(f, host),
     families: strList(f.families, 6, 40),
     lang: /^[a-z]{2}(-[a-z]{2})?$/.test(f.lang || '') ? f.lang : null,
     year: Number.isInteger(f.year) && f.year >= 1900 && f.year <= new Date().getFullYear() ? f.year : null
@@ -114,7 +122,7 @@ async function shareFacts(perfumeId, f, pageUrl) {
   if (!body.name || (!body.brand && !FN.officialSite(host))) return;
   // Once per perfume page and shop a day, unless the page now says more (a new extension version reads more notes,
   // or the page finished loading its notes): then the fuller facts replace the earlier ones on the server.
-  const said = ['top', 'heart', 'base', 'mentioned'].map(t => body.notes[t].length).join('.') + '.' + body.gtins.length;
+  const said = ['top', 'heart', 'base', 'mentioned', 'listed'].map(t => (body.notes[t] || []).length).join('.') + '.' + body.gtins.length;
   const k = shop + '|' + body.brand + '|' + body.name + '|' + body.conc + '|' + said;
   const { 'fn:factsSent': sent = {} } = await chrome.storage.session.get('fn:factsSent').catch(() => ({}));
   for (const x of Object.keys(sent)) if (sent[x] < Date.now() - 864e5) delete sent[x];
@@ -158,14 +166,17 @@ const factsQuery = f => {
   if (['extrait', 'parfum', 'edp', 'edt', 'edc'].includes(f.conc)) q.set('conc', f.conc);
   if (['m', 'f'].includes(f.gender)) q.set('gender', f.gender);
   // The notes the page lists: the server matches them to ours (names, photos, accords) for when it lacks the perfume.
+  // A list without a layer goes with the text words: the panel shows both without a layer.
   for (const t of ['top', 'heart', 'base', 'mentioned']) {
-    const list = strList(f.notes?.[t], 30, 60).map(n => n.replace(/,/g, ' '));
+    const list = strList(t === 'mentioned' ? [...(f.notes?.mentioned || []), ...(f.notes?.listed || [])] : f.notes?.[t], 30, 60).map(n => n.replace(/,/g, ' '));
     if (list.length) q.set(t, list.join(','));
   }
   return gtins.length || (f.brand && f.name) ? q : null;
 };
 const confirmed = p => Object.values(p?.notes || {}).flat().filter(n => n.confirmed).length;
-const hasNotes = n => ['top', 'heart', 'base', 'mentioned'].some(k => n?.[k]?.length);
+const hasNotes = n => ['top', 'heart', 'base', 'mentioned', 'listed'].some(k => n?.[k]?.length);
+// The panel shows a list without a layer with the text words (both without a layer).
+const asShown = n => ({ ...n, mentioned: [...(Array.isArray(n.mentioned) ? n.mentioned : []), ...(Array.isArray(n.listed) ? n.listed : [])] });
 
 // Pictures as data: URLs: shop pages may block outside images. Only our own photos are fetched.
 const OUR_PHOTO = /^https:\/\/api\.fragrancenotes\.app\/photo\//;
@@ -184,7 +195,7 @@ async function byFacts(f, lang, query) {
   if (!q) return query ? byQuery(query, lang) : { error: 'unknown', query: '' };
   q.set('lang', lang);
   const { perfume: p, key, shop: matched } = await api('/catalog/lookup?' + q);
-  const shop = f.notes && typeof f.notes === 'object' ? f.notes : null;
+  const shop = f.notes && typeof f.notes === 'object' ? asShown(f.notes) : null;
   if (p && confirmed(p) >= FN.OWN_MIN_CONFIRMED) {   // too few known notes for our accords: the shop's, if it lists notes
     return { data: FN.panelData(matched && !p.accords?.length ? { ...p, accords: matched.accords, wear: p.wear || matched.wear } : p, lang) };
   }
@@ -255,7 +266,7 @@ async function panelLookup(msg) {
   } catch {
     // The API can't be reached: a shop page's own notes still show (without an id: no favourite, no shared prices).
     const f = msg.facts;
-    return hasNotes(f?.notes) ? { data: FN.panelData({ brand: String(f.brand || ''), name: String(f.name || '') }, lang, f.notes) } : { error: 'failed' };
+    return hasNotes(f?.notes) ? { data: FN.panelData({ brand: String(f.brand || ''), name: String(f.name || '') }, lang, asShown(f.notes)) } : { error: 'failed' };
   }
   if (answer.data) await inlinePictures(answer.data);
   panelCache.set(ck, { t: Date.now(), answer });

@@ -2,7 +2,7 @@
 const assert = require('assert');
 // Any chrome.* call does nothing and resolves to {} (storage reads, listeners, alarms).
 const stub = new Proxy(function () {}, { get: (_, k) => (k === 'then' ? undefined : stub), apply: () => Promise.resolve({}) });
-const runtime = new Proxy({ getURL: p => 'chrome-extension://test/' + p, id: 'test' }, { get: (t, k) => (k in t ? t[k] : stub) });
+const runtime = new Proxy({ getURL: p => 'chrome-extension://test/' + p, id: 'test', getManifest: () => require('../manifest.json') }, { get: (t, k) => (k in t ? t[k] : stub) });
 const chrome = new Proxy({}, { get: (_, k) => (k === 'runtime' ? runtime : stub) });
 const asked = [];
 let down = false;
@@ -164,6 +164,16 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   await g.moveToOwnIds(sync, local);
   assert.deepStrictEqual(plain(sync.o), { 'fav:a9d474f9ba78': { id: 'a9d474f9ba78', name: 'Sauvage Dior', t: 3 }, 'fav:5': { id: '5', name: 'Gone', t: 1 } });
   assert.strictEqual(local.o['fn:ids2'], true);
+
+  // A shop's labelled list without a layer (skins.nl "Geurnoten"): sent as "listed" from any shop, only when there
+  // is one (an older server refuses the key); a shop's text words ("mentioned") stay brand-site only.
+  assert.deepStrictEqual(plain(g.factNotes({ notes: { listed: ['Bergamot', 'Cipres'] } }, 'www.skins.nl').listed), ['Bergamot', 'Cipres']);
+  assert.ok(!('listed' in g.factNotes({ notes: { top: ['Bergamot'] } }, 'www.skins.nl')));
+  assert.deepStrictEqual(plain(g.factNotes({ notes: { mentioned: ['Vanilla'] } }, 'www.skins.nl').mentioned), []);
+  assert.deepStrictEqual(plain(g.factNotes({ notes: { mentioned: ['Vanilla'] } }, 'www.armani.com').mentioned), ['Vanilla']);
+  // The panel shows the list for a perfume we lack: it goes to the lookup with the text words.
+  await look({ facts: { brand: 'Matiere Premiere', name: 'Vanilla Powder', conc: 'edp', notes: { top: [], heart: [], base: [], listed: ['Kokosnoot', 'Witte muskus'] } } });
+  assert.ok(asked.some(p => p.includes('mentioned=Kokosnoot%2CWitte+muskus')), asked.at(-1));
 
   // On install and update: 1.x Fragrantica caches go, and note descriptions past their 3 days; everything else stays.
   const now = Date.now(), old = { t: now - 4 * 864e5, data: 1 }, fresh = { t: now - 864e5, data: 1 };

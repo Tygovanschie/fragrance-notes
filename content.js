@@ -225,9 +225,10 @@
     top: /^(top ?notes?|head notes?|(top|kop) ?no(ot|ten?|tes)|kopfnoten?|note(s)? de t[êe]te|notas? de salida|notas? altas|notas? de topo|notas? de sa[ií]da|note di testa|nuty g[łl]owy|nuty g[óo]rne)$/i,
     heart: /^(heart notes?|middle notes?|hart ?no(ot|ten?|tes)|herznoten?|note(s)? de c(œ|oe)ur|notas? de coraz[óo]n|notas? de cora[çc][ãa]o|note di cuore|nuty serca)$/i,
     base: /^(base notes?|basis ?no(ot|ten?|tes)|note(s)? de fond|notas? de fondo|notas? de base|notas? de fundo|note di fondo|note di base|nuty bazy|nuty g[łl][ęe]bi)$/i,
-    // The notes without a layer (skins.nl "Geurnoten" with the notes as pills, 2026-12-09): shown in the panel when
-    // our database lacks the perfume. Not a bare "Notes" (too often something else).
-    mentioned: /^(fragrance notes|scent notes|key notes|main notes|geur ?noten|duft ?noten|notes olfactives|notas olfativas|note olfattive|nuty zapachowe|doftnoter|duftnoter|tuoksunuotit)$/i,
+    // A labelled list without a layer (skins.nl "Geurnoten" with the notes as pills, 2026-12-09): shown in the panel
+    // when our database lacks the perfume, and sent as "listed" (it counts as this shop naming the notes, without a
+    // layer). Not a bare "Notes" (too often something else).
+    listed: /^(fragrance notes|scent notes|key notes|main notes|geur ?noten|duft ?noten|notes olfactives|notas olfativas|note olfattive|nuty zapachowe|doftnoter|duftnoter|tuoksunuotit)$/i,
     family: /^(fragrance famil(y|ies)|olfactory famil(y|ies)|scent famil(y|ies)|geurfamilie|geursoort|geurnoot|duftfamilie|duftnote|duftrichtung|famille olfactive|familia olfativa|famiglia olfattiva|fam[ií]lia olfativa|rodzina zapach[óo]w|rodzina zapachowa|nuta zapachowa)$/i
   };
   // The same three labels in the other languages of the shops in the list (Scandinavian, Finnish, Baltic, Central and
@@ -309,7 +310,7 @@
       if (found.top && found.heart && found.base && found.family) break;
     }
     // No notes table on this page: try the description text (textNotes, below).
-    if (!found.top && !found.heart && !found.base && !found.mentioned) Object.assign(found, textNotes());
+    if (!found.top && !found.heart && !found.base && !found.listed) Object.assign(found, textNotes());
     return found;
   }
   // An element's text, with its items as a list: pills or list items side by side (skins.nl "<li>Bergamot</li>
@@ -496,7 +497,7 @@
       gender: genderOf(`${h1} ${cur.crumbs || ''} ${ldCrumbs()}`),
       sizes: [...new Set(prices.map(p => p.ml).filter(ml => ml > 0 && ml <= 1000))].slice(0, 8),
       gtins: readGtins(cur.product),
-      notes: { top: notes.top || [], heart: notes.heart || [], base: notes.base || [], mentioned: brandNotes.length ? brandNotes : notes.mentioned || [] },
+      notes: { top: notes.top || [], heart: notes.heart || [], base: notes.base || [], mentioned: brandNotes.length ? brandNotes : notes.mentioned || [], listed: notes.listed || [] },
       families: notes.family || [],
       lang: (document.documentElement.lang || '').slice(0, 5).toLowerCase(),
       year: readYear()
@@ -907,7 +908,7 @@
       setTimeout(() => {
         if (location.href !== url || loadedFor !== query || loadedId || lastRender) return;   // moved on, or searched
         const n = readNotes();
-        if ([n.top, n.heart, n.base, n.mentioned, mentionedNotes()].some(l => l?.length)) lookup(query);
+        if ([n.top, n.heart, n.base, n.mentioned, n.listed, mentionedNotes()].some(l => l?.length)) lookup(query);
         else step(i + 1);
       }, delays[i] - (delays[i - 1] || 0));
     };

@@ -574,6 +574,9 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(fact(perfumeId=None, conc=None, gender=None, lang=None, gtins=[], families=[])[0], 201)
         self.assertEqual(fact(notes={"top": ["Vanille"], "mentioned": ["x"] * 21})[0], 422)
         self.assertEqual(fact(notes={"top": ["Vanille"], "mentioned": ["Chestnut", "Vanilla"]})[0], 201)
+        self.assertEqual(fact(notes={"top": ["Vanille"], "listed": ["x"] * 21})[0], 422)
+        self.assertEqual(fact(notes={"listed": ["x" * 41]})[0], 422)
+        self.assertEqual(fact(notes={"listed": ["Bergamot", "Cipres"]})[0], 201)
         big = {**FACT, "families": ["x" * 40] * 6,
                "notes": {**{k: ["y" * 40] * 15 for k in ("top", "heart", "base")}, "mentioned": ["z" * 40] * 20}}
         self.assertEqual(call("POST", "/facts", big, str(uuid.uuid4()))[0], 201)   # the biggest valid body fits

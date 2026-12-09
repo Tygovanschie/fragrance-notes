@@ -20,10 +20,11 @@ def db():
 
 
 def add(con, shop, brand, name, conc="edp", gender=None, top=(), heart=(), base=(), gtins=(), sizes=(50, 100),
-        families=(), install="a", pid=None, day="2026-11-24", lang="nl", mentioned=()):
+        families=(), install="a", pid=None, day="2026-11-24", lang="nl", mentioned=(), listed=()):
     con.execute("INSERT INTO facts (install, day, shop, perfume_id, brand, name, conc, gender, lang, sizes, gtins, notes, families) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (install, day, shop, pid, brand, name, conc, gender or '', lang, json.dumps(list(sizes)), json.dumps(list(gtins)),
-                 json.dumps({"top": list(top), "heart": list(heart), "base": list(base), **({"mentioned": list(mentioned)} if mentioned else {})}),
+                 json.dumps({"top": list(top), "heart": list(heart), "base": list(base), **({"mentioned": list(mentioned)} if mentioned else {}),
+                             **({"listed": list(listed)} if listed else {})}),
                  json.dumps(list(families))))
 
 
@@ -410,6 +411,27 @@ class Build(unittest.TestCase):
         self.assertEqual(catalog.note_key("Bourbon Vanille"), "bourbon vanilla")
         self.assertEqual(catalog.note_key("Kastanje"), "chestnut")
         self.assertEqual(catalog.note_key("Frangipani"), "frangipani")
+
+    def test_shop_lists_without_a_layer(self):
+        def where(con, q):
+            catalog.build(con)
+            p = catalog.perfume(con, catalog.search(con, q)[0]["id"])
+            return {n["key"]: (t, n["confirmed"]) for t in ("top", "heart", "base") for n in p["notes"][t]}
+        # skins.nl lists "Geurnoten" without a layer: it confirms Douglas's notes, Douglas's layer stays.
+        con = db()
+        add(con, "skins.nl", "Dior", "Sauvage", listed=["Bergamot", "Cipres"])
+        add(con, "douglas.nl", "Dior", "Sauvage", top=["Bergamot"], heart=["Cypress"], install="b")
+        self.assertEqual(where(con, "sauvage"), {"bergamot": ("top", True), "cypress": ("heart", True)})
+        # Two shops' lists alone: confirmed, where the note usually sits; one shop's list: not confirmed.
+        con = db()
+        add(con, "skins.nl", "Dior", "Sauvage", listed=["Vanille", "Iris"])
+        add(con, "parfumerie.nl", "Dior", "Sauvage", listed=["Vanilla"], install="b")
+        self.assertEqual(where(con, "sauvage"), {"vanilla": (catalog.usual_tier("vanilla"), True),
+                                                 "iris": (catalog.usual_tier("iris"), False)})
+        # A note in a shop's pyramid and in its own list is still one shop.
+        con = db()
+        add(con, "douglas.nl", "Dior", "Sauvage", top=["Bergamot"], listed=["Bergamot"])
+        self.assertEqual(where(con, "sauvage"), {"bergamot": ("top", False)})
 
     def test_brand_site_notes_are_official(self):
         con = db()
