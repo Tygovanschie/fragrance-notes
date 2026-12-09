@@ -140,11 +140,28 @@ class Brands(unittest.TestCase):
                          "concentration unknown")   # we know Cloud in two concentrations and the page doesn't say
         self.assertEqual(cb.parse_page("<p>Top: Rose</p>", it, False)[1], "not a product page")
 
+    def test_shop_pages(self):
+        # ausliebezumduft.de: each note a link; lyko.com: Danish labels; a shop's page must be our brand.
+        links = brand_page("L'Objet Bois Sauvage", '<div><span>Top note:</span> <a href="/n/bergamot">Bergamot</a>'
+                           '\n<a href="/n/spices">Spices</a></div><div>Hjerte: Neroli, lavendel</div>')
+        it = {"brand": "L'Objet", "name": "Bois Sauvage", "conc": "edp"}
+        f, why = cb.parse_page(links, it, False, "https://x.de/products/lobjet-bois-sauvage-eau-de-parfum", shop=True)
+        self.assertEqual((f["notes"]["top"], f["notes"]["heart"]), (["Bergamot", "Spices"], ["Neroli", "lavendel"]))
+        other = brand_page("Sauvage Elixir", "<p>Top: Nutmeg</p>").replace('"name": "Sauvage Elixir"',
+                                                                         '"name": "Sauvage Elixir", "brand": {"name": "Dior"}')
+        self.assertEqual(cb.parse_page(other, {"brand": "Creed", "name": "Sauvage Elixir", "conc": "edp"}, False, "", True)[1],
+                         "other brand: Sauvage Elixir")
+        self.assertEqual(cb.parse_page(other, {"brand": "Dior", "name": "Sauvage Elixir", "conc": "edp"}, False, "", True)[1], "ok")
+        self.assertEqual(cb.parse_page(BURBERRY, {"brand": "Burberry", "name": "Goddess Amber Vanilla Intense", "conc": "edp"},
+                                       False, "", True)[1], "no notes")   # a shop's story has no layers: not sent
+
     def test_candidates_from_sitemap(self):
         urls = ["https://www.lattafa-usa.com/products/ana-abiyedh-coral", "https://www.lattafa-usa.com/products/ana-abiyedh",
                 "https://www.lattafa-usa.com/products/khamrah-qahwa", "https://www.lattafa-usa.com/products/khamrah"]
         self.assertEqual(cb.candidates(urls, {"brand": "Lattafa", "name": "Ana Abiyedh"}), urls[1::-1])
         self.assertEqual(cb.candidates(urls, {"brand": "Lattafa", "name": "Khamrah"}), [urls[3], urls[2]])
+        eros = ["https://perfumania.com/products/eros-gift-set", "https://perfumania.com/products/eros-eau-de-toilette-for-men"]
+        self.assertEqual(cb.candidates(eros, {"brand": "Versace", "name": "Eros"})[0], eros[1])
 
 
 if __name__ == "__main__":
