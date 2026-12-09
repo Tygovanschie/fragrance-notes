@@ -88,7 +88,7 @@
   }
 
   // Products of a perfume line that aren't the perfume itself, in the shop languages.
-  const NOT_FRAG_RE = /\b(deodorant|deodorants|d[ée]odorant|desodorante|deodorante|dezodorant|deo ?(spray|stick|roller|roll ?on)|deostick|anti-?transpira\w*|antiperspirant|shower ?(gel|cream|foam|oil)|douche ?(gel|cr[eè]me|schuim)|hair ?(&|and|en|und|et) ?body|body ?(wash|cream|butter|scrub|oil)|bodywash|bodycr[eè]me|shampoo|hand ?cr[eè]me|handcr[eè]me|hand ?cream|beard ?oil|duschgel|gel douche|gel de ducha|body ?lotion|lotion pour le corps|k[öo]rperlotion|bodymilk|body ?mist|body ?spray|haarparfum|hair ?(mist|perfume)|after ?shave\w*|zeep|seife|savon|soap|bath ?(gel|oil)|badschuim|kaars|kerze|bougie|candle)\b/i;
+  const NOT_FRAG_RE = /\b(deodorant|deodorants|d[ée]odorant|desodorante|deodorante|dezodorant|deo ?(spray|stick|roller|roll ?on)|deostick|anti-?transpira\w*|antiperspirant|shower ?(gel|cream|foam|oil)|douche ?(gel|cr[eè]me|schuim)|hair ?(&|and|en|und|et) ?body|body ?(wash|cream|butter|scrub|oil)|bodywash|bodycr[eè]me|shampoo|hand ?cr[eè]me|handcr[eè]me|hand ?cream|beard ?oil|duschgel|gel douche|gel de ducha|body ?lotion|lotion pour le corps|k[öo]rperlotion|bodymilk|body ?mist|body ?spray|lichaamsspray|k[öo]rperspray|brume (?:pour le )?corps|(?:perfume|fragrance) ?mist|haarparfum|hair ?(mist|perfume)|after ?shave\w*|zeep|seife|savon|soap|bath ?(gel|oil)|badschuim|kaars|kerze|bougie|candle)\b/i;
 
   // Gift sets, in the shop languages ("Geschenkset", "cadeauset", "coffret", "gift box", Turkish "seti").
   const SET_RE = /\b(sets?|giftsets?|gift ?box|gift set|geschenk(set|box|packung)|cadeau(set|doos)|kerst(set|pakket)|coffrets?|kit|confezione regalo|estuche|zestaw|seti)\b/i;
@@ -110,7 +110,9 @@
     let n = withoutBrand(trimDescription(name), brand);
     n = FN.stripConc(n)
       .replace(/(?:\b\d+(?:[.,]\d+)?|[.,]\d+)\s?(?:fl\.?\s?)?(ml|oz|g)\b\.?/gi, ' ')
-      .replace(/\b(spray|vapo|vaporisateur|vaporizador|vaporizzatore|zerst[aä]uber|natural spray|navulling|refill|nachf[uü]llung|tester|refillable|rechargeable|recargable|ricaricabile|nachf[uü]llbar|navulbaar|coffret|gift set|geschenkset|for (wo)?men|(wo)?men'?s|pour (homme|femme)|unisex|limited edition)\b/gi, ' ')
+      // A quantity is no name (douglas.nl gave "1 stuk" as the product's name, 2026-12-07).
+      .replace(/\b\d+\s?(?:stuks?|st[üu]ck|pcs|pieces?|pi[eè]ces?)\b\.?/gi, ' ')
+      .replace(/\b(spray|vapo|vaporisateur|vaporizador|vaporizzatore|zerst[aä]uber|verstuiver|natural spray|navulling|refill|nachf[uü]llung|tester|refillable|rechargeable|recargable|ricaricabile|nachf[uü]llbar|navulbaar|coffret|gift set|geschenkset|for (wo)?men|(wo)?men'?s|pour (homme|femme)|unisex|limited edition)\b/gi, ' ')
       // What's left of "(Refillable)" or "(100 ml)", and shop words ("Acqua di Gio - Eau de Toilette kopen").
       .replace(/\(\s*\)|\[\s*\]/g, ' ')
       .replace(/\s(kopen|bestellen|kaufen|acheter|comprar|acquista)\s*$/i, ' ')
@@ -223,6 +225,9 @@
     top: /^(top ?notes?|head notes?|(top|kop) ?no(ot|ten?|tes)|kopfnoten?|note(s)? de t[êe]te|notas? de salida|notas? altas|notas? de topo|notas? de sa[ií]da|note di testa|nuty g[łl]owy|nuty g[óo]rne)$/i,
     heart: /^(heart notes?|middle notes?|hart ?no(ot|ten?|tes)|herznoten?|note(s)? de c(œ|oe)ur|notas? de coraz[óo]n|notas? de cora[çc][ãa]o|note di cuore|nuty serca)$/i,
     base: /^(base notes?|basis ?no(ot|ten?|tes)|note(s)? de fond|notas? de fondo|notas? de base|notas? de fundo|note di fondo|note di base|nuty bazy|nuty g[łl][ęe]bi)$/i,
+    // The notes without a layer (skins.nl "Geurnoten" with the notes as pills, 2026-12-09): shown in the panel when
+    // our database lacks the perfume. Not a bare "Notes" (too often something else).
+    mentioned: /^(fragrance notes|scent notes|key notes|main notes|geur ?noten|duft ?noten|notes olfactives|notas olfativas|note olfattive|nuty zapachowe|doftnoter|duftnoter|tuoksunuotit)$/i,
     family: /^(fragrance famil(y|ies)|olfactory famil(y|ies)|scent famil(y|ies)|geurfamilie|geursoort|geurnoot|duftfamilie|duftnote|duftrichtung|famille olfactive|familia olfativa|famiglia olfattiva|fam[ií]lia olfativa|rodzina zapach[óo]w|rodzina zapachowa|nuta zapachowa)$/i
   };
   // The same three labels in the other languages of the shops in the list (Scandinavian, Finnish, Baltic, Central and
@@ -281,10 +286,11 @@
           // it's the wrapper's next element.
           let src = el;
           for (let i = 0; i < 3 && !src.nextElementSibling && src.parentElement && src.parentElement.textContent.trim() === src.textContent.trim(); i++) src = src.parentElement;
-          value = (src.nextElementSibling?.textContent || '').replace(/\s+/g, ' ').trim();
+          value = listText(src.nextElementSibling);
         }
-        // An empty box followed by the next box's label ("Geurfamilie" then "SUBFAMILIE" on Parfumerie.nl) is no value.
-        if (Object.values(NOTE_LABELS).some(re => re.test(value)) || /^(sub ?)?famil(y|ie|le|ia)\b/i.test(value)) value = '';
+        // An empty box followed by the next box's label ("Geurfamilie" then "SUBFAMILIE" on Parfumerie.nl, "Ingrediënten"
+        // on jeanpaulgaultier.com) is no value.
+        if (Object.values(NOTE_LABELS).some(re => re.test(value)) || /^((sub ?)?famil(y|ie|le|ia)|ingredi[eë]nt(en|s)?|inhaltsstoffe|ingr[ée]dients)\b/i.test(value)) value = '';
         // All tiers in one line or paragraph (parfumwebshop.nl "Top noten: … Hart noten: …", Douglas "…;<br>Hartnoten: …"):
         // this tier stops at the next label, and the tiers after it are read from the same text.
         const parts = value.split(/(?<!\p{L})(top|kop|hoofd|hart|basis|heart|middle|base)\s?(?:noten|notes|noot|note)\s*:/iu);
@@ -303,8 +309,18 @@
       if (found.top && found.heart && found.base && found.family) break;
     }
     // No notes table on this page: try the description text (textNotes, below).
-    if (!found.top && !found.heart && !found.base) Object.assign(found, textNotes());
+    if (!found.top && !found.heart && !found.base && !found.mentioned) Object.assign(found, textNotes());
     return found;
+  }
+  // An element's text, with its items as a list: pills or list items side by side (skins.nl "<li>Bergamot</li>
+  // <li>Specerijen</li>") would otherwise run together as one word when a shop leaves no space between them.
+  function listText(el) {
+    if (!el) return '';
+    const li = [...el.querySelectorAll('li')];
+    const kids = li.length >= 2 ? li : [...el.children];
+    // List items may hold a link (<li><a>Bergamot</a></li>); other children only count when they are plain text.
+    const items = kids.length >= 2 && kids.every(c => (kids === li || !c.children.length) && c.textContent.trim().length <= 40) ? kids : null;
+    return (items ? items.map(c => c.textContent.trim()).filter(Boolean).join(', ') : el.textContent || '').replace(/\s+/g, ' ').trim();
   }
   // ---------- notes in running text ----------
   // Shops without a notes table often write them in the description: "het kruidige akkoord van de topnoten: een mix
