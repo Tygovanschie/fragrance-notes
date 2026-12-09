@@ -115,7 +115,7 @@
 
   // Panel text the extension adds itself, from i18n-panel.js (23 languages). Section titles and vote labels come from
   // the Fragrance Notes API in the panel's language; EN_FALLBACK covers them when it sends none.
-  const PANEL_KEYS = ['title', 'search', 'placeholder', 'notes', 'priceValue', 'data', 'cached', 'refresh', 'looking', 'noNotes', 'perMl', 'elsewhere', 'didYouMean', 'notFound', 'rating', 'typeHint', 'reloaded', 'failed', 'notAffiliated', 'great', 'fair', 'over', 'community', 'dealTip', 'lowestKnown', 'typicalAt', 'shareAsk', 'shareAskD', 'shareOn', 'shareNo', 'privacy', 'lowest30', 'cheapestShort', 'typicalShort', 'close', 'fav', 'faved', 'favs', 'tierTop', 'tierHeart', 'tierBase', 'shareTeaser', 'rateIt', 'smellsLike', 'moreOnSite', 'wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'notInDb', 'lookFrag'];
+  const PANEL_KEYS = ['title', 'search', 'placeholder', 'notes', 'priceValue', 'data', 'cached', 'refresh', 'looking', 'noNotes', 'perMl', 'elsewhere', 'didYouMean', 'notFound', 'rating', 'typeHint', 'reloaded', 'failed', 'notAffiliated', 'great', 'fair', 'over', 'community', 'dealTip', 'lowestKnown', 'typicalAt', 'shareAsk', 'shareAskD', 'shareOn', 'shareNo', 'privacy', 'lowest30', 'cheapestShort', 'typicalShort', 'close', 'fav', 'faved', 'favs', 'tierTop', 'tierHeart', 'tierBase', 'shareTeaser', 'rateIt', 'smellsLike', 'moreOnSite', 'wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'notInDb', 'lookFrag', 'oil'];
   const EN_FALLBACK = { accords: 'Main accords', longevity: 'Longevity', sillage: 'Sillage', gender: 'Gender', similar: 'Reminds people of' };
   const t = (lang, key) => {
     const table = globalThis.FN_PANEL_I18N || {};
@@ -156,7 +156,8 @@
       : tiers(k => (p.notes?.[k] || []).filter(n => n.confirmed).map(n => chip(n.label || n.name, n.photo)));
     if (fromShop && !notes.length) notes = [{ tier: '', label: '', names: shopNotes.mentioned.map(shopChip) }];
     return {
-      id: p.id || p.key, title: `${p.brand} ${p.name}`, name: String(p.name ?? ''), url: ourPage(p.url), photo: p.photo || '',
+      id: p.id || p.key, title: `${p.brand} ${p.name}`, name: String(p.name ?? ''), brand: String(p.brand ?? ''),
+      conc: CONC_PHRASE[p.conc] ? p.conc : '', url: ourPage(p.url), photo: p.photo || '',
       rating: v.rating ? num(v.rating.avg).toFixed(1) : '', ratingCount: v.rating ? num(v.rating.n) : 0,
       longevity: vote(v.longevity), sillage: vote(v.sillage), priceValue: vote(v.value), gender: vote(v.gender),
       wear: (p.wear || []).map(w => ({ label: t(lang, w.key), n: num(w.n) })), wearEstimated: true,

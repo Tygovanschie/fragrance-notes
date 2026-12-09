@@ -67,6 +67,14 @@ Object.entries({
   ko: ["추천 시기","겨울","봄","여름","가을","낮","밤","노트를 바탕으로 추정","이 쇼핑몰의 노트","아직 Fragrance Notes에 없습니다.","Fragrantica에서 찾아보기"]
 }).forEach(([l, a]) => { const t = globalThis.FN_PANEL_I18N[l]; if (t) { t.length = Math.max(t.length, 45); t.push(...a); } });
 
+// Added in 2.0.2: the concentration tile's caption, after the share ("15–20% perfume oil").
+Object.entries({
+  en: "perfume oil", nl: "parfumolie", de: "Duftöl", fr: "d’huile parfumée", es: "de aceite perfumado", it: "di olio profumato",
+  pt: "de óleo perfumado", pl: "olejku zapachowego", cs: "parfémového oleje", ro: "ulei de parfum", hu: "illatolaj",
+  sv: "parfymolja", el: "αρωματικό έλαιο", tr: "parfüm yağı", ru: "парфюмерного масла", uk: "парфумерної олії",
+  sr: "parfemskog ulja", mn: "үнэртэй тос", ar: "زيت عطري", he: "שמן בושם", zh: "香精", ja: "香料", ko: "향료"
+}).forEach(([l, s]) => { const t = globalThis.FN_PANEL_I18N[l]; if (t) { t.length = Math.max(t.length, 56); t.push(s); } });
+
 // When each layer of the notes pyramid is smelled, under its name (the same wording as fragrancenotes.app).
 // Looked up by language, not by PANEL_KEYS position: not every language has every later key.
 globalThis.FN_TIER_HINTS = {

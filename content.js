@@ -149,7 +149,9 @@
     let name = '', cleaned = '';
     for (const c of candidates) {
       const cl = cleanName(c, brand);
-      if (/\p{L}{2,}|[\p{L}\p{N}]{3,}/u.test(cl)) { name = c; cleaned = cl; break; }
+      // One capital letter is a name too (YSL "Y"), and so is a number after N° (Chanel "N°5"); a lone lowercase
+      // letter is a leftover ("3 x 10 ml").
+      if (/\p{L}{2,}|[\p{L}\p{N}]{3,}|^\p{Lu}$|\p{L}[°º]\s?\d/u.test(cl)) { name = c; cleaned = cl; break; }
     }
     // A short product description is a subtitle ("EAU DE PARFUM" on lancome.nl), not marketing text: it counts for
     // the concentration and as proof of a perfume. Longer descriptions don't (they mention perfume on lotions too).

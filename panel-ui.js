@@ -1,5 +1,7 @@
 // Panel look and rendering, shared by the in-page panel and the settings preview.
 (() => {
+  // The usual share of perfume oil per concentration (general ranges; houses differ), for the concentration tile.
+  const OIL = { extrait: '20–30%', parfum: '20–30%', edp: '15–20%', edt: '5–15%', edc: '2–5%' };
   const CSS = `
     :host { all: initial; }
     [hidden] { display:none !important; }
@@ -116,6 +118,7 @@
     .top-info .photo { width:58px; height:72px; flex:none; border-radius:8px; background:#fff; object-fit:contain; padding:3px; border:1px solid var(--border); }
     .top-info .ti { min-width:0; flex:1; }
     .top-info h2 { overflow-wrap:anywhere; text-wrap:balance; }
+    .top-info .brand { font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--muted); margin:0 0 1px; overflow-wrap:anywhere; }
     .fav { flex:none; background:none; border:0; padding:4px; margin:-2px -4px 0 0; border-radius:999px; color:var(--muted); cursor:pointer; line-height:0; }
     .fav:hover { color:var(--accent); background:var(--chip); }
     .fav.on { color:var(--accent); }
@@ -606,7 +609,7 @@
     const heroBg = S.style !== 'simple' && accCols.length
       ? `background:linear-gradient(120deg, ${accCols.join(', ')}${accCols.length === 1 ? ', transparent' : ''});` : '';
 
-    // 1. Summary strip: rating, longevity, sillage and when to wear.
+    // 1. Summary strip: rating, longevity, when to wear and the concentration (no sillage: too many tiles; it stays in the votes below).
     const wearBest = (() => {
       const w = d.wear || [];
       if (!w.some(x => x.n)) return null;
@@ -619,8 +622,8 @@
     const summary = on.summary !== false ? [
       d.rating && tile(`★ ${esc(d.rating)}`, `${T('rating')}, ${fmt(+d.ratingCount || 0)}`),
       d.longevity && tile(esc(d.longevity.top), T('longevity')),
-      d.sillage && tile(esc(d.sillage.top), T('sillage')),
-      wearBest && (simple ? tile(esc(wearBest.text), T('wear')) : tile(`<span class="ic">${wearBest.icons}</span>`, T('wear'), wearBest.text))
+      wearBest && (simple ? tile(esc(wearBest.text), T('wear')) : tile(`<span class="ic">${wearBest.icons}</span>`, T('wear'), wearBest.text)),
+      d.conc && tile(esc(FN.CONC_PHRASE[d.conc]), `${OIL[d.conc]} ${FN.t(S.lang, 'oil')}`)
     ].filter(Boolean).join('') : '';
 
     // 3. Accords: bars (default) or one colour strip with labelled chips underneath (no percentages: too busy here).
@@ -659,7 +662,8 @@
         <div class="top-info">
           ${photo}
           <div class="ti">
-            <h2>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title || opts.query || '')}</a>` : esc(d.title || opts.query || '')}</h2>
+            ${d.brand && d.name ? `<div class="brand">${esc(d.brand)}</div>` : ''}
+            <h2>${(t => d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${t}</a>` : t)(esc((d.brand && d.name ? d.name : d.title) || opts.query || ''))}</h2>
             ${on.meta || dealLabel ? `<div class="meta">${(line => line ? `<span>${line}</span>` : '')([
               on.meta && d.year && esc(d.year),
               on.meta && d.audience && esc(d.audience),

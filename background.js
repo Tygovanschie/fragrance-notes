@@ -202,7 +202,7 @@ async function byFacts(f, lang, query) {
   if (hasNotes(shop)) {
     // The shop's notes as the server matched them to ours (our names and photos), and accords and when to wear from
     // them where the database has none.
-    const base = p || { key, brand: f.brand, name: f.name };
+    const base = p || { key, brand: f.brand, name: f.name, conc: f.conc };
     const full = matched ? { ...base, accords: base.accords?.length ? base.accords : matched.accords, wear: base.wear || matched.wear } : base;
     return { data: FN.panelData(full, lang, matched?.notes || shop) };
   }
@@ -266,7 +266,7 @@ async function panelLookup(msg) {
   } catch {
     // The API can't be reached: a shop page's own notes still show (without an id: no favourite, no shared prices).
     const f = msg.facts;
-    return hasNotes(f?.notes) ? { data: FN.panelData({ brand: String(f.brand || ''), name: String(f.name || '') }, lang, asShown(f.notes)) } : { error: 'failed' };
+    return hasNotes(f?.notes) ? { data: FN.panelData({ brand: String(f.brand || ''), name: String(f.name || ''), conc: f.conc }, lang, asShown(f.notes)) } : { error: 'failed' };
   }
   if (answer.data) await inlinePictures(answer.data);
   panelCache.set(ck, { t: Date.now(), answer });

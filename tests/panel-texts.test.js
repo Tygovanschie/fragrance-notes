@@ -2,7 +2,7 @@
 const assert = require('assert');
 const g = require('./load')('settings.js', 'i18n-panel.js');
 const { t } = g.FN;
-const ADDED = ['wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'notInDb', 'lookFrag'];
+const ADDED = ['wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'notInDb', 'lookFrag', 'oil'];
 const langs = Object.keys(g.FN_PANEL_I18N);
 assert.strictEqual(langs.length, 23);
 for (const l of langs) {
