@@ -123,6 +123,13 @@ NOTES.update({   # 2026-11-27, from the Prada notes in the maintenance email
     "leather vanilla": {"leather": 1, "vanilla": .7, "sweet": .3},
     "liqueur": {"sweet": .6, "fruity": .3, "warm spicy": .3},
 })
+# The dictionary's notes that had no accords until 2026-12-10.
+NOTES.update({
+    "cade": {"smoky": 1, "woody": .6, "leather": .4}, "chinotto": {"citrus": 1, "fruity": .3},
+    "cypriol": {"woody": .8, "earthy": .6, "smoky": .4}, "date": {"fruity": .7, "sweet": .7},
+    "driftwood": {"woody": .8, "aquatic": .4}, "maple wood": {"woody": .8, "sweet": .3},
+    "seaweed": {"aquatic": 1, "green": .4}, "styrax": {"balsamic": 1, "leather": .3, "smoky": .2},
+})
 FAMILIES = {
     "spicy": {"warm spicy": .6, "fresh spicy": .3}, "oriental": {"amber": .8, "warm spicy": .3, "sweet": .3},
     "woody": {"woody": 1}, "aromatic": {"aromatic": 1}, "floral": {"floral": 1}, "fruity": {"fruity": 1},
@@ -133,7 +140,9 @@ FAMILIES = {
     "cream": {"sweet": .5, "vanilla": .3, "musky": .2}, "moss": {"earthy": .6, "green": .5},
 }
 
-TIER = {"top": 1.0, "heart": 1.0, "base": 1.1}   # base notes last longest, so a little more
+# Base notes last longest, so a little more; top notes are gone within minutes, so less (2026-12-10: at 1.0 one pear in
+# the top made Ariana Grande Cloud "fruity" first; at .6 Sauvage's citrus and Y's ginger fell away).
+TIER = {"top": 0.8, "heart": 1.0, "base": 1.1}
 DECAY = .6          # per accord, the strongest note counts fully, the next .6, then .36…: five woods aren't five times woody
 IN_NAME = 2.0       # a note the perfume is named after (Ombré Leather, Grey Vetiver) counts double
 MIN_SHOWN = 30      # accords below this (with the strongest at 100) aren't shown
@@ -149,7 +158,17 @@ def weights(key):
     if key in FAMILIES:
         return FAMILIES[key]
     import catalog   # here, not at the top: catalog is the bigger module and doesn't need accords
-    return NOTES.get(catalog.NOTE_PARENTS.get(key, ""))
+    m = NOTES.get(catalog.NOTE_PARENTS.get(key, ""))
+    if m or not key:
+        return m
+    # A variety the table doesn't know ("white leather", "williams pear", "orange blossom absolute"): the longest
+    # known note in its name.
+    w = key.split()
+    for n in range(len(w) - 1, 0, -1):
+        for i in range(len(w) - n + 1):
+            if " ".join(w[i:i + n]) in NOTES:
+                return NOTES[" ".join(w[i:i + n])]
+    return None
 
 
 def main_accords(p):
@@ -160,18 +179,21 @@ def main_accords(p):
     import catalog
     parts, known = {}, 0
     name = f" {catalog.plain(p.get('name', ''))} "
-    all_notes = [n for tier in TIER for n in p.get("notes", {}).get(tier, [])]
-    only_confirmed = sum(1 for n in all_notes if n.get("confirmed") and weights(n.get("en") or n.get("key"))) >= MIN_NOTES
+    # Each known note once, at its strongest layer: a note can sit in two layers (catalog.merge_notes), it's one note.
+    best = {}
     for tier, w in TIER.items():
         for n in p.get("notes", {}).get(tier, []):
             k = n.get("en") or n.get("key")
-            m = weights(k)
-            if not m or (only_confirmed and not n.get("confirmed")):
-                continue
-            known += 1
-            sure = (1.0 if n.get("confirmed") else 0.4) * (IN_NAME if k and f" {k} " in name else 1)
-            for a, x in m.items():
-                parts.setdefault(a, []).append(x * w * sure)
+            if weights(k) and (k not in best or w > best[k][1]):
+                best[k] = (n, w)
+    only_confirmed = sum(1 for n, _ in best.values() if n.get("confirmed")) >= MIN_NOTES
+    for k, (n, w) in best.items():
+        if only_confirmed and not n.get("confirmed"):
+            continue
+        known += 1
+        sure = (1.0 if n.get("confirmed") else 0.4) * (IN_NAME if f" {k} " in name else 1)
+        for a, x in weights(k).items():
+            parts.setdefault(a, []).append(x * w * sure)
     if known < MIN_NOTES:
         return []
     for f in p.get("families", []):

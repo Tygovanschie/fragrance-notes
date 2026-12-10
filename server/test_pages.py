@@ -1004,6 +1004,28 @@ class PagesTest(unittest.TestCase):
         _, body, _ = get(f"/nl/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
         self.assertIn("Hoofdaccoorden", body)
 
+    def test_accords_revisited(self):
+        # 2026-12-10. A note in two layers (catalog.merge_notes) counts once, at its strongest layer.
+        import accords
+        n = lambda k: {"en": k, "confirmed": True}
+        twice = {"notes": {"top": [n("vanilla"), n("ginger")], "heart": [n("lavender")], "base": [n("vanilla"), n("cocoa")]}}
+        once = {"notes": {"top": [n("ginger")], "heart": [n("lavender")], "base": [n("vanilla"), n("cocoa")]}}
+        self.assertEqual(accords.main_accords(twice), accords.main_accords(once))
+        # A variety without weights of its own: the longest known note in its name (shops write "White Leather").
+        self.assertEqual(accords.weights("white leather"), accords.NOTES["leather"])
+        self.assertEqual(accords.weights("williams pear"), accords.NOTES["pear"])
+        self.assertEqual(accords.weights("orange blossom absolute"), accords.NOTES["orange blossom"])
+        self.assertEqual(accords.weights("pink pepper"), accords.NOTES["pink pepper"])
+        self.assertIsNone(accords.weights("iced"))
+        # Every note of the dictionary has accords.
+        self.assertEqual([k for k in catalog.NOTE_EN if not accords.weights(k)], [])
+        # Top notes are gone in minutes: they colour the accords less than heart and base (Cloud: one pear in the
+        # top made it "fruity" first).
+        self.assertLess(accords.TIER["top"], accords.TIER["heart"])
+        cloud = {"notes": {"top": [n("bergamot"), n("lavender"), n("pear")], "heart": [n("praline"), n("coconut")],
+                           "base": [n("cashmeran")]}}
+        self.assertNotEqual(accords.main_accords(cloud)[0][0], "fruity")
+
     def test_photos_from_other_sources(self):
         pid = self.pid("Intensely")
 
