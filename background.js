@@ -173,7 +173,8 @@ const factsQuery = f => {
   }
   return gtins.length || (f.brand && f.name) ? q : null;
 };
-const confirmed = p => Object.values(p?.notes || {}).flat().filter(n => n.confirmed).length;
+// Distinct notes: since 2026-12-10 a note can sit in two layers (server catalog.merge_notes), it is still one note.
+const confirmed = p => new Set(Object.values(p?.notes || {}).flat().filter(n => n.confirmed).map(n => n.key || n.name)).size;
 const hasNotes = n => ['top', 'heart', 'base', 'mentioned', 'listed'].some(k => n?.[k]?.length);
 // The panel shows a list without a layer with the text words (both without a layer).
 const asShown = n => ({ ...n, mentioned: [...(Array.isArray(n.mentioned) ? n.mentioned : []), ...(Array.isArray(n.listed) ? n.listed : [])] });

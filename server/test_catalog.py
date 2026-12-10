@@ -433,6 +433,43 @@ class Build(unittest.TestCase):
         add(con, "douglas.nl", "Dior", "Sauvage", top=["Bergamot"], listed=["Bergamot"])
         self.assertEqual(where(con, "sauvage"), {"bergamot": ("top", False)})
 
+    def test_a_note_in_several_layers(self):
+        # Tygo 2026-12-10: a note in two layers is a fact when it's backed up. The main layer is chosen as before; an
+        # extra layer shows when the brand's own site gives it, or at least two shops do.
+        def where(con, q):
+            catalog.build(con)
+            hit = catalog.search(con, q)[0]
+            p = catalog.perfume(con, hit["id"])
+            out = {}
+            for t in ("top", "heart", "base"):
+                for n in p["notes"][t]:
+                    out.setdefault(n["key"], ([], n["confirmed"]))[0].append(t)
+            return out, p["confirmedNotes"]
+        # versace.com lists lemon in top and heart (Eros, 2026-12): both, confirmed.
+        con = db()
+        add(con, "versace.com", "Versace", "Eros", conc="edt", top=["Lemon", "Mint"], heart=["Lemon", "Tonka"])
+        got, conf = where(con, "eros")
+        self.assertEqual(got["lemon"], (["top", "heart"], True))
+        self.assertEqual(conf, 3)   # lemon, mint, tonka: lemon counts once
+        # Two shops both put vanilla in heart and base (Burberry Goddess): both layers.
+        con = db()
+        add(con, "douglas.nl", "Burberry", "Goddess", heart=["Vanille"], base=["Vanille", "Muskus"])
+        add(con, "notino.nl", "Burberry", "Goddess", heart=["Vanilla"], base=["Vanilla"], install="b")
+        got, _ = where(con, "goddess")
+        self.assertEqual(got["vanilla"], (["heart", "base"], True))
+        # One shop's "also in the heart" isn't enough when the other shop has it in the base only.
+        con = db()
+        add(con, "douglas.nl", "Burberry", "Goddess", heart=["Vanille"], base=["Vanille"])
+        add(con, "notino.nl", "Burberry", "Goddess", base=["Vanilla"], install="b")
+        got, _ = where(con, "goddess")
+        self.assertEqual(got["vanilla"], (["base"], True))
+        # Shops that disagree (heart at one, base at the other) still give one layer: where it usually sits.
+        con = db()
+        add(con, "douglas.nl", "Burberry", "Goddess", heart=["Vanille"])
+        add(con, "notino.nl", "Burberry", "Goddess", base=["Vanilla"], install="b")
+        got, _ = where(con, "goddess")
+        self.assertEqual(got["vanilla"], ([catalog.usual_tier("vanilla")], True))
+
     def test_brand_site_notes_are_official(self):
         con = db()
         # armani.com only tells its story: chestnut, vanilla, leather, no tiers. Douglas has a pyramid with one of them.

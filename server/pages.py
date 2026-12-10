@@ -397,6 +397,7 @@ def index(con):
     notes = defaultdict(lambda: {"perfumes": [], "tiers": Counter(), "names": Counter(), "pairs": Counter()})
     for p in perfumes:
         en = {n["en"] for t in p["notes"].values() for n in t if n.get("en") and n["confirmed"]}
+        listed = set()   # a note in two layers (catalog.merge_notes) lists the perfume once
         for tier in TIER_KEYS:
             for n in p["notes"][tier]:
                 k = n.get("en")
@@ -404,6 +405,9 @@ def index(con):
                     continue
                 x = notes[k]
                 x["tiers"][tier] += 1
+                if k in listed:
+                    continue
+                listed.add(k)
                 x["names"][n["name"]] += n["shops"]
                 if n["confirmed"]:
                     x["perfumes"].append((p, n["shops"]))
@@ -1685,7 +1689,7 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
         return None
     path = perfume_path(p)
     linkable = idx["notes"]
-    conf = sum(n["confirmed"] for tr in p["notes"].values() for n in tr)
+    conf = len({n["key"] for tr in p["notes"].values() for n in tr if n["confirmed"]})   # a note in two layers counts once
     tags = [conc_name(p), t["gender"].get(p.get("gender") or "", "")]
     sizes = p.get("sizes") or []
     if sizes:
@@ -2060,7 +2064,7 @@ def brand_page(con, slug_, lang="en"):
     # The house in short: the confirmed notes most of its perfumes share, and its scent families (each perfume's
     # strongest accord). Larger houses are listed per family, biggest first; families of one go under "Other".
     ps = b["perfumes"]
-    counts = Counter(n["en"] for p in ps for tr in p["notes"].values() for n in tr if n["confirmed"] and n.get("en"))
+    counts = Counter(k for p in ps for k in {n["en"] for tr in p["notes"].values() for n in tr if n["confirmed"] and n.get("en")})
     sig = [k for k, c in counts.most_common() if c >= 2 and k in idx["notes"]][:6]
     fams = defaultdict(list)
     for p in ps:
@@ -2549,7 +2553,7 @@ def home_page(con, prices=None, lang="en"):
             ks = layered(sp)[tr][:4]
             rows.append(f'<div class="tier t{i}"><h3>{label}<small>{hint}</small></h3><ul class="tiles">'
                         + "".join(f"<li>{thumb(k, 36)}{e(note_name(k, lang))}</li>" for k in ks) + "</ul></div>")
-        conf = sum(n["confirmed"] for tr in sp["notes"].values() for n in tr)
+        conf = len({n["key"] for tr in sp["notes"].values() for n in tr if n["confirmed"]})
         specimen = (f'<a class="specimen" href="{P(lang, perfume_path(sp))}"><p class="house">{e(sp["brand"])}</p>'
                     f'<h2>{e(sp["name"])}</h2>{accord_strip(shares(accords.main_accords(sp)))}'
                     f'<div class="pyr">{"".join(rows)}</div>'

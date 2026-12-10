@@ -357,6 +357,26 @@ class PagesTest(unittest.TestCase):
         self.assertNotIn("<b>Evil</b>", body)
         self.assertIn("&lt;b&gt;Evil&lt;/b&gt;", body)
 
+    def test_a_note_in_two_layers(self):
+        # Both shops put tonka in heart and base: the perfume shows it in both layers, but it is one note (counted once,
+        # listed once on the note's page and in the house's signature notes).
+        with app.db() as con:
+            for shop in ("douglas.nl", "notino.nl"):
+                add(con, shop, "Jean Paul Gaultier", "Le Male Elixir", top=["Lavendel"], heart=["Tonkaboon", "Benzoë"],
+                    base=["Tonkaboon", "Honing"])
+            catalog.build(con)
+            con.commit()
+            pages._cache["stamp"] = None
+            idx = pages.index(con)
+        x = idx["notes"]["tonka bean"]
+        self.assertEqual(sum(1 for p, _ in x["perfumes"] if p["name"] == "Le Male Elixir"), 1)
+        self.assertEqual((x["tiers"]["heart"], x["tiers"]["base"]), (1, 2))   # Elixir in both, Intensely (fixture) in the base
+        pid = self.pid("Le Male Elixir")
+        body = get(f"/perfume/{pid}-jean-paul-gaultier-le-male-elixir")[1]
+        self.assertIn("<b>4 notes</b> confirmed", body)   # lavender, tonka, benzoin, honey
+        self.assertEqual(body.count('href="/note/tonka-bean"'), 2)   # in the heart and in the base
+        self.assertEqual(get("/note/tonka-bean")[1].count(f"/perfume/{pid}-"), 1)
+
     def test_note_pages_and_links(self):
         pid = self.pid("Intensely")
         _, body, _ = get(f"/perfume/{pid}-armani-stronger-with-you-intensely")
@@ -1455,6 +1475,12 @@ class PagesTest(unittest.TestCase):
         self.assertEqual([w["key"] for w in shop["wear"]], ["winter", "spring", "summer", "fall", "day", "night"])
         # Without notes nothing extra.
         self.assertNotIn("shop", get_json("/catalog/lookup?brand=Nobody&name=Unknown%20One&lang=en")[1])
+        # The shop's layers as it gives them (vanilla in heart and base is what it says), but one note twice in one
+        # layer ("Vanille" and "Madagascar vanille", both our vanilla) shows once.
+        shop = get_json("/catalog/lookup?brand=Nobody&name=Unknown%20One&lang=en"
+                        "&heart=Vanille,Jasmijn&base=Madagascar%20vanille,Vanille,Muskus")[1]["shop"]
+        self.assertEqual([n["label"] for n in shop["notes"]["heart"]], ["Vanilla", "Jasmine"])
+        self.assertEqual([n["label"] for n in shop["notes"]["base"]], ["Vanilla", "Musk"])
 
     def test_release_year_when_shops_agree(self):
         pid = self.pid("Intensely")

@@ -40,9 +40,13 @@ def shop_notes(con, q, lang):
     notes = {}
     for tier in ("top", "heart", "base", "mentioned"):
         names = [x.strip()[:60] for x in ",".join(q.get(tier) or []).split(",") if x.strip()][:30]
-        out = []
+        out, seen = [], set()
         for name in names:
             k = catalog.note_key(name)
+            # One note twice in a layer ("Vanille", "Madagascar vanille") once; two layers stay, that's what the shop says.
+            if k and k in seen:
+                continue
+            seen.add(k)
             en = k if k in catalog.NOTE_EN else None
             ph = notephotos.get(con, en) if en else None
             out.append({"name": name, "key": k, "en": en, "label": pages.note_name(en, site_lang) if en else name,

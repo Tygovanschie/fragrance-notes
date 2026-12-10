@@ -31,6 +31,10 @@ const route = path => {
       wear: [{ key: 'winter', n: 5 }, { key: 'spring', n: 30 }, { key: 'summer', n: 60 }, { key: 'fall', n: 5 }, { key: 'day', n: 90 }, { key: 'night', n: 10 }] } } : {};
     if (q.get('id') === 'a9d474f9ba78' || q.get('fragrantica') === '31861' || (q.get('name') === 'Sauvage' && q.get('conc') === 'edt')) return { perfume: { ...sauvage('edt'), ...(photo ? { photo } : {}) }, key: null, ...shop };
     if (q.get('id') === 'df647bc3492b') return { perfume: { ...sauvage('edt'), id: 'df647bc3492b', brand: 'Gucci', name: 'Guilty' }, key: null };
+    if (q.get('name') === 'Twice' && q.get('brand') === 'Dior') {   // 2 notes confirmed, vanilla in two layers
+      const n = name => ({ name, label: name, confirmed: true });
+      return { perfume: { ...sauvage('edt'), id: '0123456789cd', name: 'Twice', notes: { top: [n('Iris')], heart: [n('Vanilla')], base: [n('Vanilla')] } }, key: null, ...shop };
+    }
     if (q.get('name') === 'Homme' && q.get('brand') === 'Dior') {   // known exactly, but no notes confirmed yet
       return { perfume: { ...sauvage('edt'), id: '0123456789ab', name: 'Homme', notes: { top: [{ name: 'Iris', label: 'Iris', confirmed: false }], heart: [], base: [] } }, key: null };
     }
@@ -174,6 +178,10 @@ const look = msg => g.panelLookup({ lang: 'nl', ...msg }).then(plain);
   // The panel shows the list for a perfume we lack: it goes to the lookup with the text words.
   await look({ facts: { brand: 'Matiere Premiere', name: 'Vanilla Powder', conc: 'edp', notes: { top: [], heart: [], base: [], listed: ['Kokosnoot', 'Witte muskus'] } } });
   assert.ok(asked.some(p => p.includes('mentioned=Kokosnoot%2CWitte+muskus')), asked.at(-1));
+
+  // A note in two layers is one confirmed note: 2 notes are too few for ours, so the shop's list shows.
+  a = await look({ facts: { brand: 'Dior', name: 'Twice', conc: 'edt', notes: { top: ['Citroen'], heart: [], base: [] } } });
+  assert.strictEqual(a.data.notesFrom, 'shop', JSON.stringify(a.data.notes));
 
   // On install and update: 1.x Fragrantica caches go, and note descriptions past their 3 days; everything else stays.
   const now = Date.now(), old = { t: now - 4 * 864e5, data: 1 }, fresh = { t: now - 864e5, data: 1 };

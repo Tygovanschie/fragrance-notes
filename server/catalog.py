@@ -756,7 +756,8 @@ def merge_notes(rows):
     """The notes of one perfume from its fact rows: {tier: [note, …]}. Each note once, however the shops write it:
     - a general note merges into the one more precise form of it ("Peper" + "Roze peper" = pink pepper, confirmed
       by both shops); with two precise forms (pink and black pepper) the general one stays;
-    - a note goes in the tier most shops give; an even split goes to where it usually sits;
+    - a note goes in the tier most shops give; an even split goes to where it usually sits; it also shows in another
+      tier that the brand's site or CONFIRM_SHOPS shops give (a note in two layers is a fact once it's backed up);
     - it is confirmed once CONFIRM_SHOPS different shops name it, in whichever tier, or at once when the brand's own
       website names it (OFFICIAL_SITES); the official tier then wins, and a note the brand only mentions in its
       text (no tier) goes where the shops put it, or else where it usually sits;
@@ -787,17 +788,20 @@ def merge_notes(rows):
         spellings[final][name] += (1 if final == k else 0) + (1 if tier else 0)
     out = {"top": [], "heart": [], "base": []}
     for k, s in shops.items():
-        own = [t for sh, t in tiers[k] if sh in official]
-        votes = Counter(t for _, t in tiers[k])
-        if own:                                   # the brand's own pyramid decides
-            tier = own[0]
+        own = {t for sh, t in tiers[k] if sh in official}
+        votes = Counter(t for _, t in tiers[k])   # per layer: how many shops put the note there
+        if own:                                   # the brand's own pyramid decides, every layer it gives
+            layers = [t for t in ("top", "heart", "base") if t in own]
         elif not votes:                           # only mentioned by the brand: where it usually sits
-            tier = usual_tier(k)
+            layers = [usual_tier(k)]
         else:
             best = max(votes.values())
             tied = [t for t in ("top", "heart", "base") if votes[t] == best]
-            tier = tied[0] if len(tied) == 1 else (usual_tier(k) if usual_tier(k) in tied else
+            main = tied[0] if len(tied) == 1 else (usual_tier(k) if usual_tier(k) in tied else
                                                    "heart" if "heart" in tied else tied[0])
+            # A note in a second layer is a fact once it's backed up like a note itself: by CONFIRM_SHOPS shops
+            # (Burberry Goddess: vanilla in heart and base). One shop's extra layer, or shops that disagree, give one.
+            layers = [t for t in ("top", "heart", "base") if t == main or votes[t] >= CONFIRM_SHOPS]
         name = max(spellings[k].items(), key=lambda kv: (kv[1], -len(kv[0])))[0]
         by_brand = bool(s & official)
         x = {"name": name, "key": k, "shops": len(s), "confirmed": len(s) >= CONFIRM_SHOPS or by_brand}
@@ -807,7 +811,8 @@ def merge_notes(rows):
             x["from"] = sorted(s)   # which shop named it, so a page can say where an unconfirmed note comes from
         if k in NOTE_EN:
             x["en"] = k
-        out[tier].append(x)
+        for tier in layers:
+            out[tier].append(dict(x))
     for tier in out:
         out[tier].sort(key=lambda x: (-x["shops"], x["name"].lower()))
     return out
@@ -1040,7 +1045,7 @@ def combine(rows, ids=None, brands=None):
         review.append("shops list different notes")
 
     g = max(gender.values(), key=lambda x: x["shops"])["name"] if gender else None
-    confirmed = sum(n["confirmed"] for t in notes.values() for n in t)
+    confirmed = len({n["key"] for t in notes.values() for n in t if n["confirmed"]})   # a note in two layers is one note
     return {
         "id": pid, "keys": sorted(keys), "brand": brand, "search": search_text(brand, name, rows), "name": name, "conc": conc, "gender": g,
         "shops": len(shops), "reports": len(rows), "confirmedNotes": confirmed, "review": review,
