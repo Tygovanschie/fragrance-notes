@@ -176,6 +176,39 @@ class Brands(unittest.TestCase):
         eros = ["https://perfumania.com/products/eros-gift-set", "https://perfumania.com/products/eros-eau-de-toilette-for-men"]
         self.assertEqual(cb.candidates(eros, {"brand": "Versace", "name": "Eros"})[0], eros[1])
 
+    def test_candidates_at_shops(self):
+        # skins.nl (2026-12-09 night: 14 pages read, none a perfume): product addresses end in a number, every product
+        # is listed per language, and words like "one" are in its help pages.
+        skins = ["https://www.skins.nl/en/faq/return-refunds/Can-I-return-my-online-purchase-in-one-of-your-boutiques",
+                 "https://www.skins.nl/de/l-objet/bois-sauvage-eau-de-parfum/147947/",
+                 "https://www.skins.nl/fr/l-objet/bois-sauvage-eau-de-parfum/147947/",
+                 "https://www.skins.nl/l-objet/bois-sauvage-eau-de-parfum/147965/",
+                 "https://www.skins.nl/calvin-klein/ck-one-eau-de-toilette/120001/",
+                 "https://www.skins.nl/blog/vind-jouw-signature-fragrance"]
+        got = cb.candidates(skins, {"brand": "L'Objet", "name": "Bois Sauvage"}, brand_in_url=True)
+        self.assertEqual(len(got), 1, got)
+        self.assertIn("/l-objet/bois-sauvage-eau-de-parfum/", got[0])
+        self.assertEqual(cb.candidates(skins, {"brand": "Calvin Klein", "name": "ck one"}, brand_in_url=True), [skins[4]])
+        self.assertEqual(cb.candidates(skins, {"brand": "Chloé", "name": "Signature"}, brand_in_url=True), [])
+        # ausliebezumduft.de: another house's "Bleu" is not Bleu de Chanel when the shop puts the brand in its addresses.
+        az = ["https://www.ausliebezumduft.de/products/parfums-de-rosine-les-extravagants-bleu-abysse",
+              "https://www.ausliebezumduft.de/en/products/parfums-de-rosine-les-extravagants-bleu-abysse",
+              "https://www.ausliebezumduft.de/products/chanel-bleu-de-chanel-eau-de-parfum"]
+        self.assertEqual(cb.candidates(az, {"brand": "Chanel", "name": "BLEU DE CHANEL"}, brand_in_url=True), [az[2]])
+        # The brand as one word ("lobjet") or by another name (YSL in the address as yves-saint-laurent) counts too.
+        self.assertEqual(cb.candidates(["https://www.ausliebezumduft.de/products/lobjet-bois-sauvage"],
+                                       {"brand": "L'Objet", "name": "Bois Sauvage"}, brand_in_url=True), ["https://www.ausliebezumduft.de/products/lobjet-bois-sauvage"])
+        lyko = ["https://lyko.com/sv/yves-saint-laurent/yves-saint-laurent-libre-edp-intense-50-ml"]
+        self.assertEqual(cb.candidates(lyko, {"brand": "Yves Saint Laurent", "name": "Libre Intense"}, brand_in_url=True), lyko)
+        # mecca.com lists pictures in its sitemap: never opened as pages.
+        mecca = ["https://contenthub-delivery.mecca.com/api/public/content/I-031308-M1-MaisonMargiela-JazzClub-Edt-x.jpg",
+                 "https://www.mecca.com/en-au/maison-margiela/jazz-club-edt-V-031308/",
+                 "https://www.mecca.com/en-nz/maison-margiela/jazz-club-edt-V-031308/"]
+        self.assertEqual(cb.candidates(mecca, {"brand": "Maison Margiela", "name": "REPLICA Jazz Club"}, brand_in_url=True), [mecca[1]])
+        # Only perfumania.com leaves the brand out of some addresses ("ari-gift-set"): it isn't asked for there.
+        self.assertNotIn("perfumania.com", cb.BRAND_IN_URL)
+        self.assertTrue({"skins.nl", "ausliebezumduft.de", "mecca.com", "lyko.com", "escentual.com"} <= cb.BRAND_IN_URL)
+
 
 if __name__ == "__main__":
     unittest.main()

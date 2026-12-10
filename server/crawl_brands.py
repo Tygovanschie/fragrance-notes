@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 
 import accords
 import catalog
@@ -33,6 +34,12 @@ SITES = {"lattafa-usa.com": "https://www.lattafa-usa.com", "arianagrandefragranc
 SHOPS = {"escentual.com": "https://escentual.com", "perfumania.com": "https://perfumania.com",
          "mecca.com": "https://www.mecca.com", "lyko.com": "https://lyko.com",
          "ausliebezumduft.de": "https://www.ausliebezumduft.de", "skins.nl": "https://www.skins.nl"}   # not lookfantastic.nl: its sitemap led to category pages only
+# Shops whose product addresses always name the brand ("/products/chanel-bleu-de-chanel-…", "/l-objet/bois-sauvage-…"):
+# there an address without our brand is another house's perfume (2026-12-09 night: ausliebezumduft.de opened 34 pages
+# of other houses, "Bleu Abysse" for Bleu de Chanel). Not perfumania.com: "/products/ari-gift-set".
+BRAND_IN_URL = set(SHOPS) - {"perfumania.com"}
+# Help, blog and info pages, and pictures, are never a product (skins.nl "/faq/…-in-one-of-your-boutiques" for ck one).
+NOT_PRODUCT = re.compile(r"/(?:faq|blogs?|help|service|klantenservice|pages|news|magazine)/|\.(?:jpe?g|png|webp|gif|pdf)$", re.I)
 MAX_SITEMAPS = 10
 MAX_PAGES = 40   # product pages opened per site per night
 # Also the Scandinavian words on lyko.com ("Top:", "Hjerte:", "Base:").
@@ -203,16 +210,35 @@ def product_urls(site):
     return urls
 
 
-def candidates(urls, item):
-    """At most 2 addresses whose last part holds every word of the name, fewest other words first."""
+def candidates(urls, item, brand_in_url=False):
+    """At most 2 addresses whose name part holds every word of the name, fewest other words first. Each product once
+    (shops list it per language: /de/, /en/, /fr/), never help or blog pages or pictures, and with brand_in_url only
+    addresses that name our brand (or another name of it: yves-saint-laurent for YSL, lobjet for L'Objet)."""
     words = key(item["name"], item["brand"]).split()
+    bk = catalog.brand_key(item["brand"])
+    forms = [bk] + [a for a, k in catalog.BRAND_ALIASES.items() if k == bk]
     out = []
     for u in urls:
-        slug = [w for w in re.split(r"[^a-z0-9]+", u.rstrip("/").rsplit("/", 1)[-1].lower()) if w]
-        if words and all(w in slug for w in words):
-            # A gift set, refill or travel kit only after the bottle itself (perfumania.com "eros-gift-set").
-            out.append((bool({"gift", "set", "coffret", "kit", "refill", "travel"} & set(slug) - set(words)), len(slug) - len(words), u))
-    return [x[-1] for x in sorted(out)][:cn.CANDIDATES]
+        path = urllib.parse.urlsplit(u).path.lower()
+        if NOT_PRODUCT.search(path):
+            continue
+        # The name part: the last part with letters (skins.nl ends in a number: "…/bois-sauvage-eau-de-parfum/147947/").
+        name_part = next((x for x in reversed(path.split("/")) if re.search(r"[a-z]", x)), "")
+        slug = [w for w in re.split(r"[^a-z0-9]+", name_part) if w]
+        if not (words and all(w in slug for w in words)):
+            continue
+        if brand_in_url:
+            pw = set(re.split(r"[^a-z0-9]+", path))
+            if not any(set(f.split()) <= pw or f.replace(" ", "") in pw for f in forms):
+                continue
+        # A gift set, refill or travel kit only after the bottle itself (perfumania.com "eros-gift-set").
+        out.append((bool({"gift", "set", "coffret", "kit", "refill", "travel"} & set(slug) - set(words)), len(slug) - len(words), u, name_part))
+    seen, found = set(), []
+    for *_, u, name_part in sorted(out):
+        if name_part not in seen:
+            seen.add(name_part)
+            found.append(u)
+    return found[:cn.CANDIDATES]
 
 
 def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=print):
@@ -249,7 +275,7 @@ def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=pri
             for sk, it in items:
                 result = "not found"
                 amb = len(concs.get((catalog.brand_key(it["brand"]), key(it["name"], it["brand"])), ())) > 1
-                for url in candidates(urls, it):
+                for url in candidates(urls, it, dom in BRAND_IN_URL):
                     if pages >= MAX_PAGES:
                         break
                     pages += 1
