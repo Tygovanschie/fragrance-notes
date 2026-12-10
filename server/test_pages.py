@@ -1004,6 +1004,16 @@ class PagesTest(unittest.TestCase):
         _, body, _ = get(f"/nl/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
         self.assertIn("Hoofdaccoorden", body)
 
+    def test_menu_fits_a_phone(self):
+        # 2026-12-10: ".top .mainnav{flex:none}" (keep the menu whole on wide screens) came after the phone rule with the
+        # same weight and cancelled it: the menu stayed as wide as its six links and phones got a 501px page that zoomed
+        # out. It may only hold where the phone rule doesn't (max-width:700px).
+        site_css = os.path.join(app.SITE_DIR, "style.css")
+        for css in [pages.CSS] + ([open(site_css, encoding="utf-8").read()] if os.path.exists(site_css) else []):
+            found = re.findall(r"(@media \([^)]*\)\{)?\.top \.mainnav\{flex:none\}", css)
+            self.assertTrue(found)
+            self.assertEqual(set(found), {"@media (min-width:701px){"})
+
     def test_accords_revisited(self):
         # 2026-12-10. A note in two layers (catalog.merge_notes) counts once, at its strongest layer.
         import accords

@@ -1131,7 +1131,7 @@ CSS += """
 .skip:focus-visible{transform:none}main:focus{outline:none}
 .hsearch:focus-within,.listsearch:focus-within{border-color:var(--plum)}
 :root{color-scheme:light}
-.top .mainnav{flex:none}.hsearch{min-width:170px;max-width:360px}
+@media (min-width:701px){.top .mainnav{flex:none}}.hsearch{min-width:170px;max-width:360px}
 @media (max-width:1180px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
 """
 
