@@ -209,6 +209,58 @@ class Brands(unittest.TestCase):
         self.assertNotIn("perfumania.com", cb.BRAND_IN_URL)
         self.assertTrue({"skins.nl", "ausliebezumduft.de", "mecca.com", "lyko.com", "escentual.com"} <= cb.BRAND_IN_URL)
 
+    def test_shop_spellings(self):
+        # 2026-12-15: shops write the size, "for men", "by <brand>" or "Cologne" in the name; that is still our perfume.
+        def why(name, item, url="", gender=None):
+            return cb.parse_page(brand_page(name, "<p>Topnoten: Pruim</p>"), {**item, "gender": gender}, False, url, True)[1]
+        fierce = {"brand": "Abercrombie & Fitch", "name": "Fierce", "conc": "edc"}
+        for name in ("Abercrombie &amp; Fitch Fierce Eau de Cologne 100 ml (man)", "Abercrombie & Fitch Fierce Cologne Spray 100ml",
+                     "Fierce Eau de Cologne for Men by Abercrombie & Fitch 3.4 fl.oz."):
+            self.assertEqual(why(name, fierce, gender="m"), "ok", name)
+        myrrh = {"brand": "Jo Malone London", "name": "Intense Myrrh & Tonka", "conc": "edc"}
+        self.assertEqual(why("Jo Malone London Myrrh & Tonka Cologne Intense 100 ml", myrrh), "ok")
+        # Men's and women's are two perfumes, also when only the address says which; unsure is no.
+        eros = {"brand": "Versace", "name": "Eros", "conc": "edp"}
+        self.assertEqual(why("Versace Eros Eau de Parfum for Men", eros, gender="m"), "ok")
+        self.assertIn("other gender", why("Versace Eros Eau de Parfum for Women", eros, gender="m"))
+        self.assertIn("other gender", why("Versace Eros Perfume", eros, "https://x.com/products/versace-eros-womens-eau-de-parfum-spray", "m"))
+        self.assertIn("other gender", why("Versace Eros Eau de Parfum for Women", eros))
+        # A "Cologne" without another concentration is an edc; another product of the line stays another perfume.
+        self.assertEqual(why("Dior Homme Cologne", {"brand": "Dior", "name": "Dior Homme", "conc": "edt"}), "other concentration: edc")
+        self.assertIn("other perfume", why("Versace Eros Energy Eau de Parfum", eros, gender="m"))
+        self.assertIn("other perfume", why("Armani Code Eau de Parfum", {"brand": "Armani", "name": "Armani Code Homme", "conc": "edp"}, gender="m"))
+
+    def test_labels_in_other_languages(self):
+        for a, b, c in (("Topnoten", "Hartnoten", "Basisnoten"), ("Kopfnote", "Herznote", "Basisnote"),
+                        ("Toppnoter", "Hjärtnoter", "Bundnoter"), ("Topnoter", "Hjertenoter", "Basenoter")):
+            self.assertEqual(cb.label_notes([f"{a}: Iris, Rose", f"{b}:", "Jasmin", f"{c}: Vanille"]),
+                             {"top": ["Iris", "Rose"], "heart": ["Jasmin"], "base": ["Vanille"]}, a)
+        self.assertEqual(cb.label_notes(["Topnoten: Appel, Pruim en Kaneel", "Base: Musk, And Cedar", "Hjärtnoter: ros och viol"]),
+                         {"top": ["Appel", "Pruim", "Kaneel"], "base": ["Musk", "Cedar"], "heart": ["ros", "viol"]})
+        self.assertEqual(cb.label_notes(["Basisvoorwaarden: rose, iris", "Hartelijk welkom"]), {})
+
+    def test_notes_in_the_product_data(self):
+        # Some shops: the layers are ld+json properties; its "Key Notes" repeat them and name scent families.
+        page = brand_page("Tom Ford Oud Wood Eau de Parfum", "").replace('"description": ""', '"additionalProperty": ['
+            '{"@type": "PropertyValue", "name": "Top Notes", "value": "Oud, Cardamom."}, {"name": "Gender", "value": "Men"},'
+            '{"name": "Base Notes", "value": "Vanilla, Amber."}, {"name": "Key Notes", "value": "Woody, Rose"}]')
+        f, why = cb.parse_page(page, {"brand": "Tom Ford", "name": "Oud Wood", "conc": "edp"}, False, "", True)
+        self.assertEqual(why, "ok")
+        self.assertEqual({k: v for k, v in f["notes"].items() if v}, {"top": ["Oud", "Cardamom"], "base": ["Vanilla", "Amber"]})
+
+    def test_category_pages_are_not_opened(self):
+        urls = ["https://www.kicks.se/versace/serie/eros", "https://www.parfumcenter.nl/parfum/parfum-heren/versace/eros.html",
+                "https://www.parfumcenter.nl/versace-eros-100ml-eau-de-toilette-spray.html"]
+        self.assertEqual(cb.candidates(urls, {"brand": "Versace", "name": "Eros", "conc": "edt"}, True), urls[2:])
+
+    def test_the_bottle_before_the_rest(self):
+        # The right concentration first; a body lotion or aftershave only after every perfume.
+        urls = ["https://x.com/products/dior-sauvage-balm", "https://x.com/products/dior-sauvage-parfum",
+                "https://x.com/products/dior-sauvage-eau-de-toilette-spray-for-men-100-ml", "https://x.com/products/dior-sauvage-elixir"]
+        self.assertEqual(cb.candidates(urls, {"brand": "Dior", "name": "Sauvage", "conc": "edt"}, True)[0], urls[2])
+        self.assertEqual(cb.candidates(urls, {"brand": "Dior", "name": "Sauvage", "conc": "parfum"}, True)[0], urls[1])
+        self.assertNotIn(urls[0], cb.candidates(urls, {"brand": "Dior", "name": "Sauvage", "conc": "edt"}, True))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -33,21 +33,24 @@ SITES = {"lattafa-usa.com": "https://www.lattafa-usa.com", "arianagrandefragranc
 # second shop or the brand. skins.nl lists notes without a layer ("listed", 2026-12-09). Not parfumcity.nl (its notes are Fragrantica's text) nor any notino.* (notino.nl blocks us).
 SHOPS = {"escentual.com": "https://escentual.com", "perfumania.com": "https://perfumania.com",
          "mecca.com": "https://www.mecca.com", "lyko.com": "https://lyko.com",
-         "ausliebezumduft.de": "https://www.ausliebezumduft.de", "skins.nl": "https://www.skins.nl"}   # not lookfantastic.nl: its sitemap led to category pages only
+         "ausliebezumduft.de": "https://www.ausliebezumduft.de", "skins.nl": "https://www.skins.nl",
+         # 2026-12-15, from a look at 70 shops (about 25 refuse bots). Not decantx, fragranceoutlet, scentsplit,
+         # fragrancelord or luxuryperfume: their lists are Fragrantica's, so two of them would "confirm" one source.
+         "parfumcenter.nl": "https://www.parfumcenter.nl", "kicks.se": "https://www.kicks.se"}   # not lookfantastic.nl: its sitemap led to category pages only
 # Shops whose product addresses always name the brand ("/products/chanel-bleu-de-chanel-…", "/l-objet/bois-sauvage-…"):
 # there an address without our brand is another house's perfume (2026-12-09 night: ausliebezumduft.de opened 34 pages
 # of other houses, "Bleu Abysse" for Bleu de Chanel). Not perfumania.com: "/products/ari-gift-set".
 BRAND_IN_URL = set(SHOPS) - {"perfumania.com"}
-# Help, blog and info pages, and pictures, are never a product (skins.nl "/faq/…-in-one-of-your-boutiques" for ck one).
-NOT_PRODUCT = re.compile(r"/(?:faq|blogs?|help|service|klantenservice|pages|news|magazine)/|\.(?:jpe?g|png|webp|gif|pdf)$", re.I)
+# Help, blog, info and category pages (kicks.se "/serie/", parfumcenter.nl "/parfum/parfum-heren/"), and pictures, are never a product (skins.nl "/faq/…-in-one-of-your-boutiques" for ck one).
+NOT_PRODUCT = re.compile(r"/(?:faq|blogs?|help|service|klantenservice|pages|news|magazine|serie|grupp|parfum-(?:heren|dames))/|\.(?:jpe?g|png|webp|gif|pdf)$", re.I)
 MAX_SITEMAPS = 10
 MAX_PAGES = 40   # product pages opened per site per night
-# Also the Scandinavian words on lyko.com ("Top:", "Hjerte:", "Base:").
-LABELS = {"top": r"top|topp|head", "heart": r"heart|middle|mid|hjerte|hjärta", "base": r"base|bas"}
+# Also Scandinavian ("Top:", "Hjerte:", "Bundnoter"), Dutch ("Hartnoten") and German ("Kopfnote").
+LABELS = {"top": r"top|topp|head|kopf", "heart": r"heart|middle|mid|hjerte|hjärta?|hart|herz", "base": r"base|bas|basis|bund"}
 # "Top Notes", "Base Note:", "Mid: Coconut, Praline": a label alone on its line, or with a colon before the notes
 # (so "Top Handle Bags" in burberry.com's menu is no label). The third group is a list without a layer (skins.nl
 # "Geurnoten"; the same words as content.js's "listed" label), sent as "listed".
-LABEL = re.compile(r"^(?:(top|topp|head|heart|middle|mid|hjerte|hjärta|base|bas)(?:\s+notes?)?|notes?\s+de\s+(t[eê]te|c(?:oe|œ)ur|fond)|"
+LABEL = re.compile(r"^(?:(top|topp|head|kopf|heart|middle|mid|hjerte|hjärta?|hart|herz|base|bas|basis|bund)(?:\s*(?:notes?|noten|noter))?|notes?\s+de\s+(t[eê]te|c(?:oe|œ)ur|fond)|"
                    r"(fragrance notes|scent notes|key notes|main notes|geur ?noten|duft ?noten|notes olfactives|notas olfativas|"
                    r"note olfattive|nuty zapachowe|doftnoter|duftnoter|tuoksunuotit))\s*(?:$|[:：]\s*(.*)$)", re.I)
 # Where the product ends and other products start: their notes are not this perfume's.
@@ -55,7 +58,12 @@ OTHERS = re.compile(r"^(?:you may also like|more by|related products|recommended
                     r"frequently bought|recently viewed)", re.I)
 CONC_WORDS = [(r"extrait(?: de parfum)?", "extrait"), (r"eau de parfum|\bedp\b", "edp"), (r"eau de toilette|\bedt\b", "edt"),
               (r"eau de cologne|\bedc\b", "edc"), (r"\bparfum\b", "parfum")]
-SIZE = re.compile(r"\b\d+(?:[.,]\d+)?\s?ml\b", re.I)
+SIZE = re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:ml\b|(?:fl\.?\s?)?oz\b\.?)", re.I)
+GENDERS = {"homme": "m", "femme": "f"}   # the words catalog.name_key writes for men and women
+# Address words that say nothing about which perfume it is, and products that aren't the bottle itself.
+PLAIN_WORDS = set("eau de du parfum toilette cologne edp edt edc perfume spray for by p ml oz fl men man mens women woman womens unisex".split())
+NOT_BOTTLE = set("gift set coffret kit refill travel giftset sample body lotion shower gel deodorant stick balm aftershave cream soap "
+                 "oil wash lipstick bodylotion mist".split())
 # Known note spellings for running text, longest first; fragrance families ("woody", "fresh") and everyday words are not notes.
 SPELLINGS = sorted((v for v, c in catalog.NOTE_CANON.items() if c not in accords.FAMILIES and v not in catalog.PROSE_NOISE),
                    key=len, reverse=True)
@@ -73,6 +81,26 @@ def key(name, brand):
     for rx, _ in CONC_WORDS:
         s = re.sub(rx, " ", s, flags=re.I)
     return catalog.name_key(s, catalog.brand_key(brand))
+
+
+def name_parts(name, brand):
+    """(the words that make the name, the gender it says): "Fierce Cologne for Men by Abercrombie & Fitch" ->
+    (["fierce"], "m"). In any order: "Myrrh & Tonka Intense" is "Intense Myrrh & Tonka"."""
+    words = key(name, brand).split()
+    said = {GENDERS[w] for w in words if w in GENDERS}
+    return sorted(w for w in words if w not in GENDERS and w not in ("by", "unisex")), said.pop() if len(said) == 1 else None
+
+
+def not_same(name, item, url=""):
+    """Why a page's product isn't this perfume, or None when it is."""
+    (words, said), (ours, our) = name_parts(name, item["brand"]), name_parts(item["name"], item["brand"])
+    if words != ours:   # "Fierce Cologne", "Oud Wood Perfume": American for men's and women's perfume
+        words = [w for w in words if w not in ("cologne", "perfume")]
+    if words != ours or (our and not said):   # "Armani Code" isn't "Armani Code Homme"
+        return f"other perfume: {name}"
+    said = said or name_parts(re.sub(r"\b(wom[ae]n|m[ae]n)s\b", r"\1", urllib.parse.urlsplit(url).path.replace("-", " ")), item["brand"])[1]
+    if said and said != (our or item.get("gender")):
+        return f"other gender: {name}"   # also when we don't know ours: Eros for women isn't Eros
 
 
 def lines(page):
@@ -137,7 +165,7 @@ def label_notes(ls):
 
 
 def cn_split(s):
-    return [n for n in (x.strip(" .") for x in re.split(r"\s*(?:,|;|\s&\s|\sand\s)\s*", s)) if 2 <= len(n) <= 40][:15]
+    return [n for n in (x.strip(" .") for x in re.split(r"\s*(?:[,;](?:\s*(?:and|en|och|und)\s)?|\s(?:&|and|en|och|und)\s)\s*", s, flags=re.I)) if 2 <= len(n) <= 40][:15]
 
 
 def product_ld(page):
@@ -175,15 +203,20 @@ def parse_page(page, item, ambiguous, url="", shop=False):
     name = re.sub(r"\s+-\s+(?:women|men|unisex|for (?:him|her))\b.*$", "", name, flags=re.I)
     if shop and not same_brand(ld, name, item):
         return None, f"other brand: {name}"
-    if key(name, item["brand"]) != key(item["name"], item["brand"]):
-        return None, f"other perfume: {name}"
-    conc = conc_of(name) or conc_of(url.replace("-", " ")) or conc_of(ld.get("description"))
+    if why := not_same(name, item, url):
+        return None, why
+    # A bare "Cologne" is an eau de cologne: "Dior Homme Cologne" isn't Dior Homme.
+    conc = conc_of(name) or conc_of(url.replace("-", " ")) or ("edc" if re.search(r"\bcologne\b", name, re.I) else conc_of(ld.get("description")))
     if conc and conc != item["conc"]:
         return None, f"other concentration: {conc}"
     if not conc and ambiguous:
         return None, "concentration unknown"
     notes = {"top": [], "heart": [], "base": [], "mentioned": []}
-    notes.update(label_notes(lines(page)))
+    props = ld.get("additionalProperty")   # some shops keep the layers there
+    props = [f"{p.get('name')}: {p.get('value')}" for p in props if isinstance(p, dict)] if isinstance(props, list) else []
+    notes.update(label_notes(props + lines(page)))
+    if notes["top"] or notes["heart"] or notes["base"]:
+        notes.pop("listed", None)   # "Key Notes" next to the layers repeat them, with scent families
     if not any(notes.values()) and not shop:   # the server only takes notes without a layer from a brand's own site
         notes["mentioned"] = known_in(cn.text(html.unescape(str(ld.get("description") or ""))))
     if not any(notes.values()):
@@ -231,8 +264,11 @@ def candidates(urls, item, brand_in_url=False):
             pw = set(re.split(r"[^a-z0-9]+", path))
             if not any(set(f.split()) <= pw or f.replace(" ", "") in pw for f in forms):
                 continue
-        # A gift set, refill or travel kit only after the bottle itself (perfumania.com "eros-gift-set").
-        out.append((bool({"gift", "set", "coffret", "kit", "refill", "travel"} & set(slug) - set(words)), len(slug) - len(words), u, name_part))
+        # A gift set, refill or body lotion only after the bottle itself (perfumania.com "eros-gift-set"), and the right
+        # concentration first.
+        conc = conc_of(" ".join(slug))
+        rest = [w for w in slug if w not in words and w not in PLAIN_WORDS and not w.isdigit()]
+        out.append((bool(NOT_BOTTLE & set(rest)), bool(conc and item.get("conc") and conc != item["conc"]), len(rest), len(slug), u, name_part))
     seen, found = set(), []
     for *_, u, name_part in sorted(out):
         if name_part not in seen:
@@ -248,10 +284,13 @@ def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=pri
     con = sqlite3.connect(f"file:{cn.DB}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     brand, shops = missing.todo(con)
-    concs = {}
-    for r in con.execute("SELECT brand, name, conc FROM catalog"):
+    concs, genders = {}, {}
+    for r in con.execute("SELECT id, brand, name, conc, gender FROM catalog"):
+        genders[r["id"]] = r["gender"]
         concs.setdefault((catalog.brand_key(r["brand"]), key(r["name"], r["brand"])), set()).add(r["conc"])
     con.close()
+    for it in brand + shops:
+        it["gender"] = genders.get(it["id"])
 
     def due(sk):
         s = state.get(sk)
