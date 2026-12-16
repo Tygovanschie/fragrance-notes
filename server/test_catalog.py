@@ -186,6 +186,23 @@ class Build(unittest.TestCase):
         catalog.build(con)
         self.assertEqual(catalog.search(con, "guilty")[0]["id"], "abcdef123456")
 
+    def test_ids_stay_when_the_concentration_becomes_known(self):
+        # Initio Power Self (2026-12-10): only the brand's site, without a concentration; then a shop said "extrait"
+        # and the perfume got a new id, so its page and every comparison with it was "Not found".
+        con = db()
+        add(con, "initioparfums.com", "Initio", "POWER SELF", "")
+        catalog.build(con)
+        first = catalog.search(con, "power")[0]["id"]
+        add(con, "skins.nl", "Initio", "Power Self", "extrait", install="b")
+        catalog.build(con)
+        self.assertEqual([p["id"] for p in catalog.search(con, "power")], [first])
+        # A second concentration: the one without stays apart, and nobody takes over the id that is in use.
+        add(con, "skins.nl", "Initio", "Power Self", "edp", install="b")
+        catalog.build(con)
+        ids = [p["id"] for p in catalog.search(con, "power")]
+        self.assertEqual(len(set(ids)), 3)
+        self.assertIn(first, ids)
+
     def test_notes_confirmed_across_languages(self):
         con = db()
         add(con, "douglas.nl", "Armani", "Stronger With You", "edt", "m", base=["Kastanjes", "Vanille"], families=["Kruidig"])

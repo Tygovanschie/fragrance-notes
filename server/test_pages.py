@@ -329,6 +329,12 @@ class PagesTest(unittest.TestCase):
         self.assertIn("vergeleken", get("/nl" + path)[1])
         code, _, h = get(f"/vs/{b['id']}-{a['id']}")                           # other order, no words: to the address
         self.assertEqual((code, h["Location"]), (301, path))
+        with app.db() as con:                                                 # an id that merged into another: on to the pair
+            con.execute("INSERT INTO catalog_moved (old, new, day) VALUES ('0123456789ab', ?, '2026-12-16')", (a["id"],))
+        code, _, h = get(f"/nl/vs/0123456789ab-{b['id']}-old-name-vs-other")
+        with app.db() as con:
+            con.execute("DELETE FROM catalog_moved")
+        self.assertEqual((code, h["Location"]), (301, "/nl" + path))
         self.assertIn(path, get("/sitemap-en.xml")[1])
         code, index_, _ = get("/sitemap.xml")
         self.assertIn("<sitemapindex", index_)
@@ -1263,6 +1269,38 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(nl["smell_nl"], de_smell)   # the stand-in model answers German for every language
         self.assertNotIn("smell_de", en)
         self.assertNotIn("smell_de", changed)
+
+    def test_translations_that_keep_failing_stop(self):
+        # 2026-12-15: the same 42 note texts failed run after run, so the 500 behind them never got a turn. After
+        # TR_TRIES runs a text is left alone, until its English changes. A model that is down doesn't count.
+        import llm_review
+        import maintenance
+        old = (llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE)
+        def down(prompt, model=None, attempt=0):
+            raise OSError("down")
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
+                llm_review.BASE, llm_review.OUT, llm_review.DEADLINE = d, d, time.time() + 600
+                llm_review.misspelled = lambda text, lang, keep: []
+                llm_review.AUTO.execute("INSERT INTO note_text VALUES ('juniper', 'Juniper smells like gin.', '', '', '2026-12-05')")
+                llm_review.AUTO.execute("INSERT INTO brand_text VALUES ('chanel', 'Chanel', 'A French house.', 'https://x', '2026-12-04')")
+                jobs = (llm_review.job_notes_tr, llm_review.job_brands_tr)
+                llm_review.ask = down
+                for _ in range(llm_review.TR_TRIES + 1):
+                    for job in jobs:
+                        self.assertIn("8 tried, 0 online", job(None, set())[0])
+                llm_review.ask = lambda prompt, model=None, attempt=0: {"text": ""}   # never a usable answer
+                for _ in range(llm_review.TR_TRIES):
+                    for job in jobs:
+                        self.assertIn("8 tried, 0 online", job(None, set())[0])
+                for job in jobs:
+                    self.assertIn("nothing new", job(None, set())[0])
+                llm_review.AUTO.execute("UPDATE note_text SET smell='Juniper smells fresh, like gin.'")
+                self.assertIn("8 tried", llm_review.job_notes_tr(None, set())[0])
+                llm_review.AUTO.close()
+            finally:
+                llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE = old
 
     def test_morning_digest_sees_the_midnight_run(self):
         # The run at 00:00 Dutch time is 23:00 UTC, so it files its work under the day before; the 07:00 UTC digest

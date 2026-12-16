@@ -1160,8 +1160,10 @@ def build(con, learned=None):
         g = d["gender"] if d["gender"] in ("m", "f") else (next(iter(genders[d["_base"]])) if len(genders[d["_base"]]) == 1 else "")
         d["_key"] = d["_base"] + "|" + g
         # Keys this row may have had before: the name with the gender word, and the gender as the shop
-        # sent it (before it was filled in from the name or from the only men's/women's version).
-        d["_oldkeys"] = [f"{d['_bk']}|{n}|{d['_conc']}|{x}" for n in dict.fromkeys((d["_name"].split("|", 1)[1], d["_oldname"], d["_promoname"]))
+        # sent it (before it was filled in from the name or from the only men's/women's version). Last the
+        # concentration as the shop sent it: before another shop filled it in, the key had none.
+        d["_oldkeys"] = [f"{d['_bk']}|{n}|{c}|{x}" for c in dict.fromkeys((d["_conc"], d["conc"]))
+                         for n in dict.fromkeys((d["_name"].split("|", 1)[1], d["_oldname"], d["_promoname"]))
                          for x in dict.fromkeys((g, d["_rawg"], ""))]
 
     groups = Groups(len(rows))

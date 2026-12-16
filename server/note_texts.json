@@ -434,5 +434,59 @@
     "origin": "An accord: rose oil or absolute combined with oud (agarwood), or with oud-like materials made in a lab.",
     "smell_nl": "Roos-oud ruikt als een diep rode roos op rokerig, harsig hout: bloemig en donker tegelijk. Het is de klassieke combinatie uit de Midden-Oosterse parfumerie en geeft een parfum een rijk, weelderig hart.",
     "origin_nl": "Een akkoord: rozenolie of -absolue gecombineerd met oud (agarhout), of met oudachtige stoffen uit het lab."
+  },
+  "pear": {
+    "smell": "Ripe, juicy and lightly sweet, with a watery freshness and a crisp green edge like the skin of the fruit. It's a top note that gives a perfume a soft, fruity opening.",
+    "origin": "The fruit of the pear tree (Pyrus). It hardly gives any oil, so perfumers recreate the smell with fruity materials made in a lab.",
+    "smell_nl": "Rijp, sappig en licht zoet, met een waterige frisheid en een knapperig groen randje, als de schil van de vrucht. Het is een topnoot die een parfum een zachte, fruitige opening geeft.",
+    "origin_nl": "De vrucht van de perenboom (Pyrus). Er valt nauwelijks olie uit te winnen, dus parfumeurs maken de geur na met fruitige stoffen uit het lab."
+  },
+  "anise": {
+    "smell": "Sweet and spicy like liquorice and pastis, cool at first and then warm. In our perfumes it's a top note that gives the opening an aromatic, slightly herbal bite.",
+    "origin": "The seeds of Pimpinella anisum, a plant from the eastern Mediterranean and Southwest Asia. The typical smell comes from anethole, which is also found in star anise and fennel.",
+    "smell_nl": "Zoet en kruidig als drop en pastis, eerst koel en dan warm. In onze parfums is het een topnoot die de opening een aromatisch, licht kruidig randje geeft.",
+    "origin_nl": "De zaden van Pimpinella anisum, een plant uit het oosten van het Middellandse Zeegebied en Zuidwest-Azië. De typische geur komt van anethol, dat ook in steranijs en venkel zit."
+  },
+  "hyacinth": {
+    "smell": "Green and floral at once, like a pot of spring bulbs in a warm room: sweet, dewy and almost spicy. It's a heart note that gives a perfume a fresh, springlike bloom.",
+    "origin": "The flowers of Hyacinthus orientalis, a spring bulb from the eastern Mediterranean. Natural hyacinth oil is very rare, so the note is nearly always built from other materials.",
+    "smell_nl": "Groen en bloemig tegelijk, als een pot voorjaarsbollen in een warme kamer: zoet, dauwfris en bijna kruidig. Het is een hartnoot die een parfum een fris lentegevoel geeft.",
+    "origin_nl": "De bloemen van Hyacinthus orientalis, een voorjaarsbol uit het oosten van het Middellandse Zeegebied. Natuurlijke hyacintolie is erg zeldzaam, dus de noot wordt bijna altijd uit andere stoffen opgebouwd."
+  },
+  "pepper": {
+    "smell": "Dry, sharp and spicy, like freshly ground peppercorns, with a lightly woody side. It's usually a top note that gives a perfume an energetic kick at the start.",
+    "origin": "The dried berries of Piper nigrum, a climbing plant from South India. Perfumers use an oil distilled from them; it carries the smell but not the burn.",
+    "smell_nl": "Droog, scherp en kruidig, als versgemalen peperkorrels, met een licht houtige kant. Het is meestal een topnoot die een parfum meteen een energieke start geeft.",
+    "origin_nl": "De gedroogde bessen van Piper nigrum, een klimplant uit Zuid-India. Parfumeurs gebruiken een olie die eruit wordt gedistilleerd; die heeft wel de geur, maar niet de brandende smaak."
+  },
+  "cocoa": {
+    "smell": "Dark, dry and slightly bitter, like unsweetened cocoa powder, with a warm, dusty softness. It's usually a base note that gives a perfume an edible, velvety depth.",
+    "origin": "The fermented and roasted seeds of the cacao tree (Theobroma cacao), from the tropical forests of the Americas. Perfumers use a cocoa absolute or recreate the smell with other materials.",
+    "smell_nl": "Donker, droog en licht bitter, als ongezoet cacaopoeder, met een warme, poederige zachtheid. Het is meestal een basisnoot die een parfum een eetbare, fluwelige diepte geeft.",
+    "origin_nl": "De gefermenteerde en geroosterde zaden van de cacaoboom (Theobroma cacao), uit de tropische bossen van Amerika. Parfumeurs gebruiken een cacao-absolue of maken de geur na met andere stoffen."
+  },
+  "lotus": {
+    "smell": "Soft, watery and lightly sweet, like a flower opening on a still pond. It's a heart note that makes a perfume feel calm, clean and transparent.",
+    "origin": "The flower of Nelumbo nucifera, a water plant from Asia. Lotus absolute exists but is rare and expensive, so the note is usually built from floral and watery materials.",
+    "smell_nl": "Zacht, waterig en licht zoet, als een bloem die opengaat op een stille vijver. Het is een hartnoot die een parfum rustig, schoon en transparant maakt.",
+    "origin_nl": "De bloem van Nelumbo nucifera, een waterplant uit Azië. Lotusabsolue bestaat, maar is zeldzaam en duur, dus de noot wordt meestal opgebouwd uit bloemige en waterige stoffen."
+  },
+  "red berries": {
+    "smell": "Tangy and sweet, somewhere between raspberry, redcurrant and strawberry, bright rather than syrupy. It's a top note that gives a perfume a lively, fruity start.",
+    "origin": "Not one fruit but an accord: berries give hardly any oil, so perfumers build the smell from fruity materials made in a lab.",
+    "smell_nl": "Fris en zoet, ergens tussen framboos, rode bes en aardbei, eerder helder dan stroperig. Het is een topnoot die een parfum een levendig, fruitig begin geeft.",
+    "origin_nl": "Niet één vrucht maar een akkoord: bessen geven nauwelijks olie, dus parfumeurs bouwen de geur op uit fruitige stoffen uit het lab."
+  },
+  "narcissus": {
+    "smell": "Intense and green, with hay, honey and a slightly animalic side under the flower. It's a heart note that gives a perfume a wild, natural richness.",
+    "origin": "The flowers of Narcissus poeticus, the poet's daffodil, picked in France among other places. They are turned into an absolute, one of the more expensive floral materials.",
+    "smell_nl": "Intens en groen, met hooi, honing en een licht dierlijke kant onder de bloem. Het is een hartnoot die een parfum een wilde, natuurlijke rijkdom geeft.",
+    "origin_nl": "De bloemen van Narcissus poeticus, de dichtersnarcis, die onder meer in Frankrijk wordt geplukt. Er wordt een absolue van gemaakt, een van de duurdere bloemige grondstoffen."
+  },
+  "water lily": {
+    "smell": "Cool, dewy and delicately floral, like the air above a garden pond in the morning. It's a heart note that keeps a perfume light and airy.",
+    "origin": "Named after the flowers of the water lily family (Nymphaeaceae). The note is nearly always an accord: perfumers build it from light floral and watery materials.",
+    "smell_nl": "Koel, dauwfris en fijn bloemig, als de lucht boven een tuinvijver in de ochtend. Het is een hartnoot die een parfum licht en luchtig houdt.",
+    "origin_nl": "Genoemd naar de bloemen van de waterleliefamilie (Nymphaeaceae). De noot is bijna altijd een akkoord: parfumeurs bouwen hem op uit lichte bloemige en waterige stoffen."
   }
 }

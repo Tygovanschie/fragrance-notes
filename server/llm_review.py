@@ -652,8 +652,11 @@ def job_texts(con, seen):
     redo = {k for k, smell in AUTO.execute("SELECT key, smell FROM note_text").fetchall()
             if k not in reviewed and (first_problem(smell) or style_problems(k, smell, others(k)))}
     accord_keys = ACCORD_NOTES | set(accords.FAMILIES)
-    # Without a text, or online with the smell only (no origin yet, and one could exist).
-    new = [k for k in want if k not in done and (k not in online or k in redo or (not online[k] and k not in accord_keys))]
+    # Without a text, or online with the smell only (no origin yet, and one could exist). As with the houses, one that
+    # keeps failing is left alone, but only while it has a text online.
+    stuck = {k for (k,) in AUTO.execute("SELECT key FROM text_tries WHERE nights >= ?", (2 * TODO_AFTER,)) if k in online}
+    new = [k for k in want if k not in done and k not in stuck
+           and (k not in online or k in redo or (not online[k] and k not in accord_keys))]
     new = sorted(new, key=lambda k: (k in online, -want[k], k))[:TEXTS_PER_NIGHT]
     if not new:
         return f"texts: nothing new ({len(want)} notes with a page, {len(done & set(want)) + len(online)} have a text)", []
@@ -1112,6 +1115,27 @@ def brand_tr_checks(about, text, brand, lang="", names=True):
     return p
 
 
+TR_TRIES = 3   # runs a translation may fail before it is left alone (until its English text changes)
+NOT_COUNTED = re.compile(r"(origin: )?(model failed|check failed|back-translation (check )?failed|no spelling dictionary)")
+
+
+def tr_given_up(kind):
+    """{(key, lang, hash of the English text)} of the translations that failed TR_TRIES runs: without this the same
+    texts failed run after run and the ones behind them never got a turn (2026-12-15)."""
+    AUTO.execute("CREATE TABLE IF NOT EXISTS tr_tries (kind TEXT NOT NULL, key TEXT NOT NULL, lang TEXT NOT NULL, "
+                 "h TEXT NOT NULL, runs INTEGER NOT NULL, PRIMARY KEY (kind, key, lang, h))")
+    return set(AUTO.execute("SELECT key, lang, h FROM tr_tries WHERE kind=? AND runs>=?", (kind, TR_TRIES)))
+
+
+def tr_result(kind, key, lang, h, problems):
+    """Count a failed run, or forget the earlier ones after a success. A model that didn't answer doesn't count."""
+    if not problems:
+        AUTO.execute("DELETE FROM tr_tries WHERE kind=? AND key=? AND lang=?", (kind, key, lang))
+    elif not any(NOT_COUNTED.match(p) for p in problems):
+        AUTO.execute("INSERT INTO tr_tries VALUES (?,?,?,?,1) ON CONFLICT DO UPDATE SET runs=runs+1", (kind, key, lang, h))
+    AUTO.commit()
+
+
 def job_brands_tr(con, seen):
     """Each house text in BRAND_LANGS, translated by the model and checked (numbers, names, length, then a second
     question whether it says the same); a translation of an older English text is redone."""
@@ -1125,7 +1149,9 @@ def job_brands_tr(con, seen):
         bad = misspelled(t, l, en + " " + names.get(k, ""))
         if brand_tr_checks(en, t, names.get(k, ""), l) or bad is None or bad:
             done.pop((k, l), None)
-    todo_ = [(k, b, a, l) for k, b, a in texts for l in BRAND_LANGS if done.get((k, l)) != maintenance.brand_hash(a)]
+    given_up = tr_given_up("brand")
+    todo_ = [(k, b, a, l) for k, b, a in texts for l in BRAND_LANGS
+             if done.get((k, l)) != maintenance.brand_hash(a) and (k, l, maintenance.brand_hash(a)) not in given_up]
     if not todo_:
         return f"brand translations: nothing new ({len(texts)} texts)", []
     rows, wrote = [], 0
@@ -1171,9 +1197,10 @@ def job_brands_tr(con, seen):
             AUTO.execute("DELETE FROM brand_text_tr WHERE key=? AND lang=?", (k, lang))
             changed("brand text " + lang + " taken offline", brand, "; ".join(problems)[:200])
             AUTO.commit()
+        tr_result("brand", k, lang, maintenance.brand_hash(about), problems)
         rows.append([brand, lang, text, "; ".join(problems) or "ok"])
     path = write_list("brands-tr", "Perfume house texts translated tonight",
-                      "Online by themselves when they passed every check; the others show the English and are tried again.",
+                      f"Online by themselves when they passed every check; the others show the English and get {TR_TRIES} runs.",
                       ["House", "Language", "Text", "Problems"], rows)
     return f"brand translations: {len(rows)} tried, {wrote} online -> {path}", []
 
@@ -1257,6 +1284,7 @@ def job_notes_tr(con, seen):
             for n in ns:
                 if n.get("en") and n["confirmed"]:
                     count[n["en"]] = count.get(n["en"], 0) + 1
+    given_up = tr_given_up("note")
     todo_ = []
     for k in sorted(texts, key=lambda k: (-count.get(k, 0), k)):
         t = texts[k]
@@ -1264,7 +1292,7 @@ def job_notes_tr(con, seen):
             continue
         h = maintenance.note_hash(t)
         for lang in BRAND_LANGS:
-            if t.get(f"smell_{lang}") or (static[lang].get(k) or {}).get("h") == h or done.get((k, lang)) == h:
+            if t.get(f"smell_{lang}") or (static[lang].get(k) or {}).get("h") == h or done.get((k, lang)) == h or (k, lang, h) in given_up:
                 continue
             todo_.append((k, t, h, lang))
     if not todo_:
@@ -1283,9 +1311,10 @@ def job_notes_tr(con, seen):
             changed("note text " + lang, k, smell[:200])
             wrote += 1
             AUTO.commit()
+        tr_result("note", k, lang, h, problems)
         rows.append([k, lang, smell + (" / " + origin if origin else ""), "; ".join(problems) or "ok"])
     path = write_list("notes-tr", "Note texts translated tonight",
-                      "Online by themselves when they passed every check; the others show the English and are tried again.",
+                      f"Online by themselves when they passed every check; the others show the English and get {TR_TRIES} runs.",
                       ["Note", "Language", "Text", "Problems"], rows)
     return f"note translations: {len(rows)} tried, {wrote} online ({len(todo_)} waiting) -> {path}", []
 

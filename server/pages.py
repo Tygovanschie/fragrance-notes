@@ -3132,12 +3132,14 @@ def route(con, path, query, prices, voter=None):
         return 200, notes_page(con, lang), None
     m = re.fullmatch(r"/vs/([0-9a-f]{12})-([0-9a-f]{12})(?:-[a-z0-9-]*)?", path)
     if m:
-        r = vs_page(con, m.group(1), m.group(2), lang, prices)
-        if r:
-            return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)
         idx = index(con)
-        if m.group(1) in idx["byId"] and m.group(2) in idx["byId"]:   # no longer a pair: the free compare page
-            return 301, None, P(lang, f"/compare?p={m.group(1)},{m.group(2)}")
+        # An id that merged into another perfume: that one's.
+        a, b = (i if i in idx["byId"] else catalog.moved_to(con, i) for i in m.groups())
+        if a in idx["byId"] and b in idx["byId"]:
+            r = vs_page(con, a, b, lang, prices)
+            if r:
+                return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)
+            return 301, None, P(lang, f"/compare?p={a},{b}")   # no longer a pair: the free compare page
         return 404, not_found(lang), None
     m = re.fullmatch(r"/perfume/([0-9a-f]{12})(?:-[a-z0-9-]*)?", path)
     if m and (r := perfume_page(con, m.group(1), prices, lang, state, voter)):
