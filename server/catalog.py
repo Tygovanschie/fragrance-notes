@@ -60,6 +60,7 @@ BRAND_ALIASES = {
     "ralph lauren": "ralph lauren", "polo ralph lauren": "ralph lauren",
     "lancome": "lancome",
     "narciso rodriguez": "narciso rodriguez",
+    "lataffa lattafa": "lattafa", "lattafa100ml": "lattafa", "benetton united": "benetton",   # as typed in Open Beauty Facts
     "carolina herrera": "carolina herrera",
     "tom ford": "tom ford", "tom ford private blend": "tom ford",
 }

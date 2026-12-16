@@ -56,12 +56,22 @@ NOT_PERFUME = re.compile(
     r"\b(?:body ?mist|bodymist|body spray|body splash|hair (?:&|and) body|hair perfume|hair mist|brume|brumisateur|"
     r"mgie[lł]ka|v[üu]cut|sa[çc] spreyi|(?:perfumed|refreshing|fragrance|deodorant) body|perfumed body|"
     r"d[ée]odorant|desodorante|deodorant|antitranspirant\w*|antiperspirant|aftershave|after shave|"
-    r"savon|soap|bath|shower ?(?:gel|cream|foam|oil)|douche ?(?:gel|cr[eè]me|schuim)|body ?(?:wash|cream|butter|scrub)|bodywash|bodycr[eè]me|shampoo|hand ?cream|handcr[eè]me|beard oil|body ?oil|hair ?oil|(?:geparfumeerde )?olie voor (?:het )?lichaam|lichaamsolie|haarolie|huile (?:pour le )?corps|huile cheveux|k[öo]rper[öo]l|aceite corporal|duschgel|gel douche|body ?lotion|room spray|bougie|encens|candle|[äa]therisches [öo]l|essential oil|suncare|"
+    r"savon|soap|bath|shower ?(?:gel|cream|foam|oil)|douche ?(?:gel|cr[eè]me|schuim)|body ?(?:wash|cream|butter|scrub)|bodywash|bodycr[eè]me|shampoo|hand ?cream|handcr[eè]me|beard oil|body ?oil|hair ?oil|(?:geparfumeerde )?olie voor (?:het )?lichaam|lichaamsolie|haarolie|huile (?:pour le )?corps|huile cheveux|k[öo]rper[öo]l|aceite corporal|duschgel|gel douche|body ?lotion|room spray|(?:perfume|fragrance) mist|lichaamsspray|(?:perfume|gift) set|glade|bougie|encens|candle|[äa]therisches [öo]l|essential oil|suncare|"
     r"kolonyas[ıi]|limon kolonya|eau de senteur pour b[ée]b[ée])\b", re.I)
 
 
+# Entries that are no perfume or can't be told which one it is, looked through by hand (2026-12-16): an advert's
+# name, half a name, a name that is only the word perfume, skin care filed as perfume. All of AXE is deodorant.
+JUNK = {
+    ("whatsapp", "whatsapp perfume"), ("s3", "l'"), ("sol de janeiro", "1 stuk"), ("homme", "givenchy"),
+    ("corine de farme", "perfume"), ("l'elue", "eau de perfume naturel"), ("victoria's favorite", "perfume hello women"),
+    ("ecran", "sensitive+"), ("ziaja", "jeju młoda skóra"),
+}
+
+
 def not_perfume(brand, name):
-    return bool(NOT_PERFUME.search(f"{brand} {name}"))
+    b, n = (str(x or "").strip().lower().replace("’", "'") for x in (brand, name))
+    return b == "axe" or (b, n) in JUNK or bool(NOT_PERFUME.search(f"{brand} {name}"))
 BOTTLES = [5, 7.5, 10, 15, 20, 30, 40, 50, 60, 75, 80, 90, 100, 110, 120, 125, 150, 175, 200, 250]
 GTIN = re.compile(r"^\d{8}$|^\d{12,14}$")
 

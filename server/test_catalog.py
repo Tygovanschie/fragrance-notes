@@ -32,7 +32,7 @@ class Keys(unittest.TestCase):
     def test_brand_spellings(self):
         for a, b in [("Yves Saint Laurent", "YSL"), ("Christian Dior", "Dior"), ("Giorgio Armani", "Armani"),
                      ("Emporio Armani", "ARMANI"), ("Paco Rabanne", "Rabanne"), ("Lancôme", "Lancome"),
-                     ("Jean Paul Gaultier", "Jean-Paul Gaultier"), ("Parfums de Marly", "Parfums de Marly")]:
+                     ("Jean Paul Gaultier", "Jean-Paul Gaultier"), ("Lataffa | Lattafa", "Lattafa"), ("Parfums de Marly", "Parfums de Marly")]:
             self.assertEqual(catalog.brand_key(a), catalog.brand_key(b), (a, b))
         self.assertNotEqual(catalog.brand_key("Gucci"), catalog.brand_key("Prada"))
 

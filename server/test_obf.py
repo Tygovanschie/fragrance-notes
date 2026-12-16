@@ -86,10 +86,14 @@ class Import(unittest.TestCase):
                             ("Revlon", "Charlie Blue Perfumed Body"), ("Clean", "Pure Soap"), ("Yves Rocher", "Brume Parfumée"),
                             ("AXE", "Aftershave Black"), ("Zwitsal", "Original Bodymist"), ("Sezgin Sayar", "Limon Kolonyası"),
                             ("Van Gils", "Strictly For Men - Hair & Body Wash"), ("Nivea", "Douchecrème"),
-                            ("Rituals", "Body Cream"), ("Kérastase", "Shampoo")]:
+                            ("Rituals", "Body Cream"), ("Kérastase", "Shampoo"),
+                            ("Lattafa", "My Yara Collection Perfume Set 4X25Ml for Women in Clear"), ("Ouai", "Fragrance Mist Ibiza"),
+                            ("Sol de Janeiro", "Cheirosa 62™ Intense Perfume Mist Lichaamsspray"), ("AXE", "Apollo 48H High Definition Scent"),
+                            ("WhatsApp", "WhatsApp Perfume"), ("S3", "L'"), ("Sol de Janeiro", "1 stuk")]:
             self.assertTrue(obf.not_perfume(brand, name), name)
         for brand, name in [("Burberry", "Body"), ("Armani", "Stronger With You"), ("Dior", "Sauvage"),
-                            ("Chanel", "Coco Mademoiselle"), ("Lancôme", "La Vie est Belle")]:
+                            ("Chanel", "Coco Mademoiselle"), ("Lancôme", "La Vie est Belle"),
+                            ("Unilever", "Axel"), ("Corine de Farme", "Frozen perfume")]:
             self.assertFalse(obf.not_perfume(brand, name), name)
         r = obf.product({"code": "4006381333931", "product_name": "Romantic Body Mist", "brands": "Victoria's Secret",
                          "categories_tags": ["en:perfumes"]})
