@@ -15,7 +15,7 @@ Python standard library only. Runs behind a Cloudflare Tunnel (api.fragrancenote
   GET  /catalog/lookup?gtin=&brand=&name=&conc=&gender=   the perfume on a shop page (anonymous, query not logged)
   GET  /app/home, /app/search?q=, /app/perfume/{id}, /app/barcode?gtin=   JSON for the Android app (app_api.py)
   GET  /health
-  GET  /maintenance/week   what the nightly job fixed and left for a person (maintenance.py), for the weekly email
+  GET  /maintenance/week   what the gate holds and which perfumes miss notes, for the Worker's morning email
   POST /views/seen         one perfume page view, sent by /seen.js in the visitor's browser; views.py
   GET  /review?key=        the private review page: what the gate (gate.py) held, with Approve / Reject (POST /review)
   GET  /review/status      {brake, waiting}: for the Worker's alert when the safety brake is on
@@ -45,7 +45,6 @@ import gate
 import hmac
 import html
 import lifecycle
-import maintenance
 import missing
 import regions
 import pages
@@ -572,7 +571,7 @@ def add_suggestions(key, body):
 
 
 def shop_suggestions(min_installs=1):
-    """Domains people added themselves, most installs first (for the nightly review list)."""
+    """Domains people added themselves, most installs first (for checklist.py)."""
     with db() as con:
         return [tuple(r) for r in con.execute("SELECT domain, COUNT(*) FROM shop_suggestions GROUP BY domain HAVING COUNT(*) >= ? "
                                               "ORDER BY COUNT(*) DESC, domain", (min_installs,))]
@@ -838,10 +837,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlsplit(self.path)
         if u.path == "/maintenance/week":
-            # What the nightly job fixed and left for a person (note and perfume names, counts): the Worker mails it.
-            # Also what the gate holds for review (perfume names only; the review page itself needs the key).
-            d = (parse_qs(u.query).get("days") or ["7"])[0]
-            out = maintenance.week(days=int(d) if d in ("1", "2", "3", "7") else 7)
+            # What the gate holds for review (perfume names only; the review page itself needs the key): the Worker mails it.
+            out = {}
             with db() as con:
                 out["review"] = [{k: it[k] for k in ("kind", "detail")} for it in gate.open_items(con)[:60]]
                 out["brake"] = gate.status(con)["brake"]

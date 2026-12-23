@@ -81,17 +81,12 @@ class Keys(unittest.TestCase):
         self.assertNotEqual(catalog.note_key("Geglazuurde kastanje"), catalog.note_key("Kastanje"))
         self.assertNotEqual(catalog.note_key("Peper"), catalog.note_key("Roze Peper"))
         self.assertEqual(catalog.note_key("Maanstof Hout"), "maanstof hout")
-        # A note in another script is kept as written (it used to become "" and vanish), and what the nightly job
-        # learned maps it to the known note; Latin names are cleaned as before.
-        self.assertEqual(catalog.note_key("Бергамот"), "бергамот")
+        # A note in another script is kept as written (it used to become "" and vanish), until NOTE_WORDS
+        # has it; Latin names are cleaned as before.
+        self.assertEqual(catalog.note_key("Бергамот"), "bergamot")
         self.assertEqual(catalog.note_key("Βανίλια"), "βανιλια")
         self.assertEqual(catalog.note_key("バニラ"), "バニラ")
         self.assertEqual(catalog.note_key("Słodka Wanilia"), catalog.plain("Słodka Wanilia"))
-        catalog.LEARNED["бергамот"] = "bergamot"
-        try:
-            self.assertEqual(catalog.note_key("Бергамот"), "bergamot")
-        finally:
-            del catalog.LEARNED["бергамот"]
         # Brand sites decorate their notes (versace.com): the known note inside the name.
         for raw, want in (("essence de sauge sclarée", "clary sage"), ("bois de cèdre de l'Atlas", "cedar"),
                           ("huile de menthe", "mint"), ("mandarine italiens", "mandarin"), ("fleur de géranium", "geranium"),
@@ -588,8 +583,8 @@ class Gate(unittest.TestCase):
         catalog.build(self.con)
         self.run_gate()
 
-    def run_gate(self, now=None, fixes=None):
-        return self.gate.run(self.con, now=now, fixes=fixes or {})
+    def run_gate(self, now=None):
+        return self.gate.run(self.con, now=now)
 
     def shown(self):
         return {p["id"]: p for p in self.gate.published(self.con)}
@@ -810,37 +805,11 @@ class Gate(unittest.TestCase):
         [(_, _, detail)] = self.gate.changes(old, new, seen)
         self.assertIn("date: only in versace.com’s page text, not a notes list (on 2 of its 3 perfumes)", detail)
 
-    def test_nightly_name_fix_only_removes_words(self):
-        self.perfume(self.con, "Hugo Boss", "Bottled Parfum (Neutral Box)", install="c")
-        catalog.build(self.con)
-        self.run_gate()
-        pid = self.gate.open_items(self.con)[0]["id"]
-        self.run_gate(fixes={pid: "Bottled Something Else"})                    # adds words: ignored
-        self.assertNotIn(pid, self.shown())
-        self.run_gate(fixes={pid: "Bottled Parfum"})
-        self.assertEqual(self.shown()[pid]["name"], "Bottled Parfum")
-        self.assertEqual(self.gate.keep_words("Olfactories - Compulsion - Neutral", "olfactories compulsion"),
-                         "Olfactories Compulsion")
-        self.assertEqual(self.gate.keep_words("Acqua di Giò (100 ml)", "Acqua di Gio"), "Acqua di Giò")
-        self.assertEqual(self.gate.keep_words("Sauvage", "Sauvage Elixir"), "")
-        self.assertTrue(self.gate.deletion_only("Bottled Parfum (Neutral Box)", "Bottled Parfum"))
-        self.assertFalse(self.gate.deletion_only("Bottled", "Bottled Intense"))
-
-    def test_nightly_name_fix_may_recase_capitals(self):
-        # A brand site that writes every name in capitals (initioparfums.com): the nightly job may write it normally,
-        # but only by changing capital letters (and leaving words out); never other letters or new words.
+    def test_capitals_are_written_normally(self):
         self.perfume(self.con, "Initio", "OUD FOR GREATNESS", install="c")
         catalog.build(self.con)
         self.run_gate()
-        pid = next(i for i, p in self.shown().items() if p["brand"] == "Initio")
-        for bad in ("Oud for Grace", "Oud for Greatness Intense", "Oud fur Greatness", "OUD FOR GREATNESS"):
-            self.run_gate(fixes={pid: bad})
-            self.assertEqual(self.shown()[pid]["name"], "Oud for Greatness", bad)   # the rule's spelling, not the bad fix
-        self.run_gate(fixes={pid: "Oud For Greatness"})
-        self.assertEqual(self.shown()[pid]["name"], "Oud For Greatness")   # the nightly job's spelling wins
-        self.assertTrue(self.gate.fix_ok("SIDE EFFECT (100 ML)", "Side Effect"))
-        self.assertTrue(self.gate.fix_ok("CAN’T GET ENOUGH", "Can’t Get Enough"))
-        self.assertFalse(self.gate.fix_ok("IRIS D'ÉLITE", "Iris d'Elite"))      # an accent dropped is respelling
+        self.assertIn("Oud for Greatness", [p["name"] for p in self.shown().values()])
 
     def test_two_perfumes_joined_are_held(self):
         g = self.gate
@@ -848,6 +817,61 @@ class Gate(unittest.TestCase):
         self.assertIn("two perfumes joined (×)", g.name_problems("Side Effect x Rehab", "Initio"))
         self.assertEqual(g.name_problems("Oud for Greatness", "Initio"), [])
         self.assertEqual(g.name_problems("XJ 1861 Naxos", "Xerjoff"), [])
+
+
+class NamesOf20261223(unittest.TestCase):
+    """Found in the scan of 2026-12-23."""
+
+    def test_the_house_in_another_spelling(self):
+        for name, house, shown in (("YSL Mon Paris", "ysl", "Mon Paris"), ("Paco Rabanne Invictus", "paco rabanne", "Invictus"),
+                                   ("Mont Blanc Legend", "montblanc", "Legend"), ("Lattafa | Asad", "lattafa", "Asad"),
+                                   ("Gentlemen Only Givenchy", "givenchy", "Gentlemen Only"),
+                                   ("Private Blend Fragrances Oud Wood", "tom ford", "Oud Wood"),
+                                   # part of the name: these stay
+                                   ("Miss Dior", "dior", "Miss Dior"), ("Bleu de Chanel", "chanel", "Bleu de Chanel"),
+                                   ("Terre d'Hermès", "hermes", "Terre d'Hermès"), ("Boss Bottled", "hugo boss", "Boss Bottled"),
+                                   ("Armani Code", "armani", "Armani Code"), ("Flower by Kenzo", "kenzo", "Flower by Kenzo")):
+            self.assertEqual(catalog.display_name(name, house), shown)
+        self.assertEqual(catalog.brand_key("Lataffa"), "lattafa")
+        self.assertEqual(catalog.brand_key("Mont Blanc"), "montblanc")
+
+    def test_scent_descriptions_and_a_double_concentration(self):
+        f = catalog.fact_name
+        self.assertEqual(f("N°22 Bloemig - Poederig - Aldehydeachtig", "edp"), "N°22")
+        self.assertEqual(f("Citrusachtig - Fris - Bloemig", "edc"), "")      # only a description: no perfume
+        self.assertEqual(f("Bright Crystal Parfum", "parfum"), "Bright Crystal")
+        self.assertEqual(f("Le Male Le Parfum", "parfum"), "Le Male Le Parfum")
+        self.assertEqual(f("Bright Crystal Parfum", ""), "Bright Crystal Parfum")
+        self.assertEqual(f("Honig", "edp"), "Honig")
+
+    def test_men_and_women_with_one_name(self):
+        con = db()
+        men, women = ["Mint", "Green Apple", "Lemon", "Geranium"], ["Pomegranate", "Peony", "Jasmine", "Lemon"]
+        add(con, "douglas.nl", "Versace", "Eros", top=men, conc="edt", gender="m", install="a")
+        add(con, "versace.com", "Versace", "Eros", top=women, conc="edt", gender="f", install="b")
+        add(con, "parfumcenter.nl", "Versace", "Eros", top=men, conc="edt", gender="", install="c")
+        catalog.build(con)
+        got = {(r["name"], r["gender"]): r["shops"] for r in con.execute("SELECT name, gender, shops FROM catalog")}
+        self.assertEqual(got, {("Eros", "m"): 2, ("Eros Pour Femme", "f"): 1})
+
+    def test_coco_is_not_coconut(self):
+        con = db()
+        add(con, "chanel.com", "Chanel", "Coco Mademoiselle", install="a")
+        con.execute("UPDATE facts SET notes=?", (json.dumps({"top": [], "heart": [], "base": [], "mentioned": ["Coco", "Jasmijn"]}),))
+        catalog.build(con)
+        notes = catalog.perfume(con, catalog.search(con, "coco")[0]["id"])["notes"]
+        self.assertEqual([n["key"] for t in notes.values() for n in t], ["jasmine"])
+
+    def test_short_names_of_houses_are_found(self):
+        con = db()
+        add(con, "douglas.nl", "Yves Saint Laurent", "Black Opium", install="a")
+        catalog.build(con)
+        self.assertEqual(len(catalog.search(con, "ysl black opium")), 1)
+
+    def test_new_spellings(self):
+        for raw, key in (("Tangerine", "mandarin"), ("Texas Cedar", "cedar"), ("Kanel", "cinnamon"), ("Theeblaadjes", "tea"),
+                         ("Opopanax", "opoponax"), ("Meidoorn", "hawthorn"), ("Kasjmiermuskus", "cashmeran")):
+            self.assertEqual(catalog.note_key(raw), key)
 
 
 if __name__ == "__main__":

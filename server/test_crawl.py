@@ -262,5 +262,18 @@ class Brands(unittest.TestCase):
         self.assertNotIn(urls[0], cb.candidates(urls, {"brand": "Dior", "name": "Sauvage", "conc": "edt"}, True))
 
 
+class Seeds(unittest.TestCase):
+    def test_only_what_the_catalog_misses(self):
+        concs = {("creed", "aventus"): {"edp"}}
+        got = cb.seeds(concs)
+        names = [(x["brand"], x["name"], x["conc"]) for x in got]
+        self.assertNotIn(("Creed", "Aventus", "edp"), names)
+        self.assertIn(("Tom Ford", "Lost Cherry", "edp"), names)
+        self.assertEqual(len({x["id"] for x in got}), len(got))                      # no perfume twice
+        self.assertTrue(all(cb.key(x["name"], x["brand"]) for x in got))
+        self.assertTrue(all(x["conc"] in ("edp", "edt", "edc", "parfum", "extrait") and x["gender"] in "mfu" for x in got))
+        self.assertEqual(concs[("mfk", "baccarat rouge 540")], {"edp", "extrait"})   # told apart on a page without one
+
+
 if __name__ == "__main__":
     unittest.main()

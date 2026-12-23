@@ -114,7 +114,7 @@ NOTES.update({
     "calypsone": {"aquatic": .8, "fruity": .4, "fresh": .3}, "meringue": {"sweet": 1, "gourmand": .6, "vanilla": .3},
     "kulfi": {"sweet": .7, "gourmand": .6, "nutty": .4, "warm spicy": .2}, "belambre": {"woody": 1, "amber": .5},
 })
-NOTES.update({   # 2026-11-27, from the Prada notes in the maintenance email
+NOTES.update({   # 2026-11-27, from Prada's note lists
     "akigalawood": {"woody": 1, "fresh spicy": .4, "earthy": .2},
     "blackcurrant bud": {"fruity": .7, "green": .7},
     "bourbon geranium": {"floral": .6, "aromatic": .5, "green": .4},
@@ -129,6 +129,21 @@ NOTES.update({
     "cypriol": {"woody": .8, "earthy": .6, "smoky": .4}, "date": {"fruity": .7, "sweet": .7},
     "driftwood": {"woody": .8, "aquatic": .4}, "maple wood": {"woody": .8, "sweet": .3},
     "seaweed": {"aquatic": 1, "green": .4}, "styrax": {"balsamic": 1, "leather": .3, "smoky": .2},
+})
+# Notes the dictionary got on 2026-12-23.
+NOTES.update({
+    "sweet pea": {"floral": 1, "fresh": .3, "sweet": .2}, "poppy": {"floral": .8, "powdery": .3, "earthy": .2},
+    "hibiscus": {"floral": .9, "fruity": .4}, "bluebell": {"floral": .8, "green": .4, "fresh": .3},
+    "beeswax": {"sweet": .7, "balsamic": .5, "powdery": .2}, "barley": {"nutty": .6, "gourmand": .5, "sweet": .2},
+    "fennel": {"aromatic": .8, "fresh spicy": .5, "green": .3}, "persimmon": {"fruity": 1, "sweet": .4},
+    "guava": {"fruity": 1, "sweet": .4}, "papaya": {"fruity": 1, "sweet": .4},
+    "mate": {"green": .8, "aromatic": .4, "smoky": .3}, "datura": {"white floral": .9, "sweet": .4},
+    "beetroot": {"earthy": .9, "sweet": .3}, "butternut": {"gourmand": .7, "sweet": .4, "nutty": .3},
+    "cactus": {"green": .8, "aquatic": .5, "fresh": .4}, "white currant": {"fruity": .9, "fresh": .4, "green": .2},
+    "passion flower": {"floral": .8, "fruity": .4}, "opoponax": {"balsamic": 1, "sweet": .4, "amber": .4},
+    "chamomile": {"aromatic": .7, "floral": .4, "sweet": .2}, "hawthorn": {"floral": .8, "powdery": .4},
+    "mace": {"warm spicy": 1}, "coumarin": {"sweet": .7, "powdery": .5, "vanilla": .3},
+    "tomato leaf": {"green": 1, "aromatic": .3}, "peru balsam": {"balsamic": 1, "vanilla": .5, "warm spicy": .3},
 })
 FAMILIES = {
     "spicy": {"warm spicy": .6, "fresh spicy": .3}, "oriental": {"amber": .8, "warm spicy": .3, "sweet": .3},

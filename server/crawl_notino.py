@@ -7,7 +7,7 @@ Only perfumes on the missing-notes list (missing.todo) that Notino hasn't sent f
 - one request every DELAY seconds, at most MAX_PERFUMES perfumes a night, each perfume tried once (state file);
 - it stops for the night at the first 403, 429, 5xx or challenge page, and never tries to get round one
   (CLAUDE.md: never work around bot protection).
-Runs on the host from cron, like llm_review.py:  python3 crawl_notino.py [--dry-run] [--max N]
+Runs on the host:  python3 crawl_notino.py [--dry-run] [--max N]
 """
 import datetime
 import gzip

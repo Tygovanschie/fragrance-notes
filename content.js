@@ -413,7 +413,7 @@
   // Dutch licorice, "peer" Dutch pear): fine in a shop's note list, not in a story. The server skips them too.
   const PROSE_NOISE = new Set(['the', 'te', 'tee', 'den', 'pin', 'room', 'drop', 'peer', 'rook', 'sale', 'sal', 'sel', 'vin',
     'zee', 'zon', 'sea', 'meer', 'lis', 'lys', 'heu', 'eik', 'mos', 'hars', 'gras', 'erba', 'fico', 'foin', 'humo', 'fumo',
-    'lima', 'mora', 'pera', 'mela', 'kers', 'spar', 'loto', 'creme', 'cream', 'solar', 'sonne', 'marin', 'resin', 'date', 'apple']);
+    'lima', 'mora', 'pera', 'mela', 'kers', 'spar', 'loto', 'creme', 'cream', 'solar', 'sonne', 'marin', 'resin', 'date', 'apple', 'coco']);
   // Page furniture on brand sites whose words look like notes (2026-12-04): the menu (jomalone.co.uk "Peony & Blush
   // Suede", initioparfums.com "Musk Therapy"), links and buttons, search, other products' cards. Not read for notes.
   const CHROME_SEL = 'nav, header, footer, [role="navigation"], [role="banner"], [role="contentinfo"], [role="search"], a, button, '

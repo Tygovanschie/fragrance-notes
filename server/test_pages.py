@@ -250,7 +250,7 @@ class PagesTest(unittest.TestCase):
         # Only the JSON-LD data block and seen.js (the view count, a site file with this perfume's id).
         tags = re.findall(r'<script(?! type="application/ld\+json")[^>]*>', body)
         self.assertEqual(len(tags), 1)
-        self.assertTrue(tags[0].startswith(f'<script src="/seen.js?v=2" data-id="{pid}" data-name="Stronger With You Intensely"'))
+        self.assertTrue(tags[0].startswith(f'<script src="/seen.js?v=3" data-id="{pid}" data-name="Stronger With You Intensely"'))
         self.assertIn(f'data-path="/perfume/{pid}-armani-stronger-with-you-intensely"', tags[0])
         self.assertIn('<section class="card recent" id="recent" hidden', body)   # filled by seen.js, from the browser only
         self.assertIn("connect-src 'self' https://api.fragrancenotes.app;", h["Content-Security-Policy"])
@@ -412,7 +412,7 @@ class PagesTest(unittest.TestCase):
         self.assertIn(f"/perfume/{pid}-", body)
         code, body, _ = get("/note/juniper")
         self.assertEqual(code, 200)
-        self.assertNotIn('class="card notesmell"', body)     # no reviewed text: facts only
+        self.assertIn('class="card notesmell"', body)
         self.assertEqual(get("/note/vanilla")[0], 404)
         # Another language with a name quite unlike the English one: the English name in the title too.
         title = lambda b: re.search(r"<title>(.*?)</title>", b).group(1)
@@ -1084,319 +1084,50 @@ class PagesTest(unittest.TestCase):
         with urllib.request.urlopen(f"{BASE}/photo/c-{pid}.jpg", timeout=5) as r:
             self.assertEqual(r.read(), JPEG)
 
-    def test_brand_text_checks(self):
-        import llm_review
-        src = "Chanel is a French luxury fashion house founded in Paris by Coco Chanel in 1910. It makes perfume."
-        ok = {"is_house": True, "from_source": True}
-        good = "A French fashion house founded by Coco Chanel in Paris in 1910. It is known for perfumes such as Chanel No. 5."
-        self.assertEqual(llm_review.brand_checks(good, src + " Chanel No. 5.", ok), [])
-        self.assertTrue(llm_review.brand_checks(good, src + " Chanel No. 5.", {"is_house": False, "from_source": True}))
-        self.assertIn("not in source: Milan", llm_review.brand_checks(good.replace("Paris", "Milan"), src + " Chanel No. 5.", ok))
-        self.assertTrue(any("promotional" in p for p in llm_review.brand_checks(good.replace("French", "iconic French"), src + " Chanel No. 5.", ok)))
-        self.assertTrue(any("link" in p for p in llm_review.brand_checks(good + " See www.example.com", src + " Chanel No. 5.", ok)))
-        self.assertEqual(llm_review.brand_slug("Jean Paul Gaultier"), pages.slug("Jean Paul Gaultier"))
-        # The night's run: every house with a page is tried; a passing text goes into auto.db, a failing one is retried.
-        import maintenance
-        with tempfile.TemporaryDirectory() as d:
-            llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
-            llm_review.OUT = d
-            old = llm_review.brand_source, llm_review.ask
-            llm_review.brand_source = lambda brand: ("https://en.wikipedia.org/wiki/X", src) if brand == "Armani" else None
-            llm_review.ask = lambda prompt, model=None, attempt=0: (
-                {"ok": True} if prompt.startswith("Source text") else
-                {"is_house": True, "from_source": True, "about": "A French fashion house founded by Coco Chanel in Paris in 1910."})
-            try:
-                with app.db() as con:
-                    line = llm_review.job_brands(con, set())[0]
-                texts = dict(llm_review.AUTO.execute("SELECT key, about FROM brand_text"))
-                tries = dict(llm_review.AUTO.execute("SELECT key, nights FROM brand_tries"))
-            finally:
-                llm_review.brand_source, llm_review.ask = old
-                llm_review.AUTO.close()
-        self.assertIn("1 texts online", line)
-        self.assertEqual(list(texts), ["armani"])
-        self.assertNotIn("armani", tries)
-        # Translations of the house texts: numbers, people's names and the house's name stay; then a second question.
-        en = "A French fashion house founded by Coco Chanel in Paris in 1910."
-        self.assertEqual(llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Coco Chanel in Paris gegründet.", "Chanel"), [])
-        self.assertTrue(any("numbers" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1911 von Coco Chanel in Paris gegründet.", "Chanel")))
-        self.assertTrue(any("Coco Chanel" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Koko Schanel in Paris gegründet.", "Chanel")))
-        self.assertTrue(llm_review.brand_tr_checks(en, en, "Chanel"))                      # not translated
-        self.assertTrue(any("script" in p for p in llm_review.brand_tr_checks(en, "Ein französisches Modehaus, 1910 von Coco Chanel in Paris gegründet.系列产品", "Chanel")))
-        self.assertEqual(llm_review.brand_tr_checks(en, "Lancôme, 1910 yılında Coco Chanel tarafından Paris'te kurulan bir Fransız moda evi; “Chanel” – şık.", "Chanel"), [])
-        self.assertIsNone(llm_review.misspelled("tekst", "xx", ""))   # no dictionary: no verdict
-        # Names from the English text are no spelling mistakes, also with punctuation attached (a missing backslash
-        # made every name one, 2026-12-04: 11 of 96 translations passed); real unknown words still are.
-        import subprocess, types
-        known = {"is", "een", "frans", "parfum", "en", "cosmeticabedrijf", "van"}
-        fake = lambda cmd, input="", **kw: types.SimpleNamespace(stdout="\n".join(
-            w for w in input.split() if not all(x.lower() in known for x in re.findall(r"\w+", w))))
-        old_run, old_dict = subprocess.run, llm_review.hunspell_dict
-        subprocess.run, llm_review.hunspell_dict = fake, lambda lang: "nl_NL"
-        try:
-            got = llm_review.misspelled("Lancôme is een Frans parfum- en cosmeticabedrijf van L'Oréal. Ondernehmen.",
-                                        "nl", "Lancôme is a French perfume and cosmetics company owned by L'Oréal. Lancôme")
-        finally:
-            subprocess.run, llm_review.hunspell_dict = old_run, old_dict
-        self.assertEqual(got, ["Ondernehmen"])
-        with tempfile.TemporaryDirectory() as d:
-            llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
-            llm_review.OUT = d
-            llm_review.AUTO.execute("INSERT INTO brand_text VALUES ('chanel', 'Chanel', ?, 'https://x', '2026-12-04')", (en,))
-            old, old_sp = llm_review.ask, llm_review.misspelled
-            llm_review.misspelled = lambda text, lang, keep: []   # no dictionaries in the test image
-            def fake_ask(prompt, model=None, attempt=0):
-                if prompt.startswith("English:"):
-                    return {"ok": True}
-                if prompt.startswith("Back-translate"):
-                    return {"english": "A French fashion house, founded in 1910 by Coco Chanel in Paris."}
-                if prompt.startswith("A:"):
-                    return {"same": True}
-                if "into Dutch" in prompt:   # the language's word list is in the prompt
-                    assert "modehuis (het" in prompt and "Never use: modehuishouden" in prompt, prompt
-                return {"text": "Een Frans modehuis, in 1910 opgericht door Coco Chanel in Parijs."}
-            llm_review.ask = fake_ask
-            old_deadline = llm_review.DEADLINE
-            try:
-                # Past the run's time limit nothing is started (the model stayed loaded for hours, 2026-12-04).
-                llm_review.DEADLINE = time.time() - 1
-                late = llm_review.job_brands_tr(None, set())[0]
-                late_n = llm_review.AUTO.execute("SELECT COUNT(*) FROM brand_text_tr").fetchone()[0]
-                llm_review.DEADLINE = time.time() + 600
-                line = llm_review.job_brands_tr(None, set())[0]
-                again = llm_review.job_brands_tr(None, set())[0]
-                tr = dict(llm_review.AUTO.execute("SELECT lang, about FROM brand_text_tr"))
-            finally:
-                llm_review.ask, llm_review.misspelled, llm_review.DEADLINE = old, old_sp, old_deadline
-                llm_review.AUTO.close()
-        # The back-translation catches a wrong word the spelling check can't (Turkish "kokuşmaları" = rotting) and other numbers.
-        old = llm_review.ask
-        try:
-            llm_review.ask = lambda prompt, model=None, attempt=0: (
-                {"english": "A French fashion house founded in 1910, known for its rotting."} if prompt.startswith("Back-translate")
-                else {"same": False, "problem": "rotting"})
-            self.assertTrue(llm_review.back_check(en, "…", "Turkish"))
-            llm_review.ask = lambda prompt, model=None, attempt=0: (
-                {"english": "A French fashion house founded in 1911 by Coco Chanel in Paris."} if prompt.startswith("Back-translate")
-                else {"same": True})
-            self.assertIn("other numbers", llm_review.back_check(en, "…", "German")[0])
-            llm_review.ask = lambda prompt, model=None, attempt=0: (
-                {"english": "A French fashion house, founded in 1910 by Coco Chanel in Paris."} if prompt.startswith("Back-translate")
-                else {"same": True})
-            self.assertEqual(llm_review.back_check(en, "…", "German"), [])
-        finally:
-            llm_review.ask = old
-        self.assertTrue(all(lang in llm_review.BRAND_TR_TERMS for lang in llm_review.BRAND_LANGS))
-        # Dutch adjective endings after "een", which the model doesn't hear.
-        nl = llm_review.nl_agreement
-        self.assertTrue(nl("Tom Ford is een Amerikaanse luxe modehuis."))
-        self.assertTrue(nl("Lancôme is een Frans parfum- en cosmeticaonderneming die geuren aanbiedt."))
-        self.assertTrue(nl("Het is een grote parfumhuis."))
-        for ok_ in ("Jean Paul Gaultier is een Frans modehuis.", "Tom Ford is een Amerikaans luxemodehuis.",
-                    "Het is een luxe modehuis.", "Lancôme is een Franse onderneming.", "Een groot bedrijf."):
-            self.assertEqual(nl(ok_), [], ok_)
-        self.assertTrue(llm_review.brand_tr_checks("A big house.", "Tom Ford is een Amerikaanse luxe modehuis.", "Tom Ford", "nl"))
-        # Proofreading: a fix of a few words is taken, a rewrite or an empty answer is not.
-        de = "Lancôme ist ein französisches Parfumhaus, die Düfte und Make-up anbietet."
-        try:
-            llm_review.ask = lambda prompt, model=None, attempt=0: {"text": de.replace(", die", ", das")}
-            self.assertIn(", das Düfte", llm_review.proofread(de, "German"))
-            llm_review.ask = lambda prompt, model=None, attempt=0: {"text": "Lancôme."}
-            self.assertEqual(llm_review.proofread(de, "German"), de)
-            llm_review.ask = lambda prompt, model=None, attempt=0: {}
-            self.assertEqual(llm_review.proofread(de, "German"), de)
-        finally:
-            llm_review.ask = old
-        self.assertEqual(late_n, 0)
-        self.assertNotIn("nothing new", late)
-        self.assertEqual(len(tr), len(llm_review.BRAND_LANGS))   # the stand-in says the same in every language
-        self.assertIn("nothing new", again)
+    def test_note_and_house_texts(self):
+        # The texts come from note_texts.json, brand_texts.json and langs/, with one honest credit.
+        _, body, _ = get("/note/tonka-bean")
+        self.assertIn(pages.T["en"]["aiNote"], body)
+        for lang in ("en", "nl", "de", "tr", "ru"):
+            _, body, _ = get(pages.P(lang, "/brand/armani"))
+            about = pages.brand_text("armani", lang)
+            self.assertIn(pages.e(about["about"]), body)
+            self.assertIn(pages.T[lang]["aiNote"], body)
+            self.assertEqual('<div class="brandabout" lang=en>' in body, lang == "ru")   # no Russian text: English, marked so
+        self.assertIsNone(pages.brand_text("no-such-house"))
 
-    def test_note_text_translations(self):
-        # The nightly job translates note texts that langs/notes_<code>.json doesn't have (2026-12-05: 46 of 154
-        # notes showed English on the German, French … pages); the note page then shows them, while they match.
-        import llm_review
-        import maintenance
-        smell = "Juniper smells fresh and piney, like a glass of gin. It is usually a top note."
-        origin = "The berries of a shrub from the north."
-        de_smell = "Wacholder riecht frisch und harzig, wie ein Glas Gin. Er ist meist eine Kopfnote."
-        de_origin = "Die Beeren eines Strauchs aus dem Norden."
+    def test_every_text_is_complete(self):
+        import checklist
+        for k, x in pages.TEXTS.items():
+            self.assertIn(k, catalog.NOTE_EN)
+            for lang in checklist.TEXT_LANGS:
+                tr = pages.note_text(k, lang)
+                self.assertTrue(tr.get(f"smell_{lang}"), f"{k} {lang}")
+                self.assertEqual(bool(x["origin"]), bool(tr.get(f"origin_{lang}")), f"{k} {lang}")
+        for k, x in pages.BRAND_TEXTS.items():
+            self.assertEqual(sorted(x["tr"]), sorted(checklist.TEXT_LANGS), k)
 
-        def fake_ask(prompt, model=None, attempt=0):
-            if prompt.startswith("English:"):
-                return {"ok": True}
-            if prompt.startswith("Back-translate"):
-                return {"english": origin if "Beeren" in prompt else smell}
-            if prompt.startswith("A:"):
-                assert "perfume note" in prompt, prompt   # the note version of the question, not the house one
-                return {"same": True}
-            return {"text": de_origin if ("Beeren" in prompt or "berries" in prompt) else de_smell}
+    def test_checklist(self):
+        import checklist
+        with app.db() as con:
+            self.assertIn("perfumes with a page", checklist.report(con))
+            gaps = checklist.missing_texts({"notes": {"tonka bean": 1, "zz note": 1}, "brands": {"armani": 1, "zz house": 1}})
+        self.assertEqual(gaps, ["note zz note: no text", "house zz house: no text"])
 
-        old = (llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE,
-               maintenance.AUTO_DB)
-        with tempfile.TemporaryDirectory() as d:
-            try:
-                llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
-                llm_review.ask, llm_review.misspelled = fake_ask, (lambda text, lang, keep: [])
-                llm_review.BASE, llm_review.OUT, llm_review.DEADLINE = d, d, time.time() + 600   # no note_texts.json, no langs/
-                llm_review.AUTO.execute("INSERT INTO note_text VALUES ('juniper', ?, ?, 'https://x', '2026-12-05')", (smell, origin))
-                llm_review.AUTO.commit()
-                line = llm_review.job_notes_tr(None, set())[0]
-                again = llm_review.job_notes_tr(None, set())[0]
-                got = {l: (s, o) for l, s, o in llm_review.AUTO.execute("SELECT lang, smell, origin FROM note_text_tr")}
-                llm_review.AUTO.close()
-                maintenance.AUTO_DB = os.path.join(d, "auto.db")
-                pages._auto.update(mtime=None)
-                de = pages.note_text("juniper", "de")
-                nl = pages.note_text("juniper", "nl")   # Dutch too now (was English unless written by hand)
-                en = pages.note_text("juniper", "en")
-                # The English text changes: the old translation is no longer shown.
-                con = maintenance.open_rw()
-                con.execute("UPDATE note_text SET smell='Juniper smells like gin.' WHERE key='juniper'")
-                con.commit()
-                con.close()
-                os.utime(maintenance.AUTO_DB, (time.time() + 5, time.time() + 5))
-                changed = pages.note_text("juniper", "de")
-            finally:
-                (llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE,
-                 maintenance.AUTO_DB) = old
-                pages._auto.update(mtime=None, texts={}, brands={}, note_tr={})
-        self.assertIn("8 online", line)
-        self.assertIn("nothing new", again)
-        self.assertEqual(sorted(got), sorted(llm_review.BRAND_LANGS))
-        self.assertEqual(got["de"], (de_smell, de_origin))
-        self.assertEqual((de["smell_de"], de["origin_de"]), (de_smell, de_origin))
-        self.assertEqual(nl["smell_nl"], de_smell)   # the stand-in model answers German for every language
-        self.assertNotIn("smell_de", en)
-        self.assertNotIn("smell_de", changed)
+    def test_search_finds_nicknames_and_typos(self):
+        pid = self.pid("Intensely")
+        for q in ("giorgio stronger", "strongr with yu", "stronger with u"):
+            for path in ("/database?q=", "/database/search?q="):
+                self.assertIn(f"/perfume/{pid}-", get(path + urllib.parse.quote(q))[1], path + q)
+        _, body, _ = get("/database?q=zzqqxx")
+        self.assertIn("No perfume in the database matches “zzqqxx”", body)
+        self.assertIn('class="pcard"', body)   # popular ones instead of an empty page
 
-    def test_translations_that_keep_failing_stop(self):
-        # 2026-12-15: the same 42 note texts failed run after run, so the 500 behind them never got a turn. After
-        # TR_TRIES runs a text is left alone, until its English changes. A model that is down doesn't count.
-        import llm_review
-        import maintenance
-        old = (llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE)
-        def down(prompt, model=None, attempt=0):
-            raise OSError("down")
-        with tempfile.TemporaryDirectory() as d:
-            try:
-                llm_review.AUTO = maintenance.open_rw(os.path.join(d, "auto.db"))
-                llm_review.BASE, llm_review.OUT, llm_review.DEADLINE = d, d, time.time() + 600
-                llm_review.misspelled = lambda text, lang, keep: []
-                llm_review.AUTO.execute("INSERT INTO note_text VALUES ('juniper', 'Juniper smells like gin.', '', '', '2026-12-05')")
-                llm_review.AUTO.execute("INSERT INTO brand_text VALUES ('chanel', 'Chanel', 'A French house.', 'https://x', '2026-12-04')")
-                jobs = (llm_review.job_notes_tr, llm_review.job_brands_tr)
-                llm_review.ask = down
-                for _ in range(llm_review.TR_TRIES + 1):
-                    for job in jobs:
-                        self.assertIn("8 tried, 0 online", job(None, set())[0])
-                llm_review.ask = lambda prompt, model=None, attempt=0: {"text": ""}   # never a usable answer
-                for _ in range(llm_review.TR_TRIES):
-                    for job in jobs:
-                        self.assertIn("8 tried, 0 online", job(None, set())[0])
-                for job in jobs:
-                    self.assertIn("nothing new", job(None, set())[0])
-                llm_review.AUTO.execute("UPDATE note_text SET smell='Juniper smells fresh, like gin.'")
-                self.assertIn("8 tried", llm_review.job_notes_tr(None, set())[0])
-                llm_review.AUTO.close()
-            finally:
-                llm_review.ask, llm_review.misspelled, llm_review.BASE, llm_review.OUT, llm_review.DEADLINE = old
-
-    def test_morning_digest_sees_the_midnight_run(self):
-        # The run at 00:00 Dutch time is 23:00 UTC, so it files its work under the day before; the 07:00 UTC digest
-        # (days=1) must still show it, and must not show the run before the previous digest.
-        import maintenance, datetime
-        old = maintenance.AUTO_DB
-        with tempfile.TemporaryDirectory() as d:
-            maintenance.AUTO_DB = os.path.join(d, "auto.db")
-            try:
-                con = maintenance.open_rw()
-                con.execute("INSERT INTO changes VALUES ('2026-12-07', 'note text nl', 'black pepper', 'new text')")
-                con.execute("INSERT INTO changes VALUES ('2026-12-06', 'note text nl', 'old', 'mailed yesterday')")
-                con.commit()
-                con.close()
-                got = maintenance.week(today=datetime.date(2026, 12, 8), days=1)
-            finally:
-                maintenance.AUTO_DB = old
-        self.assertEqual([c["item"] for c in got["changes"]], ["black pepper"])
-
-    def test_nightly_maintenance(self):
-        import maintenance
-        old = maintenance.AUTO_DB
-        with tempfile.TemporaryDirectory() as d:
-            maintenance.AUTO_DB = os.path.join(d, "auto.db")
-            try:
-                self.assertEqual(maintenance.aliases(), {})          # no file yet: nothing learned, nothing breaks
-                self.assertEqual(maintenance.week()["changes"], [])
-                con = maintenance.open_rw()
-                day = time.strftime("%Y-%m-%d")
-                con.execute("INSERT INTO note_alias VALUES ('kardemonn', 'cardamom', ?)", (day,))
-                con.execute("INSERT INTO note_text VALUES ('juniper', 'Warm, sweet and almondy.', 'Seeds of a tree.', "
-                            "'https://en.wikipedia.org/wiki/Tonka_bean', ?)", (day,))
-                con.execute("INSERT INTO brand_text VALUES ('armani', 'Armani', 'An Italian fashion house founded by Giorgio Armani in Milan in 1975.', "
-                            "'https://en.wikipedia.org/wiki/Giorgio_Armani_S.p.A.', ?)", (day,))
-                con.execute("INSERT INTO changes VALUES (?, 'note name', 'Kardemonn', 'now read as cardamom')", (day,))
-                con.execute("INSERT INTO todo VALUES (?, 'same perfume?', 'Armani: A = B', 'edp')", (day,))
-                con.commit()
-                con.close()
-                # A spelling the job learned is read as the known note at the next rebuild.
-                with app.db() as db:
-                    add(db, "deloox.nl", "Armani", "Stronger With You Intensely", top=["Kardemonn"], pid=52802)
-                    add(db, "kruidvat.nl", "Armani", "Stronger With You Intensely", top=["Kardemom"], pid=52802)
-                    catalog.build(db)
-                    db.commit()
-                    p = catalog.perfume(db, self.pid("Intensely"))
-                keys = [n["key"] for t in p["notes"].values() for n in t]
-                self.assertIn("cardamom", keys)
-                self.assertNotIn("kardemonn", keys)
-                # Its note text is on the note page; the weekly summary lists both lists.
-                pages._cache["stamp"] = None
-                _, body, _ = get("/note/juniper")
-                self.assertIn("Warm, sweet and almondy.", body)
-                self.assertIn("checked against it automatically", body)          # honest: not checked by hand
-                self.assertNotIn("Warm, sweet and almondy.", get("/note/tonka-bean")[1] or "")   # hand-made text wins
-                # The house text on its brand page, with its source; in English (marked so) on other languages' pages.
-                _, body, _ = get("/brand/armani")
-                self.assertIn("founded by Giorgio Armani in Milan in 1975.", body)
-                self.assertIn('href="https://en.wikipedia.org/wiki/Giorgio_Armani_S.p.A."', body)
-                self.assertIn('"description": "An Italian fashion house', body)
-                self.assertIn('<div class="brandabout" lang=en>', get("/de/brand/armani")[1])
-                # Translated by the job: shown in that language, only while it matches the current English text.
-                con = maintenance.open_rw()
-                about = "An Italian fashion house founded by Giorgio Armani in Milan in 1975."
-                con.execute("INSERT INTO brand_text_tr VALUES ('armani', 'de', 'Ein italienisches Modehaus, 1975 von Giorgio Armani in Mailand gegründet.', ?, ?)",
-                            (maintenance.brand_hash(about), day))
-                con.execute("INSERT INTO brand_text_tr VALUES ('armani', 'fr', 'Une ancienne traduction.', 'oldhash', ?)", (day,))
-                con.commit()
-                con.close()
-                os.utime(maintenance.AUTO_DB, (time.time() + 5, time.time() + 5))
-                de = get("/de/brand/armani")[1]
-                self.assertIn('<div class="brandabout"><p>Ein italienisches Modehaus', de)
-                fr = get("/fr/brand/armani")[1]
-                self.assertNotIn("ancienne", fr)
-                self.assertIn('<div class="brandabout" lang=en><p>An Italian', fr)
-                # A text without an origin (it failed its checks) or a source: only the smell, and an honest credit.
-                con = maintenance.open_rw()
-                con.execute("UPDATE note_text SET origin='', source='' WHERE key='juniper'")
-                con.commit()
-                con.close()
-                pages._auto.update(mtime=None, texts={})
-                pages._cache["stamp"] = None
-                _, body, _ = get("/note/juniper")
-                self.assertIn("Warm, sweet and almondy.", body)
-                self.assertNotIn("Seeds of a tree.", body)
-                self.assertNotIn(pages.T["en"]["comesFrom"], body)
-                self.assertIn("checked automatically against our perfume data", body)
-                with urllib.request.urlopen(BASE + "/maintenance/week", timeout=5) as r:
-                    w = json.loads(r.read())
-                self.assertEqual([c["item"] for c in w["changes"]], ["Kardemonn"])
-                self.assertEqual([t["kind"] for t in w["todo"]], ["same perfume?"])
-            finally:
-                maintenance.AUTO_DB = old
-                pages._auto.update(mtime=None, texts={}, brands={})
-                with app.db() as db:
-                    catalog.build(db)
-                    db.commit()
+    def test_a_card_names_a_note_once(self):
+        n = {"name": "Vanilla", "key": "vanilla", "en": "vanilla", "confirmed": True, "shops": 2}
+        p = {"id": "", "brand": "Burberry", "name": "Goddess", "conc": "edp", "notes": {"top": [], "heart": [n], "base": [n]}}
+        with app.db() as con:
+            self.assertEqual(pages.card(con, p).count("<li>Vanilla</li>"), 1)
 
     def test_note_photos(self):
         import notephotos

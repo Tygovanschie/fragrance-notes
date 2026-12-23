@@ -136,7 +136,7 @@ def lookup(key, opener=urllib.request.urlopen):
 
 def commons_info(names, opener=urllib.request.urlopen):
     """{file name: {license, artist, license_url, page, thumb}} for Commons files that have a free licence (for the
-    perfume photo review list, see llm_review.job_photos). Up to 20 names per call."""
+    perfume photo review list, perfume_photos.json). Up to 20 names per call."""
     q = urllib.parse.urlencode({"action": "query", "titles": "|".join("File:" + n for n in names[:20]), "prop": "imageinfo",
                                 "iiprop": "url|extmetadata", "iiurlwidth": 400, "format": "json"})
     pages = json.loads(_get(f"https://commons.wikimedia.org/w/api.php?{q}", opener, 2_000_000))["query"].get("pages", {})

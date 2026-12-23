@@ -13,8 +13,8 @@
 // See PROJECT-CONTEXT.md (2026-12-06).
 //
 // scheduled() checks the server every few minutes and sends one email when it goes down and one when it is back
-// (state in the KV namespace STATE; email through Cloudflare Email Routing, binding ALERT), plus the morning digest
-// of the nightly maintenance and an email when the safety brake turns on.
+// (state in the KV namespace STATE; email through Cloudflare Email Routing, binding ALERT), plus the morning email
+// with what waits for a person and an email when the safety brake turns on.
 
 import { EmailMessage } from "cloudflare:email";
 
@@ -50,10 +50,8 @@ async function mail(env, subject, text) {
   await env.ALERT.send(new EmailMessage(FROM, env.ALERT_TO, raw));
 }
 
-// Every morning (from 07:00 UTC): what last night's maintenance job fixed by itself and what it left for a person
-// (GET /maintenance/week?days=1, see server/maintenance.py). Nothing to report: no email. The day that was sent is
-// kept in STATE. (Daily for now while it settles; change DIGEST_DAYS to 7 and check getUTCDay() for weekly again.)
-const DIGEST_DAYS = 1;
+// Every morning (from 07:00 UTC): what waits for a person (GET /maintenance/week): perfumes the gate holds. Nothing
+// waiting: no email. The day that was sent is kept in STATE.
 // The private review page (gate.py on the server): the key is filled in at deploy time from the server's
 // data/review.key (worker/deploy.sh), so it is never in this public repo.
 function reviewUrl(env) {
@@ -88,29 +86,18 @@ async function digest(env) {
   if ((await env.STATE.get("digestSent")) === today) return;
   let d;
   try {
-    const r = await fetch(`${API}/maintenance/week?days=${DIGEST_DAYS}`, { headers: UA, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(`${API}/maintenance/week`, { headers: UA, signal: AbortSignal.timeout(15000) });
     if (!r.ok) return;
     d = await r.json();
   } catch (err) { return; }   // the server is down: the down-alert covers that; try again in 5 minutes
-  const changes = d.changes || [], todo = d.todo || [], review = d.review || [];
-  if (!changes.length && !todo.length && !review.length) { await env.STATE.put("digestSent", today); return; }
-  const byKind = (list) => list.reduce((m, x) => ((m[x.kind] ||= []).push(x), m), {});
-  const block = (list, empty) => {
-    const groups = byKind(list);
-    const kinds = Object.keys(groups);
-    if (!kinds.length) return empty + "\n";
-    return kinds.map((k) => `${k} (${groups[k].length}):\n` +
-      groups[k].slice(0, 40).map((x) => `  - ${x.item}: ${x.detail}`).join("\n")).join("\n\n") + "\n";
-  };
+  const review = d.review || [];
+  if (!review.length) { await env.STATE.put("digestSent", today); return; }
+  const kinds = review.reduce((m, x) => ((m[x.kind] ||= []).push(x), m), {});
+  const list = Object.entries(kinds).map(([k, xs]) => `${k} (${xs.length}):\n` +
+    xs.slice(0, 40).map((x) => `  - ${x.detail}`).join("\n")).join("\n\n") + "\n";
   let text = [
-    `Fragrance Notes maintenance, night of ${d.since}`,
-    "",
-    "FIXED BY ITSELF (take a night back on the server with: python3 llm_review.py --undo YYYY-MM-DD)",
-    block(changes, "Nothing."),
     `WAITING FOR YOUR OK (approve or reject: ${reviewUrl(env)})` + (d.brake ? `\nSAFETY BRAKE IS ON: ${d.brake}` : ""),
-    block(review, "Nothing: everything on the website passed the checks."),
-    "FOR YOU TO DECIDE (tell Claude which ones are right)",
-    block(todo, "Nothing."),
+    list,
   ];
   // Perfumes without a page where one visit with the extension helps most (server/missing.py). Only in an email that
   // is sent anyway: on their own they don't make one, or there would be an email every day.
@@ -125,7 +112,7 @@ async function digest(env) {
     text.push("");
   }
   text = text.join("\n");
-  await mail(env, `Fragrance Notes: ${review.length} waiting for your OK, ${changes.length} fixed, ${todo.length} to check`, text);
+  await mail(env, `Fragrance Notes: ${review.length} waiting for your OK`, text);
   await env.STATE.put("digestSent", today);
 }
 

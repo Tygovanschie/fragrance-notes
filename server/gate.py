@@ -12,8 +12,7 @@ shows; pages.index reads only the published table this keeps.
   A brand's own creative note names ("Nylon Accord") are fine: they just get no note page.
 - If one rebuild would hold far more than usual, or would lose many pages, nothing is updated at all until Tygo
   approves that rebuild (step 2, the safety brake): a mistake in the code can't reach the website by itself.
-- A name the nightly job cleaned (maintenance.name_fixes: words removed and/or capitals written normally, see fix_ok) is used when it passes the same checks
-  (step 4). A name only in capitals without such a fix is written normally by catalog.smart_case.
+- A name only in capitals is written normally by catalog.smart_case.
 - Decisions on the review page (approve / reject) are kept per perfume and value and applied at every run, so the same
   question never comes back (step 5).
 Only perfume data: nothing about visitors or users.
@@ -25,7 +24,6 @@ import sqlite3
 import time
 
 import catalog
-import maintenance
 
 PAGE_MIN_CONFIRMED = int(os.environ.get("PAGE_MIN_CONFIRMED", "3"))   # as in pages.py
 BRAKE_HOLDS = int(os.environ.get("GATE_BRAKE_HOLDS", "10"))     # new holds on published pages in one run
@@ -156,44 +154,6 @@ def changes(old, new, seen=None):
     return out
 
 
-def deletion_only(before, after):
-    """True when `after` is `before` with whole words left out (and at least one real word left): the only kind of
-    name change the nightly job may make by itself."""
-    a, b = catalog.plain(before).split(), catalog.plain(after).split()
-    if not b or len(b) >= len(a):
-        return False
-    it = iter(a)
-    return all(w in it for w in b)
-
-
-def fix_ok(before, after):
-    """True when the nightly job's name may replace `before`: words left out (deletion_only), and/or capitals written
-    normally ("OUD FOR GREATNESS" -> "Oud for Greatness"). Every word of `after` must be a word of `before` in the same
-    order, the same letters apart from capitals: nothing added, respelled or reordered."""
-    after = str(after or "").strip()
-    if not re.search(r"\w", after) or after == before:
-        return False
-    if deletion_only(before, after):
-        return True
-    it = iter(w.casefold() for w in str(before).split())
-    return all(w.casefold() in it for w in after.split())
-
-
-def keep_words(original, clean):
-    """The original name with only the words left that `clean` keeps, in the original's own spelling (accents,
-    capitals): a model's answer can leave words out, but never change or add one. '' when `clean` isn't that."""
-    want = catalog.plain(clean).split()
-    out = []
-    for w in str(original).split():
-        p = catalog.plain(w).split()
-        if p and want[:len(p)] == p:
-            out.append(w)
-            want = want[len(p):]
-    if want or not out:
-        return ""
-    return " ".join(" ".join(out).split()).strip(" -–—:,|/·()[]")
-
-
 # ---------- the run ----------
 
 def init(con):
@@ -209,28 +169,24 @@ def set_meta(con, k, v):
     con.execute("INSERT OR REPLACE INTO gate_meta (k, v) VALUES (?, ?)", (k, str(v)))
 
 
-def candidates(con, fixes=None):
+def candidates(con):
     """The perfumes in the catalog with enough confirmed notes for a page, as pages show them."""
     con.row_factory = sqlite3.Row
     out = {}
     for r in con.execute("SELECT * FROM catalog WHERE confirmed >= ?", (PAGE_MIN_CONFIRMED,)):
         p = catalog.row_out(r, full=True)
         p["review"] = json.loads(r["review"] or "[]")
-        fix = (fixes or {}).get(p["id"])
-        if fix and fix_ok(p["name"], fix) and not name_problems(fix, p["brand"]):
-            p["name"], p["nameFrom"] = fix, p["name"]
-        elif catalog.shouting(p["name"]):   # no shop writes it normally and the nightly job has no spelling (yet)
+        if catalog.shouting(p["name"]):   # no shop writes it normally
             p["name"], p["nameFrom"] = catalog.smart_case(p["name"]), p["name"]
         out[p["id"]] = p
     return out
 
 
-def run(con, now=None, fixes=None):
+def run(con, now=None):
     """Decide what the website shows after a catalog rebuild. Returns a one-line summary."""
     now = int(now or time.time())
     init(con)
-    fixes = maintenance.name_fixes() if fixes is None else fixes
-    cur = candidates(con, fixes)
+    cur = candidates(con)
     pub = {r[0]: json.loads(r[1]) for r in con.execute("SELECT id, data FROM published")}
     dec = {(r[0], r[1], r[2]): r[3] for r in con.execute("SELECT id, kind, value, decision FROM gate_decision")}
     before = {(r[0], r[1]) for r in con.execute("SELECT id, kind FROM gate_review")}

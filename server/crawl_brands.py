@@ -26,6 +26,7 @@ import crawl_notino as cn
 import missing
 
 STATE = os.path.join(os.path.dirname(cn.DB), "crawl_brands.json")
+SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_perfumes.txt")
 SITES = {"lattafa-usa.com": "https://www.lattafa-usa.com", "arianagrandefragrances.com": "https://arianagrandefragrances.com",
          "armaf.com": "https://armaf.com", "swissarabian.com": "https://swissarabian.com",
          "burberry.com": "https://row.burberry.com"}
@@ -277,7 +278,25 @@ def candidates(urls, item, brand_in_url=False):
     return found[:cn.CANDIDATES]
 
 
-def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=print):
+def seeds(concs, path=SEEDS):
+    """Well-known perfumes the catalog doesn't have yet (seed_perfumes.txt), as items like missing.todo's. Without them
+    a perfume only came in once someone opened it in a shop: Creed Aventus was missing until 2026-12-23."""
+    own, out = missing.brand_sites(), []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            brand, name, conc, gender = line.strip().split("|")
+            k = (catalog.brand_key(brand), key(name, brand))
+            if conc not in concs.get(k, ()):
+                out.append({"id": f"seed {k[0]}|{k[1]}|{conc}", "brand": brand, "name": name, "conc": conc,
+                            "gender": gender, "seen": [], "sites": own.get(k[0], [])})
+    for it in out:   # after the check above: two concentrations of one name in the list are told apart too
+        concs.setdefault((catalog.brand_key(it["brand"]), key(it["name"], it["brand"])), set()).add(it["conc"])
+    return out
+
+
+def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=print, seed_file=SEEDS):
     import sqlite3
     today = today or datetime.date.today()
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
@@ -291,6 +310,8 @@ def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=pri
     con.close()
     for it in brand + shops:
         it["gender"] = genders.get(it["id"])
+    new = seeds(concs, seed_file)
+    brand, shops = brand + [it for it in new if it["sites"]], [it for it in new if not it["sites"]] + shops
 
     def due(sk):
         s = state.get(sk)

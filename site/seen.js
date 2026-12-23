@@ -38,6 +38,7 @@
     a.href = prefix + x.path;
     const pic = document.createElement(x.img ? "img" : "i");
     if (x.img) { pic.src = x.img; pic.alt = ""; pic.width = 40; pic.height = 40; pic.loading = "lazy"; }
+    else pic.textContent = (x.name || x.brand).slice(0, 1).toUpperCase();
     const text = document.createElement("span");
     const brand = document.createElement("small");
     brand.textContent = x.brand;

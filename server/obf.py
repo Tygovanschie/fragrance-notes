@@ -50,8 +50,8 @@ CONC_WORDS = [("extrait", re.compile(r"\bextrait\b", re.I)),
 STRIP = re.compile(r"\b(extrait de parfum|eau de parfum|eau de toilette|eau de cologne|edp|edt|edc|spray|vaporisateur|"
                    r"natural spray|(?:kad[ıi]n|erkek|unisex) parf[üu]m(?:[üu])?)\b|\b\d+(?:[.,]\d+)?\s?(?:ml|fl\.?\s?oz|oz)\b", re.I)
 # Products that come in through a perfume category but are something else: body mists and sprays, deodorants,
-# soap, bath products, aftershave, room sprays, essential oils (checked against the 2026-11-24 review list
-# of llm_review.py; "Burberry Body" and other perfumes named "… Body" stay).
+# soap, bath products, aftershave, room sprays, essential oils (checked against the review list of 2026-11-24;
+# "Burberry Body" and other perfumes named "… Body" stay).
 NOT_PERFUME = re.compile(
     r"\b(?:body ?mist|bodymist|body spray|body splash|hair (?:&|and) body|hair perfume|hair mist|brume|brumisateur|"
     r"mgie[lł]ka|v[üu]cut|sa[çc] spreyi|(?:perfumed|refreshing|fragrance|deodorant) body|perfumed body|"
@@ -66,6 +66,7 @@ JUNK = {
     ("whatsapp", "whatsapp perfume"), ("s3", "l'"), ("sol de janeiro", "1 stuk"), ("homme", "givenchy"),
     ("corine de farme", "perfume"), ("l'elue", "eau de perfume naturel"), ("victoria's favorite", "perfume hello women"),
     ("ecran", "sensitive+"), ("ziaja", "jeju młoda skóra"),
+    ("prada", "olfactories - neutral"),   # prada.com's page of the whole line (2026-12-23)
 }
 
 

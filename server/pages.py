@@ -7,8 +7,8 @@ A note gets a page once it is confirmed in at least one published perfume and ha
 once it has a published perfume.
 
 What a page shows comes only from our own data: the catalog (shop facts + Open Beauty Facts), the
-anonymous price reports (app.stats and the daily lows), reviewed note descriptions (note_texts.json, written
-by the local model from a cited source and checked by hand, see llm_review.py) and bottle photos from Open
+anonymous price reports (app.stats and the daily lows), texts written by AI (note_texts.json and
+brand_texts.json, translations in langs/) and bottle photos from Open
 Beauty Facts (CC BY-SA, cached under IMG_DIR, see refresh_images). Nothing from Fragrantica, which is only
 linked to.
 
@@ -36,7 +36,6 @@ import catalog
 import gate
 import obf
 import accords
-import maintenance
 import regions
 import notephotos
 import views
@@ -97,7 +96,7 @@ T = {
         "perfumeDesc": "Notes of {full} ({conc}), confirmed by several shops: {notes}.",
         "perfumeTitle": "{full} – notes, similar perfumes and prices | Fragrance Notes",
         "smellsLike": "What it smells like", "comesFrom": "Where it comes from",
-        "aiNote": "Written by our own AI model from the source text, checked by hand before it went online.",
+        "aiNote": "Written by AI.",
         "sourceWord": "Source", "confirmedBy": "confirmed by {n} shops", "perfumeNote": "Perfume note",
         "alsoWrite": "Shops also write", "perfumesWith": "Perfumes with {note}", "whereSits": "Where it sits", "showAllN": "Show all {n}",
         "pairedWith": "Often paired with", "noteDesc": "Perfumes with a confirmed {note} note in the open Fragrance Notes database.",
@@ -116,7 +115,7 @@ T = {
         "counted": "Counted {day}. It grows with every shop page people visit.",
         "howH": "How a note gets confirmed",
         "howIntro": "Nothing here is copied from other sites. It's only what perfume shops show on their own product pages, collected by people who turned sharing on.",
-        "step1T": "You visit a perfume page", "step1D": "On any of 400+ supported shops, as you normally would. Sharing is off until you turn on “Help other perfume lovers”.",
+        "step1T": "You visit a perfume page", "step1D": "On any of 750+ supported shops, as you normally would. Sharing is off until you turn on “Help other perfume lovers”.",
         "step2T": "The shop's facts are shared", "step2D": "The notes, family, sizes, barcode and price that the shop itself shows. Never who you are or what you buy.",
         "step3T": "Shops agree, it's confirmed", "step3D": 'Once two different shops list the same note, it gets <span class="chip">confirmed</span> and shows up in the extension and on this site.',
         "withConfirmed": "All perfumes", "pageRule": "A perfume gets its own page once at least {n} of its notes are confirmed.",
@@ -183,7 +182,7 @@ T = {
         "perfumeDesc": "Geurnoten van {full} ({conc}), bevestigd door meerdere winkels: {notes}.",
         "perfumeTitle": "{full} – geurnoten, vergelijkbare parfums en prijzen | Fragrance Notes",
         "smellsLike": "Hoe het ruikt", "comesFrom": "Waar het vandaan komt",
-        "aiNote": "Geschreven door ons eigen AI-model op basis van de brontekst, met de hand gecontroleerd voordat het online ging.",
+        "aiNote": "Geschreven door AI.",
         "sourceWord": "Bron", "confirmedBy": "bevestigd door {n} winkels", "perfumeNote": "Geurnoot",
         "alsoWrite": "Winkels schrijven ook", "perfumesWith": "Parfums met {note}", "whereSits": "Waar hij zit", "showAllN": "Toon alle {n}",
         "pairedWith": "Vaak samen met", "noteDesc": "Parfums met een bevestigde noot {note} in de open parfumdatabase van Fragrance Notes.",
@@ -202,7 +201,7 @@ T = {
         "counted": "Geteld op {day}. Hij groeit met elke winkelpagina die mensen bezoeken.",
         "howH": "Hoe een geurnoot bevestigd wordt",
         "howIntro": "Niets hier is gekopieerd van andere sites. Het is alleen wat parfumwinkels op hun eigen productpagina's laten zien, verzameld door mensen die delen aan hebben gezet.",
-        "step1T": "Je bezoekt een parfumpagina", "step1D": "Bij een van de 400+ ondersteunde winkels, zoals je normaal doet. Delen staat uit tot je “Help andere parfumliefhebbers” aanzet.",
+        "step1T": "Je bezoekt een parfumpagina", "step1D": "Bij een van de 750+ ondersteunde winkels, zoals je normaal doet. Delen staat uit tot je “Help andere parfumliefhebbers” aanzet.",
         "step2T": "De gegevens van de winkel worden gedeeld", "step2D": "De geurnoten, familie, inhoud, barcode en prijs die de winkel zelf laat zien. Nooit wie je bent of wat je koopt.",
         "step3T": "Winkels zijn het eens: bevestigd", "step3D": 'Zodra twee verschillende winkels dezelfde noot noemen, wordt hij <span class="chip">bevestigd</span> en verschijnt hij in de extensie en op deze site.',
         "withConfirmed": "Alle parfums", "pageRule": "Een parfum krijgt een eigen pagina zodra minstens {n} van zijn noten bevestigd zijn.",
@@ -264,55 +263,21 @@ def load_texts(path=TEXTS_FILE):
 
 
 TEXTS = load_texts()
-_auto = {"mtime": None, "texts": {}, "brands": {}, "note_tr": {}}
+BRAND_TEXTS = load_texts(os.path.join(os.path.dirname(TEXTS_FILE), "brand_texts.json"))
 
 
-# The credit under a note description the nightly job put online by itself (maintenance.py): checked against its
-# source by the computer, not by a person.
-AI_AUTO = {"en": "Written by our own AI model from the source text and checked against it automatically.",
-           "nl": "Geschreven door ons eigen AI-model op basis van de brontekst en daar automatisch mee vergeleken.",
-           "de": "Von unserem eigenen KI-Modell aus dem Quelltext geschrieben und automatisch damit abgeglichen.",
-           "fr": "Écrit par notre propre modèle d’IA à partir du texte source et vérifié automatiquement par rapport à celui-ci.",
-           "es": "Escrito por nuestro propio modelo de IA a partir del texto fuente y comprobado automáticamente con él.",
-           "it": "Scritto dal nostro modello di IA a partire dal testo della fonte e confrontato automaticamente con esso.",
-           "pt": "Escrito pelo nosso próprio modelo de IA a partir do texto da fonte e verificado automaticamente com ele.",
-           "pl": "Napisane przez nasz własny model AI na podstawie tekstu źródłowego i automatycznie z nim porównane."}
 # A note confirmed by one source: that is always the brand's own website (catalog.CONFIRM_SHOPS is 2 for shops).
 BY_BRAND = {"en": "confirmed by the brand", "nl": "bevestigd door het merk", "de": "von der Marke bestätigt",
             "fr": "confirmée par la marque", "es": "confirmada por la marca", "it": "confermata dal marchio",
             "pt": "confirmada pela marca", "pl": "potwierdzona przez markę"}
-# The same for a text without a source (accords, or a note Wikipedia has no article for): only the smell, checked
-# against where the note sits in our perfumes.
-AI_AUTO_NOSRC = {"en": "Written by our own AI model and checked automatically against our perfume data.",
-                 "nl": "Geschreven door ons eigen AI-model en automatisch gecontroleerd met onze parfumgegevens.",
-                 "de": "Von unserem eigenen KI-Modell geschrieben und automatisch mit unseren Parfumdaten abgeglichen.",
-                 "fr": "Écrit par notre propre modèle d’IA et vérifié automatiquement avec nos données de parfums.",
-                 "es": "Escrito por nuestro propio modelo de IA y comprobado automáticamente con nuestros datos de perfumes.",
-                 "it": "Scritto dal nostro modello di IA e controllato automaticamente con i nostri dati sui profumi.",
-                 "pt": "Escrito pelo nosso próprio modelo de IA e verificado automaticamente com os nossos dados de perfumes.",
-                 "pl": "Napisane przez nasz własny model AI i automatycznie sprawdzone z naszymi danymi o perfumach."}
-
-
-def auto_texts():
-    """Note descriptions the nightly job wrote (maintenance.py, data/auto.db), read again when the file changes."""
-    try:
-        m = os.path.getmtime(maintenance.AUTO_DB)
-    except OSError:
-        return {}
-    if _auto["mtime"] != m:
-        _auto.update(mtime=m, texts=maintenance.texts(), brands=maintenance.brand_texts(), note_tr=maintenance.note_translations())
-    return _auto["texts"]
-
 
 def brand_text(key, lang="en"):
-    """The nightly job's text about a perfume house (maintenance.brand_texts), or None. "about" is in this language
-    when the job has translated the current English text (then "lang" is this language), else English."""
-    auto_texts()   # reads auto.db again when it changed
-    bt = _auto["brands"].get(key)
+    """The text about a perfume house (brand_texts.json) in this language, else in English ("lang" says which), or None."""
+    bt = BRAND_TEXTS.get(key)
     if not bt:
         return None
-    tr = (bt.get("tr") or {}).get(lang)
-    return {**bt, "about": tr, "lang": lang} if tr and lang != "en" else {**bt, "lang": "en"}
+    tr = bt["tr"].get(lang)
+    return {"about": tr, "lang": lang} if tr else {"about": bt["about"], "lang": "en"}
 
 
 e = html.escape
@@ -474,7 +439,7 @@ def fetch_image(url, opener=urllib.request.urlopen):
 
 
 def approved_photos(path=PHOTOS_FILE):
-    """{perfume id: Commons file name} checked by hand (from the review list of llm_review.job_photos)."""
+    """{perfume id: Commons file name} checked by hand (perfume_photos.json)."""
     try:
         with open(path, encoding="utf-8") as f:
             return {k: v for k, v in json.load(f).items() if not k.startswith("_") and re.fullmatch(r"[0-9a-f]{12}", k)}
@@ -746,6 +711,7 @@ dl.facts dt{font:600 .8125rem/1.2 var(--text);color:var(--ink-soft);text-transfo
 .recent[hidden]{display:none}.recent h2{font-size:1.05rem;margin:0 0 8px}.recent ul{list-style:none;margin:0;padding:0}
 .recent a{display:flex;align-items:center;gap:10px;padding:6px 0;color:var(--ink);text-decoration:none;font:650 .9rem/1.25 var(--display)}
 .recent a:hover span{text-decoration:underline}.recent img,.recent i{width:40px;height:40px;flex:none;border-radius:8px;object-fit:cover;background:var(--paper)}
+.recent i{display:grid;place-items:center;font:800 1.1rem/1 var(--display);color:var(--plum)}
 .recent small{display:block;font:500 .75rem/1.3 var(--text);color:var(--ink-soft)}
 .rclear{margin-top:8px;border:0;background:none;padding:0;color:var(--ink-soft);font:500 .8rem/1 var(--text);text-decoration:underline;cursor:pointer}
 .help{background:var(--plum);color:var(--white);border:0}.help h2{color:var(--white);font-size:1.35rem}
@@ -898,7 +864,7 @@ section.part.first .parthead{margin-bottom:22px}.showsel ul,.regsel ul{min-width
 .listsearch{display:flex;align-items:center;max-width:560px;margin:0 0 24px;background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 18px}
 .listsearch:focus-within{border-color:var(--mauve)}.listsearch input{flex:1;min-width:0;border:0;background:none;font:400 1rem/1.2 var(--text);color:var(--ink);padding:9px 0;outline:none}
 .listsearch button{border:0;background:var(--plum);color:var(--white);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.listsearch button:hover{background:var(--plum-deep)}
-.nomatch{margin:8px 0 0;color:var(--ink-soft)}
+.nomatch{margin:8px 0 14px;color:var(--ink-soft)}.sugg{margin:18px 0 12px;font-size:1.1rem}
 /* Filters under the search on /database: pill selects with a drawn chevron (no image: CSP), a set one in plum. */
 .dbfind{margin:0 0 24px}.dbfind .listsearch{margin:0 0 14px}
 .filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px}
@@ -993,6 +959,9 @@ def search_form(lang, cls, action, value="", hidden=""):
             f'<path d="m20 20-3.5-3.5"/></svg></button></form>')
 
 
+LONG_MENU = 58   # letters in the menu and the button that still fit beside the search
+
+
 def main_nav(lang, path):
     """The site menu in the header: the parts of the database, then the extension (an English page for now).
     The part the page belongs to is marked."""
@@ -1063,7 +1032,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
     `view`: a perfume page's {id, name, brand, path, img}; the page loads site/seen.js, which counts one view for
     "most popular" (views.py) and keeps "recently viewed" in the browser. A site file, not a Worker path, so it costs
     no Worker request; bots that don't run JavaScript aren't counted."""
-    seen = ("" if not view else '<script src="/seen.js?v=2" ' + " ".join(f'data-{k}="{e(view.get(k) or "")}"' for k in ("id", "name", "brand", "path", "img"))
+    seen = ("" if not view else '<script src="/seen.js?v=3" ' + " ".join(f'data-{k}="{e(view.get(k) or "")}"' for k in ("id", "name", "brand", "path", "img"))
             + ' defer></script>')
     t = T[lang]
     alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(BASE + P(l, path))}">' for l in LANGS)
@@ -1079,6 +1048,9 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
             f'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
             f'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
             f'<span class="vh">{word}: </span><span title="{t["langName"]}">{lang.upper()}</span></summary><ul>{langs}</ul></details>')
+    # A menu too long for one row beside the search (Russian, Greek …): the search always goes under it.
+    nav = main_nav(lang, path)
+    long = " long" if len(re.sub("<[^>]+>", "", nav)) + len(t["getExt"]) > LONG_MENU else ""
     return f"""<!doctype html>
 <html lang="{lang}"{' dir="rtl"' if lang in RTL else ''}>
 <head>
@@ -1101,9 +1073,9 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 </head>
 <body>
 <a class="skip" href="#content">{skip}</a>
-<header class="top"><div class="wrap">
+<header class="top{long}"><div class="wrap">
 <a class="brand" href="{P(lang, '/')}"><img src="{SITE}img/icon-96.png?v=2" width="30" height="30" alt="">Fragrance Notes</a>
-{main_nav(lang, path)}
+{nav}
 {search_form(lang, "hsearch", P(lang, "/database/search"))}
 <div class="hside">{menu}
 <a class="btn small" href="{STORE}">{t["getExt"]}</a></div>
@@ -1133,6 +1105,9 @@ CSS += """
 :root{color-scheme:light}
 @media (min-width:701px){.top .mainnav{flex:none}}.hsearch{min-width:170px;max-width:360px}
 @media (max-width:1180px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
+@media (min-width:1181px){.top .wrap{gap:10px}.top .mainnav a{padding:10px 11px;font-size:.9375rem}.top .hside{gap:8px}}
+.top.long .wrap{flex-wrap:wrap}.top.long .hsearch{order:3;flex-basis:100%;max-width:none}
+@media (max-width:700px){.top .mainnav{margin:0;gap:0;justify-content:space-between}.mainnav a{padding:9px 8px;font-size:.9375rem}.mainnav a[href="/extension"]{display:none}.mainnav a[aria-current]{scroll-initial-target:nearest}}
 """
 
 # The compare page (/compare) and its button on perfume pages.
@@ -1931,7 +1906,7 @@ def note_page(con, slug_, lang="en"):
                                                      catalog.plain(en).replace(" ", "")).ratio() < 0.6
     if other and catalog.plain(en) not in map(catalog.plain, aka):
         aka = [en] + aka[:5]
-    text = note_text(key, lang)   # reviewed by hand first, then the nightly job's (translated where we have it)
+    text = note_text(key, lang)
     about = lead = credit = ""
     if text:
         smell = text.get(f"smell_{lang}") or text["smell"]
@@ -1939,7 +1914,7 @@ def note_page(con, slug_, lang="en"):
         english = lang != "en" and not text.get(f"smell_{lang}")
         src = text.get("source", "")
         # How it smells is the intro under the name (next to the photo); where it comes from and the credit below.
-        credit = (f'{(AI_AUTO if src else AI_AUTO_NOSRC)[lang] if text.get("auto") else t["aiNote"]} '
+        credit = (f'{t["aiNote"]} '
                   f'{f"""{t["sourceWord"]}: <a href="{e(src)}" rel="nofollow">{e(text.get("sourceName", "source"))}</a> ({e(text.get("license", ""))}).""" if src else ""}')
         lead = f'<section class="card notesmell"{" lang=en" if english else ""}><h2>{t["smellsLike"]}</h2><p>{e(smell)}</p></section>'
         about = f"""<section class="card"{' lang="en"' if english else ""}>
@@ -2093,15 +2068,12 @@ def brand_page(con, slug_, lang="en"):
     for r in con.execute("SELECT brand FROM catalog WHERE confirmed < ?", (PAGE_MIN_CONFIRMED,)):
         more += slug(r["brand"]) == slug_
     more_html = f'<p class="asof">{t["brandMore"].format(n=more, brand=e(b["name"]))}</p>' if more else ""
-    # Who founded the house, when and where (the nightly job, from Wikipedia; in English on every language's page).
+    # Who founded the house, when and where.
     bt = brand_text(slug_, lang)
     about_html = brand_credit = ""
     if bt:
-        src = bt.get("source", "")
         about_html = f'<div class="brandabout"{" lang=en" if bt["lang"] != lang else ""}><p>{e(bt["about"])}</p></div>'
-        brand_credit = (f'{AI_AUTO[lang]} {t["sourceWord"]}: '
-                        + (f'<a href="{e(src)}" rel="nofollow">Wikipedia</a>' if src.startswith("https://") else "Wikipedia")
-                        + f' ({e(bt.get("license", ""))}).')
+        brand_credit = t["aiNote"]
     body = f"""{back(lang)}<p class="kind">{t["brandKind"]}</p><h1>{e(b["name"])}</h1>
 {about_html}<p class="lead">{t["brandLead"].format(brand=e(b["name"]), n=t["perfumes"](len(b["perfumes"])))}</p>
 <div class="brandintro">{intro}</div>{cards}{more_html}"""
@@ -2120,8 +2092,8 @@ def card(con, p, prices=None, lang="en", href=None, rate=""):
     """A perfume card. Without a page of its own (search results), href is its rating page and rate the link text
     at the bottom; its notes are then all the ones shops name, as few are confirmed yet."""
     t = T[lang]
-    conf = [note_name(n["en"], lang) if n.get("en") else n["name"] for tr in p["notes"].values() for n in tr
-            if n["confirmed"] or href]
+    conf = list(dict.fromkeys(note_name(n["en"], lang) if n.get("en") else n["name"] for tr in p["notes"].values()
+                              for n in tr if n["confirmed"] or href))   # a note in two layers once
     tail = f'<p class="p"><span></span><b class="rate">{e(rate)}</b></p>' if rate else ""
     st = prices(p["id"]) if prices else None
     rows = best_prices(st)
@@ -2256,8 +2228,31 @@ def matches(p, words, lang):
     the page's language): "tom", "vanil", "stronger with" all find what you'd expect."""
     notes = " ".join(f'{n.get("en") or ""} {note_name(n["en"], lang) if n.get("en") else n["name"]}'
                      for tier in p["notes"].values() for n in tier if n["confirmed"])
-    hay = " " + catalog.plain(f'{p["brand"]} {p["name"]} {notes}')
+    hay = f' {brand_and_name(p)} {catalog.plain(notes)}'
     return all(f" {w}" in hay for w in words)
+
+
+def brand_and_name(p):
+    """The words to find a perfume by, with the house's other names: "ysl", "jpg", "mfk", "paco"."""
+    return f'{catalog.plain(p["brand"] + " " + p["name"])} {" ".join(sorted(catalog.brand_words(catalog.brand_key(p["brand"]))))}'
+
+
+def respelled(con, idx, words, lang):
+    """Searches to try when nothing matches, the closest first: every word we don't have replaced by the one it looks
+    like ("savage" -> "sauvage"), then without its short words ("stronger with u"). [] when a word looks like nothing."""
+    vocab = {w for p in idx["perfumes"] for w in brand_and_name(p).split()}
+    vocab |= {w for k in idx["notes"] for n in (k, note_name(k, lang)) for w in catalog.plain(n).split()}
+    vocab |= {w for r in con.execute("SELECT search FROM catalog") for w in r[0].split()}
+    out = []
+    for w in words[:8]:
+        if len(w) < 3 or any(v.startswith(w) for v in vocab):
+            out.append(w)
+            continue
+        close = difflib.get_close_matches(w, vocab, 1, 0.7)
+        if not close:
+            return []
+        out.append(close[0])
+    return [x for x in (out, [w for w in out if len(w) > 2]) if x and x != words]
 
 
 def match_rank(p, words):
@@ -2314,7 +2309,7 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=No
     shops = con.execute("SELECT COUNT(DISTINCT shop) FROM reports").fetchone()[0] if _has(con, "reports") else 0
     show = show if show in SHOW_STEPS else SHOW_STEPS[0]
     q = " ".join(str(q or "").split())[:100]
-    words = catalog.plain(q).split()
+    words, meant = catalog.plain(q).split(), ""
     f = db_filters(idx, filters)
     # All perfumes: the most popular first. While searching: the best name match first, popularity among equals
     # (Tygo, 2026-12-04). A chosen order (newest, highest rated) wins over both; ties keep popularity.
@@ -2334,6 +2329,11 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=No
     if words:
         rank = {id(p): i for i, p in enumerate(pool)}
         found = [p for p in pool if matches(p, words, lang)]
+        for other in [] if found else respelled(con, idx, words, lang):
+            found = [p for p in pool if matches(p, other, lang)]
+            if found:
+                words, meant = other, " ".join(other)
+                break
         if not f.get("sort"):
             found.sort(key=lambda p: (match_rank(p, words), rank[id(p)]))
     else:
@@ -2341,7 +2341,11 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=No
     pages = max(1, -(-len(found) // show))
     page = min(max(1, page), pages)
     cards = "".join(card(con, p, prices, lang) for p in found[(page - 1) * show:page * show])
-    empty = f'<p class="nomatch">{t["noMatch"]}</p>' if not found else ""
+    empty = f'<p class="nomatch">{HOME[lang]["resultsFor"].format(q=e(meant))}</p>' if meant else ""
+    if not found:
+        m = MATCH.get(lang, MATCH["en"])
+        empty = (f'<p class="nomatch">{m["noMatch"].format(q=e(q)) if q else t["noMatch"]}</p><h3 class="sugg">{m["suggest"]}</h3>'
+                 f'<div class="cards">{"".join(card(con, p, prices, lang) for p in popular(idx, con)[:4])}</div>')
     hidden = f'<input type="hidden" name="show" value="{show}">' if show != SHOW_STEPS[0] else ""
     # The search and the filters are one form (GET /database): without the script the button sends it; with it
     # (/assets/live.js) every change updates the cards at once.
@@ -2380,7 +2384,7 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=No
 </section>
 <section class="part first" id="perfumes"><div class="parthead"><h2>{t["withConfirmed"]}</h2>{showsel}</div>
 {finder}
-<div id="results">{count}<div class="cards">{cards}</div>{empty}{pager(lang, show, page, pages, q, f)}</div>
+<div id="results">{count}{empty}<div class="cards">{cards}</div>{pager(lang, show, page, pages, q, f)}</div>
 </section>
 <section class="part"><div class="stats">
 <div><b>{num(s["perfumes"], lang)}</b><span>{t["statPerfumes"]}</span></div>
@@ -2415,22 +2419,23 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=No
                  search=False, script=True)
 
 
-def search_page(con, q, lang="en", prices=None):
+def search_page(con, q, lang="en", prices=None, words=None):
     """Search results in the site's own shapes: perfume cards with their photo (or accord-coloured placeholder),
     note tiles with their photo, brand chips, and the matching perfumes without a page yet (to their rating page)."""
     t, h = T[lang], HOME[lang]
     q = " ".join(str(q or "").split())[:100]
     idx = index(con)
-    words = catalog.plain(q).split()
+    given = words is None
+    words = catalog.plain(q).split() if given else words
     # By name first, then perfumes that only match through a note ("vanilla" also finds perfumes with vanilla).
-    by_name = sorted((p for p in popular(idx, con) if words and all(f" {w}" in " " + catalog.plain(p["brand"] + " " + p["name"]) for w in words)),
+    by_name = sorted((p for p in popular(idx, con) if words and all(f" {w}" in " " + brand_and_name(p) for w in words)),
                      key=lambda p: match_rank(p, words))   # stable: popularity among equal matches
     by_note = [p for p in popular(idx, con) if words and p not in by_name and matches(p, words, lang)]
     hits = by_name + by_note
     notes = sorted((k for k in idx["notes"] if words and all(w in k or w in catalog.plain(note_name(k, lang)) for w in words)),
                    key=lambda k: -len(idx["notes"][k]["perfumes"]))
     brands = [b for b in idx["brands"].values() if words and all(f" {w}" in " " + catalog.plain(b["name"]) for w in words)]
-    others = [catalog.perfume(con, r["id"]) for r in catalog.search(con, q) if r["id"] not in idx["byId"]] if words else []
+    others = [catalog.perfume(con, r["id"]) for r in catalog.search(con, " ".join(words)) if r["id"] not in idx["byId"]] if words else []
     others = [p for p in others if p][:12]
     parts = []
     if hits:
@@ -2450,6 +2455,13 @@ def search_page(con, q, lang="en", prices=None):
                      + "</div></section>")
     if notes and not by_name and hits:   # a note ("vanilla"): the note itself first, then the perfumes with it
         parts[0], parts[1] = parts[1], parts[0]
+    if not parts and given and words:
+        for other in respelled(con, idx, words, lang):
+            page = search_page(con, q, lang, prices, other)
+            if page:
+                return page
+    if not parts and not given:
+        return None
     if not parts:
         top = sorted(idx["notes"], key=lambda k: -len(idx["notes"][k]["perfumes"]))[:4]
         sugg = "".join(f'<a href="{P(lang, note_path(k))}">{e(note_name(k, lang))}</a>' for k in top)
@@ -2457,7 +2469,7 @@ def search_page(con, q, lang="en", prices=None):
                         for b in sorted(idx["brands"].values(), key=lambda b: -len(b["perfumes"]))[:2])
         parts.append(f'<p class="nomatch">{h["nothingFor"].format(q=e(q)) if q else t["noMatch"]}</p>'
                      f'<p class="tries"><span>{h["try"]}:</span>{sugg}</p>')
-    title = h["resultsFor"].format(q=q) if q else t["search"]
+    title = h["resultsFor"].format(q=q if given else " ".join(words)) if q else t["search"]
     body = f"""{back(lang)}<h1 class="sh1">{e(title)}</h1>
 {search_form(lang, "listsearch bigsearch", P(lang, "/database/search"), q)}
 {"".join(parts)}"""
@@ -3217,8 +3229,7 @@ def load_languages(folder=LANG_DIR):
         T[lang] = t
         HOME[lang] = {**HOME["en"], **d.get("HOME", {})}
         REGION_T[lang] = tuple(d.get("REGION_T") or REGION_T["en"])
-        for table, key in ((AI_AUTO, "AI_AUTO"), (AI_AUTO_NOSRC, "AI_AUTO_NOSRC"), (BY_BRAND, "BY_BRAND"),
-                           (OFFICIAL, "OFFICIAL"), (SHOW, "SHOW")):
+        for table, key in ((BY_BRAND, "BY_BRAND"), (OFFICIAL, "OFFICIAL"), (SHOW, "SHOW")):
             table[lang] = d.get(key) or table["en"]
         PAGER[lang] = tuple(d.get("PAGER") or PAGER["en"])
         CMP[lang] = {**CMP["en"], **d.get("CMP", {})}
@@ -3232,8 +3243,8 @@ load_languages()
 
 # ---------- note names and descriptions in other languages (langs/notes_<code>.json) ----------
 # {"names": {English key: name}, "texts": {English key: {"h": hash of the English text, "s": smell, "o": origin}}}.
-# A translation is only used while the English text is still the one it was made from (text_hash): when the nightly
-# job or a hand edit changes the English, the page shows the new English until the translation is redone.
+# A translation is only used while the English text is still the one it was made from (text_hash): after a
+# change the page shows the new English until the translation is redone.
 NOTE_I18N = {}
 
 
@@ -3252,19 +3263,14 @@ def load_note_languages(folder=LANG_DIR):
 
 
 def note_text(key, lang="en"):
-    """The note's description (hand-reviewed first, then the nightly job's), with this language's translation as
-    smell_<lang>/origin_<lang> when there is one for the current English text: written by hand (note_texts.json),
-    from langs/notes_<lang>.json, or by the nightly job (maintenance.note_translations)."""
-    text = TEXTS.get(key) or auto_texts().get(key)
+    """The note's description, with this language's translation as smell_<lang>/origin_<lang> when there is one for the
+    current English text: from note_texts.json itself or from langs/notes_<lang>.json."""
+    text = TEXTS.get(key)
     if not text or lang == "en" or text.get(f"smell_{lang}"):
         return text
-    h = text_hash(text)
     tr = NOTE_I18N.get(lang, {}).get("texts", {}).get(key)
-    if tr and tr.get("h") == h:
+    if tr and tr.get("h") == text_hash(text):
         return {**text, f"smell_{lang}": tr["s"], f"origin_{lang}": tr.get("o", "")}
-    job = (_auto.get("note_tr") or {}).get((key, lang))
-    if job and job["h"] == h:
-        return {**text, f"smell_{lang}": job["smell"], f"origin_{lang}": job["origin"]}
     return text
 
 

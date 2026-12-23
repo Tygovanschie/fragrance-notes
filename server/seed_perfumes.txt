@@ -1,0 +1,358 @@
+# Well-known perfumes for crawl_brands.py to look for while the catalog doesn't have them yet: brand|name|concentration|m, f or u.
+Creed|Aventus|edp|m
+Creed|Green Irish Tweed|edp|m
+Creed|Silver Mountain Water|edp|u
+Creed|Millésime Impérial|edp|u
+Creed|Viking|edp|m
+Creed|Royal Oud|edp|u
+Creed|Aventus for Her|edp|f
+Creed|Virgin Island Water|edp|u
+Creed|Carmina|edp|f
+Creed|Queen of Silk|edp|f
+Jean Paul Gaultier|Scandal|edp|f
+Jean Paul Gaultier|Scandal Pour Homme|edt|m
+Jean Paul Gaultier|Le Beau|edt|m
+Jean Paul Gaultier|Ultra Male|edt|m
+Jean Paul Gaultier|Le Male|edt|m
+Jean Paul Gaultier|Classique|edt|f
+Jean Paul Gaultier|Gaultier Divine|edp|f
+Armani|My Way|edp|f
+Armani|Sì|edp|f
+Armani|Sì Passione|edp|f
+Armani|Acqua di Giò Profondo|edp|m
+Armani|Acqua di Gioia|edp|f
+Armani|Armani Code|parfum|m
+Armani|Because It's You|edp|f
+Versace|Dylan Blue|edt|m
+Versace|Dylan Turquoise|edt|f
+Versace|Dylan Purple|edp|f
+Versace|Crystal Noir|edt|f
+Versace|Yellow Diamond|edt|f
+Versace|The Dreamer|edt|m
+Dior|Hypnotic Poison|edt|f
+Dior|Pure Poison|edp|f
+Dior|Poison|edt|f
+Dior|Dior Homme Intense|edp|m
+Dior|Dior Homme|edt|m
+Dior|Fahrenheit|edt|m
+Dior|J'adore|edp|f
+Dior|Miss Dior Blooming Bouquet|edt|f
+Dior|Joy|edp|f
+Dior|Sauvage Elixir|parfum|m
+Dior|Gris Dior|edp|u
+Dior|Ambre Nuit|edp|u
+Dior|Oud Ispahan|edp|u
+Dior|Lucky|edp|u
+Chanel|Coco Mademoiselle|edp|f
+Chanel|N°5|edp|f
+Chanel|Chance|edp|f
+Chanel|Chance Eau Fraîche|edt|f
+Chanel|Chance Eau Tendre|edp|f
+Chanel|Bleu de Chanel|edp|m
+Chanel|Allure Homme Sport|edt|m
+Chanel|Allure Homme Édition Blanche|edp|m
+Chanel|Égoïste|edt|m
+Chanel|Platinum Égoïste|edt|m
+Chanel|Coco Noir|edp|f
+Chanel|Coco|edp|f
+Chanel|Gabrielle|edp|f
+Chanel|Sycomore|edp|u
+Parfums de Marly|Delina|edp|f
+Parfums de Marly|Delina Exclusif|parfum|f
+Parfums de Marly|Layton|edp|m
+Parfums de Marly|Pegasus|edp|m
+Parfums de Marly|Herod|edp|m
+Parfums de Marly|Percival|edp|m
+Parfums de Marly|Sedley|edp|m
+Parfums de Marly|Greenley|edp|m
+Parfums de Marly|Althaïr|edp|m
+Parfums de Marly|Valaya|edp|f
+Parfums de Marly|Cassili|edp|f
+Parfums de Marly|Oriana|edp|f
+Tom Ford|Lost Cherry|edp|u
+Tom Ford|Black Orchid|edp|u
+Tom Ford|Oud Wood|edp|u
+Tom Ford|Tobacco Vanille|edp|u
+Tom Ford|Tuscan Leather|edp|u
+Tom Ford|Neroli Portofino|edp|u
+Tom Ford|Bitter Peach|edp|u
+Tom Ford|Fucking Fabulous|edp|u
+Tom Ford|Soleil Blanc|edp|u
+Tom Ford|Noir Extreme|edp|m
+Tom Ford|Velvet Orchid|edp|f
+Tom Ford|Grey Vetiver|edp|m
+Tom Ford|Rose Prick|edp|u
+Tom Ford|White Suede|edp|u
+Le Labo|Santal 33|edp|u
+Le Labo|Another 13|edp|u
+Le Labo|Rose 31|edp|u
+Le Labo|Bergamote 22|edp|u
+Le Labo|Thé Noir 29|edp|u
+Le Labo|Thé Matcha 26|edp|u
+Le Labo|Lavande 31|edp|u
+Byredo|Gypsy Water|edp|u
+Byredo|Mojave Ghost|edp|u
+Byredo|Bal d'Afrique|edp|u
+Byredo|Blanche|edp|f
+Byredo|Rose of No Man's Land|edp|u
+Byredo|Super Cedar|edp|u
+Byredo|Black Saffron|edp|u
+Gucci|Bloom|edp|f
+Gucci|Flora Gorgeous Gardenia|edp|f
+Gucci|Flora Gorgeous Jasmine|edp|f
+Gucci|Guilty Pour Femme|edp|f
+Gucci|Guilty Pour Homme|edt|m
+Gucci|Rush|edt|f
+Gucci|Envy Me|edt|f
+Prada|L'Homme|edt|m
+Prada|La Femme|edp|f
+Prada|Candy|edp|f
+Prada|Luna Rossa Carbon|edt|m
+Prada|Luna Rossa Ocean|edt|m
+Prada|Luna Rossa Black|edp|m
+Prada|Infusion d'Iris|edp|f
+Mugler|Alien|edp|f
+Mugler|Angel|edp|f
+Mugler|Alien Goddess|edp|f
+Mugler|Angel Nova|edp|f
+Mugler|Womanity|edp|f
+Mugler|A*Men|edt|m
+Givenchy|Gentleman|edp|m
+Givenchy|Gentleman Réserve Privée|edp|m
+Givenchy|L'Interdit|edp|f
+Givenchy|Irresistible|edp|f
+Givenchy|Very Irrésistible|edt|f
+Givenchy|Pi|edt|m
+Givenchy|Amarige|edt|f
+Givenchy|Organza|edp|f
+Azzaro|Wanted|edt|m
+Azzaro|The Most Wanted|parfum|m
+Azzaro|Wanted by Night|edp|m
+Azzaro|Chrome|edt|m
+Azzaro|Pour Homme|edt|m
+Montblanc|Explorer|edp|m
+Montblanc|Legend|edt|m
+Montblanc|Legend Spirit|edt|m
+Montblanc|Signature|edp|f
+Lattafa|Yara|edp|f
+Lattafa|Yara Moi|edp|f
+Lattafa|Yara Tous|edp|f
+Lattafa|Bade'e Al Oud Oud for Glory|edp|u
+Lattafa|Raghba|edp|u
+Lattafa|Khamrah Qahwa|edp|u
+Lattafa|Fakhar Black|edp|m
+Lattafa|Ana Abiyedh Rouge|edp|u
+Lattafa|Eclaire|edp|f
+Lattafa|The Kingdom|edp|m
+Afnan|9pm|edp|m
+Afnan|9am Dive|edp|u
+Afnan|Supremacy Silver|edp|m
+Armaf|Club de Nuit Intense Man|edt|m
+Armaf|Club de Nuit Woman|edp|f
+Armaf|Club de Nuit Sillage|edp|u
+Armaf|Club de Nuit Milestone|edp|u
+Rasasi|Hawas|edp|m
+Al Haramain|Amber Oud Gold Edition|edp|u
+Al Haramain|L'Aventure|edp|m
+Maison Alhambra|Jean Lowe Immortal|edp|m
+Xerjoff|Naxos|edp|u
+Xerjoff|Erba Pura|edp|u
+Xerjoff|Alexandria II|edp|u
+Xerjoff|Torino 21|edp|u
+Xerjoff|Lira|edp|f
+Xerjoff|Accento|edp|u
+Kilian|Angels' Share|edp|u
+Kilian|Love, Don't Be Shy|edp|f
+Kilian|Good Girl Gone Bad|edp|f
+Kilian|Black Phantom|edp|u
+Kilian|Straight to Heaven|edp|m
+Kilian|Apple Brandy on the Rocks|edp|u
+Kilian|Rolling in Love|edp|u
+Chloé|Nomade|edp|f
+Chloé|Love Story|edp|f
+Maison Margiela|By the Fireplace|edt|u
+Maison Margiela|Jazz Club|edt|m
+Maison Margiela|Lazy Sunday Morning|edt|u
+Maison Margiela|Beach Walk|edt|f
+Maison Margiela|Bubble Bath|edt|u
+Maison Margiela|Coffee Break|edt|u
+Maison Margiela|Sailing Day|edt|u
+Maison Margiela|Whispers in the Library|edt|u
+Maison Margiela|When the Rain Stops|edt|u
+Maison Margiela|Under the Lemon Trees|edt|u
+Nishane|Hacivat|extrait|u
+Nishane|Ani|extrait|u
+Nishane|Wulóng Chá|extrait|u
+Nishane|Fan Your Flames|extrait|u
+Maison Francis Kurkdjian|Baccarat Rouge 540|edp|u
+Maison Francis Kurkdjian|Baccarat Rouge 540|extrait|u
+Maison Francis Kurkdjian|Grand Soir|edp|u
+Maison Francis Kurkdjian|Gentle Fluidity Silver|edp|u
+Maison Francis Kurkdjian|Gentle Fluidity Gold|edp|u
+Maison Francis Kurkdjian|Oud Satin Mood|edp|u
+Maison Francis Kurkdjian|Aqua Universalis|edt|u
+Maison Francis Kurkdjian|À la Rose|edp|f
+Yves Saint Laurent|Black Opium|edp|f
+Yves Saint Laurent|Libre|edp|f
+Yves Saint Laurent|Libre Intense|edp|f
+Yves Saint Laurent|Y|edp|m
+Yves Saint Laurent|La Nuit de L'Homme|edt|m
+Yves Saint Laurent|L'Homme|edt|m
+Yves Saint Laurent|MYSLF|edp|m
+Yves Saint Laurent|Opium|edp|f
+Yves Saint Laurent|Kouros|edt|m
+Yves Saint Laurent|Tuxedo|edp|u
+Yves Saint Laurent|Babycat|edp|u
+Yves Saint Laurent|Cinéma|edp|f
+Rabanne|1 Million|edt|m
+Rabanne|1 Million Elixir|parfum|m
+Rabanne|Lady Million|edp|f
+Rabanne|Olympéa|edp|f
+Rabanne|Fame|edp|f
+Rabanne|Phantom|edt|m
+Rabanne|Invictus Victory|edp|m
+Rabanne|Invictus|edt|m
+Rabanne|Black XS|edt|m
+Carolina Herrera|Good Girl|edp|f
+Carolina Herrera|Very Good Girl|edp|f
+Carolina Herrera|Bad Boy|edt|m
+Carolina Herrera|212 VIP Men|edt|m
+Carolina Herrera|212 VIP Rosé|edp|f
+Carolina Herrera|212 Sexy Men|edt|m
+Dolce&Gabbana|Light Blue|edt|f
+Dolce&Gabbana|Light Blue Eau Intense|edp|f
+Dolce&Gabbana|The One|edp|m
+Dolce&Gabbana|The One for Women|edp|f
+Dolce&Gabbana|K|edp|m
+Dolce&Gabbana|Devotion|edp|f
+Dolce&Gabbana|Q|edp|f
+Dolce&Gabbana|L'Impératrice|edt|f
+Lancôme|La vie est belle|edp|f
+Lancôme|Idôle|edp|f
+Lancôme|Trésor|edp|f
+Lancôme|La Nuit Trésor|edp|f
+Lancôme|Hypnôse|edp|f
+Lancôme|Ô de Lancôme|edt|f
+Valentino|Born in Roma Donna|edp|f
+Valentino|Born in Roma Uomo|edt|m
+Valentino|Uomo Intense|edp|m
+Valentino|Voce Viva|edp|f
+Viktor&Rolf|Flowerbomb|edp|f
+Viktor&Rolf|Spicebomb|edt|m
+Viktor&Rolf|Spicebomb Extreme|edp|m
+Viktor&Rolf|Bonbon|edp|f
+Viktor&Rolf|Good Fortune|edp|f
+Hermès|Terre d'Hermès|edt|m
+Hermès|Terre d'Hermès Eau Intense Vétiver|edp|m
+Hermès|Twilly d'Hermès|edp|f
+Hermès|Un Jardin sur le Nil|edt|u
+Hermès|Voyage d'Hermès|edt|u
+Hermès|H24|edt|m
+Bvlgari|Man in Black|edp|m
+Bvlgari|Aqva Pour Homme|edt|m
+Bvlgari|Omnia Crystalline|edt|f
+Bvlgari|Omnia Amethyste|edt|f
+Bvlgari|Tygar|edp|m
+Hugo Boss|Boss Bottled|edt|m
+Hugo Boss|Boss Bottled Night|edt|m
+Hugo Boss|The Scent|edt|m
+Hugo Boss|Alive|edp|f
+Hugo Boss|Hugo Man|edt|m
+Calvin Klein|CK One|edt|u
+Calvin Klein|Eternity for Men|edt|m
+Calvin Klein|Euphoria|edp|f
+Calvin Klein|Obsession|edp|f
+Calvin Klein|CK Be|edt|u
+Burberry|Her|edp|f
+Burberry|Hero|edt|m
+Burberry|Goddess|edp|f
+Burberry|Brit|edp|f
+Burberry|London for Men|edt|m
+Marc Jacobs|Daisy|edt|f
+Marc Jacobs|Perfect|edp|f
+Marc Jacobs|Decadence|edp|f
+Jo Malone London|English Pear & Freesia|edc|f
+Jo Malone London|Wood Sage & Sea Salt|edc|u
+Jo Malone London|Lime Basil & Mandarin|edc|u
+Jo Malone London|Peony & Blush Suede|edc|f
+Jo Malone London|Myrrh & Tonka|edc|u
+Diptyque|Philosykos|edp|u
+Diptyque|Do Son|edp|f
+Diptyque|Tam Dao|edp|u
+Diptyque|Orphéon|edp|u
+Diptyque|Fleur de Peau|edp|u
+Diptyque|Eau des Sens|edt|u
+Acqua di Parma|Colonia|edc|u
+Acqua di Parma|Fico di Amalfi|edt|u
+Acqua di Parma|Mirto di Panarea|edt|u
+Penhaligon's|Halfeti|edp|u
+Penhaligon's|The Tragedy of Lord George|edp|m
+Initio|Side Effect|edp|u
+Initio|Rehab|extrait|u
+Amouage|Interlude Man|edp|m
+Amouage|Reflection Man|edp|m
+Amouage|Jubilation XXV|edp|m
+Amouage|Guidance|edp|f
+Memo Paris|Marfa|edp|u
+Memo Paris|African Leather|edp|u
+Mancera|Cedrat Boise|edp|u
+Mancera|Instant Crush|edp|u
+Montale|Intense Café|edp|u
+Montale|Arabians Tonka|edp|u
+Juliette Has a Gun|Not a Perfume|edp|f
+Escentric Molecules|Molecule 01|edt|u
+Escentric Molecules|Escentric 01|edt|u
+Narciso Rodriguez|For Her|edt|f
+Narciso Rodriguez|For Her|edp|f
+Narciso Rodriguez|Pure Musc|edp|f
+Issey Miyake|L'Eau d'Issey|edt|f
+Issey Miyake|L'Eau d'Issey Pour Homme|edt|m
+Kenzo|Flower by Kenzo|edp|f
+Kenzo|L'Eau par Kenzo Pour Homme|edt|m
+Davidoff|Cool Water|edt|m
+Davidoff|Cool Water Woman|edt|f
+Guerlain|Shalimar|edp|f
+Guerlain|Mon Guerlain|edp|f
+Guerlain|La Petite Robe Noire|edp|f
+Guerlain|L'Homme Idéal|edp|m
+Guerlain|Aqua Allegoria Mandarine Basilic|edt|f
+Guerlain|Habit Rouge|edt|m
+Cacharel|Amor Amor|edt|f
+Cacharel|Noa|edt|f
+Cacharel|Anaïs Anaïs|edt|f
+Nina Ricci|L'Extase|edp|f
+Cartier|Déclaration|edt|m
+Cartier|La Panthère|edp|f
+Cartier|Santos de Cartier|edt|m
+Loewe|001 Woman|edp|f
+Loewe|Solo Loewe|edt|m
+Dsquared2|Wood for Him|edt|m
+Ariana Grande|Cloud|edp|f
+Ariana Grande|Thank U Next|edp|f
+Ariana Grande|Ari|edp|f
+Sol de Janeiro|Cheirosa 62|edp|f
+Kayali|Vanilla 28|edp|f
+Kayali|Eden Juicy Apple 01|edp|f
+Phlur|Missing Person|edp|u
+Ralph Lauren|Polo Blue|edt|m
+Ralph Lauren|Polo Red|edt|m
+Ralph Lauren|Romance|edp|f
+Zadig & Voltaire|This Is Her!|edp|f
+Zadig & Voltaire|This Is Him!|edt|m
+Moschino|Toy Boy|edp|m
+Moschino|Toy 2|edp|f
+Joop!|Joop! Homme|edt|m
+Clinique|Happy|edp|f
+Clinique|Aromatics Elixir|edp|f
+Estée Lauder|Beautiful|edp|f
+Elizabeth Arden|Green Tea|edt|f
+Lacoste|L.12.12 Blanc|edt|m
+Diesel|Only the Brave|edt|m
+Bentley|Bentley for Men Intense|edp|m
+Roja|Elysium Pour Homme|edc|m
+Vilhelm Parfumerie|Mango Skin|edp|u
+Ex Nihilo|Fleur Narcotique|edp|u
+BDK Parfums|Gris Charnel|edp|u
+Essential Parfums|Bois Impérial|edp|u
+Tiziana Terenzi|Kirke|extrait|u
+Franck Boclet|Cocaïne|extrait|u

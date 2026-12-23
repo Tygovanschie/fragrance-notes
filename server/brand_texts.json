@@ -1,0 +1,445 @@
+{
+ "_about": "One or two sentences about each perfume house for its brand page (pages.brand_text), written by Claude (AI) since 2026-12-23. Keys are the brand slugs; tr holds the other languages. checklist.py lists houses without a text.",
+ "abercrombie-fitch": {
+  "about": "An American clothing company that began in New York in 1892. Its best-known perfume is Fierce, the scent its shops became famous for.",
+  "tr": {
+   "nl": "Een Amerikaans kledingbedrijf dat in 1892 in New York begon. Het bekendste parfum is Fierce, de geur waar de winkels beroemd om werden.",
+   "de": "Ein amerikanisches Bekleidungsunternehmen, das 1892 in New York begann. Sein bekanntestes Parfum ist Fierce, der Duft, für den die Läden berühmt wurden.",
+   "fr": "Une marque de vêtements américaine née à New York en 1892. Son parfum le plus connu est Fierce, l’odeur qui a rendu ses boutiques célèbres.",
+   "es": "Una marca de ropa estadounidense que nació en Nueva York en 1892. Su perfume más conocido es Fierce, el olor que hizo famosas a sus tiendas.",
+   "it": "Un marchio di abbigliamento americano nato a New York nel 1892. Il suo profumo più noto è Fierce, l’odore che ha reso famosi i suoi negozi.",
+   "pt": "Uma marca de roupa americana que nasceu em Nova Iorque em 1892. O perfume mais conhecido é Fierce, o cheiro que tornou as lojas famosas.",
+   "pl": "Amerykańska firma odzieżowa, która powstała w Nowym Jorku w 1892 roku. Jej najbardziej znane perfumy to Fierce, zapach, z którego zasłynęły jej sklepy.",
+   "tr": "1892'de New York'ta kurulan Amerikan giyim markası. En bilinen parfümü, mağazalarını ünlü yapan koku olan Fierce'tir."
+  }
+ },
+ "ariana-grande": {
+  "about": "The perfume line of the American singer Ariana Grande, made with Luxe Brands. It started with Ari in 2015 and became a big success with Cloud in 2018.",
+  "tr": {
+   "nl": "De parfumlijn van de Amerikaanse zangeres Ariana Grande, gemaakt met Luxe Brands. Hij begon in 2015 met Ari en werd in 2018 een groot succes met Cloud.",
+   "de": "Die Parfumlinie der amerikanischen Sängerin Ariana Grande, entwickelt mit Luxe Brands. Sie begann 2015 mit Ari und wurde 2018 mit Cloud ein großer Erfolg.",
+   "fr": "La ligne de parfums de la chanteuse américaine Ariana Grande, créée avec Luxe Brands. Elle a débuté en 2015 avec Ari et connu un grand succès avec Cloud en 2018.",
+   "es": "La línea de perfumes de la cantante estadounidense Ariana Grande, creada con Luxe Brands. Empezó en 2015 con Ari y tuvo un gran éxito con Cloud en 2018.",
+   "it": "La linea di profumi della cantante americana Ariana Grande, creata con Luxe Brands. È partita nel 2015 con Ari e ha avuto un grande successo con Cloud nel 2018.",
+   "pt": "A linha de perfumes da cantora americana Ariana Grande, criada com a Luxe Brands. Começou em 2015 com Ari e teve um grande êxito com Cloud em 2018.",
+   "pl": "Linia perfum amerykańskiej piosenkarki Ariany Grande, tworzona z Luxe Brands. Zaczęła się w 2015 roku od Ari, a wielkim sukcesem stał się Cloud z 2018 roku.",
+   "tr": "Amerikalı şarkıcı Ariana Grande'nin Luxe Brands ile hazırlanan parfüm serisi. 2015'te Ari ile başladı, 2018'de Cloud ile büyük başarı kazandı."
+  }
+ },
+ "armaf": {
+  "about": "A perfume brand from Dubai, part of Sterling Perfumes, which was founded in 1998. It is best known for the Club de Nuit line.",
+  "tr": {
+   "nl": "Een parfummerk uit Dubai, onderdeel van Sterling Perfumes, dat in 1998 werd opgericht. Het is vooral bekend van de lijn Club de Nuit.",
+   "de": "Eine Parfummarke aus Dubai, die zum 1998 gegründeten Unternehmen Sterling Perfumes gehört. Am bekanntesten ist die Linie Club de Nuit.",
+   "fr": "Une marque de parfums de Dubaï, qui appartient à Sterling Perfumes, société fondée en 1998. Elle est surtout connue pour la ligne Club de Nuit.",
+   "es": "Una marca de perfumes de Dubái que pertenece a Sterling Perfumes, empresa fundada en 1998. Se la conoce sobre todo por la línea Club de Nuit.",
+   "it": "Un marchio di profumi di Dubai che appartiene a Sterling Perfumes, azienda fondata nel 1998. È noto soprattutto per la linea Club de Nuit.",
+   "pt": "Uma marca de perfumes do Dubai que pertence à Sterling Perfumes, empresa fundada em 1998. É conhecida sobretudo pela linha Club de Nuit.",
+   "pl": "Marka perfum z Dubaju należąca do Sterling Perfumes, firmy założonej w 1998 roku. Najbardziej znana jest z linii Club de Nuit.",
+   "tr": "1998'de kurulan Sterling Perfumes'a ait, Dubaili bir parfüm markası. En çok Club de Nuit serisiyle tanınır."
+  }
+ },
+ "armani": {
+  "about": "An Italian fashion house founded in Milan in 1975 by Giorgio Armani. Its perfumes include Acqua di Giò, Armani Code and Sì.",
+  "tr": {
+   "nl": "Een Italiaans modehuis, in 1975 in Milaan opgericht door Giorgio Armani. Bekende parfums zijn Acqua di Giò, Armani Code en Sì.",
+   "de": "Ein italienisches Modehaus, 1975 in Mailand von Giorgio Armani gegründet. Zu seinen Parfums zählen Acqua di Giò, Armani Code und Sì.",
+   "fr": "Une maison de mode italienne fondée à Milan en 1975 par Giorgio Armani. Parmi ses parfums : Acqua di Giò, Armani Code et Sì.",
+   "es": "Una casa de moda italiana fundada en Milán en 1975 por Giorgio Armani. Entre sus perfumes están Acqua di Giò, Armani Code y Sì.",
+   "it": "Una casa di moda italiana fondata a Milano nel 1975 da Giorgio Armani. Tra i suoi profumi ci sono Acqua di Giò, Armani Code e Sì.",
+   "pt": "Uma casa de moda italiana fundada em Milão em 1975 por Giorgio Armani. Entre os seus perfumes estão Acqua di Giò, Armani Code e Sì.",
+   "pl": "Włoski dom mody założony w Mediolanie w 1975 roku przez Giorgia Armaniego. Do jego perfum należą Acqua di Giò, Armani Code i Sì.",
+   "tr": "Giorgio Armani'nin 1975'te Milano'da kurduğu İtalyan moda evi. Parfümleri arasında Acqua di Giò, Armani Code ve Sì vardır."
+  }
+ },
+ "burberry": {
+  "about": "A British fashion house founded by Thomas Burberry in 1856 and known for its trench coat. It has sold perfumes since the 1980s.",
+  "tr": {
+   "nl": "Een Brits modehuis, in 1856 opgericht door Thomas Burberry en bekend van de trenchcoat. Het verkoopt sinds de jaren tachtig parfums.",
+   "de": "Ein britisches Modehaus, 1856 von Thomas Burberry gegründet und für seinen Trenchcoat bekannt. Parfums verkauft es seit den 1980er-Jahren.",
+   "fr": "Une maison de mode britannique fondée en 1856 par Thomas Burberry et connue pour son trench-coat. Elle vend des parfums depuis les années 1980.",
+   "es": "Una casa de moda británica fundada en 1856 por Thomas Burberry y conocida por su gabardina. Vende perfumes desde los años ochenta.",
+   "it": "Una casa di moda britannica fondata nel 1856 da Thomas Burberry e nota per il trench. Vende profumi dagli anni Ottanta.",
+   "pt": "Uma casa de moda britânica fundada em 1856 por Thomas Burberry e conhecida pela gabardina. Vende perfumes desde os anos 80.",
+   "pl": "Brytyjski dom mody założony w 1856 roku przez Thomasa Burberry'ego, znany z trencza. Perfumy sprzedaje od lat 80.",
+   "tr": "Thomas Burberry'nin 1856'da kurduğu, trençkotuyla tanınan İngiliz moda evi. 1980'lerden beri parfüm satıyor."
+  }
+ },
+ "calvin-klein": {
+  "about": "An American fashion house founded in New York in 1968 by Calvin Klein. CK One, from 1994, made perfume for men and women alike popular.",
+  "tr": {
+   "nl": "Een Amerikaans modehuis, in 1968 in New York opgericht door Calvin Klein. CK One uit 1994 maakte parfum voor mannen én vrouwen populair.",
+   "de": "Ein amerikanisches Modehaus, 1968 in New York von Calvin Klein gegründet. CK One machte 1994 Parfum für Frauen und Männer zugleich populär.",
+   "fr": "Une maison de mode américaine fondée à New York en 1968 par Calvin Klein. CK One, en 1994, a popularisé le parfum à partager entre femmes et hommes.",
+   "es": "Una casa de moda estadounidense fundada en Nueva York en 1968 por Calvin Klein. CK One, de 1994, popularizó el perfume para mujeres y hombres por igual.",
+   "it": "Una casa di moda americana fondata a New York nel 1968 da Calvin Klein. CK One, del 1994, ha reso popolare il profumo per donne e uomini insieme.",
+   "pt": "Uma casa de moda americana fundada em Nova Iorque em 1968 por Calvin Klein. CK One, de 1994, popularizou o perfume para mulheres e homens.",
+   "pl": "Amerykański dom mody założony w Nowym Jorku w 1968 roku przez Calvina Kleina. CK One z 1994 roku spopularyzował perfumy dla kobiet i mężczyzn jednocześnie.",
+   "tr": "Calvin Klein'ın 1968'de New York'ta kurduğu Amerikan moda evi. 1994 tarihli CK One, kadın ve erkeğin birlikte kullandığı parfümü yaygınlaştırdı."
+  }
+ },
+ "carolina-herrera": {
+  "about": "The house of the Venezuelan designer Carolina Herrera, founded in New York around 1980. Its perfumes include 212 and Good Girl.",
+  "tr": {
+   "nl": "Het huis van de Venezolaanse ontwerper Carolina Herrera, rond 1980 opgericht in New York. Bekende parfums zijn 212 en Good Girl.",
+   "de": "Das Haus der venezolanischen Designerin Carolina Herrera, um 1980 in New York gegründet. Zu seinen Parfums zählen 212 und Good Girl.",
+   "fr": "La maison de la créatrice vénézuélienne Carolina Herrera, fondée à New York vers 1980. Parmi ses parfums : 212 et Good Girl.",
+   "es": "La casa de la diseñadora venezolana Carolina Herrera, fundada en Nueva York hacia 1980. Entre sus perfumes están 212 y Good Girl.",
+   "it": "La casa della stilista venezuelana Carolina Herrera, fondata a New York intorno al 1980. Tra i suoi profumi ci sono 212 e Good Girl.",
+   "pt": "A casa da criadora venezuelana Carolina Herrera, fundada em Nova Iorque por volta de 1980. Entre os seus perfumes estão 212 e Good Girl.",
+   "pl": "Dom wenezuelskiej projektantki Caroliny Herrery, założony w Nowym Jorku około 1980 roku. Do jego perfum należą 212 i Good Girl.",
+   "tr": "Venezuelalı tasarımcı Carolina Herrera'nın 1980 civarında New York'ta kurduğu moda evi. Parfümleri arasında 212 ve Good Girl vardır."
+  }
+ },
+ "chanel": {
+  "about": "A French fashion house founded in Paris in 1910 by Coco Chanel. Chanel N°5, from 1921, is one of the most famous perfumes in the world.",
+  "tr": {
+   "nl": "Een Frans modehuis, in 1910 in Parijs opgericht door Coco Chanel. Chanel N°5 uit 1921 is een van de beroemdste parfums ter wereld.",
+   "de": "Ein französisches Modehaus, 1910 in Paris von Coco Chanel gegründet. Chanel N°5 von 1921 ist eines der berühmtesten Parfums der Welt.",
+   "fr": "Une maison de mode française fondée à Paris en 1910 par Coco Chanel. Chanel N°5, sorti en 1921, est l’un des parfums les plus célèbres au monde.",
+   "es": "Una casa de moda francesa fundada en París en 1910 por Coco Chanel. Chanel N°5, de 1921, es uno de los perfumes más famosos del mundo.",
+   "it": "Una casa di moda francese fondata a Parigi nel 1910 da Coco Chanel. Chanel N°5, del 1921, è uno dei profumi più famosi al mondo.",
+   "pt": "Uma casa de moda francesa fundada em Paris em 1910 por Coco Chanel. Chanel N°5, de 1921, é um dos perfumes mais famosos do mundo.",
+   "pl": "Francuski dom mody założony w Paryżu w 1910 roku przez Coco Chanel. Chanel N°5 z 1921 roku to jedne z najsłynniejszych perfum na świecie.",
+   "tr": "Coco Chanel'in 1910'da Paris'te kurduğu Fransız moda evi. 1921 tarihli Chanel N°5, dünyanın en ünlü parfümlerinden biridir."
+  }
+ },
+ "dior": {
+  "about": "A French fashion house founded in 1946 by Christian Dior. Its first perfume, Miss Dior, came out in 1947; Sauvage and J'adore are among its best-known scents today.",
+  "tr": {
+   "nl": "Een Frans modehuis, in 1946 opgericht door Christian Dior. Het eerste parfum, Miss Dior, kwam uit in 1947; nu zijn Sauvage en J'adore heel bekend.",
+   "de": "Ein französisches Modehaus, 1946 von Christian Dior gegründet. Das erste Parfum, Miss Dior, erschien 1947; heute sind Sauvage und J'adore besonders bekannt.",
+   "fr": "Une maison de mode française fondée en 1946 par Christian Dior. Son premier parfum, Miss Dior, date de 1947 ; Sauvage et J’adore sont aujourd’hui très connus.",
+   "es": "Una casa de moda francesa fundada en 1946 por Christian Dior. Su primer perfume, Miss Dior, salió en 1947; hoy destacan Sauvage y J'adore.",
+   "it": "Una casa di moda francese fondata nel 1946 da Christian Dior. Il primo profumo, Miss Dior, è uscito nel 1947; oggi sono molto noti Sauvage e J’adore.",
+   "pt": "Uma casa de moda francesa fundada em 1946 por Christian Dior. O primeiro perfume, Miss Dior, saiu em 1947; hoje destacam-se Sauvage e J'adore.",
+   "pl": "Francuski dom mody założony w 1946 roku przez Christiana Diora. Pierwsze perfumy, Miss Dior, ukazały się w 1947 roku; dziś najbardziej znane są Sauvage i J'adore.",
+   "tr": "Christian Dior'un 1946'da kurduğu Fransız moda evi. İlk parfümü Miss Dior 1947'de çıktı; bugün en çok Sauvage ve J'adore tanınıyor."
+  }
+ },
+ "dolce-gabbana": {
+  "about": "An Italian fashion house founded in 1985 by Domenico Dolce and Stefano Gabbana. Light Blue is its best-known perfume.",
+  "tr": {
+   "nl": "Een Italiaans modehuis, in 1985 opgericht door Domenico Dolce en Stefano Gabbana. Light Blue is het bekendste parfum.",
+   "de": "Ein italienisches Modehaus, 1985 von Domenico Dolce und Stefano Gabbana gegründet. Sein bekanntestes Parfum ist Light Blue.",
+   "fr": "Une maison de mode italienne fondée en 1985 par Domenico Dolce et Stefano Gabbana. Son parfum le plus connu est Light Blue.",
+   "es": "Una casa de moda italiana fundada en 1985 por Domenico Dolce y Stefano Gabbana. Su perfume más conocido es Light Blue.",
+   "it": "Una casa di moda italiana fondata nel 1985 da Domenico Dolce e Stefano Gabbana. Il suo profumo più noto è Light Blue.",
+   "pt": "Uma casa de moda italiana fundada em 1985 por Domenico Dolce e Stefano Gabbana. O perfume mais conhecido é Light Blue.",
+   "pl": "Włoski dom mody założony w 1985 roku przez Domenica Dolce i Stefana Gabbanę. Jego najbardziej znane perfumy to Light Blue.",
+   "tr": "Domenico Dolce ve Stefano Gabbana'nın 1985'te kurduğu İtalyan moda evi. En bilinen parfümü Light Blue'dur."
+  }
+ },
+ "dsquared2": {
+  "about": "An Italian fashion house based in Milan, founded by the Canadian twin brothers Dean and Dan Caten. Its Wood perfumes are built around woody notes.",
+  "tr": {
+   "nl": "Een Italiaans modehuis uit Milaan, opgericht door de Canadese tweelingbroers Dean en Dan Caten. De Wood-parfums draaien om houtachtige noten.",
+   "de": "Ein italienisches Modehaus aus Mailand, gegründet von den kanadischen Zwillingsbrüdern Dean und Dan Caten. Bei den Wood-Parfums stehen holzige Noten im Mittelpunkt.",
+   "fr": "Une maison de mode italienne installée à Milan, fondée par les jumeaux canadiens Dean et Dan Caten. Ses parfums Wood tournent autour de notes boisées.",
+   "es": "Una casa de moda italiana con sede en Milán, fundada por los gemelos canadienses Dean y Dan Caten. Sus perfumes Wood giran en torno a las notas amaderadas.",
+   "it": "Una casa di moda italiana con sede a Milano, fondata dai gemelli canadesi Dean e Dan Caten. I suoi profumi Wood ruotano attorno alle note legnose.",
+   "pt": "Uma casa de moda italiana com sede em Milão, fundada pelos gémeos canadianos Dean e Dan Caten. Os perfumes Wood giram em torno de notas amadeiradas.",
+   "pl": "Włoski dom mody z Mediolanu, założony przez kanadyjskich bliźniaków Deana i Dana Catenów. W perfumach Wood główną rolę grają nuty drzewne.",
+   "tr": "Kanadalı ikiz kardeşler Dean ve Dan Caten'in kurduğu, Milano merkezli İtalyan moda evi. Wood parfümlerinin merkezinde odunsu notalar vardır."
+  }
+ },
+ "elie-saab": {
+  "about": "A Lebanese fashion house founded in Beirut in the early 1980s by Elie Saab, known for its evening gowns. Its first perfume, Le Parfum, came out in 2011.",
+  "tr": {
+   "nl": "Een Libanees modehuis, begin jaren tachtig in Beiroet opgericht door Elie Saab en bekend van de avondjurken. Het eerste parfum, Le Parfum, kwam uit in 2011.",
+   "de": "Ein libanesisches Modehaus, Anfang der 1980er-Jahre in Beirut von Elie Saab gegründet und für seine Abendkleider bekannt. Das erste Parfum, Le Parfum, erschien 2011.",
+   "fr": "Une maison de mode libanaise fondée à Beyrouth au début des années 1980 par Elie Saab et connue pour ses robes du soir. Son premier parfum, Le Parfum, est sorti en 2011.",
+   "es": "Una casa de moda libanesa fundada en Beirut a principios de los años ochenta por Elie Saab y conocida por sus vestidos de noche. Su primer perfume, Le Parfum, salió en 2011.",
+   "it": "Una casa di moda libanese fondata a Beirut nei primi anni Ottanta da Elie Saab e nota per gli abiti da sera. Il primo profumo, Le Parfum, è uscito nel 2011.",
+   "pt": "Uma casa de moda libanesa fundada em Beirute no início dos anos 80 por Elie Saab e conhecida pelos vestidos de noite. O primeiro perfume, Le Parfum, saiu em 2011.",
+   "pl": "Libański dom mody założony w Bejrucie na początku lat 80. przez Eliego Saaba, znany z sukni wieczorowych. Pierwsze perfumy, Le Parfum, ukazały się w 2011 roku.",
+   "tr": "Elie Saab'ın 1980'lerin başında Beyrut'ta kurduğu, gece elbiseleriyle tanınan Lübnanlı moda evi. İlk parfümü Le Parfum 2011'de çıktı."
+  }
+ },
+ "givenchy": {
+  "about": "A French fashion house founded in 1952 by Hubert de Givenchy. Its early perfume L'Interdit was made for Audrey Hepburn.",
+  "tr": {
+   "nl": "Een Frans modehuis, in 1952 opgericht door Hubert de Givenchy. Het vroege parfum L'Interdit werd gemaakt voor Audrey Hepburn.",
+   "de": "Ein französisches Modehaus, 1952 von Hubert de Givenchy gegründet. Das frühe Parfum L'Interdit entstand für Audrey Hepburn.",
+   "fr": "Une maison de mode française fondée en 1952 par Hubert de Givenchy. L’Interdit, l’un de ses premiers parfums, a été créé pour Audrey Hepburn.",
+   "es": "Una casa de moda francesa fundada en 1952 por Hubert de Givenchy. L'Interdit, uno de sus primeros perfumes, se creó para Audrey Hepburn.",
+   "it": "Una casa di moda francese fondata nel 1952 da Hubert de Givenchy. L’Interdit, uno dei suoi primi profumi, fu creato per Audrey Hepburn.",
+   "pt": "Uma casa de moda francesa fundada em 1952 por Hubert de Givenchy. L'Interdit, um dos primeiros perfumes, foi criado para Audrey Hepburn.",
+   "pl": "Francuski dom mody założony w 1952 roku przez Huberta de Givenchy. L'Interdit, jedne z pierwszych perfum, powstały dla Audrey Hepburn.",
+   "tr": "Hubert de Givenchy'nin 1952'de kurduğu Fransız moda evi. İlk parfümlerinden L'Interdit, Audrey Hepburn için yapıldı."
+  }
+ },
+ "gucci": {
+  "about": "An Italian fashion house founded in Florence in 1921 by Guccio Gucci. Its perfumes include Guilty, Bloom and Flora.",
+  "tr": {
+   "nl": "Een Italiaans modehuis, in 1921 in Florence opgericht door Guccio Gucci. Bekende parfums zijn Guilty, Bloom en Flora.",
+   "de": "Ein italienisches Modehaus, 1921 in Florenz von Guccio Gucci gegründet. Zu seinen Parfums zählen Guilty, Bloom und Flora.",
+   "fr": "Une maison de mode italienne fondée à Florence en 1921 par Guccio Gucci. Parmi ses parfums : Guilty, Bloom et Flora.",
+   "es": "Una casa de moda italiana fundada en Florencia en 1921 por Guccio Gucci. Entre sus perfumes están Guilty, Bloom y Flora.",
+   "it": "Una casa di moda italiana fondata a Firenze nel 1921 da Guccio Gucci. Tra i suoi profumi ci sono Guilty, Bloom e Flora.",
+   "pt": "Uma casa de moda italiana fundada em Florença em 1921 por Guccio Gucci. Entre os seus perfumes estão Guilty, Bloom e Flora.",
+   "pl": "Włoski dom mody założony we Florencji w 1921 roku przez Guccia Gucciego. Do jego perfum należą Guilty, Bloom i Flora.",
+   "tr": "Guccio Gucci'nin 1921'de Floransa'da kurduğu İtalyan moda evi. Parfümleri arasında Guilty, Bloom ve Flora vardır."
+  }
+ },
+ "guerlain": {
+  "about": "A French perfume house founded in Paris in 1828 by Pierre-François-Pascal Guerlain. Shalimar, from 1925, is one of its classics.",
+  "tr": {
+   "nl": "Een Frans parfumhuis, in 1828 in Parijs opgericht door Pierre-François-Pascal Guerlain. Shalimar uit 1925 is een van de klassiekers.",
+   "de": "Ein französisches Parfumhaus, 1828 in Paris von Pierre-François-Pascal Guerlain gegründet. Shalimar von 1925 ist einer seiner Klassiker.",
+   "fr": "Une maison de parfum française fondée à Paris en 1828 par Pierre-François-Pascal Guerlain. Shalimar, sorti en 1925, est l’un de ses classiques.",
+   "es": "Una casa de perfumes francesa fundada en París en 1828 por Pierre-François-Pascal Guerlain. Shalimar, de 1925, es uno de sus clásicos.",
+   "it": "Una casa di profumi francese fondata a Parigi nel 1828 da Pierre-François-Pascal Guerlain. Shalimar, del 1925, è uno dei suoi classici.",
+   "pt": "Uma casa de perfumes francesa fundada em Paris em 1828 por Pierre-François-Pascal Guerlain. Shalimar, de 1925, é um dos seus clássicos.",
+   "pl": "Francuski dom perfumeryjny założony w Paryżu w 1828 roku przez Pierre'a-François-Pascala Guerlaina. Shalimar z 1925 roku to jeden z jego klasyków.",
+   "tr": "Pierre-François-Pascal Guerlain'in 1828'de Paris'te kurduğu Fransız parfüm evi. 1925 tarihli Shalimar klasiklerinden biridir."
+  }
+ },
+ "hugo-boss": {
+  "about": "A German fashion company founded in 1924 by Hugo Boss and based in Metzingen. Boss Bottled, from 1998, is its best-known perfume.",
+  "tr": {
+   "nl": "Een Duits modebedrijf uit Metzingen, in 1924 opgericht door Hugo Boss. Boss Bottled uit 1998 is het bekendste parfum.",
+   "de": "Ein deutsches Modeunternehmen aus Metzingen, 1924 von Hugo Boss gegründet. Sein bekanntestes Parfum ist Boss Bottled von 1998.",
+   "fr": "Une entreprise de mode allemande fondée en 1924 par Hugo Boss et installée à Metzingen. Son parfum le plus connu est Boss Bottled, sorti en 1998.",
+   "es": "Una empresa de moda alemana fundada en 1924 por Hugo Boss y con sede en Metzingen. Su perfume más conocido es Boss Bottled, de 1998.",
+   "it": "Un’azienda di moda tedesca fondata nel 1924 da Hugo Boss, con sede a Metzingen. Il suo profumo più noto è Boss Bottled, del 1998.",
+   "pt": "Uma empresa de moda alemã fundada em 1924 por Hugo Boss, com sede em Metzingen. O perfume mais conhecido é Boss Bottled, de 1998.",
+   "pl": "Niemiecka firma modowa z Metzingen, założona w 1924 roku przez Hugo Bossa. Jej najbardziej znane perfumy to Boss Bottled z 1998 roku.",
+   "tr": "Hugo Boss'un 1924'te kurduğu, Metzingen merkezli Alman moda şirketi. En bilinen parfümü 1998 tarihli Boss Bottled'dır."
+  }
+ },
+ "initio": {
+  "about": "A French niche perfume house that started in 2015. It is known for strong, musky and woody perfumes such as Oud for Greatness.",
+  "tr": {
+   "nl": "Een Frans nicheparfumhuis dat in 2015 begon. Het is bekend van sterke, muskus- en houtachtige parfums zoals Oud for Greatness.",
+   "de": "Ein französisches Nischenparfumhaus, das 2015 startete. Bekannt ist es für kräftige, moschusartige und holzige Parfums wie Oud for Greatness.",
+   "fr": "Une maison de parfum de niche française lancée en 2015. Elle est connue pour ses parfums puissants, musqués et boisés, comme Oud for Greatness.",
+   "es": "Una casa francesa de perfumería nicho que empezó en 2015. Se la conoce por perfumes intensos, almizclados y amaderados como Oud for Greatness.",
+   "it": "Una casa francese di profumeria di nicchia nata nel 2015. È nota per profumi intensi, muschiati e legnosi come Oud for Greatness.",
+   "pt": "Uma casa francesa de perfumaria de nicho que começou em 2015. É conhecida por perfumes intensos, almiscarados e amadeirados como Oud for Greatness.",
+   "pl": "Francuski niszowy dom perfumeryjny, który powstał w 2015 roku. Słynie z mocnych, piżmowych i drzewnych perfum, takich jak Oud for Greatness.",
+   "tr": "2015'te başlayan bir Fransız niş parfüm evi. Oud for Greatness gibi güçlü, miskli ve odunsu parfümleriyle tanınır."
+  }
+ },
+ "jean-paul-gaultier": {
+  "about": "A French fashion house founded in 1982 by Jean Paul Gaultier. Its perfumes Classique and Le Male come in bottles shaped like a body.",
+  "tr": {
+   "nl": "Een Frans modehuis, in 1982 opgericht door Jean Paul Gaultier. De parfums Classique en Le Male zitten in flessen in de vorm van een lichaam.",
+   "de": "Ein französisches Modehaus, 1982 von Jean Paul Gaultier gegründet. Die Parfums Classique und Le Male stecken in Flakons in Körperform.",
+   "fr": "Une maison de mode française fondée en 1982 par Jean Paul Gaultier. Ses parfums Classique et Le Male sont vendus dans des flacons en forme de buste.",
+   "es": "Una casa de moda francesa fundada en 1982 por Jean Paul Gaultier. Sus perfumes Classique y Le Male vienen en frascos con forma de cuerpo.",
+   "it": "Una casa di moda francese fondata nel 1982 da Jean Paul Gaultier. I profumi Classique e Le Male hanno flaconi a forma di corpo.",
+   "pt": "Uma casa de moda francesa fundada em 1982 por Jean Paul Gaultier. Os perfumes Classique e Le Male vêm em frascos com forma de corpo.",
+   "pl": "Francuski dom mody założony w 1982 roku przez Jeana Paula Gaultiera. Perfumy Classique i Le Male mają flakony w kształcie ciała.",
+   "tr": "Jean Paul Gaultier'nin 1982'de kurduğu Fransız moda evi. Classique ve Le Male parfümleri vücut biçimli şişelerde satılır."
+  }
+ },
+ "jimmy-choo": {
+  "about": "A fashion house founded in London in 1996 by the shoemaker Jimmy Choo and Tamara Mellon. It is known for its shoes and has sold perfumes since 2011.",
+  "tr": {
+   "nl": "Een modehuis, in 1996 in Londen opgericht door schoenmaker Jimmy Choo en Tamara Mellon. Het is bekend van de schoenen en verkoopt sinds 2011 parfums.",
+   "de": "Ein Modehaus, 1996 in London vom Schuhmacher Jimmy Choo und Tamara Mellon gegründet. Es ist für seine Schuhe bekannt und verkauft seit 2011 Parfums.",
+   "fr": "Une maison de mode fondée à Londres en 1996 par le chausseur Jimmy Choo et Tamara Mellon. Connue pour ses chaussures, elle vend des parfums depuis 2011.",
+   "es": "Una casa de moda fundada en Londres en 1996 por el zapatero Jimmy Choo y Tamara Mellon. Es conocida por sus zapatos y vende perfumes desde 2011.",
+   "it": "Una casa di moda fondata a Londra nel 1996 dal calzolaio Jimmy Choo e da Tamara Mellon. È nota per le scarpe e vende profumi dal 2011.",
+   "pt": "Uma casa de moda fundada em Londres em 1996 pelo sapateiro Jimmy Choo e por Tamara Mellon. É conhecida pelos sapatos e vende perfumes desde 2011.",
+   "pl": "Dom mody założony w Londynie w 1996 roku przez szewca Jimmy'ego Choo i Tamarę Mellon. Znany z butów, od 2011 roku sprzedaje też perfumy.",
+   "tr": "Ayakkabı ustası Jimmy Choo ile Tamara Mellon'ın 1996'da Londra'da kurduğu moda evi. Ayakkabılarıyla tanınır ve 2011'den beri parfüm satar."
+  }
+ },
+ "jo-malone-london": {
+  "about": "A British perfume house founded in the early 1990s by Jo Malone. Its light colognes are made to be worn alone or layered.",
+  "tr": {
+   "nl": "Een Brits parfumhuis, begin jaren negentig opgericht door Jo Malone. De lichte colognes zijn gemaakt om los of over elkaar te dragen.",
+   "de": "Ein britisches Parfumhaus, Anfang der 1990er-Jahre von Jo Malone gegründet. Die leichten Colognes lassen sich einzeln oder übereinander tragen.",
+   "fr": "Une maison de parfum britannique fondée au début des années 1990 par Jo Malone. Ses colognes légères se portent seules ou superposées.",
+   "es": "Una casa de perfumes británica fundada a principios de los años noventa por Jo Malone. Sus colonias ligeras se llevan solas o superpuestas.",
+   "it": "Una casa di profumi britannica fondata nei primi anni Novanta da Jo Malone. Le sue colonie leggere si indossano da sole o sovrapposte.",
+   "pt": "Uma casa de perfumes britânica fundada no início dos anos 90 por Jo Malone. As suas colónias leves usam-se sozinhas ou sobrepostas.",
+   "pl": "Brytyjski dom perfumeryjny założony na początku lat 90. przez Jo Malone. Jego lekkie wody kolońskie nosi się osobno lub warstwowo.",
+   "tr": "Jo Malone'un 1990'ların başında kurduğu İngiliz parfüm evi. Hafif kolonyaları tek başına ya da üst üste kullanılır."
+  }
+ },
+ "joop": {
+  "about": "A German fashion house founded by the designer Wolfgang Joop. Its sweet, bright pink Joop! Homme came out in 1989.",
+  "tr": {
+   "nl": "Een Duits modehuis, opgericht door ontwerper Wolfgang Joop. Het zoete, felroze Joop! Homme kwam uit in 1989.",
+   "de": "Ein deutsches Modehaus, gegründet vom Designer Wolfgang Joop. Das süße, knallpinke Joop! Homme erschien 1989.",
+   "fr": "Une maison de mode allemande fondée par le créateur Wolfgang Joop. Joop! Homme, sucré et rose vif, est sorti en 1989.",
+   "es": "Una casa de moda alemana fundada por el diseñador Wolfgang Joop. Joop! Homme, dulce y de un rosa intenso, salió en 1989.",
+   "it": "Una casa di moda tedesca fondata dallo stilista Wolfgang Joop. Joop! Homme, dolce e rosa acceso, è uscito nel 1989.",
+   "pt": "Uma casa de moda alemã fundada pelo criador Wolfgang Joop. Joop! Homme, doce e cor-de-rosa vivo, saiu em 1989.",
+   "pl": "Niemiecki dom mody założony przez projektanta Wolfganga Joopa. Słodki, jaskraworóżowy Joop! Homme ukazał się w 1989 roku.",
+   "tr": "Tasarımcı Wolfgang Joop'un kurduğu Alman moda evi. Tatlı ve parlak pembe Joop! Homme 1989'da çıktı."
+  }
+ },
+ "kilian": {
+  "about": "A French perfume house founded in 2007 by Kilian Hennessy, a member of the cognac family. It has belonged to Estée Lauder since 2016.",
+  "tr": {
+   "nl": "Een Frans parfumhuis, in 2007 opgericht door Kilian Hennessy uit de cognacfamilie. Sinds 2016 is het van Estée Lauder.",
+   "de": "Ein französisches Parfumhaus, 2007 von Kilian Hennessy aus der Cognac-Familie gegründet. Seit 2016 gehört es zu Estée Lauder.",
+   "fr": "Une maison de parfum française fondée en 2007 par Kilian Hennessy, de la famille du cognac. Elle appartient à Estée Lauder depuis 2016.",
+   "es": "Una casa de perfumes francesa fundada en 2007 por Kilian Hennessy, de la familia del coñac. Pertenece a Estée Lauder desde 2016.",
+   "it": "Una casa di profumi francese fondata nel 2007 da Kilian Hennessy, della famiglia del cognac. Dal 2016 appartiene a Estée Lauder.",
+   "pt": "Uma casa de perfumes francesa fundada em 2007 por Kilian Hennessy, da família do conhaque. Pertence à Estée Lauder desde 2016.",
+   "pl": "Francuski dom perfumeryjny założony w 2007 roku przez Kiliana Hennessy'ego z rodziny producentów koniaku. Od 2016 roku należy do Estée Lauder.",
+   "tr": "Konyak ailesinden Kilian Hennessy'nin 2007'de kurduğu Fransız parfüm evi. 2016'dan beri Estée Lauder'a aittir."
+  }
+ },
+ "lancome": {
+  "about": "A French perfume and cosmetics house founded in 1935 by Armand Petitjean and now part of L'Oréal. La vie est belle and Trésor are its best-known perfumes.",
+  "tr": {
+   "nl": "Een Frans huis voor parfum en cosmetica, in 1935 opgericht door Armand Petitjean en nu deel van L'Oréal. La vie est belle en Trésor zijn de bekendste parfums.",
+   "de": "Ein französisches Haus für Parfum und Kosmetik, 1935 von Armand Petitjean gegründet und heute Teil von L'Oréal. Am bekanntesten sind La vie est belle und Trésor.",
+   "fr": "Une maison française de parfums et de cosmétiques fondée en 1935 par Armand Petitjean, aujourd’hui dans le groupe L’Oréal. La vie est belle et Trésor sont ses parfums les plus connus.",
+   "es": "Una casa francesa de perfumes y cosmética fundada en 1935 por Armand Petitjean, hoy parte de L'Oréal. La vie est belle y Trésor son sus perfumes más conocidos.",
+   "it": "Una casa francese di profumi e cosmetici fondata nel 1935 da Armand Petitjean, oggi parte di L’Oréal. La vie est belle e Trésor sono i suoi profumi più noti.",
+   "pt": "Uma casa francesa de perfumes e cosmética fundada em 1935 por Armand Petitjean, hoje parte da L'Oréal. La vie est belle e Trésor são os perfumes mais conhecidos.",
+   "pl": "Francuska marka perfum i kosmetyków założona w 1935 roku przez Armanda Petitjeana, dziś część L'Oréal. Najbardziej znane perfumy to La vie est belle i Trésor.",
+   "tr": "Armand Petitjean'ın 1935'te kurduğu, bugün L'Oréal'e bağlı Fransız parfüm ve kozmetik evi. En bilinen parfümleri La vie est belle ve Trésor'dur."
+  }
+ },
+ "lattafa": {
+  "about": "A family-owned perfume company from the United Arab Emirates, founded in the 1980s. Its affordable Arabian-style scents became popular worldwide in the 2020s.",
+  "tr": {
+   "nl": "Een parfumbedrijf uit de Verenigde Arabische Emiraten, in de jaren tachtig opgericht en nog steeds in familiehanden. De betaalbare Arabische geuren werden in de jaren twintig van deze eeuw wereldwijd populair.",
+   "de": "Ein Parfumunternehmen in Familienbesitz aus den Vereinigten Arabischen Emiraten, gegründet in den 1980er-Jahren. Seine günstigen arabischen Düfte wurden in den 2020er-Jahren weltweit beliebt.",
+   "fr": "Une entreprise familiale de parfums des Émirats arabes unis, fondée dans les années 1980. Ses parfums de style arabe à petit prix ont conquis le monde dans les années 2020.",
+   "es": "Una empresa familiar de perfumes de los Emiratos Árabes Unidos, fundada en los años ochenta. Sus fragancias árabes a buen precio triunfaron en todo el mundo en la década de 2020.",
+   "it": "Un’azienda di profumi a conduzione familiare degli Emirati Arabi Uniti, fondata negli anni Ottanta. Le sue fragranze arabe a buon prezzo hanno conquistato il mondo negli anni 2020.",
+   "pt": "Uma empresa familiar de perfumes dos Emirados Árabes Unidos, fundada nos anos 80. As suas fragrâncias árabes a bom preço conquistaram o mundo na década de 2020.",
+   "pl": "Rodzinna firma perfumeryjna ze Zjednoczonych Emiratów Arabskich, założona w latach 80. Jej niedrogie arabskie zapachy podbiły świat w latach 20. XXI wieku.",
+   "tr": "1980'lerde Birleşik Arap Emirlikleri'nde kurulan bir aile şirketi. Uygun fiyatlı Arap tarzı kokuları 2020'lerde dünyaca sevildi."
+  }
+ },
+ "maison-margiela": {
+  "about": "A fashion house founded in Paris in 1988 by the Belgian designer Martin Margiela and Jenny Meirens. Its Replica perfumes recreate moments, such as an evening by the fireplace.",
+  "tr": {
+   "nl": "Een modehuis, in 1988 in Parijs opgericht door de Belgische ontwerper Martin Margiela en Jenny Meirens. De Replica-parfums vangen momenten, zoals een avond bij de open haard.",
+   "de": "Ein Modehaus, 1988 in Paris vom belgischen Designer Martin Margiela und Jenny Meirens gegründet. Die Replica-Parfums fangen Momente ein, etwa einen Abend am Kamin.",
+   "fr": "Une maison de mode fondée à Paris en 1988 par le créateur belge Martin Margiela et Jenny Meirens. Ses parfums Replica recréent des moments, comme une soirée au coin du feu.",
+   "es": "Una casa de moda fundada en París en 1988 por el diseñador belga Martin Margiela y Jenny Meirens. Sus perfumes Replica recrean momentos, como una noche junto a la chimenea.",
+   "it": "Una casa di moda fondata a Parigi nel 1988 dallo stilista belga Martin Margiela e da Jenny Meirens. I profumi Replica ricreano momenti, come una sera davanti al camino.",
+   "pt": "Uma casa de moda fundada em Paris em 1988 pelo criador belga Martin Margiela e por Jenny Meirens. Os perfumes Replica recriam momentos, como uma noite à lareira.",
+   "pl": "Dom mody założony w Paryżu w 1988 roku przez belgijskiego projektanta Martina Margielę i Jenny Meirens. Perfumy Replica odtwarzają chwile, na przykład wieczór przy kominku.",
+   "tr": "Belçikalı tasarımcı Martin Margiela ile Jenny Meirens'in 1988'de Paris'te kurduğu moda evi. Replica parfümleri şömine başında bir akşam gibi anları canlandırır."
+  }
+ },
+ "marc-jacobs": {
+  "about": "The label of the American designer Marc Jacobs. Its best-known perfume is Daisy, from 2007.",
+  "tr": {
+   "nl": "Het label van de Amerikaanse ontwerper Marc Jacobs. Het bekendste parfum is Daisy uit 2007.",
+   "de": "Das Label des amerikanischen Designers Marc Jacobs. Sein bekanntestes Parfum ist Daisy von 2007.",
+   "fr": "La marque du créateur américain Marc Jacobs. Son parfum le plus connu est Daisy, sorti en 2007.",
+   "es": "La marca del diseñador estadounidense Marc Jacobs. Su perfume más conocido es Daisy, de 2007.",
+   "it": "Il marchio dello stilista americano Marc Jacobs. Il suo profumo più noto è Daisy, del 2007.",
+   "pt": "A marca do criador americano Marc Jacobs. O perfume mais conhecido é Daisy, de 2007.",
+   "pl": "Marka amerykańskiego projektanta Marca Jacobsa. Jej najbardziej znane perfumy to Daisy z 2007 roku.",
+   "tr": "Amerikalı tasarımcı Marc Jacobs'ın markası. En bilinen parfümü 2007 tarihli Daisy'dir."
+  }
+ },
+ "michael-kors": {
+  "about": "An American fashion house founded in 1981 by the designer Michael Kors, known for its bags and watches. It has sold perfumes since 2000.",
+  "tr": {
+   "nl": "Een Amerikaans modehuis, in 1981 opgericht door ontwerper Michael Kors en bekend van tassen en horloges. Het verkoopt sinds 2000 parfums.",
+   "de": "Ein amerikanisches Modehaus, 1981 vom Designer Michael Kors gegründet und für Taschen und Uhren bekannt. Parfums verkauft es seit 2000.",
+   "fr": "Une maison de mode américaine fondée en 1981 par le créateur Michael Kors, connue pour ses sacs et ses montres. Elle vend des parfums depuis 2000.",
+   "es": "Una casa de moda estadounidense fundada en 1981 por el diseñador Michael Kors, conocida por sus bolsos y relojes. Vende perfumes desde 2000.",
+   "it": "Una casa di moda americana fondata nel 1981 dallo stilista Michael Kors, nota per borse e orologi. Vende profumi dal 2000.",
+   "pt": "Uma casa de moda americana fundada em 1981 pelo criador Michael Kors, conhecida por malas e relógios. Vende perfumes desde 2000.",
+   "pl": "Amerykański dom mody założony w 1981 roku przez projektanta Michaela Korsa, znany z torebek i zegarków. Perfumy sprzedaje od 2000 roku.",
+   "tr": "Tasarımcı Michael Kors'un 1981'de kurduğu, çanta ve saatleriyle tanınan Amerikan moda evi. 2000'den beri parfüm satıyor."
+  }
+ },
+ "prada": {
+  "about": "An Italian fashion house founded in Milan in 1913 by Mario Prada. Its perfumes include Paradoxe, Luna Rossa and Infusion d'Iris.",
+  "tr": {
+   "nl": "Een Italiaans modehuis, in 1913 in Milaan opgericht door Mario Prada. Bekende parfums zijn Paradoxe, Luna Rossa en Infusion d'Iris.",
+   "de": "Ein italienisches Modehaus, 1913 in Mailand von Mario Prada gegründet. Zu seinen Parfums zählen Paradoxe, Luna Rossa und Infusion d'Iris.",
+   "fr": "Une maison de mode italienne fondée à Milan en 1913 par Mario Prada. Parmi ses parfums : Paradoxe, Luna Rossa et Infusion d’Iris.",
+   "es": "Una casa de moda italiana fundada en Milán en 1913 por Mario Prada. Entre sus perfumes están Paradoxe, Luna Rossa e Infusion d'Iris.",
+   "it": "Una casa di moda italiana fondata a Milano nel 1913 da Mario Prada. Tra i suoi profumi ci sono Paradoxe, Luna Rossa e Infusion d’Iris.",
+   "pt": "Uma casa de moda italiana fundada em Milão em 1913 por Mario Prada. Entre os seus perfumes estão Paradoxe, Luna Rossa e Infusion d'Iris.",
+   "pl": "Włoski dom mody założony w Mediolanie w 1913 roku przez Maria Pradę. Do jego perfum należą Paradoxe, Luna Rossa i Infusion d'Iris.",
+   "tr": "Mario Prada'nın 1913'te Milano'da kurduğu İtalyan moda evi. Parfümleri arasında Paradoxe, Luna Rossa ve Infusion d'Iris vardır."
+  }
+ },
+ "rabanne": {
+  "about": "A French fashion house founded in 1966 by Paco Rabanne, known for clothes made of metal. 1 Million, in its gold bar bottle, came out in 2008.",
+  "tr": {
+   "nl": "Een Frans modehuis, in 1966 opgericht door Paco Rabanne en bekend van kleding van metaal. 1 Million, in de fles als goudstaaf, kwam uit in 2008.",
+   "de": "Ein französisches Modehaus, 1966 von Paco Rabanne gegründet und für Kleidung aus Metall bekannt. 1 Million im Goldbarren-Flakon erschien 2008.",
+   "fr": "Une maison de mode française fondée en 1966 par Paco Rabanne, connue pour ses vêtements en métal. 1 Million, dans son flacon en lingot d’or, est sorti en 2008.",
+   "es": "Una casa de moda francesa fundada en 1966 por Paco Rabanne, conocida por su ropa de metal. 1 Million, en su frasco de lingote de oro, salió en 2008.",
+   "it": "Una casa di moda francese fondata nel 1966 da Paco Rabanne, nota per gli abiti di metallo. 1 Million, nel flacone a lingotto d’oro, è uscito nel 2008.",
+   "pt": "Uma casa de moda francesa fundada em 1966 por Paco Rabanne, conhecida pela roupa de metal. 1 Million, no frasco em forma de barra de ouro, saiu em 2008.",
+   "pl": "Francuski dom mody założony w 1966 roku przez Paco Rabanne'a, znany z ubrań z metalu. 1 Million we flakonie w kształcie sztabki złota ukazał się w 2008 roku.",
+   "tr": "Paco Rabanne'ın 1966'da kurduğu, metalden giysileriyle tanınan Fransız moda evi. Külçe altın biçimli şişesiyle 1 Million 2008'de çıktı."
+  }
+ },
+ "tom-ford": {
+  "about": "An American luxury house founded in 2005 by the designer Tom Ford. Its perfumes include Black Orchid, Oud Wood and Tobacco Vanille.",
+  "tr": {
+   "nl": "Een Amerikaans luxehuis, in 2005 opgericht door ontwerper Tom Ford. Bekende parfums zijn Black Orchid, Oud Wood en Tobacco Vanille.",
+   "de": "Ein amerikanisches Luxushaus, 2005 vom Designer Tom Ford gegründet. Zu seinen Parfums zählen Black Orchid, Oud Wood und Tobacco Vanille.",
+   "fr": "Une maison de luxe américaine fondée en 2005 par le créateur Tom Ford. Parmi ses parfums : Black Orchid, Oud Wood et Tobacco Vanille.",
+   "es": "Una casa de lujo estadounidense fundada en 2005 por el diseñador Tom Ford. Entre sus perfumes están Black Orchid, Oud Wood y Tobacco Vanille.",
+   "it": "Una casa di lusso americana fondata nel 2005 dallo stilista Tom Ford. Tra i suoi profumi ci sono Black Orchid, Oud Wood e Tobacco Vanille.",
+   "pt": "Uma casa de luxo americana fundada em 2005 pelo criador Tom Ford. Entre os seus perfumes estão Black Orchid, Oud Wood e Tobacco Vanille.",
+   "pl": "Amerykański dom luksusowy założony w 2005 roku przez projektanta Toma Forda. Do jego perfum należą Black Orchid, Oud Wood i Tobacco Vanille.",
+   "tr": "Tasarımcı Tom Ford'un 2005'te kurduğu Amerikan lüks markası. Parfümleri arasında Black Orchid, Oud Wood ve Tobacco Vanille vardır."
+  }
+ },
+ "valentino": {
+  "about": "An Italian fashion house founded in 1960 by Valentino Garavani. Its perfume line Born in Roma is named after the city where the house began.",
+  "tr": {
+   "nl": "Een Italiaans modehuis, in 1960 opgericht door Valentino Garavani. De parfumlijn Born in Roma is genoemd naar de stad waar het huis begon.",
+   "de": "Ein italienisches Modehaus, 1960 von Valentino Garavani gegründet. Die Parfumlinie Born in Roma ist nach der Stadt benannt, in der das Haus begann.",
+   "fr": "Une maison de mode italienne fondée en 1960 par Valentino Garavani. Sa ligne de parfums Born in Roma porte le nom de la ville où la maison est née.",
+   "es": "Una casa de moda italiana fundada en 1960 por Valentino Garavani. Su línea de perfumes Born in Roma lleva el nombre de la ciudad donde empezó la casa.",
+   "it": "Una casa di moda italiana fondata nel 1960 da Valentino Garavani. La linea di profumi Born in Roma prende il nome dalla città dove la casa è nata.",
+   "pt": "Uma casa de moda italiana fundada em 1960 por Valentino Garavani. A linha de perfumes Born in Roma tem o nome da cidade onde a casa começou.",
+   "pl": "Włoski dom mody założony w 1960 roku przez Valentina Garavaniego. Linia perfum Born in Roma nosi nazwę miasta, w którym powstał dom.",
+   "tr": "Valentino Garavani'nin 1960'ta kurduğu İtalyan moda evi. Born in Roma parfüm serisi adını evin doğduğu şehirden alır."
+  }
+ },
+ "versace": {
+  "about": "An Italian fashion house founded in 1978 by Gianni Versace. Its perfumes include Eros, Bright Crystal and Dylan Blue.",
+  "tr": {
+   "nl": "Een Italiaans modehuis, in 1978 opgericht door Gianni Versace. Bekende parfums zijn Eros, Bright Crystal en Dylan Blue.",
+   "de": "Ein italienisches Modehaus, 1978 von Gianni Versace gegründet. Zu seinen Parfums zählen Eros, Bright Crystal und Dylan Blue.",
+   "fr": "Une maison de mode italienne fondée en 1978 par Gianni Versace. Parmi ses parfums : Eros, Bright Crystal et Dylan Blue.",
+   "es": "Una casa de moda italiana fundada en 1978 por Gianni Versace. Entre sus perfumes están Eros, Bright Crystal y Dylan Blue.",
+   "it": "Una casa di moda italiana fondata nel 1978 da Gianni Versace. Tra i suoi profumi ci sono Eros, Bright Crystal e Dylan Blue.",
+   "pt": "Uma casa de moda italiana fundada em 1978 por Gianni Versace. Entre os seus perfumes estão Eros, Bright Crystal e Dylan Blue.",
+   "pl": "Włoski dom mody założony w 1978 roku przez Gianniego Versacego. Do jego perfum należą Eros, Bright Crystal i Dylan Blue.",
+   "tr": "Gianni Versace'nin 1978'de kurduğu İtalyan moda evi. Parfümleri arasında Eros, Bright Crystal ve Dylan Blue vardır."
+  }
+ },
+ "viktor-rolf": {
+  "about": "A Dutch fashion house founded in 1993 by Viktor Horsting and Rolf Snoeren. Its first big perfume was Flowerbomb, from 2005; Spicebomb followed in 2012.",
+  "tr": {
+   "nl": "Een Nederlands modehuis, in 1993 opgericht door Viktor Horsting en Rolf Snoeren. Het eerste grote parfum was Flowerbomb uit 2005; Spicebomb volgde in 2012.",
+   "de": "Ein niederländisches Modehaus, 1993 von Viktor Horsting und Rolf Snoeren gegründet. Das erste große Parfum war 2005 Flowerbomb, 2012 folgte Spicebomb.",
+   "fr": "Une maison de mode néerlandaise fondée en 1993 par Viktor Horsting et Rolf Snoeren. Son premier grand parfum est Flowerbomb, en 2005, suivi de Spicebomb en 2012.",
+   "es": "Una casa de moda neerlandesa fundada en 1993 por Viktor Horsting y Rolf Snoeren. Su primer gran perfume fue Flowerbomb, de 2005; en 2012 llegó Spicebomb.",
+   "it": "Una casa di moda olandese fondata nel 1993 da Viktor Horsting e Rolf Snoeren. Il primo grande profumo è stato Flowerbomb, del 2005; nel 2012 è arrivato Spicebomb.",
+   "pt": "Uma casa de moda neerlandesa fundada em 1993 por Viktor Horsting e Rolf Snoeren. O primeiro grande perfume foi Flowerbomb, de 2005; em 2012 chegou Spicebomb.",
+   "pl": "Holenderski dom mody założony w 1993 roku przez Viktora Horstinga i Rolfa Snoerena. Pierwszym wielkim zapachem był Flowerbomb z 2005 roku; w 2012 roku dołączył Spicebomb.",
+   "tr": "Viktor Horsting ve Rolf Snoeren'in 1993'te kurduğu Hollandalı moda evi. İlk büyük parfümü 2005 tarihli Flowerbomb'dur; 2012'de Spicebomb geldi."
+  }
+ },
+ "yves-saint-laurent": {
+  "about": "A French fashion house founded in 1961 by Yves Saint Laurent and Pierre Bergé. Its perfumes include Opium, Black Opium and Libre.",
+  "tr": {
+   "nl": "Een Frans modehuis, in 1961 opgericht door Yves Saint Laurent en Pierre Bergé. Bekende parfums zijn Opium, Black Opium en Libre.",
+   "de": "Ein französisches Modehaus, 1961 von Yves Saint Laurent und Pierre Bergé gegründet. Zu seinen Parfums zählen Opium, Black Opium und Libre.",
+   "fr": "Une maison de mode française fondée en 1961 par Yves Saint Laurent et Pierre Bergé. Parmi ses parfums : Opium, Black Opium et Libre.",
+   "es": "Una casa de moda francesa fundada en 1961 por Yves Saint Laurent y Pierre Bergé. Entre sus perfumes están Opium, Black Opium y Libre.",
+   "it": "Una casa di moda francese fondata nel 1961 da Yves Saint Laurent e Pierre Bergé. Tra i suoi profumi ci sono Opium, Black Opium e Libre.",
+   "pt": "Uma casa de moda francesa fundada em 1961 por Yves Saint Laurent e Pierre Bergé. Entre os seus perfumes estão Opium, Black Opium e Libre.",
+   "pl": "Francuski dom mody założony w 1961 roku przez Yves'a Saint Laurenta i Pierre'a Bergé. Do jego perfum należą Opium, Black Opium i Libre.",
+   "tr": "Yves Saint Laurent ve Pierre Bergé'nin 1961'de kurduğu Fransız moda evi. Parfümleri arasında Opium, Black Opium ve Libre vardır."
+  }
+ }
+}

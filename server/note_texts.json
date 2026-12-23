@@ -1,5 +1,5 @@
 {
-  "_about": "Reviewed note descriptions for the note pages (pages.py). Drafts come from llm_review.py (job_texts: the local model rewrites a cited source); only texts checked by hand go in here. Keys are the English note names of catalog.NOTE_WORDS; smell_nl/origin_nl are the Dutch versions (the English text is shown when they are missing).",
+  "_about": "The note descriptions for the note pages (pages.py), written by Claude (AI) since 2026-12-23; \"source\" is only there when a text is based on that article. Keys are the English note names of catalog.NOTE_WORDS; smell_nl/origin_nl are Dutch versions, all other translations are in langs/notes_<code>.json (their \"h\" is pages.text_hash of the English text: change the English and every translation has to be redone). checklist.py lists what is missing.",
   "tonka bean": {
     "smell": "Warm and sweet, somewhere between vanilla, almond and fresh hay, with a slightly spicy edge that can remind you of pipe tobacco. It makes a perfume feel soft and cosy, and it's one of the notes you still smell hours later.",
     "origin": "The seeds of the cumaru tree (Dipteryx odorata), which grows in northern South America. Most of the scent comes from coumarin, a substance in the seed. Perfumers use a tonka absolute extracted from the seeds, or coumarin made in a lab.",
@@ -488,5 +488,639 @@
     "origin": "Named after the flowers of the water lily family (Nymphaeaceae). The note is nearly always an accord: perfumers build it from light floral and watery materials.",
     "smell_nl": "Koel, dauwfris en fijn bloemig, als de lucht boven een tuinvijver in de ochtend. Het is een hartnoot die een parfum licht en luchtig houdt.",
     "origin_nl": "Genoemd naar de bloemen van de waterleliefamilie (Nymphaeaceae). De noot is bijna altijd een akkoord: parfumeurs bouwen hem op uit lichte bloemige en waterige stoffen."
+  },
+  "almond": {
+    "smell": "Almond smells like marzipan, sweet and slightly nutty. It's usually a base note that adds a warm, comforting undertone to a perfume.",
+    "origin": "The fruit of the almond tree, a species of tree from the genus Prunus, native to the Mediterranean region and similar climates with cool winters.",
+    "source": "https://en.wikipedia.org/wiki/Almond",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "amber": {
+    "smell": "Amber has a warm, honey-like sweetness with a hint of musk and spice, reminiscent of a cozy, well-worn sweater. In a perfume, amber provides a rich, enveloping base that anchors the scent and gives it a sense of comfort and warmth.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "ambrette": {
+    "smell": "Soft and skin-like, a vegetable musk with a hint of pear and a drop of brandy. It's a base note that makes a perfume feel warm, smooth and close to the skin.",
+    "origin": "The seeds of Abelmoschus moschatus, a relative of hibiscus from tropical Asia. They are the best-known natural musk that comes from a plant."
+  },
+  "ambroxan": {
+    "smell": "Ambroxan has a woody and slightly musky smell, reminiscent of the ocean and with a hint of a salty breeze. It's usually a base note that helps anchor a perfume and adds a lasting quality to the overall scent.",
+    "origin": "Ambroxan is a naturally occurring terpenoid, one of the key constituents responsible for the odor of ambergris, an aromatic substance produced by sperm whales.",
+    "source": "https://en.wikipedia.org/wiki/Ambroxide",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "apple": {
+    "smell": "Like biting into a crisp, ripe apple, with a fresh, fruity aroma that's slightly sweet and tangy. It's usually a top note that provides a bright, refreshing start to a perfume.",
+    "origin": "The fruit of an apple tree (Malus spp.), cultivated worldwide, originating in Central Asia.",
+    "source": "https://en.wikipedia.org/wiki/Apple",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "apricot": {
+    "smell": "Apricot has a sweet, fruity aroma with a slight tartness, reminiscent of fresh summer fruit. It's usually a top note that provides a bright, juicy start to a perfume.",
+    "origin": "An apricot is a fruit from the species Prunus armeniaca, native to Central Asia and China.",
+    "source": "https://en.wikipedia.org/wiki/Apricot",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "basil": {
+    "smell": "Basil smells like a fresh, spicy leaf with hints of mint and lemon. It's usually a top note that gives a perfume a bright, herbal start.",
+    "origin": "The leaves of the plant Ocimum basilicum, native to tropical and sub-tropical Asia and Australasia.",
+    "source": "https://en.wikipedia.org/wiki/Basil",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "bay leaf": {
+    "smell": "Green, spicy and aromatic, like a bay leaf snapped in half, with a fresh edge of eucalyptus. It gives a perfume a clean, slightly old-school barbershop feel.",
+    "origin": "The leaves of the bay laurel (Laurus nobilis), an evergreen tree from the Mediterranean. Perfumers use an oil distilled from the leaves."
+  },
+  "bitter orange": {
+    "smell": "Bitter orange smells sharp and tangy, like biting into a Seville orange. It's usually a top note that provides a zesty, citrusy opening to a perfume.",
+    "origin": "The hybrid citrus tree species Citrus × aurantium, and its fruit, native to Southeast Asia.",
+    "source": "https://en.wikipedia.org/wiki/Bitter_orange",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "black pepper": {
+    "smell": "Black pepper has a sharp, spicy aroma that is both fresh and warm, reminiscent of biting into a peppercorn. It's usually a top note that gives a perfume an immediate, piquant burst of spiciness.",
+    "origin": "The fruit of the flowering vine Piper nigrum, used as a spice, native to the tropical evergreen forests of the Malabar Coast in southwestern India.",
+    "source": "https://en.wikipedia.org/wiki/Black_pepper",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "blackberry": {
+    "smell": "Dark, juicy and slightly tart, like berries picked warm from the hedge. It gives the opening of a perfume a deep, purple fruitiness.",
+    "origin": "The fruit of brambles (Rubus). Blackberries give no oil for perfume, so the note is built from fruity materials made in a lab."
+  },
+  "bourbon vanilla": {
+    "smell": "Bourbon vanilla smells sweet and warm, like a scoop of vanilla ice cream. It's usually a base note that provides a comforting, sweet foundation.",
+    "origin": "The seed pods of the flat-leaved Mexican and Central American vanilla (V. planifolia), native to Mesoamerica.",
+    "source": "https://en.wikipedia.org/wiki/Vanilla",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "calone": {
+    "smell": "Sea breeze and sliced melon: watery, airy and a little salty. It's the material behind the fresh aquatic perfumes of the 1990s.",
+    "origin": "An aroma material made in a lab, discovered at the drug company Pfizer in 1966."
+  },
+  "caramel": {
+    "smell": "Caramel smells like sweet, buttery toffee with a hint of warmth, reminiscent of a cozy kitchen on a chilly autumn day. In a perfume, caramel acts as a heart note, bringing a rich, comforting sweetness that anchors the scent and makes it feel warm and inviting.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "cedar": {
+    "smell": "Cedar has a woody, earthy aroma that can be compared to the scent of a forest floor. It's typically a base note in perfumes, providing a long-lasting, grounding presence.",
+    "origin": "Cedrus, a coniferous tree, with its leaves and wood, native to the mountains of the western Himalayas and the Mediterranean region.",
+    "source": "https://en.wikipedia.org/wiki/Cedrus",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "cherry": {
+    "smell": "Cherry smells like a freshly picked, sweet, and slightly tart fruit. It's usually a top note that brings a burst of fruity freshness to a perfume.",
+    "origin": "The fruit of many plants of the genus Prunus, such as the sweet Prunus avium and the sour Prunus cerasus, native to various regions where these species grow.",
+    "source": "https://en.wikipedia.org/wiki/Cherry",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "chocolate": {
+    "smell": "Chocolate smells rich and sweet, like biting into a decadent truffle. It's usually a base note that anchors a perfume with its deep, comforting warmth.",
+    "origin": "The processed seeds of the cacao tree (Theobroma cacao), native to regions such as Ecuador.",
+    "source": "https://en.wikipedia.org/wiki/Chocolate",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "clary sage": {
+    "smell": "Herbal and soft, with a tea-like, slightly nutty side that is rounder than kitchen sage. It links a fresh opening to a warm, ambery base.",
+    "origin": "Salvia sclarea, a tall herb from the Mediterranean and Central Asia. Perfumers use an oil distilled from its flowering tops."
+  },
+  "clove": {
+    "smell": "Hot, sweet and spicy, like a clove-studded orange at Christmas. A little is enough to warm up a floral or an amber perfume.",
+    "origin": "The dried flower buds of Syzygium aromaticum, a tree from the Maluku Islands in Indonesia."
+  },
+  "coconut": {
+    "smell": "Creamy, milky and sweet, somewhere between fresh coconut and sun cream. It gives a perfume a lazy, tropical beach mood.",
+    "origin": "The fruit of the coconut palm (Cocos nucifera). In perfume the smell nearly always comes from creamy materials made in a lab."
+  },
+  "coffee": {
+    "smell": "Coffee smells rich and dark, like a freshly brewed cup of black coffee. It's usually a base note that provides warmth and depth.",
+    "origin": "The seeds from coffee cherries, the fruits of the Coffea plant, native to the Red Sea region.",
+    "source": "https://en.wikipedia.org/wiki/Coffee",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "coriander": {
+    "smell": "Coriander smells like a mix of citrus and herbs, with a slightly spicy edge. It's usually a top note that provides a fresh, zesty opening to a perfume.",
+    "origin": "Coriander, or Coriandrum sativum, is an annual herb in the family Apiaceae, native to the Mediterranean Basin.",
+    "source": "https://en.wikipedia.org/wiki/Coriander",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "cypress": {
+    "smell": "Cypress has a woody and slightly resinous smell, reminiscent of a forest or a well-maintained garden hedge. It's usually a base note that provides a grounding, earthy foundation in perfumes.",
+    "origin": "Species in several genera in the family Cupressaceae, particularly the genus Cupressus, which grow in temperate climates and subtropical regions of Asia, Europe, and North America.",
+    "source": "https://en.wikipedia.org/wiki/Cypress",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "driftwood": {
+    "smell": "Dry, bleached wood with a trace of sea salt, like a branch that spent years in the waves. It gives a perfume an airy, coastal base.",
+    "origin": "Not a kind of tree but an accord: perfumers combine dry woods with salty and mineral materials."
+  },
+  "ebony": {
+    "smell": "Ebony has a rich, dark, and slightly smoky aroma, reminiscent of polished wood and a hint of earthiness. It's usually a base note that provides a deep, grounding quality to a perfume.",
+    "origin": "Ebony is a dense black-brown hardwood from several species in the genus Diospyros, which also includes the persimmon. It is native to various regions around the world.",
+    "source": "https://en.wikipedia.org/wiki/Ebony",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "elemi": {
+    "smell": "Elemi has a warm, slightly sweet and resinous scent, reminiscent of a mix between pine and honey. In perfumes, it typically serves as a heart note, adding a rich, resinous layer that balances and supports the overall composition.",
+    "origin": "Canarium luzonicum, a tree native to the Philippines, produces the oleoresin known as elemi.",
+    "source": "https://en.wikipedia.org/wiki/Canarium_luzonicum",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "fir": {
+    "smell": "Fir has a fresh, woody scent that's reminiscent of a crisp winter day in the forest, with a hint of pine and resin. It's usually a base note that provides a grounding, earthy foundation in perfumes.",
+    "origin": "Firs are coniferous trees belonging to the genus Abies in the family Pinaceae, native to mountains throughout much of North and Central America, Eurasia, and North Africa.",
+    "source": "https://en.wikipedia.org/wiki/Fir",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "frangipani": {
+    "smell": "Frangipani has a sweet, floral scent that's reminiscent of honey and jasmine, with a touch of creaminess. It's usually a heart note that adds a lush, tropical feel to a perfume.",
+    "origin": "Plumeria, commonly known as frangipani, is a genus of flowering plants in the family Apocynaceae, native to the Neotropical realm in Mexico, Central America, the Caribbean, and northwestern South America.",
+    "source": "https://en.wikipedia.org/wiki/Plumeria",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "frankincense": {
+    "smell": "Frankincense has a warm, slightly sweet and woody scent, reminiscent of church incense or a cozy, aromatic woodshop. It's usually a base note that provides a grounding, resinous foundation in perfumes.",
+    "origin": "An aromatic resin obtained from trees of the genus Boswellia in the family Burseraceae.",
+    "source": "https://en.wikipedia.org/wiki/Frankincense",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "freesia": {
+    "smell": "Freesia smells like a delicate, sweet floral with a slightly fruity undertone. It's usually a top or heart note that adds a fresh, airy quality to a perfume.",
+    "origin": "The plants commonly known as 'freesias', with fragrant funnel-shaped flowers, are cultivated hybrids of a number of Freesia species, native to the eastern side of southern Africa, from Kenya south to South Africa.",
+    "source": "https://en.wikipedia.org/wiki/Freesia",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "gardenia": {
+    "smell": "Rich, creamy and white, like jasmine with a touch of coconut and a green, almost mushroomy edge. It's a heart note that fills a room.",
+    "origin": "The flowers of Gardenia jasminoides, a shrub from East Asia. They give hardly any oil, so the note is almost always rebuilt from other materials."
+  },
+  "geranium": {
+    "smell": "Geranium has a fresh, green scent that is both floral and herbal, reminiscent of rose and green leaves. In a perfume, it typically serves as a heart note, adding a layer of freshness and herbal character.",
+    "origin": "Pelargonium graveolens is a Pelargonium species native to the Cape Provinces and the Northern Provinces of South Africa, Zimbabwe and Mozambique.",
+    "source": "https://en.wikipedia.org/wiki/Pelargonium_graveolens",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "grapefruit": {
+    "smell": "Grapefruit smells like a freshly peeled citrus fruit, tart and juicy. It's usually a top note that gives a perfume a bright, zesty start.",
+    "origin": "The grapefruit is a subtropical citrus tree known for its relatively large, sour to semi-sweet, somewhat bitter fruit, a hybrid created between the sweet orange and the pomelo, native to Barbados.",
+    "source": "https://en.wikipedia.org/wiki/Grapefruit",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "grass": {
+    "smell": "A freshly mown lawn: green, sharp and full of sap. It makes the opening of a perfume feel like the first warm day of spring.",
+    "origin": "Cut grass gives off small green-smelling molecules. Perfumers recreate the smell with the same kind of materials, made in a lab."
+  },
+  "green apple": {
+    "smell": "Crisp, tart and mouth-watering, like the first bite of a Granny Smith. It's a top note that makes a perfume sparkle.",
+    "origin": "An apple gives no oil for perfume, so the note is made from fruity and green materials from the lab."
+  },
+  "green mandarin": {
+    "smell": "Sharper and greener than ripe mandarin, with a zesty peel and a hint of thyme. It's a lively top note.",
+    "origin": "The peel of mandarins picked before they are ripe, mostly in Italy and Brazil. The oil is pressed from the skin."
+  },
+  "hazelnut": {
+    "smell": "Roasted, buttery and lightly sweet, like the inside of a chocolate bar. It makes a gourmand perfume warm and edible.",
+    "origin": "The nut of the hazel (Corylus avellana). The perfume note is usually an accord of nutty materials made in a lab."
+  },
+  "heliotrope": {
+    "smell": "Heliotrope has a sweet, floral scent that is often compared to vanilla and almond, with a touch of cherry or plum. In perfumes, it typically serves as a base note, providing a warm, comforting undertone that lingers.",
+    "origin": "Heliotropium, a genus of flowering plants.",
+    "source": "https://en.wikipedia.org/wiki/Heliotrope",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "incense": {
+    "smell": "Incense has a warm, smoky aroma that can be earthy and slightly sweet, reminiscent of burning wood and herbs. It's usually a base note that provides a grounding, lingering scent in a perfume.",
+    "origin": "Incense is an aromatic biotic material that releases fragrant smoke when burnt, composed of aromatic plant materials, often combined with essential oils.",
+    "source": "https://en.wikipedia.org/wiki/Incense",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "iris": {
+    "smell": "Iris has a powdery and slightly sweet scent, reminiscent of violets and dried flowers. In a perfume, it typically serves as a heart note, adding a soft, velvety texture and a touch of elegance.",
+    "origin": "The root of Iris germanica and Iris pallida, commonly known as Orris root, is used in perfumery.",
+    "source": "https://en.wikipedia.org/wiki/Orris_root",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "jasmine": {
+    "smell": "Jasmine has a sweet, floral aroma that is often compared to honey and has a soft, warm quality. It is typically a heart note in perfumes, contributing a rich, comforting layer.",
+    "origin": "Jasmine is a shrub or vine in the olive family, with flowers that are native to tropical and warm temperate regions of Asia, Africa, and Oceania.",
+    "source": "https://en.wikipedia.org/wiki/Jasmine",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "juniper": {
+    "smell": "Juniper smells like a mix of pine and berries, sharp and fresh. It's usually a top or heart note that adds a crisp, outdoorsy feel to a perfume.",
+    "origin": "The common juniper, a species of small tree or shrub in the cypress family, is an evergreen conifer native to the cool temperate Northern Hemisphere.",
+    "source": "https://en.wikipedia.org/wiki/Juniperus_communis",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "labdanum": {
+    "smell": "Labdanum has a warm, resinous aroma that can remind some of incense or frankincense. It is typically a base note in perfumes, adding depth and richness to the fragrance.",
+    "origin": "Labdanum is a sticky brown resin obtained from the shrubs Cistus ladanifer and Cistus creticus, native to the western and eastern Mediterranean regions.",
+    "source": "https://en.wikipedia.org/wiki/Labdanum",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "lavender": {
+    "smell": "Lavender has a clean, slightly sweet and herbaceous scent, reminiscent of a fresh, sunny meadow. In a perfume, it typically serves as a heart note, providing a calming and soothing base.",
+    "origin": "A flowering plant in the family Lamiaceae, native to the Mediterranean basin.",
+    "source": "https://en.wikipedia.org/wiki/Lavandula_angustifolia",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "lemon": {
+    "smell": "Lemon smells bright and zesty, like biting into a freshly picked lemon. It's usually a top note that provides a sharp, citrusy opening.",
+    "origin": "The lemon (Citrus × limon) is a species of small evergreen tree in the Citrus genus of the flowering plant family Rutaceae. Its origins are uncertain, but some evidence suggests lemons originated during the 1st millennium BC in what is now northeastern India.",
+    "source": "https://en.wikipedia.org/wiki/Lemon",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "licorice": {
+    "smell": "Dark, sweet and slightly salty, with an aniseed side. It gives a perfume a chewy, unexpected twist.",
+    "origin": "The root of Glycyrrhiza glabra, a plant from Southern Europe and Asia. The note is mostly built from anise-like and sweet materials."
+  },
+  "lily": {
+    "smell": "Lily has a delicate and sweet floral scent, reminiscent of a fresh garden with a hint of honey. It is usually a heart note that provides a soft, romantic core to a perfume.",
+    "origin": "Lilies are herbaceous flowering plants growing from bulbs, native to temperate climates in the Northern Hemisphere.",
+    "source": "https://en.wikipedia.org/wiki/Lilium",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "lily of the valley": {
+    "smell": "Fresh, green and dewy, like small white bells in a shady spring garden. It makes a perfume feel clean and light.",
+    "origin": "Convallaria majalis, a woodland flower from Europe and Asia. No oil can be taken from it, so perfumers have always had to imitate the smell."
+  },
+  "lime": {
+    "smell": "Sharp, zingy and a little bitter, like the wedge in a gin and tonic. It gives a perfume a quick, cold flash of freshness.",
+    "origin": "The green fruit of several citrus trees. The oil is pressed or distilled from the peel."
+  },
+  "liqueur": {
+    "smell": "Liqueur smells like a sweet, syrupy dessert with hints of fruit and spices. It's usually a base note that adds a rich, indulgent depth to a perfume.",
+    "origin": "An alcoholic drink composed of spirits and additional flavorings such as sugar, fruits, herbs, and spices, typically heavily sweetened and un-aged.",
+    "source": "https://en.wikipedia.org/wiki/Liqueur",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "lychee": {
+    "smell": "Juicy and sweet with a rosy side, like a fruit that grew next to a flower. It makes a rose or peony smell younger and fresher.",
+    "origin": "The fruit of Litchi chinensis, a tree from southern China. The note is built from fruity and rosy materials made in a lab."
+  },
+  "magnolia": {
+    "smell": "Magnolia smells like a delicate, sweet floral with hints of green and freshness. It's usually a heart note that adds a soft, lush layer to a perfume.",
+    "origin": "The flowers of plants in the Magnolia genus, native to east, west, south, and southeast Asia, as well as South America, Central America, the West Indies, and eastern North America.",
+    "source": "https://en.wikipedia.org/wiki/Magnolia",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "maple syrup": {
+    "smell": "Thick, golden sweetness with burnt sugar, a little wood and a hint of spice. It makes a perfume smell like a late breakfast in autumn.",
+    "origin": "The boiled-down sap of maple trees from North America. Perfumers rebuild the smell with caramel-like materials made in a lab."
+  },
+  "marine": {
+    "smell": "Salt air, wet sand and seaweed after a wave pulls back. It gives a perfume space and a cool, windy freshness.",
+    "origin": "The sea can't be bottled, so this note is an accord of salty, watery and mineral materials, often with a little seaweed."
+  },
+  "marshmallow": {
+    "smell": "Fluffy, powdery sugar with soft vanilla, like a bag of sweets just opened. It makes a perfume gentle and playful.",
+    "origin": "Named after the marsh mallow plant (Althaea officinalis), once used to make the sweet. The note itself is an accord of vanilla and sugary materials."
+  },
+  "milk": {
+    "smell": "Soft, creamy and barely sweet, like warm milk with a skin on it. It takes the sharp edges off woods and spices.",
+    "origin": "Milk gives no perfume oil. The note is made with creamy, buttery materials, many of them from the lab."
+  },
+  "mimosa": {
+    "smell": "Powdery and honeyed, like yellow pollen in the sun, with a green, slightly almondy side. It gives a perfume a tender, early-spring glow.",
+    "origin": "The fluffy yellow flowers of Acacia dealbata, which came from Australia and now blooms on the French Riviera. Perfumers use an absolute."
+  },
+  "mineral": {
+    "smell": "Mineral smells like wet stones on a riverbank. It introduces a crisp, clean quality and is usually a top note in perfumes.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "moss": {
+    "smell": "Moss has a rich, earthy scent that reminds you of damp forests and the ground after a rain. It's usually a base note that adds a grounding, natural element to a perfume.",
+    "origin": "Mosses are small, non-vascular flowerless plants in the taxonomic division Bryophyta, typically forming dense green clumps or mats in damp or shady locations.",
+    "source": "https://en.wikipedia.org/wiki/Moss",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "myrrh": {
+    "smell": "Myrrh has a warm, slightly bitter aroma with hints of spice and a touch of sweetness, reminiscent of dried herbs and incense. In a perfume, it typically serves as a base note, providing a grounding and rich undertone.",
+    "origin": "Myrrh is a gum-resin extracted from a few small, thorny tree species of the Commiphora genus, belonging to the Burseraceae family.",
+    "source": "https://en.wikipedia.org/wiki/Myrrh",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "neroli": {
+    "smell": "Neroli has a sweet, honey-like scent with a hint of metallic and green, somewhat like a mix of orange blossoms and spices. It's usually a top note that provides a fresh, floral start to a perfume.",
+    "origin": "Neroli oil is an essential oil produced from the blossom of the bitter orange tree (Citrus aurantium subsp. amara or Bigaradia), native to regions where this tree grows.",
+    "source": "https://en.wikipedia.org/wiki/Neroli",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "nutmeg": {
+    "smell": "Nutmeg smells warm and spicy, with hints of cinnamon and clove. It's usually a heart or base note that adds a rich, spicy warmth to a perfume.",
+    "origin": "The seed of several tree species of the genus Myristica, specifically the fragrant nutmeg (M. fragrans), which is a dark-leaved evergreen tree native to the Banda Islands in Maluku, Indonesia.",
+    "source": "https://en.wikipedia.org/wiki/Nutmeg",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "oak": {
+    "smell": "Oak smells like rich, earthy wood with hints of moss and bark. It's usually a heart or base note that provides a deep, woody foundation.",
+    "origin": "The genus Quercus of the beech family, including both deciduous and evergreen trees native to the Northern Hemisphere.",
+    "source": "https://en.wikipedia.org/wiki/Oak",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "oakmoss": {
+    "smell": "Oakmoss smells earthy and mossy, like walking through a damp forest. It's usually a base note that provides a grounding, woody foundation.",
+    "origin": "A species of lichen that grows on the trunk and branches of oak trees, as well as other deciduous trees and conifers, native to mountainous temperate forests throughout the Northern Hemisphere.",
+    "source": "https://en.wikipedia.org/wiki/Oakmoss",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "orange": {
+    "smell": "Orange smells like a freshly squeezed, sweet, and tangy fruit. It's usually a top or heart note that brings a bright, citrusy lift to a perfume.",
+    "origin": "The fruit of the tree species Citrus × sinensis.",
+    "source": "https://en.wikipedia.org/wiki/Orange",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "orange blossom": {
+    "smell": "Orange blossom smells sweet and floral, with a honeyed and slightly metallic edge. It's usually a heart note that adds warmth and depth to a perfume.",
+    "origin": "The blossom of the bitter orange tree (Citrus aurantium subsp. amara or Bigaradia), native to certain regions where this tree grows.",
+    "source": "https://en.wikipedia.org/wiki/Neroli",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "orchid": {
+    "smell": "Orchid has a delicate and sweet fragrance, often described as floral with a hint of honey and a subtle, creamy undertone. In a perfume, it typically serves as a heart note, adding a soft, romantic layer to the scent.",
+    "origin": "Plants that belong to the family Orchidaceae, with blooms that are often colorful and fragrant, living in diverse habitats on every continent except Antarctica.",
+    "source": "https://en.wikipedia.org/wiki/Orchid",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "osmanthus": {
+    "smell": "Osmanthus has a sweet, fruity aroma with a hint of honey and a subtle floral undertone, reminiscent of apricots and peaches. In a perfume, it typically serves as a heart note, adding a rich, warm layer that enhances the overall fragrance.",
+    "origin": "Osmanthus is a genus of flowering plants in the family Oleaceae, native to eastern Asia, including China, Japan, Korea, and Southeast Asia.",
+    "source": "https://en.wikipedia.org/wiki/Osmanthus",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "oud": {
+    "smell": "Oud smells like a rich, earthy resin with hints of moss and a deep, woody undertone. It's usually a base note that provides a grounding, complex finish.",
+    "origin": "The heartwood of Aquilaria trees, which become infected with a mold and produce a resinous wood as a defense mechanism.",
+    "source": "https://en.wikipedia.org/wiki/Agarwood",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "passion fruit": {
+    "smell": "Passion fruit smells like a burst of sweet, tropical fruit with a tangy, juicy quality. It's usually a top note that brings a vibrant, fruity freshness to a perfume.",
+    "origin": "Passion fruit is a vine species of passion flower native to southern Brazil, through Paraguay, and northern Argentina.",
+    "source": "https://en.wikipedia.org/wiki/Passiflora_edulis",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "peony": {
+    "smell": "Peony has a delicate and sweet floral scent, reminiscent of a soft, powdery rose with a hint of honey. In a perfume, it typically serves as a heart note, adding a layer of sweetness and softness to the overall fragrance.",
+    "origin": "The peony is any flowering plant in the genus Paeonia, native to Asia, Europe, and Western North America.",
+    "source": "https://en.wikipedia.org/wiki/Peony",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "petitgrain": {
+    "smell": "Petitgrain smells like a mix of green leaves and citrus, with a fresh and slightly bitter edge. It's usually a top note that provides a crisp, herbal start to a perfume.",
+    "origin": "The essential oil is extracted from the leaves and green twigs of the bitter orange tree (Citrus aurantium ssp. amara).",
+    "source": "https://en.wikipedia.org/wiki/Petitgrain",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "pine": {
+    "smell": "Pine has a fresh, woodsy scent that reminds you of a forest or a Christmas tree, with a touch of resin. It's usually a base note that provides a grounding, earthy foundation in a perfume.",
+    "origin": "Pines are a genus of conifers in the family Pinaceae, with leaves in bunches of needles and seeds carried on woody cones. They are widely distributed in the Northern Hemisphere.",
+    "source": "https://en.wikipedia.org/wiki/Pine",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "pineapple": {
+    "smell": "Pineapple smells like a juicy, tropical fruit with a sweet and tangy aroma. It's usually a top note that provides a fresh, fruity start to a perfume.",
+    "origin": "The pineapple is a tropical plant with an edible fruit, native to South America.",
+    "source": "https://en.wikipedia.org/wiki/Pineapple",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "pistachio": {
+    "smell": "Pistachio has a creamy, slightly sweet and nutty aroma, reminiscent of roasted nuts and a touch of vanilla. It's usually a base note that provides a rich, grounding quality to a perfume.",
+    "origin": "The seeds of the Pistacia vera tree, widely consumed as food.",
+    "source": "https://en.wikipedia.org/wiki/Pistachio",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "plum": {
+    "smell": "Dark, jammy and velvety, between fresh fruit and prune. It gives a floral or amber perfume a ripe, slightly boozy heart.",
+    "origin": "The fruit of Prunus trees. Plums give no perfume oil, so the note is built from fruity materials made in a lab."
+  },
+  "pomegranate": {
+    "smell": "Tart, red and juicy with a dry, slightly tannic edge. It gives a perfume a bright, fruity start that never gets syrupy.",
+    "origin": "The fruit of Punica granatum, which comes from the region between Iran and northern India. The note is an accord of fruity materials."
+  },
+  "quince": {
+    "smell": "Between apple, pear and rose, with a honeyed warmth and a tart bite. It's a fruity note with an old-fashioned, autumnal charm.",
+    "origin": "The yellow fruit of Cydonia oblonga, from the Caucasus and northern Iran. The perfume note is an accord made with fruity materials."
+  },
+  "raspberry": {
+    "smell": "Raspberry smells sweet and fruity, with a slight tartness that's familiar from the berries you might eat. In a perfume, it's usually a top note that provides a bright, fresh start.",
+    "origin": "The edible fruit of several plant species in the genus Rubus of the rose family, native to northern Europe and North America.",
+    "source": "https://en.wikipedia.org/wiki/Raspberry",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "rhubarb": {
+    "smell": "Sour, green and pink at once, like a snapped raw stalk. It gives the opening of a perfume a crisp, tangy surprise.",
+    "origin": "The stalks of a garden plant (Rheum) from Asia. They give no perfume oil, so the note is made with green and fruity lab materials."
+  },
+  "rose": {
+    "smell": "Rose smells like a bouquet of fresh, sweet flowers with a slightly spicy undertone. It's usually a heart note that adds a floral, romantic heart to a perfume.",
+    "origin": "Rose oil is extracted from the petals of various types of rose, with the production technique originating in Iran.",
+    "source": "https://en.wikipedia.org/wiki/Rose_oil",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "rosemary": {
+    "smell": "Herbal and brisk, with pine and camphor, like brushing past a bush on a hot Mediterranean hillside. It keeps a perfume fresh and aromatic.",
+    "origin": "Salvia rosmarinus, an evergreen shrub from the Mediterranean. The oil is distilled from its flowering tops and leaves."
+  },
+  "rum": {
+    "smell": "Rum has a rich, sweet aroma with notes of caramel and vanilla, reminiscent of aged spirits and sugary desserts. It's usually a base note that provides warmth and depth to a perfume, anchoring the scent with its rich, syrupy character.",
+    "origin": "A liquor made by fermenting and distilling sugarcane molasses or sugarcane juice, originating in the Caribbean in the 17th century.",
+    "source": "https://en.wikipedia.org/wiki/Rum",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "saffron": {
+    "smell": "Saffron smells like a sweet, hay-like spice with hints of honey and a subtle bitterness. It is usually a top or heart note that offers a warm, aromatic presence to a perfume.",
+    "origin": "The dried red stigmas of Crocus sativus, a crocus that flowers in autumn. They are picked by hand, mostly in Iran."
+  },
+  "salt": {
+    "smell": "Salt smells like the briny splash of ocean waves on skin. It is usually a top note, bringing a crisp, airy quality to perfumes.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "sandalwood": {
+    "smell": "Sandalwood has a warm, creamy scent that is slightly sweet and earthy, reminiscent of a smooth, fine wood with a hint of vanilla. It's usually a base note that provides a rich, long-lasting foundation to a perfume.",
+    "origin": "The wood from trees in the genus Santalum, native to various parts of the world.",
+    "source": "https://en.wikipedia.org/wiki/Sandalwood",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "smoke": {
+    "smell": "Smoke smells like the lingering aroma after a campfire, with a hint of charred wood and a touch of smoldering ash. In a perfume, smoke often acts as a top or base note, adding a mysterious and intriguing layer that can be both comforting and captivating.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "sour cherry": {
+    "smell": "Tart, dark red and juicy with a touch of almond from the stone. It balances sweet notes and gives a perfume a cheeky bite.",
+    "origin": "The fruit of Prunus cerasus. The note is an accord of fruity materials with a little almond-like benzaldehyde."
+  },
+  "spicy": {
+    "smell": "Spicy notes smell like a warm, fragrant blend of cinnamon and pepper, reminiscent of a spicy chai tea or a well-seasoned curry. In a perfume, they form the heart, adding a bold, aromatic layer that captures attention and keeps the fragrance interesting.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "strawberry": {
+    "smell": "Sweet, bright and jammy, from fresh summer fruit to candy. It makes a perfume cheerful and easy to like.",
+    "origin": "The fruit of the garden strawberry, a cross between two American species. Its smell is rebuilt in the lab from fruity materials."
+  },
+  "sugar": {
+    "smell": "Pure sweetness: candyfloss, caramelised grains and warm syrup. It makes a perfume feel like a treat.",
+    "origin": "Sugar itself has almost no smell. The note comes from materials such as ethyl maltol, which smells of candyfloss."
+  },
+  "tobacco": {
+    "smell": "Tobacco has a warm, earthy scent with a hint of sweet and smoky undertones, reminiscent of dried leaves and a campfire. In perfumes, it acts as a base note that provides a rich, grounding element.",
+    "origin": "Dried leaves of plants in the genus Nicotiana of the family Solanaceae, with the chief commercial crop being N. tabacum.",
+    "source": "https://en.wikipedia.org/wiki/Tobacco",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "tuberose": {
+    "smell": "Tuberose has a rich, creamy scent that's both sweet and slightly spicy, reminiscent of gardenia flowers and vanilla ice cream. In a perfume, it typically serves as a heart note, adding a lush, floral warmth to the overall composition.",
+    "origin": "Polianthes tuberosa, the tuberose, is a perennial plant in the family Asparagaceae, subfamily Agavoideae, native to Mexico.",
+    "source": "https://en.wikipedia.org/wiki/Polianthes_tuberosa",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "violet": {
+    "smell": "Violet smells like delicate, sweet flowers with a slightly earthy undertone. It's usually a heart note that adds a soft, floral core to a perfume.",
+    "origin": "The Viola odorata is a species of flowering plant in the family Violaceae, commonly known as wood violet, sweet violet, English violet, common violet, florist's violet, or garden violet. The plant is native to Eurasia.",
+    "source": "https://en.wikipedia.org/wiki/Viola_odorata",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "white musk": {
+    "smell": "White musk smells clean and soft, like a freshly laundered cotton shirt. It forms the base of a perfume, providing a smooth, comforting foundation.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "woody": {
+    "smell": "Woody notes smell like the inside of a well-kept library, with a mix of old books and polished wooden furniture. In a perfume, woody notes often form the heart, providing a warm, comforting base that ties the scent together.",
+    "origin": "In today's perfumes this note isn't taken from one natural material: perfumers build it from several other ingredients."
+  },
+  "ylang ylang": {
+    "smell": "Ylang ylang has a sweet and floral aroma, reminiscent of jasmine and gardenia, with a hint of fruitiness. It's usually a heart note that adds a lush, tropical feel to a perfume.",
+    "origin": "Cananga odorata, a species of plant in the custard apple family Annonaceae, native to areas from Indochina to northeastern Australia.",
+    "source": "https://en.wikipedia.org/wiki/Cananga_odorata",
+    "sourceName": "Wikipedia",
+    "license": "CC BY-SA 4.0"
+  },
+  "yuzu": {
+    "smell": "Bright and tangy, between grapefruit, mandarin and lemon, with a floral touch. It's a top note that feels both sharp and refined.",
+    "origin": "A citrus fruit from China that is loved in Japan and Korea. The oil is pressed from the peel."
+  },
+  "white pepper": {
+    "smell": "Dry, clean and lightly hot, softer and more woody than black pepper. It gives a perfume a quiet, elegant spice.",
+    "origin": "The same berries as black pepper (Piper nigrum), but ripe and with the dark skin removed."
+  },
+  "barley": {
+    "smell": "Toasted and malty, like warm grain with a hint of biscuit. It gives a perfume a dry, comforting side, somewhere between bread and whisky.",
+    "origin": "The grain of Hordeum vulgare, one of the first crops people farmed. Roasted into malt, it's the base of beer and whisky."
+  },
+  "beeswax": {
+    "smell": "Warm and honeyed, with a hint of hay, tobacco and candle wax. It makes a perfume feel golden and slightly animal, less sweet than honey itself.",
+    "origin": "The wax honeybees make to build their combs. Perfumers extract an absolute from it."
+  },
+  "beetroot": {
+    "smell": "Earthy and faintly sweet, like damp soil and freshly cut root vegetables. An unusual note that keeps a floral or fruity perfume close to the ground.",
+    "origin": "The root of Beta vulgaris. Its earthy smell comes from geosmin, the same substance you smell in soil after rain."
+  },
+  "bluebell": {
+    "smell": "Green, dewy and softly floral, like a cool wood in spring. Lighter and fresher than hyacinth, it gives a perfume an airy, just-after-rain feel.",
+    "origin": "A wild flower (Hyacinthoides non-scripta) that carpets the woods of western Europe in spring. Perfumers recreate its scent from other materials."
+  },
+  "butternut": {
+    "smell": "Soft, creamy and gently sweet, like roasted pumpkin with a nutty edge. It gives a perfume a velvety, autumn-like warmth.",
+    "origin": "Butternut squash, a pumpkin variety with sweet orange flesh. The note is an impression made in the lab."
+  },
+  "datura": {
+    "smell": "Heady, creamy and a little narcotic, a white flower that opens at night. Think of jasmine and tuberose with a darker, slightly green edge.",
+    "origin": "Trumpet-shaped flowers of the nightshade family. The plant is poisonous, so the note in perfume is recreated from other materials."
+  },
+  "fennel": {
+    "smell": "Fresh, sweet and green, with the liquorice side of anise. It gives the opening of a perfume a crisp, herbal coolness.",
+    "origin": "Foeniculum vulgare, a tall herb from the Mediterranean. The oil is distilled from its seeds and gets its sweet smell from anethole, which anise contains too."
+  },
+  "fig": {
+    "smell": "Milky, green and softly sweet, like ripe fruit split open in the sun. It brings a creamy, summery roundness, often with a hint of coconut.",
+    "origin": "The fruit of the fig tree (Ficus carica), from the Mediterranean and western Asia. The fruit gives no usable oil, so the note is composed in the lab."
+  },
+  "guava": {
+    "smell": "Juicy, tropical and tangy, somewhere between strawberry, pear and grapefruit. It gives the opening of a perfume a ripe, slightly musky sweetness.",
+    "origin": "The fruit of Psidium guajava, a small tree from tropical America. In perfume the note comes from the lab."
+  },
+  "hibiscus": {
+    "smell": "Light, fruity and a little tart, like chilled hibiscus tea with a floral side. It gives a perfume a bright, tropical freshness.",
+    "origin": "Large, colourful flowers from warm regions. Most hibiscus flowers hardly smell, so the note is the perfumer's impression."
+  },
+  "mate": {
+    "smell": "Green, dry and slightly smoky, like strong herbal tea with hay and tobacco. It makes a perfume feel earthy and wide awake.",
+    "origin": "The leaves of Ilex paraguariensis, a South American holly people there drink as a tea. Perfumers extract an absolute from them."
+  },
+  "passion flower": {
+    "smell": "Fresh, watery and lightly fruity, a soft tropical floral. It keeps a perfume bright without making it heavy or very sweet.",
+    "origin": "The flowers of Passiflora, climbing plants mostly from tropical America; some species bear passion fruit. The scent is recreated in the lab."
+  },
+  "persimmon": {
+    "smell": "Ripe and honeyed, like apricot jam with a hint of spice. A soft, autumnal fruit that rounds off a perfume without a sharp edge.",
+    "origin": "The orange fruit of Diospyros kaki, a tree from East Asia. The note is composed in the lab."
+  },
+  "poppy": {
+    "smell": "Soft, powdery and a little green, a quiet floral with a hazy warmth. Perfumers use it to suggest a sunny field more than one clear smell.",
+    "origin": "The red field poppy (Papaver rhoeas) and its relatives. The flower has hardly any scent, so the note is an impression."
+  },
+  "sweet pea": {
+    "smell": "Delicate, fresh and powdery, between rose, hyacinth and orange blossom. It gives a perfume a light, just-picked spring feel.",
+    "origin": "The flowers of Lathyrus odoratus, a climbing plant from southern Italy. They give no usable oil, so the scent is recreated from other materials."
+  },
+  "white currant": {
+    "smell": "Crisp, tart and lightly sweet, softer than redcurrant. It gives the opening of a perfume a clear, sparkling fruitiness.",
+    "origin": "A pale form of the red currant (Ribes rubrum). In perfume the note comes from the lab."
   }
 }
