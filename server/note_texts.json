@@ -1122,5 +1122,9 @@
   "white currant": {
     "smell": "Crisp, tart and lightly sweet, softer than redcurrant. It gives the opening of a perfume a clear, sparkling fruitiness.",
     "origin": "A pale form of the red currant (Ribes rubrum). In perfume the note comes from the lab."
+  },
+  "ice": {
+    "smell": "Cold, clean and almost watery, like the air above a glass full of ice. It gives the opening of a perfume a crisp chill that soon melts away.",
+    "origin": "Frozen water has no smell of its own. Perfumers build the effect from cooling molecules, mint, citrus and watery notes."
   }
 }

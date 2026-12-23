@@ -171,10 +171,10 @@ class Brands(unittest.TestCase):
     def test_candidates_from_sitemap(self):
         urls = ["https://www.lattafa-usa.com/products/ana-abiyedh-coral", "https://www.lattafa-usa.com/products/ana-abiyedh",
                 "https://www.lattafa-usa.com/products/khamrah-qahwa", "https://www.lattafa-usa.com/products/khamrah"]
-        self.assertEqual(cb.candidates(urls, {"brand": "Lattafa", "name": "Ana Abiyedh"}), urls[1::-1])
-        self.assertEqual(cb.candidates(urls, {"brand": "Lattafa", "name": "Khamrah"}), [urls[3], urls[2]])
+        self.assertEqual(cb.candidates(cb.index(urls), {"brand": "Lattafa", "name": "Ana Abiyedh"}), urls[1:2])   # not "Coral": another perfume
+        self.assertEqual(cb.candidates(cb.index(urls), {"brand": "Lattafa", "name": "Khamrah"}), [urls[3]])
         eros = ["https://perfumania.com/products/eros-gift-set", "https://perfumania.com/products/eros-eau-de-toilette-for-men"]
-        self.assertEqual(cb.candidates(eros, {"brand": "Versace", "name": "Eros"})[0], eros[1])
+        self.assertEqual(cb.candidates(cb.index(eros), {"brand": "Versace", "name": "Eros"})[0], eros[1])
 
     def test_candidates_at_shops(self):
         # skins.nl (2026-12-09 night: 14 pages read, none a perfume): product addresses end in a number, every product
@@ -185,26 +185,26 @@ class Brands(unittest.TestCase):
                  "https://www.skins.nl/l-objet/bois-sauvage-eau-de-parfum/147965/",
                  "https://www.skins.nl/calvin-klein/ck-one-eau-de-toilette/120001/",
                  "https://www.skins.nl/blog/vind-jouw-signature-fragrance"]
-        got = cb.candidates(skins, {"brand": "L'Objet", "name": "Bois Sauvage"}, brand_in_url=True)
+        got = cb.candidates(cb.index(skins), {"brand": "L'Objet", "name": "Bois Sauvage"}, brand_in_url=True)
         self.assertEqual(len(got), 1, got)
         self.assertIn("/l-objet/bois-sauvage-eau-de-parfum/", got[0])
-        self.assertEqual(cb.candidates(skins, {"brand": "Calvin Klein", "name": "ck one"}, brand_in_url=True), [skins[4]])
-        self.assertEqual(cb.candidates(skins, {"brand": "Chloé", "name": "Signature"}, brand_in_url=True), [])
+        self.assertEqual(cb.candidates(cb.index(skins), {"brand": "Calvin Klein", "name": "ck one"}, brand_in_url=True), [skins[4]])
+        self.assertEqual(cb.candidates(cb.index(skins), {"brand": "Chloé", "name": "Signature"}, brand_in_url=True), [])
         # ausliebezumduft.de: another house's "Bleu" is not Bleu de Chanel when the shop puts the brand in its addresses.
         az = ["https://www.ausliebezumduft.de/products/parfums-de-rosine-les-extravagants-bleu-abysse",
               "https://www.ausliebezumduft.de/en/products/parfums-de-rosine-les-extravagants-bleu-abysse",
               "https://www.ausliebezumduft.de/products/chanel-bleu-de-chanel-eau-de-parfum"]
-        self.assertEqual(cb.candidates(az, {"brand": "Chanel", "name": "BLEU DE CHANEL"}, brand_in_url=True), [az[2]])
+        self.assertEqual(cb.candidates(cb.index(az), {"brand": "Chanel", "name": "BLEU DE CHANEL"}, brand_in_url=True), [az[2]])
         # The brand as one word ("lobjet") or by another name (YSL in the address as yves-saint-laurent) counts too.
-        self.assertEqual(cb.candidates(["https://www.ausliebezumduft.de/products/lobjet-bois-sauvage"],
+        self.assertEqual(cb.candidates(cb.index(["https://www.ausliebezumduft.de/products/lobjet-bois-sauvage"]),
                                        {"brand": "L'Objet", "name": "Bois Sauvage"}, brand_in_url=True), ["https://www.ausliebezumduft.de/products/lobjet-bois-sauvage"])
         lyko = ["https://lyko.com/sv/yves-saint-laurent/yves-saint-laurent-libre-edp-intense-50-ml"]
-        self.assertEqual(cb.candidates(lyko, {"brand": "Yves Saint Laurent", "name": "Libre Intense"}, brand_in_url=True), lyko)
+        self.assertEqual(cb.candidates(cb.index(lyko), {"brand": "Yves Saint Laurent", "name": "Libre Intense"}, brand_in_url=True), lyko)
         # mecca.com lists pictures in its sitemap: never opened as pages.
         mecca = ["https://contenthub-delivery.mecca.com/api/public/content/I-031308-M1-MaisonMargiela-JazzClub-Edt-x.jpg",
                  "https://www.mecca.com/en-au/maison-margiela/jazz-club-edt-V-031308/",
                  "https://www.mecca.com/en-nz/maison-margiela/jazz-club-edt-V-031308/"]
-        self.assertEqual(cb.candidates(mecca, {"brand": "Maison Margiela", "name": "REPLICA Jazz Club"}, brand_in_url=True), [mecca[1]])
+        self.assertEqual(cb.candidates(cb.index(mecca), {"brand": "Maison Margiela", "name": "REPLICA Jazz Club"}, brand_in_url=True), [mecca[1]])
         # Only perfumania.com leaves the brand out of some addresses ("ari-gift-set"): it isn't asked for there.
         self.assertNotIn("perfumania.com", cb.BRAND_IN_URL)
         self.assertTrue({"skins.nl", "ausliebezumduft.de", "mecca.com", "lyko.com", "escentual.com"} <= cb.BRAND_IN_URL)
@@ -251,15 +251,15 @@ class Brands(unittest.TestCase):
     def test_category_pages_are_not_opened(self):
         urls = ["https://www.kicks.se/versace/serie/eros", "https://www.parfumcenter.nl/parfum/parfum-heren/versace/eros.html",
                 "https://www.parfumcenter.nl/versace-eros-100ml-eau-de-toilette-spray.html"]
-        self.assertEqual(cb.candidates(urls, {"brand": "Versace", "name": "Eros", "conc": "edt"}, True), urls[2:])
+        self.assertEqual(cb.candidates(cb.index(urls), {"brand": "Versace", "name": "Eros", "conc": "edt"}, True), urls[2:])
 
     def test_the_bottle_before_the_rest(self):
         # The right concentration first; a body lotion or aftershave only after every perfume.
         urls = ["https://x.com/products/dior-sauvage-balm", "https://x.com/products/dior-sauvage-parfum",
                 "https://x.com/products/dior-sauvage-eau-de-toilette-spray-for-men-100-ml", "https://x.com/products/dior-sauvage-elixir"]
-        self.assertEqual(cb.candidates(urls, {"brand": "Dior", "name": "Sauvage", "conc": "edt"}, True)[0], urls[2])
-        self.assertEqual(cb.candidates(urls, {"brand": "Dior", "name": "Sauvage", "conc": "parfum"}, True)[0], urls[1])
-        self.assertNotIn(urls[0], cb.candidates(urls, {"brand": "Dior", "name": "Sauvage", "conc": "edt"}, True))
+        self.assertEqual(cb.candidates(cb.index(urls), {"brand": "Dior", "name": "Sauvage", "conc": "edt"}, True)[0], urls[2])
+        self.assertEqual(cb.candidates(cb.index(urls), {"brand": "Dior", "name": "Sauvage", "conc": "parfum"}, True)[0], urls[1])
+        self.assertNotIn(urls[0], cb.candidates(cb.index(urls), {"brand": "Dior", "name": "Sauvage", "conc": "edt"}, True))
 
 
 class Seeds(unittest.TestCase):
@@ -273,6 +273,52 @@ class Seeds(unittest.TestCase):
         self.assertTrue(all(cb.key(x["name"], x["brand"]) for x in got))
         self.assertTrue(all(x["conc"] in ("edp", "edt", "edc", "parfum", "extrait") and x["gender"] in "mfu" for x in got))
         self.assertEqual(concs[("mfk", "baccarat rouge 540")], {"edp", "extrait"})   # told apart on a page without one
+
+
+class Discover(unittest.TestCase):
+    SHOPS = {
+        "mecca.com": ["https://www.mecca.com/en-au/byredo/mojave-ghost-edp-V-048306/", "https://www.mecca.com/en-au/byredo/mojave-ghost-hand-cream-V-1/"],
+        "escentual.com": ["https://www.escentual.com/products/byredo-mojave-ghost-eau-de-parfum-spray-50ml",
+                          "https://www.escentual.com/products/prada-infusion-d-iris-eau-de-parfum-spray",
+                          "https://www.escentual.com/products/prada-luna-rossa-eau-de-toilette-spray"],
+        "kicks.se": ["https://www.kicks.se/prada-infusion-diris-edp-100-ml", "https://www.kicks.se/byredo-only-here-edp-50-ml"]}
+
+    def found(self, have=()):
+        return cb.discover({d: cb.index(u) for d, u in self.SHOPS.items()}, dict(have), {"prada": "Prada"})
+
+    def test_sold_by_two_shops(self):
+        # Byredo is a house only the shop's folder names; one shop alone, or a hand cream, is nothing.
+        self.assertEqual([(x["brand"], x["name"], x["conc"], len(x["shops"])) for x in self.found()],
+                         [("byredo", "ghost mojave", "edp", 2), ("Prada", "diris infusion", "edp", 2)])
+        self.assertEqual([x["brand"] for x in self.found({("byredo", ("ghost", "mojave")): {"edp"}})], ["Prada"])
+
+    def test_the_page_gives_the_name(self):
+        it = self.found()[0]
+        self.assertEqual(cb.candidates(cb.index(self.SHOPS["escentual.com"]), it, True), self.SHOPS["escentual.com"][:1])
+        page = brand_page("Byredo Mojave Ghost Eau de Parfum Spray 50ml", "<p>Top notes: Ambrette, Nesberry</p>").replace(
+            '"name": "Byredo Mojave', '"brand": {"name": "BYREDO"}, "gtin13": "7340032806045", "name": "Byredo Mojave')
+        f, why = cb.parse_page(page, it, False, "https://x.com/products/byredo-mojave-ghost-edp", True)
+        self.assertEqual((why, f["brand"], f["name"], f["sizes"]), ("ok", "BYREDO", "Mojave Ghost", [50]))
+        self.assertEqual(cb.gtins_of({"gtin13": "7340032806045", "offers": [{"gtin": "123"}, {"gtin12": "3348901250146"}]}),
+                         [g for g in ("3348901250146", "7340032806045") if cb.obf.gtin_ok(g)])
+
+    def test_page_names(self):
+        for raw, brand, name in [("Giorgio Armani Code Parfum Refillable Spray", "Armani", "Code"),
+                                 ("YSL Libre Le Parfum 50ml", "Yves Saint Laurent", "Libre Le Parfum"),
+                                 ("Eros by Versace for Men Eau de Toilette Spray", "Versace", "Eros"),
+                                 ("Byredo - Bal d'Afrique - Eau de Parfum 100ml", "Byredo", "Bal d'Afrique")]:
+            self.assertEqual(cb.page_name(raw, brand), name, raw)
+
+    def test_houses_and_spellings(self):
+        for a, b, brand in [("Parfums de Marly - Valaya", "Valaya", "Parfums de Marly"), ("Infusion d'Iris", "Infusion diris", "Prada"),
+                            ("Maison Francis Kurkdjian Paris - Grand Soir", "Grand Soir", "Maison Francis Kurkdjian"),
+                            ("Angel's Powder", "angels powder", "Borntostandout"), ("Alien Refillable", "Alien", "Mugler")]:
+            self.assertEqual(cb.name_parts(a, brand), cb.name_parts(b, brand), a)
+        self.assertNotEqual(cb.name_parts("Delina Exclusif", "Parfums de Marly"), cb.name_parts("Delina", "Parfums de Marly"))
+
+    def test_a_perfume_named_after_who_it_is_for(self):
+        urls = ["https://www.escentual.com/products/burberry-her-eau-de-parfum-spray", "https://www.escentual.com/products/burberry-goddess-eau-de-parfum"]
+        self.assertEqual(cb.candidates(cb.index(urls), {"brand": "Burberry", "name": "Her", "conc": "edp"}, True), urls[:1])
 
 
 if __name__ == "__main__":

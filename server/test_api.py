@@ -588,6 +588,14 @@ class ApiTest(unittest.TestCase):
         install = str(uuid.uuid4())
         codes = [fact(install, name=f"Perfume {i}")[0] for i in range(31)]
         self.assertEqual(codes[-1], 429)
+
+    def test_our_crawler_is_known_by_its_id_file(self):
+        path = os.path.join(os.path.dirname(app.DB_PATH), "crawl_notino.id")
+        self.assertIsNone(app.crawler_key())
+        with open(path, "w") as f:
+            f.write("0f8fad5b-d9cb-469f-a165-70867728950e\n")
+        self.addCleanup(os.remove, path)
+        self.assertEqual(app.crawler_key(), app.hashlib.sha256(app.SALT + b"0f8fad5b-d9cb-469f-a165-70867728950e").hexdigest()[:32])
         self.assertEqual(report()[0], 201)   # prices have their own limits
 
     def test_old_facts_unlinked_from_installs(self):

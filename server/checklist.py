@@ -17,6 +17,9 @@ import pages
 
 TEXT_LANGS = ("nl", "de", "fr", "es", "it", "pt", "pl", "tr")   # the languages that get their own texts
 SHOW = 80
+# Looked at on 2026-12-23: real but rare notes (or a word whose meaning isn't clear); they stay as the shop wrote them.
+CHECKED = {"goldenwood alaska", "cedarwood alaska", "grapevine", "orange peel", "maninka", "strawberry apple", "carrot blossom", "doftranka",
+           "sesamolja", "palmboom", "acacia farnesiana", "pomarose", "nesberry"}
 
 
 def unknown_notes(con):
@@ -24,7 +27,7 @@ def unknown_notes(con):
     con.row_factory = sqlite3.Row
     n = Counter()
     for r in con.execute("SELECT * FROM catalog"):
-        n.update({x["name"] for t in catalog.row_out(r, full=True)["notes"].values() for x in t if not x.get("en")})
+        n.update({x["name"] for t in catalog.row_out(r, full=True)["notes"].values() for x in t if not x.get("en") and catalog.note_key(x["name"]) not in CHECKED})
     return n.most_common()
 
 

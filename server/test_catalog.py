@@ -364,8 +364,20 @@ class Build(unittest.TestCase):
                          ("Monoi-olie", "monoi"), ("Iris", "iris"), ("Pruim", "plum"), ("Anjer", "carnation"),
                          ("Ambroxan", "ambroxan"), ("Ozonische Noten", "ozonic"), ("Kruidige geurnoten", "spicy")]:
             self.assertEqual(catalog.note_key(raw), key, raw)
-        for junk in ("Bovenlichaam", "Noot", "Geurnoten", ""):
+        for raw, key in [("Vanilla Orchid", "orchid"), ("White Flowers", "floral"), ("Iced accord", "ice"), ("grønn mandel", "almond"),
+                         ("Rökelseackord", "incense"), ("Gedroogd Fruit", "dried fruit"), ("Black Cherry", "cherry"),
+                         ("African Orange Flower", "orange blossom")]:
+            self.assertEqual(catalog.note_key(raw), key, raw)
+        for junk in ("Bovenlichaam", "Noot", "Geurnoten", "", "White", "Fresh Spicy"):
             self.assertEqual(catalog.note_key(junk), "", junk)
+
+    def test_lists_without_commas(self):
+        for raw, notes in [("Koriander Basilicum Grapefruit", ["Koriander", "Basilicum", "Grapefruit"]),
+                           ("Bulgaarse Roos Jasmijn Oranjebloesem", ["Bulgaarse Roos", "Jasmijn", "Oranjebloesem"]),
+                           ("Zwarte bes Fresia Tangerine", ["Zwarte bes", "Fresia", "Tangerine"]),
+                           ("sandel-en cederhout", ["sandel", "cederhout"]), ("strawberry apple", ["strawberry apple"]),
+                           ("Lily of the Valley", ["Lily of the Valley"]), ("Goldenwood uit Alaska", ["Goldenwood uit Alaska"])]:
+            self.assertEqual(catalog.tier_notes([raw], "top"), notes, raw)
 
     def test_each_note_once(self):
         con = db()

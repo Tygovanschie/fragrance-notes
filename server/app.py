@@ -99,6 +99,7 @@ MAX_FACTS_BODY = 4096
 # Facts: a page sends one report, so far fewer per install than prices.
 FACT_LIMITS = [(600, 30), (86400, 120)]
 GLOBAL_FACT_LIMIT = (3600, 3000)
+CRAWLER_LIMITS = [(600, 100), (86400, 1500)]   # our own nightly crawler (crawl_brands.py), known by its private id file
 LIMITS = [(600, 60), (86400, 500)]   # per install: 60 reports / 10 min, 500 / day (a page sends up to 8 sizes)
 GLOBAL_LIMIT = (3600, 5000)          # all installs together
 # Outliers are never rejected or deleted, only left out when stats are calculated (on every GET):
@@ -530,6 +531,14 @@ def validate_facts(body):
         "families": text_list(body.get("families"), "families", 6, 40),
         "year": year,
     }
+
+
+def crawler_key():
+    try:
+        with open(os.path.join(os.path.dirname(DB_PATH), "crawl_notino.id")) as f:
+            return hashlib.sha256(SALT + f.read().strip().encode()).hexdigest()[:32]
+    except OSError:
+        return None
 
 
 def add_facts(install, f):
@@ -1223,7 +1232,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {"error": "invalid JSON"})
             return self.reply(201, {"ok": True, "new": n})
         if path == "/facts":
-            for k, lim in (("f:" + key, FACT_LIMITS), ("f:*", [GLOBAL_FACT_LIMIT])):
+            for k, lim in (("f:" + key, CRAWLER_LIMITS if key == crawler_key() else FACT_LIMITS), ("f:*", [GLOBAL_FACT_LIMIT])):
                 wait = LIMITER.allow(k, lim)
                 if wait:
                     return self.reply(429, {"error": "too many reports"}, [("Retry-After", str(wait))])
@@ -1290,6 +1299,8 @@ def catalog_loop():
                 # What the website shows: only what passed the checks (gate.py).
                 line = gate.run(con)
             print(f"catalog rebuilt: {n} perfumes; {line}", flush=True)
+            with db() as con:
+                pages.index(con)   # here, so no visitor waits for it
             if os.environ.get("PAGE_IMAGES", "1") != "0":
                 with db() as con:
                     got = pages.refresh_images(con)

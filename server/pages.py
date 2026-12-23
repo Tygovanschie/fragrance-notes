@@ -345,6 +345,7 @@ def ml(v):
 # ---------- the published set, cached until the catalog changes ----------
 
 _cache = {"stamp": None, "index": None}
+_building = threading.Lock()
 
 
 def index(con):
@@ -354,6 +355,18 @@ def index(con):
     stamp = (gate.version(con),) + tuple(con.execute("SELECT MAX(updated), COUNT(*) FROM catalog").fetchone())
     if _cache["stamp"] == stamp:
         return _cache["index"]
+    # Building takes seconds: one thread does it, the other visitors get the index of an hour ago meanwhile.
+    if not _building.acquire(blocking=_cache["index"] is None):
+        return _cache["index"]
+    try:
+        if _cache["stamp"] != stamp:
+            _cache.update(stamp=stamp, index=_build_index(con))
+        return _cache["index"]
+    finally:
+        _building.release()
+
+
+def _build_index(con):
     perfumes = gate.published(con)
     if perfumes is None:
         perfumes = [catalog.row_out(r, full=True) for r in
@@ -383,10 +396,8 @@ def index(con):
         b = brands.setdefault(slug(p["brand"]), {"name": p["brand"], "perfumes": []})
         b["perfumes"].append(p)
     versions = related.lines(perfumes)
-    idx = {"perfumes": perfumes, "byId": {p["id"]: p for p in perfumes}, "notes": notes, "brands": brands,
-           "versions": versions, "similar": related.similar(perfumes, versions)}
-    _cache.update(stamp=stamp, index=idx)
-    return idx
+    return {"perfumes": perfumes, "byId": {p["id"]: p for p in perfumes}, "notes": notes, "brands": brands,
+            "versions": versions, "similar": related.similar(perfumes, versions)}
 
 
 # ---------- photos from Open Beauty Facts ----------

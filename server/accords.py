@@ -144,6 +144,11 @@ NOTES.update({
     "chamomile": {"aromatic": .7, "floral": .4, "sweet": .2}, "hawthorn": {"floral": .8, "powdery": .4},
     "mace": {"warm spicy": 1}, "coumarin": {"sweet": .7, "powdery": .5, "vanilla": .3},
     "tomato leaf": {"green": 1, "aromatic": .3}, "peru balsam": {"balsamic": 1, "vanilla": .5, "warm spicy": .3},
+    "angelica": {"aromatic": .8, "green": .5, "musky": .3}, "truffle": {"earthy": 1, "gourmand": .2},
+    "cotton candy": {"sweet": 1, "gourmand": .8}, "immortelle": {"sweet": .6, "aromatic": .5, "warm spicy": .3},
+    "carrot seed": {"earthy": .6, "powdery": .5, "woody": .2}, "red currant": {"fruity": 1, "fresh": .3},
+    "dried fruit": {"fruity": .9, "sweet": .7}, "ice": {"fresh": 1, "aquatic": .4}, "cotton": {"fresh": .7, "powdery": .5, "musky": .3},
+    "clearwood": {"woody": .8, "earthy": .5},
 })
 FAMILIES = {
     "spicy": {"warm spicy": .6, "fresh spicy": .3}, "oriental": {"amber": .8, "warm spicy": .3, "sweet": .3},

@@ -85,12 +85,19 @@ def _cos(a, b):
     return dot / (math.sqrt(sum(x * x for x in a.values())) * math.sqrt(sum(x * x for x in b.values())))
 
 
+def _unit(v):
+    size = math.sqrt(sum(x * x for x in v.values())) or 1
+    return {k: x / size for k, x in v.items()}
+
+
 def similar(perfumes, versions=None):
     """{id: [(other id, score 0-1, [shared notes])]} best first, without the perfume's own line."""
     versions = versions if versions is not None else lines(perfumes)
     vecs = {p["id"]: note_vector(p) for p in perfumes}
     accs = {p["id"]: dict(accords.main_accords(p)) for p in perfumes}
     own = {p["id"]: {k for k, w in vecs[p["id"]].items() if w >= min(TIER_W.values())} for p in perfumes}
+    keys = {i: set(v) for i, v in vecs.items()}
+    nv, av = ({i: _unit(v) for i, v in x.items()} for x in (vecs, accs))   # every pair is compared: lengths only once
     out = {}
     for p in perfumes:
         i, same = p["id"], set(versions.get(p["id"], ()))
@@ -99,12 +106,16 @@ def similar(perfumes, versions=None):
             j = q["id"]
             if j == i or j in same:
                 continue
+            both = keys[i] & keys[j]
+            if len(both) < MIN_SHARED:
+                continue
             shared = own[i] & own[j]
             # A note of one and its general form in the other ("pink pepper" / "pepper") count as shared too.
-            near = {k for k in set(vecs[i]) & set(vecs[j]) if k not in shared}
-            if len(shared) + 0.5 * len(near) < MIN_SHARED:
+            if len(shared) + 0.5 * len(both - shared) < MIN_SHARED:
                 continue
-            score = NOTES_SHARE * _cos(vecs[i], vecs[j]) + (1 - NOTES_SHARE) * _cos(accs[i], accs[j])
+            a, b = av[i], av[j]
+            score = (NOTES_SHARE * sum(nv[i][k] * nv[j][k] for k in both)
+                     + (1 - NOTES_SHARE) * sum(x * b[k] for k, x in a.items() if k in b))
             if score >= MIN_SCORE:
                 found.append((j, round(score, 3), sorted(shared, key=lambda k: -vecs[i][k] - vecs[j][k])))
         found.sort(key=lambda x: (-x[1], x[0]))

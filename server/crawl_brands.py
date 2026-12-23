@@ -10,7 +10,8 @@ Safe on purpose, because brand notes are confirmed straight away:
 Also a few shops that allow bots and list notes in the page (SHOPS, agreed 2026-12-08): the same reading, plus the
 page's brand must be ours; their notes count as one shop each, like the extension's.
 Polite like crawl_notino.py (robots.txt, its user agent, DELAY between requests, a site stops at its first refusal).
-Runs on the host:  python3 crawl_brands.py [--dry-run] [--max N]
+Since 2026-12-23 it also finds perfumes the catalog doesn't have (discover): sold by at least two of the SHOPS.
+Runs on the host:  python3 crawl_brands.py [--dry-run]
 """
 import datetime
 import html
@@ -24,6 +25,7 @@ import accords
 import catalog
 import crawl_notino as cn
 import missing
+import obf
 
 STATE = os.path.join(os.path.dirname(cn.DB), "crawl_brands.json")
 SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_perfumes.txt")
@@ -45,7 +47,8 @@ BRAND_IN_URL = set(SHOPS) - {"perfumania.com"}
 # Help, blog, info and category pages (kicks.se "/serie/", parfumcenter.nl "/parfum/parfum-heren/"), and pictures, are never a product (skins.nl "/faq/…-in-one-of-your-boutiques" for ck one).
 NOT_PRODUCT = re.compile(r"/(?:faq|blogs?|help|service|klantenservice|pages|news|magazine|serie|grupp|parfum-(?:heren|dames))/|\.(?:jpe?g|png|webp|gif|pdf)$", re.I)
 MAX_SITEMAPS = 10
-MAX_PAGES = 40   # product pages opened per site per night
+MAX_PAGES = 100   # product pages opened per site per night (17 minutes at one per 10 seconds)
+FOLDERS = {"products", "collections", "parfum", "parfums", "perfume", "perfumes", "fragrance", "fragrances", "doft", "dam", "herr"}   # address parts that are no house
 # Also Scandinavian ("Top:", "Hjerte:", "Bundnoter"), Dutch ("Hartnoten") and German ("Kopfnote").
 LABELS = {"top": r"top|topp|head|kopf", "heart": r"heart|middle|mid|hjerte|hjärta?|hart|herz", "base": r"base|bas|basis|bund"}
 # "Top Notes", "Base Note:", "Mid: Coconut, Praline": a label alone on its line, or with a colon before the notes
@@ -62,11 +65,12 @@ CONC_WORDS = [(r"extrait(?: de parfum)?", "extrait"), (r"eau de parfum|\bedp\b",
 SIZE = re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:ml\b|(?:fl\.?\s?)?oz\b\.?)", re.I)
 GENDERS = {"homme": "m", "femme": "f"}   # the words catalog.name_key writes for men and women
 # Address words that say nothing about which perfume it is, and products that aren't the bottle itself.
-PLAIN_WORDS = set("eau de du parfum toilette cologne edp edt edc perfume spray for by p ml oz fl men man mens women woman womens unisex".split())
+PLAIN_WORDS = set("eau de du parfum toilette cologne edp edt edc perfume spray for by p ml oz fl men man mens women woman womens unisex refillable navulbaar".split())
 NOT_BOTTLE = set("gift set coffret kit refill travel giftset sample body lotion shower gel deodorant stick balm aftershave cream soap "
-                 "oil wash lipstick bodylotion mist".split())
+                 "oil wash lipstick bodylotion mist candle hand hair mascara deo deostick soap duo mini miniature".split())
 # Known note spellings for running text, longest first; fragrance families ("woody", "fresh") and everyday words are not notes.
-SPELLINGS = sorted((v for v, c in catalog.NOTE_CANON.items() if c not in accords.FAMILIES and v not in catalog.PROSE_NOISE),
+SPELLINGS = sorted((v for v, c in catalog.NOTE_CANON.items() if c not in accords.FAMILIES and v not in catalog.PROSE_NOISE
+                    and v not in ("ice", "iced", "eis", "ijs", "cotton", "currant", "bourbon")),   # a note in a list, not in a story
                    key=len, reverse=True)
 
 
@@ -84,12 +88,33 @@ def key(name, brand):
     return catalog.name_key(s, catalog.brand_key(brand))
 
 
+def without_house(name, brand):
+    """The name without a house whose words the key keeps: "Parfums de Marly - Valaya" -> "Valaya"."""
+    name = re.sub(r"(?i)\bkurkdjian paris\b", "Kurkdjian", name)   # "Yves Saint Laurent Paris" is a perfume
+    house = catalog.plain(brand)
+    if set(house.split()) <= catalog.brand_words(catalog.brand_key(brand)):
+        return name
+    words = name.split()
+    for i in range(len(words)):
+        for n in range(len(house.split()), len(house.split()) + 2):   # "&" and "-" are words here, not in plain()
+            if catalog.plain(" ".join(words[i:i + n])) == house and len(words) > n:
+                return " ".join(words[:i] + words[i + n:]).strip(" -–")
+    return name
+
+
+def glue(words, house=()):
+    """"infusion d iris" and "infusion diris" are one name in addresses, "angel s" and "angels" too; "terre d hermes" is
+    "terre"."""
+    s = re.sub(r"\b([dl]) (?=[a-z]{2})", r"\1", re.sub(r"(?<=[a-z]{2}) s\b", "s", " ".join(words)))
+    return [w for w in s.split() if w not in ("d", "l") and not (w[0] in "dl" and w[1:] in house)]
+
+
 def name_parts(name, brand):
     """(the words that make the name, the gender it says): "Fierce Cologne for Men by Abercrombie & Fitch" ->
     (["fierce"], "m"). In any order: "Myrrh & Tonka Intense" is "Intense Myrrh & Tonka"."""
-    words = key(name, brand).split()
+    words = glue(key(without_house(name, brand), brand).split(), catalog.brand_words(catalog.brand_key(brand)))
     said = {GENDERS[w] for w in words if w in GENDERS}
-    return sorted(w for w in words if w not in GENDERS and w not in ("by", "unisex")), said.pop() if len(said) == 1 else None
+    return sorted(w for w in words if w not in GENDERS and w not in ("by", "unisex", "refillable", "navulbaar")), said.pop() if len(said) == 1 else None
 
 
 def not_same(name, item, url=""):
@@ -160,13 +185,15 @@ def label_notes(ls):
                         break
                     if catalog.note_key(x) in catalog.NOTE_EN:   # armaf.com's "Nutty Notes" is skipped, not the end
                         notes.append(x.strip(" ."))
+        if tier == "listed":   # skins.nl also puts "Sprankelend" (sparkling) there
+            notes = [n for n in notes if catalog.note_key(n) in catalog.NOTE_EN]
         if notes and not any(len(n.split()) > 4 for n in notes):
             found[tier] = notes
     return found
 
 
 def cn_split(s):
-    return [n for n in (x.strip(" .") for x in re.split(r"\s*(?:[,;](?:\s*(?:and|en|och|und)\s)?|\s(?:&|and|en|och|und)\s)\s*", s, flags=re.I)) if 2 <= len(n) <= 40][:15]
+    return [n for n in (x.strip(" .") for x in re.split(r"\s*(?:[,;](?:\s*(?:and|en|och|og|und)\s)?|\s(?:&|and|en|och|og|und)\s)\s*", s, flags=re.I)) if 2 <= len(n) <= 40][:15]
 
 
 def product_ld(page):
@@ -192,6 +219,31 @@ def same_brand(ld, name, item):
         return True
     words = set(catalog.plain(name).split())
     return any(set(w.split()) <= words for w in [bk] + [a for a, k in catalog.BRAND_ALIASES.items() if k == bk])
+
+
+def page_name(name, brand):
+    """A shop's product name without the house, size, concentration and "spray for women": "Byredo Mojave Ghost Eau de
+    Parfum Spray 100ml" -> "Mojave Ghost". For perfumes we don't have yet; the others keep our name."""
+    for rx in [SIZE.pattern] + [rx for rx, _ in CONC_WORDS] + [r"\b(?:refillable |natural )?spray\b", r"\brefillable\b", r"\bfor (?:wom[ae]n|m[ae]n)\b", r"\([^)]*\)"]:
+        name = re.sub(r"(?<!\ble )(?:" + rx + ")", " ", name, flags=re.I)   # "Libre Le Parfum" is its name
+    words = name.split()
+    for form in sorted(brand_forms(catalog.brand_key(brand)) + [catalog.plain(brand)], key=len, reverse=True):
+        for n in range(len(words) - 1, 0, -1):
+            if catalog.plain(" ".join(words[:n])) == form:
+                words = words[n:]
+                break
+            if catalog.plain(" ".join(words[-n:])) == "by " + form:
+                words = words[:-n]
+                break
+    return " ".join(words).strip(" -–|,.")
+
+
+def gtins_of(ld):
+    """The barcodes of the product itself (they bring its bottle photo and let the extension find it)."""
+    offers = ld.get("offers")
+    out = {re.sub(r"^0(?=\d{13}$)", "", str(v)) for d in [ld] + (offers if isinstance(offers, list) else [offers]) if isinstance(d, dict)
+           for k, v in d.items() if k.startswith("gtin")}
+    return sorted(g for g in out if re.fullmatch(r"\d{12,13}", g) and obf.gtin_ok(g))[:8]
 
 
 def parse_page(page, item, ambiguous, url="", shop=False):
@@ -223,8 +275,17 @@ def parse_page(page, item, ambiguous, url="", shop=False):
     if not any(notes.values()):
         return None, "no notes"
     lang = re.search(r'<html[^>]*\blang="([a-zA-Z]{2})', page)
-    return {"shop": None, "perfumeId": None, "brand": item["brand"], "name": item["name"], "conc": item["conc"],
-            "gender": None, "sizes": [], "gtins": [], "notes": notes, "families": [],
+    brand, ours, gender = item["brand"], item["name"], None
+    if item.get("new"):   # the shop's spelling: ours is only the words of an address
+        b = ld.get("brand")
+        b = b.get("name") if isinstance(b, dict) else b
+        brand = str(b) if b and catalog.brand_key(str(b)) == catalog.brand_key(brand) else brand.title() if brand.islower() else brand
+        ours, gender = page_name(name, brand), name_parts(name, brand)[1]
+        if not ours:
+            return None, "no name"
+    ml = re.search(r"\b(\d{1,3})\s?ml\b", name, re.I)
+    return {"shop": None, "perfumeId": None, "brand": brand, "name": ours, "conc": item["conc"],
+            "gender": gender, "sizes": [int(ml.group(1))] if ml else [], "gtins": gtins_of(ld), "notes": notes, "families": [],
             "lang": lang.group(1).lower() if lang else "en", "year": None}, "ok"
 
 
@@ -244,38 +305,111 @@ def product_urls(site):
     return urls
 
 
-def candidates(urls, item, brand_in_url=False):
-    """At most 2 addresses whose name part holds every word of the name, fewest other words first. Each product once
-    (shops list it per language: /de/, /en/, /fr/), never help or blog pages or pictures, and with brand_in_url only
-    addresses that name our brand (or another name of it: yves-saint-laurent for YSL, lobjet for L'Objet)."""
-    words = key(item["name"], item["brand"]).split()
-    bk = catalog.brand_key(item["brand"])
-    forms = [bk] + [a for a, k in catalog.BRAND_ALIASES.items() if k == bk]
-    out = []
+def index(urls):
+    """The product addresses of one shop by the words in their name part: {"all": [(address, words of the whole path,
+    words of the name part, name part)], "by": {word: places in "all"}}. Built once per night: a shop lists up to 85,000
+    addresses and hundreds of perfumes are looked up in them. A product listed per language (/de/, /en/) counts once."""
+    pages = {}
     for u in urls:
         path = urllib.parse.urlsplit(u).path.lower()
-        if NOT_PRODUCT.search(path):
+        if NOT_PRODUCT.search(path) or re.match(r"/(?:c|collections)/[^/]+/?$", path) or "skins.nl/" in u and not re.search(r"/\d+/$", path):   # there a line's page has no number
             continue
         # The name part: the last part with letters (skins.nl ends in a number: "…/bois-sauvage-eau-de-parfum/147947/").
-        name_part = next((x for x in reversed(path.split("/")) if re.search(r"[a-z]", x)), "")
+        parts = [x for x in path.split("/") if re.search(r"[a-z]", x)]
+        if parts and (tuple(parts[-2:]) not in pages or u < pages[tuple(parts[-2:])][0]):
+            pages[tuple(parts[-2:])] = (u, path, re.sub(r"\.html?$", "", parts[-1]))
+    out = {"all": [], "by": {}}
+    for u, path, name_part in pages.values():
         slug = [w for w in re.split(r"[^a-z0-9]+", name_part) if w]
-        if not (words and all(w in slug for w in words)):
+        slug = glue(slug)
+        for w in set(slug):
+            out["by"].setdefault(w, []).append(len(out["all"]))
+        out["all"].append((u, path, slug, name_part))
+    return out
+
+
+def brand_forms(bk):
+    """A house as shops write it in an address: "ysl", "yves saint laurent"."""
+    return [bk] + [a for a, k in catalog.BRAND_ALIASES.items() if k == bk]
+
+
+def candidates(idx, item, brand_in_url=False):
+    """At most 2 addresses whose name part holds every word of the name, fewest other words first. Each product once,
+    never help or blog pages or pictures (index), and with brand_in_url only addresses that name our brand (or another
+    name of it: yves-saint-laurent for YSL, lobjet for L'Objet)."""
+    words, our = name_parts(item["name"], item["brand"])
+    forms = brand_forms(catalog.brand_key(item["brand"]))
+    out = []
+    # "Burberry Her", "Dior Homme": nothing but the house and who it's for.
+    gendered = {"m": catalog.MALE_WORDS, "f": catalog.FEMALE_WORDS}.get(our, ()) if not words else ()
+    for i in (sorted({i for w in gendered for i in idx["by"].get(w, [])}) if gendered else
+              min((idx["by"].get(w, []) for w in words), key=len, default=[])):
+        u, path, slug, name_part = idx["all"][i]
+        if not all(w in slug for w in words):
             continue
         if brand_in_url:
             pw = set(re.split(r"[^a-z0-9]+", path))
             if not any(set(f.split()) <= pw or f.replace(" ", "") in pw for f in forms):
                 continue
-        # A gift set, refill or body lotion only after the bottle itself (perfumania.com "eros-gift-set"), and the right
-        # concentration first.
+        # A gift set, candle or body lotion, or another concentration, isn't opened.
         conc = conc_of(" ".join(slug))
-        rest = [w for w in slug if w not in words and w not in PLAIN_WORDS and not w.isdigit()]
-        out.append((bool(NOT_BOTTLE & set(rest)), bool(conc and item.get("conc") and conc != item["conc"]), len(rest), len(slug), u, name_part))
+        if NOT_BOTTLE & set(slug) - set(words) or conc and item.get("conc") and conc != item["conc"]:
+            continue
+        said = {g for g, ws in (("m", catalog.MALE_WORDS), ("f", catalog.FEMALE_WORDS)) if ws & set(slug)}
+        if (our or item.get("gender")) in ("m", "f") and said and (our or item["gender"]) not in said:
+            continue
+        house = {x for f in forms + [catalog.plain(item["brand"])] for w in f.split() for x in (w, "d" + w, "l" + w)}
+        rest = [w for w in slug if w not in words and w not in PLAIN_WORDS | catalog.MALE_WORDS | catalog.FEMALE_WORDS
+                and w not in house and not re.fullmatch(r"\d+(?:ml)?", w)]
+        if rest and not words:
+            continue
+        out.append((len(rest), bool(our and not said), not conc, len(slug), u, " ".join(w for w in slug if not re.fullmatch(r"\d+(?:ml)?|ml", w))))
     seen, found = set(), []
-    for *_, u, name_part in sorted(out):
-        if name_part not in seen:
-            seen.add(name_part)
+    for n, *_, u, same in sorted(out):   # words left over are another perfume ("delina-exclusif"); sizes are one page
+        if same not in seen and n == min(out)[0]:
+            seen.add(same)
             found.append(u)
     return found[:cn.CANDIDATES]
+
+
+def discover(shops, concs, brands):
+    """Perfumes the catalog doesn't have that at least two of the shops sell (a note needs two sources), the ones most
+    shops sell first, as items like missing.todo's. Read from the addresses alone: "/byredo/mojave-ghost-eau-de-parfum"
+    and "/products/byredo-mojave-ghost-edp-100ml" are one perfume. shops: {domain: index}; brands: {brand key: name}."""
+    forms, brands = {}, dict(brands)
+    for bk in list(brands):
+        for f in brand_forms(bk) + [catalog.plain(brands[bk])]:
+            forms[tuple(f.split())] = forms[(f.replace(" ", ""),)] = bk
+    for idx in shops.values():   # houses we don't have: a shop's folder ("/en/amouage/…") that names a house
+        for _, path, slug, _ in idx["all"]:
+            parts = [x for x in path.split("/") if re.search(r"[a-z]", x)]
+            if len(parts) > 1 and conc_of(" ".join(slug)) and re.fullmatch(r"[a-z0-9-]{4,40}", parts[-2]) and parts[-2] not in FOLDERS:
+                bk = forms.setdefault(tuple(parts[-2].split("-")), catalog.brand_key(parts[-2].replace("-", " ")))
+                brands.setdefault(bk, parts[-2].replace("-", " "))
+    found = {}
+    for dom, idx in shops.items():
+        for _, path, slug, _ in idx["all"]:
+            conc = conc_of(" ".join(slug))
+            if not conc or NOT_BOTTLE & set(slug):
+                continue
+            parts = [tuple(x.split("-")) for x in path.split("/") if x]
+            by = slug.index("by") + 1 if "by" in slug else 0
+            bk = next((forms[p] for p in parts[:-1] if p in forms), None) or next(
+                (forms[t] for i in {0, by} for n in range(5, 0, -1) if (t := tuple(slug[i:i + n])) in forms), None)
+            if not bk:
+                continue
+            # Without mecca.com's "V 048306", "3 4 oz" and lyko.com's "edp w".
+            words, said = name_parts(re.sub(r" [vi] \d{6}$| \d+ \d+ (?=(?:fl )?oz)|(?<= ed[pt]) [wum]\b", " ", " ".join(slug)), brands[bk])
+            words = tuple(w for w in words if w not in PLAIN_WORDS)
+            if words and conc not in concs.get((bk, words), ()):
+                x = found.setdefault((bk, words, conc), {"shops": set(), "said": set()})
+                x["shops"].add(dom)
+                x["said"] |= {said} - {None}
+    out = [{"id": f"new {bk}|{' '.join(words)}|{conc}", "brand": brands[bk], "name": " ".join(words), "conc": conc,
+            "gender": next(iter(x["said"]), None), "seen": [], "sites": [], "shops": x["shops"], "new": True}
+           for (bk, words, conc), x in found.items()
+           if len(x["shops"]) > 1 and len(x["said"]) < 2]   # men's and women's with one name: which is which isn't clear
+    return sorted(out, key=lambda x: (-len(x["shops"]), x["id"]))
 
 
 def seeds(concs, path=SEEDS):
@@ -296,52 +430,61 @@ def seeds(concs, path=SEEDS):
     return out
 
 
-def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=print, seed_file=SEEDS):
+def run(dry=False, sites=None, today=None, log=print, seed_file=SEEDS):
     import sqlite3
     today = today or datetime.date.today()
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     con = sqlite3.connect(f"file:{cn.DB}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     brand, shops = missing.todo(con)
-    concs, genders = {}, {}
+    concs, genders, names, have = {}, {}, {}, {}
     for r in con.execute("SELECT id, brand, name, conc, gender FROM catalog"):
-        genders[r["id"]] = r["gender"]
-        concs.setdefault((catalog.brand_key(r["brand"]), key(r["name"], r["brand"])), set()).add(r["conc"])
+        bk = catalog.brand_key(r["brand"])
+        genders[r["id"]], names[bk] = r["gender"], r["brand"]
+        concs.setdefault((bk, key(r["name"], r["brand"])), set()).add(r["conc"])
+        have.setdefault((bk, tuple(name_parts(r["name"], r["brand"])[0])), set()).add(r["conc"])
     con.close()
     for it in brand + shops:
         it["gender"] = genders.get(it["id"])
     new = seeds(concs, seed_file)
-    brand, shops = brand + [it for it in new if it["sites"]], [it for it in new if not it["sites"]] + shops
+    for it in new:
+        bk = catalog.brand_key(it["brand"])
+        names.setdefault(bk, it["brand"])
+        have.setdefault((bk, tuple(name_parts(it["name"], it["brand"])[0])), set()).add(it["conc"])
+
+    counts, stopped, idx, site = {}, [], {}, {}
+    for dom, base in {**SITES, **SHOPS}.items():   # every site's addresses first: discover compares the shops
+        try:
+            if sites is None or dom in sites:
+                site[dom] = sites[dom] if sites else cn.Site(base, lang="en")
+                idx[dom] = index(product_urls(site[dom]))
+        except cn.Blocked as e:
+            stopped.append(f"{dom}: {e}")
+    found = discover({d: x for d, x in idx.items() if d in SHOPS}, have, names)
+    for it in found:
+        concs.setdefault((catalog.brand_key(it["brand"]), key(it["name"], it["brand"])), set()).add(it["conc"])
 
     def due(sk):
-        s = state.get(sk)
-        return not s or (s["result"] != "sent" and (today - datetime.date.fromisoformat(s["day"])).days >= cn.RETRY_DAYS)
-    todo = {}   # {site: [(state key, item)]}; brand sites by the perfume's id (as before), shops by "shop id"
-    for it in brand:
-        dom = next((d for d in it["sites"] if d in SITES), None)
-        if dom and it["conc"] and due(it["id"]) and len(todo.get(dom, [])) < max_perfumes:
-            todo.setdefault(dom, []).append((it["id"], it))
-    for dom in SHOPS:
-        for it in brand + shops:
-            sk = f"{dom} {it['id']}"
-            if it["conc"] and dom not in it["seen"] and due(sk) and len(todo.get(dom, [])) < max_perfumes:
-                todo.setdefault(dom, []).append((sk, it))
-    counts, stopped = {}, []
-    for dom, items in todo.items():
+        s = state.get(sk)   # "not found" costs no page: the address list is read every night anyway
+        return not s or s["result"] == "not found" or (
+            s["result"] != "sent" and (today - datetime.date.fromisoformat(s["day"])).days >= cn.RETRY_DAYS)
+    for dom in idx:
         shop, pages = dom in SHOPS, 0
+        items = ([(f"{dom} {it['id']}", it) for it in brand + new + shops + found if dom not in it["seen"]] if shop else
+                 [(it["id"], it) for it in brand + new if dom in it["sites"]])
         try:
-            site = (sites or {}).get(dom) or cn.Site(SHOPS.get(dom) or SITES[dom], lang="en")
-            urls = product_urls(site)
             for sk, it in items:
+                if pages >= MAX_PAGES:
+                    break   # the night's page budget for this site is used: the rest stays due
+                if not it["conc"] or not due(sk):
+                    continue
                 result = "not found"
                 amb = len(concs.get((catalog.brand_key(it["brand"]), key(it["name"], it["brand"])), ())) > 1
-                for url in candidates(urls, it, dom in BRAND_IN_URL):
-                    if pages >= MAX_PAGES:
-                        break
+                for url in candidates(idx[dom], it, dom in BRAND_IN_URL):
                     pages += 1
-                    facts, why = parse_page(site.product(url), it, amb, url, shop)
+                    facts, why = parse_page(site[dom].product(url), it, amb, url, shop)
                     log(f"  {dom} {it['brand']} {it['name']} ({it['conc']}): {url} -> {why}"
-                        + (f" {json.dumps({k: v for k, v in facts['notes'].items() if v}, ensure_ascii=False)}" if facts else ""))
+                        + (f" {facts['brand']} | {facts['name']} {json.dumps({k: v for k, v in facts['notes'].items() if v}, ensure_ascii=False)}" if facts else ""))
                     if not facts:
                         result = why.split(":")[0]
                         continue
@@ -350,10 +493,9 @@ def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=pri
                         raise cn.Blocked("our own API's daily limit")
                     result = "sent" if status == 201 else f"API {status}"
                     break
-                if pages >= MAX_PAGES and result == "not found":
-                    break   # the night's page budget for this site is used: the rest stays due
-                counts[result] = counts.get(result, 0) + 1
-                state[sk] = {"day": today.isoformat(), "result": result}
+                if result != "not found":
+                    counts[result] = counts.get(result, 0) + 1
+                    state[sk] = {"day": today.isoformat(), "result": result}
         except cn.Blocked as e:
             stopped.append(f"{dom}: {e}")
             if "our own API" in str(e):
@@ -362,11 +504,9 @@ def run(max_perfumes=cn.MAX_PERFUMES, dry=False, sites=None, today=None, log=pri
         with open(STATE + ".tmp", "w") as f:
             json.dump(state, f)
         os.replace(STATE + ".tmp", STATE)
-    line = "brands: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f" ({sum(map(len, todo.values()))} to try)"
+    line = "brands: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f" ({len(found)} new perfumes known from two shops)"
     return line + (f"; stopped: {'; '.join(stopped)}" if stopped else "")
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    n = int(args[args.index("--max") + 1]) if "--max" in args else cn.MAX_PERFUMES
-    print(run(max_perfumes=n, dry="--dry-run" in args), flush=True)
+    print(run(dry="--dry-run" in sys.argv), flush=True)
