@@ -784,7 +784,6 @@
   });
 
   $('.x').addEventListener('click', e => { e.stopPropagation(); close(); });
-  $('.hfav').addEventListener('click', e => { e.stopPropagation(); chrome.runtime.sendMessage({ type: 'open-favs' }).catch(() => {}); });
 
   // ---------- resizing (drag the inner corner) ----------
   function setSize(w, h) {
@@ -948,7 +947,7 @@
       // Not in the database and no notes on the page: a search on Fragrantica, opened as a normal tab (nothing is
       // fetched from it).
       const words = res.query || query || '';
-      html = esc(FN.t(S.lang, 'notInDb')) + (words ? `<br><a href="https://www.fragrantica.com/search/?query=${encodeURIComponent(words)}" target="_blank" rel="noopener noreferrer">${esc(FN.t(S.lang, 'lookFrag'))} ↗</a>` : '');
+      html = esc(FN.t(S.lang, 'notFound')) + (words ? `<br><a href="https://www.fragrantica.com/search/?query=${encodeURIComponent(words)}" target="_blank" rel="noopener noreferrer">${esc(FN.t(S.lang, 'lookFrag'))} ↗</a>` : '');
     } else {
       html = esc(FN.t(S.lang, 'failed'));
     }
@@ -1148,6 +1147,7 @@
         if (e.target.open === pricesOpen) return;
         pricesOpen = opts.pricesOpen = e.target.open;
       });
+      body.querySelector('details.people')?.addEventListener('toggle', e => { opts.peopleOpen = e.target.open; });
       body.querySelectorAll('img').forEach(img => img.addEventListener('error', () => {
         img.parentElement?.classList.add('noimg');
         img.remove();

@@ -46,11 +46,28 @@ assert.ok(html.includes('>Sauvage</text>') && html.includes('>&lt;Elixir&gt;</te
 assert.ok(html.includes(p.accords[0].bg), 'accord colour');
 assert.ok(/class="simc"[^]*?class="ph"/.test(html), 'similar card bottle');
 
+// The votes sit behind one closed line that names the most-voted answers; when to wear has no percentages.
+{
+  const v = (top) => ({ top, rows: [{ label: top, n: 2 }] });
+  const d = FN.panelData({ ...p, votes: { voters: 2, longevity: v('Lang'), sillage: v('Sterk'), gender: v('Heren') } }, 'nl');
+  const h = FN_UI.renderBody(d, S, {});
+  assert.ok(h.includes('<details class="votes people"><summary><h3>' + FN.t('nl', 'people') + '</h3>'), 'votes start folded');
+  assert.ok(/<span class="muted">\s*Sterk · Heren<\/span><\/summary>/.test(h), 'top answers on the closed line');
+  assert.ok(FN_UI.renderBody(d, S, { peopleOpen: true }).includes('people" open>'), 'stays open on a redraw');
+  assert.ok(!FN_UI.renderBody(d, { ...S, sections: { ...S.sections, longevity: false, sillage: false, priceValue: false, gender: false } }, {}).includes('votes people'), 'no line without votes');
+  assert.ok(!/class="wc[^>]*>[^]*?\d+%/.test(h.slice(h.indexOf('class="wear"'), h.indexOf('votes people'))) && h.includes('class="wc hi"'), 'best seasons highlighted, no shares');
+}
+
 // The settings preview (options.js): the sample in every panel language, with its votes and our photos.
-const ex = require('./load')('settings.js', 'i18n-panel.js', 'panel-ui.js', 'example-data.js');
+const ex = require('./load')('settings.js', 'i18n-panel.js', 'panel-ui.js', 'example-data.js', 'i18n-settings.js');
 for (const lang of Object.keys(ex.FN.LANGS)) {
   const sample = ex.FN_EXAMPLE[lang];
   assert.ok(sample, 'sample for ' + lang);
+  // "What to show" in settings: every part has a name (the panel's own, else a settings text) and a description.
+  for (const k of Object.keys(ex.FN.DEFAULTS.sections)) {
+    assert.ok(sample.labels[k] || ex.FN.t(lang, k) !== k || ex.FN_st(lang, k + '_t') !== k + '_t', `${lang} ${k} name`);
+    assert.ok(ex.FN_st(lang, k + '_d') !== k + '_d', `${lang} ${k} description`);
+  }
   const out = ex.FN_UI.renderBody(ex.FN.panelData(sample, lang), { ...S, lang }, { allowRemote: true, noRefresh: true });
   assert.ok(out.includes(ex.FN.t(lang, 'fromNotes')) && out.includes(sample.votes.longevity.top) && out.includes(sample.labels.accords), lang);
   assert.ok(out.includes('https://api.fragrancenotes.app/photo/') && !/fragrantica|fimgs/i.test(out), lang);

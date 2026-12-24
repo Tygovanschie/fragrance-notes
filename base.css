@@ -18,6 +18,7 @@ a { color:var(--plum); }
 :focus-visible { outline:3px solid var(--plum); outline-offset:2px; }
 [hidden] { display:none !important; }
 .wrap { max-width:1120px; margin:0 auto; padding:0 28px; }
+@media (max-width:1152px) { body main.wrap, body .wrap.layout { padding-inline:16px; } }
 
 /* Header: logo on the left, a link to the website on the right, then the page title. */
 header { padding:22px 0 0; }

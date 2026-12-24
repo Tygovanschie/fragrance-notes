@@ -342,7 +342,6 @@ async function myContribution() {
 chrome.runtime.onMessage.addListener((msg, sender, send) => {
   (async () => {
     if (msg.type === 'open-options') { chrome.runtime.openOptionsPage(); return send({ ok: true }); }
-    if (msg.type === 'open-favs') { chrome.tabs.create({ url: chrome.runtime.getURL('favourites.html') }); return send({ ok: true }); }
     if (msg.type === 'community') return send(await communityPrices(msg.perfumeId, msg.currency));
     if (msg.type === 'share') { sharePrices(msg.perfumeId, msg.prices, sender.url); return send({ ok: true }); }
     if (msg.type === 'facts') { shareFacts(msg.perfumeId, msg.facts, sender.url); return send({ ok: true }); }

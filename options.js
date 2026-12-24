@@ -42,10 +42,11 @@
   });
 
   function updatePreview() {
+    paintThemes();
     pr('.theme').textContent = FN_UI.themeCss(FN.resolveTheme(S));
     pr('.panel').classList.toggle('simple', S.style === 'simple');
     pr('.stage').className = 'stage ' + (S.position[1] === 'l' ? 'l' : 'r');
-    pr('.body').innerHTML = FN_UI.renderBody(FN.panelData(FN_EXAMPLE[S.lang] || FN_EXAMPLE.en, S.lang), S, { allowRemote: true, noRefresh: true, prices: FN_EXAMPLE_PRICES, elsewhere: FN_EXAMPLE_ELSEWHERE, community: S.sharePrices ? FN_EXAMPLE_COMMUNITY : null, pricesOpen: false });
+    pr('.body').innerHTML = FN_UI.renderBody(FN.panelData(FN_EXAMPLE[S.lang] || FN_EXAMPLE.en, S.lang), S, { allowRemote: true, noRefresh: true, prices: FN_EXAMPLE_PRICES, elsewhere: FN_EXAMPLE_ELSEWHERE, community: S.sharePrices ? FN_EXAMPLE_COMMUNITY : null, pricesOpen: false, peopleOpen: true });
     FN_UI.localizeChrome(previewRoot, S.lang);
     $('cornerName').textContent = st(S.position);
   }
@@ -58,42 +59,39 @@
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = st(el.dataset.i18nPh); });
     $('shopsHint').textContent = st('shopsHint', { n: BUILT_IN.length });
     $('shortcut').placeholder = st('shortcutPh');
-    buildGroups();
+    buildParts();
     renderCustomShops();
     renderExtraShops();
   }
 
   // ---------- controls ----------
-  for (const [key, t] of Object.entries(FN.THEMES)) {
-    const label = document.createElement('label');
-    label.className = 'theme';
-    label.innerHTML = `
-      <input type="radio" name="theme" value="${key}">
-      <div class="card" style="background:${t.bg}">
+  // Four colours; light or dark is one choice below them. Stored as before: S.theme ("plum" / "plumDark") and S.themeAuto.
+  const baseTheme = () => S.theme.replace(/Dark$/, '');
+  const mode = () => S.themeAuto ? 'auto' : FN.THEMES[S.theme].dark ? 'dark' : 'light';
+  const setTheme = (base, m) => { S.theme = base + (m === 'dark' ? 'Dark' : ''); S.themeAuto = m === 'auto'; save(); };
+  $('themes').innerHTML = Object.entries(FN.THEMES).filter(([, t]) => !t.dark).map(([key]) =>
+    `<label class="theme"><input type="radio" name="theme" value="${key}"><div class="card"></div></label>`).join('');
+  // Each card in the version (light or dark) the panel would use now.
+  const paintThemes = () => document.querySelectorAll('.theme').forEach(label => {
+    const key = label.querySelector('input').value, dark = FN.THEMES[FN.resolveTheme(S)].dark, t = FN.THEMES[dark ? key + 'Dark' : key];
+    label.querySelector('.card').style.background = t.bg;
+    label.querySelector('.card').innerHTML = `
         <div class="top" style="background:${t.head}"></div>
         <div class="mid">
           <i style="width:70%;background:${t.accent}"></i>
           <i style="width:45%;background:${t.soft}"></i>
           <i style="width:55%;background:${t.chip};outline:1px solid ${t.border}"></i>
         </div>
-        <div class="name" style="color:${t.fg}">${t.name}</div>
-      </div>`;
-    $(t.dark ? 'themesDark' : 'themesLight').appendChild(label);
-  }
+        <div class="name" style="color:${t.fg}">${t.name}</div>`;
+  });
 
-  // "What to show": groups in panel order, translated
-  function buildGroups() {
-    const sections = $('sections');
-    sections.replaceChildren();
-    FN.SECTION_GROUPS.forEach((g, i) => {
-      const box = document.createElement('div');
-      box.className = 'group';
-      box.innerHTML = `<span class="num">${i + 1}</span><div class="gh"><h3>${st('g_' + g.key)}</h3><span class="where">${st('w_' + g.key)}</span></div>
-        <div class="items">${g.items.map(([key]) =>
-          `<div class="row"><div class="l"><b>${st(key + '_t')}</b><span>${st(key + '_d')}</span></div><label class="sw"><input type="checkbox" data-section="${key}" ${S.sections[key] !== false ? 'checked' : ''}><i></i></label></div>`).join('')}</div>`;
-      sections.appendChild(box);
-    });
-    sections.querySelectorAll('[data-section]').forEach(cb => cb.addEventListener('change', e => {
+  // "What to show": the parts in panel order, named as the panel names them (in every language).
+  function buildParts() {
+    const labels = (FN_EXAMPLE[S.lang] || FN_EXAMPLE.en).labels, own = key => FN.t(S.lang, key);
+    const name = key => labels[key] || (own(key) !== key ? own(key) : st(key + '_t'));
+    $('sections').innerHTML = Object.keys(FN.DEFAULTS.sections).map(key =>
+      `<div class="row"><div class="l"><b>${name(key)}</b><span>${st(key + '_d')}</span></div><label class="sw"><input type="checkbox" data-section="${key}" ${S.sections[key] !== false ? 'checked' : ''}><i></i></label></div>`).join('');
+    document.querySelectorAll('[data-section]').forEach(cb => cb.addEventListener('change', e => {
       S.sections[e.target.dataset.section] = e.target.checked; save();
     }));
     nameControls();
@@ -116,7 +114,7 @@
     });
     document.querySelectorAll('.corners input').forEach(r => r.setAttribute('aria-label', st(r.value)));
   }
-  const setAll = on => { Object.keys(S.sections).forEach(k => { S.sections[k] = on; }); buildGroups(); save(); };
+  const setAll = on => { Object.keys(S.sections).forEach(k => { S.sections[k] = on; }); buildParts(); save(); };
   $('allOn').addEventListener('click', () => setAll(true));
   $('allOff').addEventListener('click', () => setAll(false));
 
@@ -130,7 +128,8 @@
   document.querySelector(`input[name=position][value="${S.position}"]`).checked = true;
   document.querySelector(`input[name=style][value="${S.style}"]`).checked = true;
   document.querySelector(`input[name=accStyle][value="${S.accStyle || 'strip'}"]`).checked = true;
-  (document.querySelector(`input[name=theme][value="${S.theme}"]`) || document.querySelector('input[name=theme]')).checked = true;
+  document.querySelector(`input[name=theme][value="${baseTheme()}"]`).checked = true;
+  document.querySelector(`input[name=mode][value="${mode()}"]`).checked = true;
 
   $('autoSearch').addEventListener('change', e => { S.autoSearch = e.target.checked; save(); });
   const ALL = ['https://*/*', 'http://*/*'];
@@ -148,7 +147,8 @@
   document.querySelectorAll('input[name=position]').forEach(r => r.addEventListener('change', e => { S.position = e.target.value; save(); }));
   document.querySelectorAll('input[name=style]').forEach(r => r.addEventListener('change', e => { S.style = e.target.value; save(); }));
   document.querySelectorAll('input[name=accStyle]').forEach(r => r.addEventListener('change', e => { S.accStyle = e.target.value; save(); }));
-  document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', e => { S.theme = e.target.value; save(); }));
+  document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', e => setTheme(e.target.value, mode())));
+  document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', e => setTheme(baseTheme(), e.target.value)));
   // "Help other perfume lovers": one switch for price sharing and the open perfume database together.
   // (Settings from before 1.3 may have only one of the two on: that counts as off, see settings.js load.)
   $('shareAll').checked = !!(S.sharePrices && S.shareFacts);
@@ -157,8 +157,6 @@
     S.shareAsked = true;
     save();
   });
-  $('themeAuto').checked = !!S.themeAuto;
-  $('themeAuto').addEventListener('change', e => { S.themeAuto = e.target.checked; save(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => save());
 
   // ---------- keyboard shortcut ----------

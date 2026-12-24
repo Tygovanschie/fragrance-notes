@@ -192,7 +192,7 @@
     const root = $('detailHost').attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${FN_UI.CSS}
         .panel { width:440px; max-width:calc(100vw - 40px); max-height:none; animation:none; }
-        .rz, .head .gear, .head .x, .head .srch, .head .hfav { display:none; }
+        .rz, .head .gear, .head .x, .head .srch { display:none; }
       </style>
       <style>${FN_UI.themeCss(FN.resolveTheme(S))}</style>
       <div class="panel">${FN_UI.panelHtml}</div>`;

@@ -38,14 +38,14 @@
     .head { display:flex; align-items:center; gap:8px; padding:9px 10px 9px 14px;
       background:var(--head); color:var(--headFg); font-size:13px; font-weight:600; flex:none; }
     .head .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:var(--display); font-weight:700; font-size:14px; }
-    .gear, .x, .hfav { background:none; border:0; color:inherit; opacity:.7; cursor:pointer; padding:3px; border-radius:6px; line-height:0; }
-    .gear:hover, .x:hover, .hfav:hover { opacity:1; background:rgba(127,127,127,.18); }
+    .gear, .x { background:none; border:0; color:inherit; opacity:.7; cursor:pointer; padding:3px; border-radius:6px; line-height:0; }
+    .gear:hover, .x:hover { opacity:1; background:rgba(127,127,127,.18); }
 
     form { display:flex; gap:6px; padding:10px 16px; flex:none; background:var(--card); }
     input { flex:1; min-width:0; padding:7px 12px; border:1.5px solid var(--inputBorder); border-radius:999px; font-size:12.5px; color:var(--fg); background:var(--input); }
     input:focus { outline:none; border-color:var(--accent); }
     form button { padding:7px 14px; border:0; border-radius:999px; background:var(--accent); color:var(--onAccent); font-size:12.5px; font-weight:600; cursor:pointer; }
-    .body { flex:1; overflow:auto; padding:12px 16px 16px; }
+    .body { flex:1; overflow:auto; padding:12px 16px 16px; scrollbar-width:thin; scrollbar-color:var(--inputBorder) transparent; }
 
     h2 { font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-0.01em; line-height:1.2; margin:0 0 2px; }
     h3 { font-family:var(--display); font-size:14.5px; font-weight:700; letter-spacing:-0.01em; color:var(--fg); margin:16px 0 7px; overflow-wrap:break-word; }
@@ -62,8 +62,6 @@
     [dir=rtl] .accbar { border-radius:6px 0 0 6px; }
     .simple .accbar { background:var(--chip) !important; color:var(--fg) !important; border-left:3px solid var(--accent); font-weight:500; }
     /* Simple style: same layout, quieter. */
-    .simple .wc .fill, .simple .wc.hi .fill { background:var(--soft); }
-    .simple .wc.hi .fill { background:var(--accent); opacity:.75; }
     .simple .gtrack { background:var(--chip); }
     .simple .astrip i, .simple .achip i { filter:grayscale(.85) opacity(.7); }
     .simple .tile { background:var(--chip); backdrop-filter:none; }
@@ -76,10 +74,9 @@
     .chip.noimg { padding:3px 9px; }
     .chip img { width:22px; height:22px; border-radius:5px; object-fit:cover; background:#fff; flex:none; }
 
-    .wear { display:grid; grid-template-columns:repeat(4, 1fr) 6px repeat(2, 1fr); gap:6px; align-items:end; }
+    .wear { display:grid; grid-template-columns:repeat(4, 1fr) 6px repeat(2, 1fr); gap:6px; }
     .wsep { align-self:stretch; width:1px; background:var(--border); margin:0 auto; }
-    .wc .wp { display:block; font-size:10px; font-variant-numeric:tabular-nums; margin-bottom:2px; }
-    .wc .wi { display:block; font-size:14px; line-height:1; margin:2px 0 1px; }
+    .wc .wi { display:block; font-size:16px; line-height:1; margin-bottom:4px; }
     .wc .wl { display:block; }
     .wc .wl::first-letter { text-transform:uppercase; }
     .chip.nb { cursor:pointer; transition:box-shadow .12s; }
@@ -91,12 +88,9 @@
     .notepop .nn a:hover { color:var(--accent); }
     .notepop .nl { color:var(--label); font-size:11px; font-weight:700; margin-top:5px; }
     .notepop .nl + div { margin-bottom:2px; }
-    .wc { text-align:center; font-size:10px; line-height:1.2; color:var(--muted); min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+    .wc { padding:8px 2px 7px; border-radius:10px; background:var(--card); text-align:center; font-size:10.5px; line-height:1.2; color:var(--muted); min-width:0; overflow-wrap:anywhere; hyphens:auto; }
     .wc::first-letter { text-transform:uppercase; }
-    .wc .track { height:46px; background:var(--chip); border-radius:6px; display:flex; align-items:flex-end; overflow:hidden; margin-bottom:3px; }
-    .wc .fill { width:100%; background:var(--soft); border-radius:6px 6px 0 0; }
-    .wc.hi .fill { background:var(--accent); }
-    .wc.hi { color:var(--fg); font-weight:600; }
+    .wc.hi { background:var(--accent); color:var(--onAccent); font-weight:600; }
 
     /* All vote blocks flow in one grid: 2 columns at the default width, more when wider,
        and the remaining blocks close up neatly when some are turned off. */
@@ -205,6 +199,7 @@
 
     /* 1. Summary tiles. */
     .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(128px, 1fr)); gap:8px; margin-top:12px; }
+    .tiles:has(> .tile:nth-child(3):last-child) { grid-template-columns:repeat(3, minmax(0, 1fr)); }   /* three tiles: one row, no gap beside the third */
     .tile { min-width:0; padding:8px 11px; border-radius:10px; background:color-mix(in srgb, var(--bg) 78%, transparent);
       display:flex; flex-direction:column; gap:1px; backdrop-filter:blur(4px); }
     .tile b { font-size:12.5px; line-height:1.25; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
@@ -259,6 +254,14 @@
 
     /* 2. Vote lines. */
     .votes { display:flex; flex-direction:column; gap:0; margin-top:12px; border-top:1px solid var(--border); }
+    /* All votes behind one line, "What people think", with the most-voted answers next to it. */
+    details.people > summary { list-style:none; cursor:pointer; display:flex; align-items:baseline; gap:10px; padding:4px 0; }
+    details.people > summary::-webkit-details-marker { display:none; }
+    details.people > summary h3 { margin:0; flex:none; }
+    details.people > summary span { flex:1; min-width:0; text-align:end; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    details.people > summary::after { content:''; align-self:center; width:6px; height:6px; margin:-3px 2px 0 0; border:solid var(--accent); border-width:0 2px 2px 0; transform:rotate(45deg); }
+    details.people[open] > summary::after { transform:rotate(225deg); margin-top:3px; }
+    details.people[open] > summary span { visibility:hidden; }
     details.vline { border-bottom:1px solid var(--border); }
     details.vline > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1.1fr) 10px;
       align-items:center; gap:10px; padding:8px 0; font-size:12px; }
@@ -434,17 +437,17 @@
         `<div class="vrow ${r.label === v.top ? 'top' : ''}" title="${r.n} votes"><span>${esc(r.label)}</span><span class="bar"><i style="width:${Math.max(3, Math.round(r.n / max * 100))}%"></i></span><em>${fmt(r.n)}</em></div>`
       ).join('')}</div></details>`;
     };
-    // When to wear: seasons and day/night as two groups, each bar its share of the group (worked out from the accords,
-    // d.wearEstimated, so the heading says "based on its notes"); the favourites are highlighted.
+    // When to wear: seasons and day/night as two groups, the best of each highlighted (worked out from the accords,
+    // d.wearEstimated, so the heading says "based on its notes"). No percentages: the shares are too close to say much.
     const WEAR_ICONS = simple ? ['', '', '', '', '', ''] : ['❄️', '🌱', '☀️', '🍂', '🌞', '🌙'];
     const wearBlock = w => {
       if (!w || !w.some(x => x.n)) return '';
       const groups = [w.slice(0, 4).map((x, i) => ({ ...x, icon: WEAR_ICONS[i] })), w.slice(4, 6).map((x, i) => ({ ...x, icon: WEAR_ICONS[4 + i] }))];
       const cols = groups.map(g => {
-        const sum = g.reduce((a, x) => a + x.n, 0) || 1, max = Math.max(...g.map(x => x.n), 1);
+        const max = Math.max(...g.map(x => x.n), 1);
         return g.map(x => {
-          const share = Math.round(x.n / sum * 100), top = x.n >= max * 0.85;
-          return `<div class="wc ${top ? 'hi' : ''}" title="${esc(x.label)}: ${share}%"><span class="wp">${share}%</span><div class="track"><div class="fill" style="height:${Math.max(6, Math.round(x.n / max * 100))}%"></div></div>${x.icon ? `<span class="wi">${x.icon}</span>` : ''}<span class="wl">${esc(x.label)}</span></div>`;
+          const top = x.n >= max * 0.85;
+          return `<div class="wc${top ? ' hi' : ''}">${x.icon ? `<span class="wi">${x.icon}</span>` : ''}<span class="wl">${esc(x.label)}</span></div>`;
         }).join('');
       });
       return `<h3>${esc(T('wear'))}${d.wearEstimated ? ` <small class="muted">· ${esc(FN.t(S.lang, 'fromNotes'))}</small>` : ''}</h3><div class="wear">${cols[0]}<span class="wsep"></span>${cols[1]}</div>`;
@@ -682,7 +685,8 @@
 
       ${on.wear ? wearBlock(d.wear) : ''}
 
-      ${votes ? `<div class="votes">${votes}</div>` : ''}
+      ${votes ? `<details class="votes people"${opts.peopleOpen ? ' open' : ''}><summary><h3>${esc(FN.t(S.lang, 'people'))}</h3><span class="muted">${
+        esc([on.sillage && d.sillage, on.priceValue && d.priceValue, on.gender && d.gender].filter(Boolean).slice(0, 2).map(v => v.top).join(' · '))}</span></summary>${votes}</details>` : ''}
 
       ${pricesBlock}
 
@@ -697,7 +701,7 @@
   // Panel markup (header, search form, body). Used in-page and in the preview.
   const panelHtml = `
     <div class="rz"></div>
-    <div class="head">${flower(16)}<span class="t">Fragrance notes</span><button class="hfav" type="button" title="Favourites">${heartIcon.replace('width="20" height="20"', 'width="15" height="15"')}</button><button class="srch" type="button" title="Search">${searchIcon}</button><button class="gear" title="Settings">${gearIcon}</button><button class="x" type="button" title="Close" aria-label="Close">${closeIcon}</button></div>
+    <div class="head">${flower(16)}<span class="t">Fragrance notes</span><button class="srch" type="button" title="Search">${searchIcon}</button><button class="gear" title="Settings">${gearIcon}</button><button class="x" type="button" title="Close" aria-label="Close">${closeIcon}</button></div>
     <form><input name="q" placeholder="Brand + perfume"><button>Search</button></form>
     <div class="body"></div>`;
 
@@ -709,7 +713,6 @@
     set('form input', el => { el.placeholder = FN.t(lang, 'placeholder'); });
     set('form button', el => { el.textContent = FN.t(lang, 'search'); });
     set('.srch', el => { el.title = FN.t(lang, 'search'); });
-    set('.hfav', el => { el.title = FN.t(lang, 'favs'); el.setAttribute('aria-label', el.title); });
     set('.x', el => { el.title = FN.t(lang, 'close'); el.setAttribute('aria-label', el.title); });
   }
 

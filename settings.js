@@ -15,23 +15,12 @@
     sharePrices: false,    // opt-in: share prices seen on built-in shops anonymously, and show other users' prices
     shareFacts: false,     // opt-in: send the facts a built-in shop shows about a perfume to the open perfume database
     shareAsked: false,     // the one-time card in the panel asking to turn sharing on was answered
+    // In the panel's order: "What to show" in settings lists them like this.
     sections: {
-      summary: true, photo: true, meta: true, perMl: true, elsewhere: true, accords: true, notes: true, wear: true,
-      longevity: true, sillage: true, priceValue: true, gender: true, similar: true
+      photo: true, meta: true, summary: true, accords: true, notes: true, wear: true,
+      longevity: true, sillage: true, priceValue: true, gender: true, perMl: true, elsewhere: true, similar: true
     }
   };
-
-  // "What to show" in settings, in the same order as the panel (top to bottom). [key, title, description]
-  const SECTION_GROUPS = [
-    { key: 'header', items: [
-      ['photo', 'Perfume photo', ''], ['meta', 'Year, gender & rating', ''], ['summary', 'Summary', '']
-    ] },
-    { key: 'scent', items: [['accords', 'Main accords', ''], ['notes', 'Notes', '']] },
-    { key: 'wear', items: [['wear', 'When to wear', '']] },
-    { key: 'votes', items: [['longevity', 'Longevity', ''], ['sillage', 'Sillage', ''], ['priceValue', 'Price value', ''], ['gender', 'Gender', '']] },
-    { key: 'prices', items: [['perMl', 'Price per ml', ''], ['elsewhere', 'Other shops', '']] },
-    { key: 'similar', items: [['similar', 'Reminds people of', '']] }
-  ];
 
 
   // Each theme sets the panel's CSS variables. Every colour has a light and a dark version.
@@ -115,7 +104,7 @@
 
   // Panel text the extension adds itself, from i18n-panel.js (23 languages). Section titles and vote labels come from
   // the Fragrance Notes API in the panel's language; EN_FALLBACK covers them when it sends none.
-  const PANEL_KEYS = ['title', 'search', 'placeholder', 'notes', 'priceValue', 'data', 'cached', 'refresh', 'looking', 'noNotes', 'perMl', 'elsewhere', 'didYouMean', 'notFound', 'rating', 'typeHint', 'reloaded', 'failed', 'notAffiliated', 'great', 'fair', 'over', 'community', 'dealTip', 'lowestKnown', 'typicalAt', 'shareAsk', 'shareAskD', 'shareOn', 'shareNo', 'privacy', 'lowest30', 'cheapestShort', 'typicalShort', 'close', 'fav', 'faved', 'favs', 'tierTop', 'tierHeart', 'tierBase', 'shareTeaser', 'rateIt', 'smellsLike', 'moreOnSite', 'wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'notInDb', 'lookFrag', 'oil'];
+  const PANEL_KEYS = ['title', 'search', 'placeholder', 'notes', 'priceValue', 'data', 'cached', 'refresh', 'looking', 'noNotes', 'perMl', 'elsewhere', 'didYouMean', 'notFound', 'rating', 'typeHint', 'reloaded', 'failed', 'notAffiliated', 'great', 'fair', 'over', 'community', 'dealTip', 'lowestKnown', 'typicalAt', 'shareAsk', 'shareAskD', 'shareOn', 'shareNo', 'privacy', 'lowest30', 'cheapestShort', 'typicalShort', 'close', 'fav', 'faved', 'people', 'tierTop', 'tierHeart', 'tierBase', 'shareTeaser', 'rateIt', 'smellsLike', 'moreOnSite', 'wear', 'winter', 'spring', 'summer', 'fall', 'day', 'night', 'fromNotes', 'shopNotes', 'lookFrag', 'oil'];
   const EN_FALLBACK = { accords: 'Main accords', longevity: 'Longevity', sillage: 'Sillage', gender: 'Gender', similar: 'Reminds people of' };
   const t = (lang, key) => {
     const table = globalThis.FN_PANEL_I18N || {};
@@ -511,5 +500,5 @@
 
   // The first sentence of a note description (the note pop-ups show only that; the full text is on the website).
   const firstSentence = s => (String(s || '').trim().match(/^.+?[.!?](?=\s|$)/) || [String(s || '').trim()])[0];
-  globalThis.FN = { logo, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, SECTION_GROUPS, THEMES, LANGS, t, isOwnId, panelData, launchYear, migrateIds, loadSettings: load };
+  globalThis.FN = { logo, manifestShops, setExtraShops, extraShopState, firstSentence, API_BASE, OWN_MIN_CONFIRMED, REVIEW_URL, favs, builtInShop, officialSite, siteDomain, shopCountry, resolveTheme, detectConc, stripConc, CONC_PHRASE, cleanDomain, shopPatterns, DEFAULTS, THEMES, LANGS, t, isOwnId, panelData, launchYear, migrateIds, loadSettings: load };
 })();

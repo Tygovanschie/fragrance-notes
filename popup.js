@@ -25,10 +25,11 @@
 
   // ---------- on / off ----------
   const btn = $('toggle');
+  $('toggleTitle').textContent = st('p_enabled');
   const paint = () => {
+    btn.setAttribute('aria-checked', String(S.enabled));
     btn.classList.toggle('on', S.enabled);
     document.body.classList.toggle('off', !S.enabled);
-    $('toggleTitle').textContent = st(S.enabled ? 'p_enabled' : 'p_disabled');
     $('toggleSub').textContent = st(S.enabled ? 'p_turnOff' : 'p_turnOn');
     $('state').textContent = st(S.enabled ? 'p_active' : 'p_off');
   };
@@ -163,28 +164,27 @@
   const isCustom = () => customShops.some(c => domain === c || domain.endsWith('.' + c));
   const allSites = S.allSites && await chrome.permissions.contains({ origins: ['https://*/*', 'http://*/*'] }).catch(() => false);
   const site = $('site');
-  site.hidden = false;
 
+  // Only shown when there is something to do: add this site, or remove one you added.
   const paintSite = () => {
-    if (isBuiltIn || isCustom() || allSites) {
+    site.hidden = !isCustom() && (isBuiltIn || allSites);
+    if (isCustom()) {
       $('siteIco').innerHTML = ICON_CHECK;
       $('siteTitle').textContent = st('p_works');
       $('siteSub').replaceChildren();
       $('siteSub').append(st('p_worksD', { domain }));
-      if (isCustom()) {
-        const rm = document.createElement('button');
-        rm.className = 'rm';
-        rm.textContent = ' · ' + st('p_remove');
-        rm.addEventListener('click', async e => {
-          e.stopPropagation();
-          const own = customShops.find(c => domain === c || domain.endsWith('.' + c));
-          customShops = customShops.filter(c => c !== own);
-          await chrome.storage.sync.set({ customShops });
-          try { await chrome.permissions.remove({ origins: FN.shopPatterns(own) }); } catch {}
-          paintSite();
-        });
-        $('siteSub').append(rm);
-      }
+      const rm = document.createElement('button');
+      rm.className = 'rm';
+      rm.textContent = ' · ' + st('p_remove');
+      rm.addEventListener('click', async e => {
+        e.stopPropagation();
+        const own = customShops.find(c => domain === c || domain.endsWith('.' + c));
+        customShops = customShops.filter(c => c !== own);
+        await chrome.storage.sync.set({ customShops });
+        try { await chrome.permissions.remove({ origins: FN.shopPatterns(own) }); } catch {}
+        paintSite();
+      });
+      $('siteSub').append(rm);
       site.disabled = true;
     } else {
       $('siteIco').innerHTML = ICON_PLUS;
