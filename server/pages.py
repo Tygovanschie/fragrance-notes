@@ -70,7 +70,7 @@ T = {
         "accordsH": "Main accords", "accordsSub": "Worked out from the notes and fragrance families the shops give, not voted.",
         "versionsH": "Other versions", "similarH": "Smells similar", "similarSub": "Other perfumes with the same confirmed notes and accords.", "sharesNotes": "shared",
         "theDb": "All perfumes", "allNotes": "All notes", "privacy": "Privacy", "source": "Source",
-        "footData": 'From the open Fragrance Notes perfume database: what perfume shops show on their own pages, shared '
+        "footData": 'From the open Fragrance Notes perfume database: what perfume shops and brands show on their own pages, partly shared '
                     'anonymously by users, and <a href="https://world.openbeautyfacts.org/">Open Beauty Facts</a>. Available under the '
                     '<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Photos from Open Beauty Facts (CC BY-SA).',
         "footNot": "Not affiliated with the brands or shops named. Prices change; check the shop.",
@@ -93,7 +93,7 @@ T = {
         "helpT": "See this on every shop page",
         "helpD": "The free Fragrance Notes extension shows the notes, accords and prices right on the product page. Turn on “Help other perfume lovers” and the shops you visit help confirm these notes.",
         "getFN": "Get Fragrance Notes",
-        "perfumeDesc": "Notes of {full} ({conc}), confirmed by several shops: {notes}.",
+        "perfumeDesc": "Notes of {full} ({conc}), confirmed by shops or by the brand: {notes}.",
         "perfumeTitle": "{full} – notes, similar perfumes and prices | Fragrance Notes",
         "smellsLike": "What it smells like", "comesFrom": "Where it comes from",
         "aiNote": "Written by AI.",
@@ -104,20 +104,20 @@ T = {
         "notesLead": "Every note that is confirmed in at least one perfume, with the number of perfumes.",
         "notesTitle": "All perfume notes | Fragrance Notes", "nothingYet": "Nothing here yet.",
         "brandSig": "Notes that come back most", "brandFams": "By scent family", "brandOther": "Other",
-        "brandKind": "Perfume house", "brandLead": "{n} by {brand} with notes confirmed by several shops.",
+        "brandKind": "Perfume house", "brandLead": "{n} by {brand} with notes confirmed by shops or by the brand itself.",
         "brandMore": "{n} more perfumes by {brand} are in the database, but don't have enough confirmed notes for a page yet.",
         "brandTitle": "{brand} perfumes – notes and prices | Fragrance Notes",
         "from": "{size} from",
         "dbH1": "Find your next perfume",
         "dbLead": "Notes, accords, prices and what people who wear them think. From the shops that sell them and from the brands themselves.",
         "searchPh": "Search a perfume, brand or note", "search": "Search",
-        "statPerfumes": "perfumes", "statBrands": "brands", "statConfirmed": "with confirmed notes", "statShops": "shops with prices",
-        "counted": "Counted {day}. It grows with every shop page people visit.",
+        "statPerfumes": "perfumes", "statBrands": "brands", "statShops": "shops with prices",
+        "counted": "Counted {day}. The database grows every day.",
         "howH": "How a note gets confirmed",
-        "howIntro": "Nothing here is copied from other sites. It's only what perfume shops show on their own product pages, collected by people who turned sharing on.",
+        "howIntro": "No note here is copied from another perfume database. It's only what shops and brands show on their own pages. We read brand and shop sites every night, and people who turned sharing on add the shop pages they visit:",
         "step1T": "You visit a perfume page", "step1D": "On any of 750+ supported shops, as you normally would. Sharing is off until you turn on “Help other perfume lovers”.",
         "step2T": "The shop's facts are shared", "step2D": "The notes, family, sizes, barcode and price that the shop itself shows. Never who you are or what you buy.",
-        "step3T": "Shops agree, it's confirmed", "step3D": 'Once two different shops list the same note, it gets <span class="chip">confirmed</span> and shows up in the extension and on this site.',
+        "step3T": "Shops agree, it's confirmed", "step3D": "Once two different shops list the same note, or the brand does on its own website, it gets <span class='chip'>confirmed</span> and shows up in the extension and on this site.",
         "withConfirmed": "All perfumes", "pageRule": "A perfume gets its own page once at least {n} of its notes are confirmed.",
         "nextT": "Yours could be next", "nextD": "Visit a perfume at two shops with sharing on.",
         "brandsH": "Brands", "notesH": "Most confirmed notes",
@@ -148,7 +148,7 @@ T = {
         "voteSaved": "Your vote is saved.", "voteChange": "These are your answers. Change any of them and update your vote.",
         "update": "Update my vote", "rateTitle": "Rate {full} | Fragrance Notes",
         "rateLead": "Not enough shops confirm the notes of this perfume yet for a full page, but you can already rate it.",
-        "nfD": "This perfume or note has no page yet. A perfume gets one once at least {n} of its notes are confirmed by two different shops.",
+        "nfD": "This perfume or note has no page yet. A perfume gets one once at least {n} of its notes are confirmed by two different shops or by the brand itself.",
     },
     "nl": {
         "langName": "Nederlands", "getExt": "Installeer de extensie", "back": "← Alle parfums",
@@ -156,7 +156,7 @@ T = {
         "accordsH": "Hoofdaccoorden", "accordsSub": "Afgeleid uit de geurnoten en geurfamilies die de winkels noemen, niet gestemd.",
         "versionsH": "Andere versies", "similarH": "Ruikt vergelijkbaar", "similarSub": "Andere parfums met dezelfde bevestigde geurnoten en accoorden.", "sharesNotes": "gedeeld",
         "theDb": "Alle parfums", "allNotes": "Alle geurnoten", "privacy": "Privacy", "source": "Broncode",
-        "footData": 'Uit de open parfumdatabase van Fragrance Notes: wat parfumwinkels op hun eigen pagina\'s laten zien, anoniem '
+        "footData": 'Uit de open parfumdatabase van Fragrance Notes: wat parfumwinkels en merken op hun eigen pagina\'s laten zien, deels anoniem '
                     'gedeeld door gebruikers, en <a href="https://world.openbeautyfacts.org/">Open Beauty Facts</a>. Beschikbaar onder de '
                     '<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Foto\'s van Open Beauty Facts (CC BY-SA).',
         "footNot": "Niet verbonden aan de genoemde merken of winkels. Prijzen veranderen; kijk altijd even bij de winkel.",
@@ -179,7 +179,7 @@ T = {
         "helpT": "Zie dit op elke winkelpagina",
         "helpD": "De gratis extensie Fragrance Notes toont de geurnoten, accoorden en prijzen direct op de productpagina. Zet “Help andere parfumliefhebbers” aan en de winkels die je bezoekt helpen deze noten bevestigen.",
         "getFN": "Installeer Fragrance Notes",
-        "perfumeDesc": "Geurnoten van {full} ({conc}), bevestigd door meerdere winkels: {notes}.",
+        "perfumeDesc": "Geurnoten van {full} ({conc}), bevestigd door winkels of het merk: {notes}.",
         "perfumeTitle": "{full} – geurnoten, vergelijkbare parfums en prijzen | Fragrance Notes",
         "smellsLike": "Hoe het ruikt", "comesFrom": "Waar het vandaan komt",
         "aiNote": "Geschreven door AI.",
@@ -190,20 +190,20 @@ T = {
         "notesLead": "Elke geurnoot die in minstens één parfum bevestigd is, met het aantal parfums.",
         "notesTitle": "Alle geurnoten | Fragrance Notes", "nothingYet": "Nog niets te zien.",
         "brandSig": "Geurnoten die het vaakst terugkomen", "brandFams": "Per geurfamilie", "brandOther": "Overig",
-        "brandKind": "Parfumhuis", "brandLead": "{n} van {brand} met geurnoten die door meerdere winkels bevestigd zijn.",
+        "brandKind": "Parfumhuis", "brandLead": "{n} van {brand} met geurnoten die door winkels of door het merk zelf bevestigd zijn.",
         "brandMore": "Er staan nog {n} parfums van {brand} in de database, maar die hebben nog te weinig bevestigde noten voor een eigen pagina.",
         "brandTitle": "Parfums van {brand} – geurnoten en prijzen | Fragrance Notes",
         "from": "{size} vanaf",
         "dbH1": "Vind je volgende parfum",
         "dbLead": "Geurnoten, accoorden, prijzen en wat dragers ervan vinden. Van de winkels die ze verkopen en van de merken zelf.",
         "searchPh": "Zoek een parfum, merk of geurnoot", "search": "Zoeken",
-        "statPerfumes": "parfums", "statBrands": "merken", "statConfirmed": "met bevestigde noten", "statShops": "winkels met prijzen",
-        "counted": "Geteld op {day}. Hij groeit met elke winkelpagina die mensen bezoeken.",
+        "statPerfumes": "parfums", "statBrands": "merken", "statShops": "winkels met prijzen",
+        "counted": "Geteld op {day}. De database groeit elke dag.",
         "howH": "Hoe een geurnoot bevestigd wordt",
-        "howIntro": "Niets hier is gekopieerd van andere sites. Het is alleen wat parfumwinkels op hun eigen productpagina's laten zien, verzameld door mensen die delen aan hebben gezet.",
+        "howIntro": "Geen enkele noot is gekopieerd van een andere parfumdatabase. Het is alleen wat winkels en merken op hun eigen pagina's laten zien. We lezen elke nacht sites van merken en winkels, en mensen die delen aan hebben gezet vullen dat aan met de winkelpagina's die ze bezoeken:",
         "step1T": "Je bezoekt een parfumpagina", "step1D": "Bij een van de 750+ ondersteunde winkels, zoals je normaal doet. Delen staat uit tot je “Help andere parfumliefhebbers” aanzet.",
         "step2T": "De gegevens van de winkel worden gedeeld", "step2D": "De geurnoten, familie, inhoud, barcode en prijs die de winkel zelf laat zien. Nooit wie je bent of wat je koopt.",
-        "step3T": "Winkels zijn het eens: bevestigd", "step3D": 'Zodra twee verschillende winkels dezelfde noot noemen, wordt hij <span class="chip">bevestigd</span> en verschijnt hij in de extensie en op deze site.',
+        "step3T": "Winkels zijn het eens: bevestigd", "step3D": "Zodra twee verschillende winkels dezelfde noot noemen, of het merk dat op zijn eigen website doet, wordt hij <span class='chip'>bevestigd</span> en verschijnt hij in de extensie en op deze site.",
         "withConfirmed": "Alle parfums", "pageRule": "Een parfum krijgt een eigen pagina zodra minstens {n} van zijn noten bevestigd zijn.",
         "nextT": "Jouw parfum kan de volgende zijn", "nextD": "Bekijk een parfum bij twee winkels met delen aan.",
         "brandsH": "Merken", "notesH": "Meest bevestigde noten",
@@ -234,7 +234,7 @@ T = {
         "voteSaved": "Je stem is opgeslagen.", "voteChange": "Dit zijn je antwoorden. Pas er een aan en werk je stem bij.",
         "update": "Stem bijwerken", "rateTitle": "{full} beoordelen | Fragrance Notes",
         "rateLead": "Nog niet genoeg winkels bevestigen de geurnoten van dit parfum voor een volledige pagina, maar je kunt het al wel beoordelen.",
-        "nfD": "Dit parfum of deze noot heeft nog geen pagina. Een parfum krijgt er een zodra minstens {n} van zijn noten door twee verschillende winkels bevestigd zijn.",
+        "nfD": "Dit parfum of deze noot heeft nog geen pagina. Een parfum krijgt er een zodra minstens {n} van zijn noten door twee verschillende winkels of door het merk zelf bevestigd zijn.",
     },
 }
 
@@ -382,7 +382,7 @@ def _build_index(con):
                 if not k:
                     continue
                 x = notes[k]
-                x["tiers"][tier] += 1
+                x["tiers"][tier] += n["confirmed"]
                 if k in listed:
                     continue
                 listed.add(k)
@@ -684,7 +684,7 @@ a{color:var(--plum);text-underline-offset:3px}a:hover{color:var(--plum-deep)}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;background:var(--plum);color:var(--white);font:600 1rem/1 var(--text);text-decoration:none;border:0;cursor:pointer}
 .btn:hover{background:var(--plum-deep);color:var(--white)}.btn.small{padding:10px 18px;font-size:.9375rem}
 .btn.quiet{background:transparent;color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--mauve)}.btn.quiet:hover{background:var(--white);color:var(--plum-deep)}
-.back{display:inline-flex;gap:6px;margin:8px 0 18px;font:600 .9375rem/1 var(--text);text-decoration:none}.back:hover{text-decoration:underline}
+.back{display:inline-flex;gap:6px;margin:0 0 10px;padding:8px 0;font:600 .9375rem/1 var(--text);text-decoration:none}.back:hover{text-decoration:underline}
 h1{margin:0 0 18px;font:800 clamp(2.3rem,5.6vw,4rem)/1 var(--display);letter-spacing:-.035em}
 h2{margin:0 0 6px;font:750 1.6rem/1.1 var(--display);letter-spacing:-.02em}
 .sub{margin:0 0 22px;color:var(--ink-soft);font-size:.9375rem}.muted{color:var(--ink-soft);font-size:.875rem}
@@ -708,14 +708,14 @@ a.note:hover{box-shadow:0 0 0 2px var(--plum)}
 .legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .k-ok{background:var(--ok-bg);box-shadow:inset 0 0 0 1.5px var(--ok)}.k-one{background:var(--paper);border:1px dashed var(--mauve)}
 table{width:100%;border-collapse:collapse;font-size:.9688rem}
-th{text-align:left;font:600 .8125rem/1.2 var(--text);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;padding:0 8px 10px 0}
-td{padding:12px 8px 12px 0;border-top:1px solid var(--line);vertical-align:baseline}.num{text-align:right;font-variant-numeric:tabular-nums}
-td .low{font:700 1.0625rem/1 var(--display)}
-.bars{margin:26px 0 0;display:grid;gap:10px}.bars h3{margin:0 0 4px;font:700 1rem/1.2 var(--display)}
-.bar{display:grid;grid-template-columns:104px 1fr 72px;gap:10px;align-items:center;font-size:.9063rem}
+th{text-align:start;font:600 .8125rem/1.2 var(--text);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;padding:0 0 10px;padding-inline-end:8px}
+td{padding:12px 0;padding-inline-end:8px;border-top:1px solid var(--line);vertical-align:baseline}.num{text-align:end;font-variant-numeric:tabular-nums}
+th.num+th,td.num+td{padding-inline-start:14px}td .low{font:700 1.0625rem/1 var(--display)}
+.bars{margin:26px 0 0;display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr) auto;gap:10px}.bars h3{grid-column:1/-1;margin:0 0 4px;font:700 1rem/1.2 var(--display)}
+.bar{display:grid;grid-column:1/-1;grid-template-columns:104px 1fr 72px;grid-template-columns:subgrid;gap:10px;align-items:center;font-size:.9063rem}
 .bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{height:12px;background:var(--paper);border-radius:6px;overflow:hidden}.fill{display:block;height:100%;background:var(--mauve);border-radius:6px}
-.bar.best .fill{background:var(--plum)}.bar .eur{text-align:right;font-variant-numeric:tabular-nums}.bar.best .eur{font-weight:700}
+.bar.best .fill{background:var(--plum)}.bar .eur{text-align:end;font-variant-numeric:tabular-nums}.bar.best .eur{font-weight:700}
 dl.facts{margin:0}dl.facts div{padding:12px 0;border-top:1px solid var(--line)}dl.facts div:first-child{border-top:0;padding-top:0}
 dl.facts dt{font:600 .8125rem/1.2 var(--text);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}dl.facts dd{margin:5px 0 0}
 .codes{font:500 .875rem/1.7 ui-monospace,Consolas,monospace}
@@ -732,7 +732,7 @@ dl.facts dt{font:600 .8125rem/1.2 var(--text);color:var(--ink-soft);text-transfo
 .search{display:flex;gap:10px;max-width:560px}
 .search input{flex:1;min-width:0;padding:14px 20px;border-radius:999px;border:1.5px solid var(--mauve);background:var(--white);font:400 1rem/1 var(--text);color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border:1px solid var(--line);border-radius:22px;overflow:hidden}
-.stats div{padding:26px 26px 24px;border-left:1px solid var(--line)}.stats div:first-child{border-left:0}
+.stats div{padding:26px 26px 24px;border-inline-start:1px solid var(--line)}.stats div:first-child{border-inline-start:0}
 .stats b{display:block;font:800 clamp(2rem,4vw,2.8rem)/1 var(--display);letter-spacing:-.03em}
 .stats span{display:block;margin-top:8px;color:var(--ink-soft);font-size:.9375rem;line-height:1.35}.stats .hl b{color:var(--plum)}
 .asof{margin:12px 0 0;color:var(--ink-soft);font-size:.875rem}
@@ -760,8 +760,8 @@ section.part{padding:80px 0 0}section.part h2{font-size:clamp(1.8rem,3.4vw,2.5re
 .pcard .c{color:var(--ink-soft);font-size:.875rem;line-height:1.4;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard ul{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none}
 .pcard li{padding:4px 10px;border-radius:999px;background:var(--white);border:1px solid var(--line);color:var(--ink);font-size:.8438rem}
-.pcard .p{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:.9375rem;color:var(--ink-soft);margin-top:auto}
-.pcard .p b{color:var(--ink)}
+.pcard .p{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:.9375rem;color:var(--ink-soft);margin:auto 0 0}
+.pcard .p b{color:var(--ink)}.pcard li.more{border-color:transparent;background:none;padding-inline:4px;color:var(--ink-soft)}
 .soon{border-style:dashed;background:transparent;display:grid;place-content:center;text-align:center;color:var(--ink-soft);min-height:220px}
 .soon b{display:block;font:700 1.125rem/1.3 var(--display);color:var(--ink);margin-bottom:6px}
 .open{margin:80px 0 0;background:var(--plum);color:var(--white);border-radius:28px;padding:52px;display:grid;grid-template-columns:1fr 1fr;gap:44px}
@@ -778,20 +778,20 @@ section.part{padding:80px 0 0}section.part h2{font-size:clamp(1.8rem,3.4vw,2.5re
 .pairs{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .pairs a{display:inline-block;padding:7px 13px;border-radius:999px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.9375rem}
 .pairs a:hover{box-shadow:0 0 0 2px var(--plum)}
-.brandintro{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:0 0 8px;align-items:start}.brandintro .card,.brandintro .card+.card{margin:0}.pairs small{opacity:.6;margin-left:2px}
+.brandintro{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:0 0 8px;align-items:start}.brandintro .card,.brandintro .card+.card{margin:0}.pairs small{opacity:.6;margin-inline-start:2px}
 .famh{margin:32px 0 12px;scroll-margin-top:16px}.famh small{font-weight:400;opacity:.55;font-size:.8em}
 .src{font-size:.875rem;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
 .results{margin:0;padding:0;list-style:none}.results li{border-top:1px solid var(--line);padding:14px 0}
 footer{padding:36px 0 56px;color:var(--ink-soft);font-size:.875rem;border-top:1px solid var(--line);margin-top:40px}footer p{margin:0 0 8px;max-width:75ch}
 @media (max-width:900px){.grid,.open,.steps{grid-template-columns:1fr}.head{grid-template-columns:120px 1fr;gap:18px;align-items:start}
-.card{padding:22px 18px;border-radius:18px}.tier{grid-template-columns:1fr;gap:10px}.bar{grid-template-columns:88px 1fr 64px}
-.hide-sm{display:none}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}
+.card{padding:22px 18px;border-radius:18px}.tier{grid-template-columns:1fr;gap:10px}
+.hide-sm{display:none}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-inline-start:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}
 .stats div{padding:20px 18px}.open{padding:34px 22px;gap:24px}section.part{padding-top:60px}.search{flex-direction:column}.swatch{height:90px}}
 .top nav{display:flex;align-items:center;gap:14px}.lang{font:600 .9375rem/1 var(--text);text-decoration:none;color:var(--ink-soft)}
 .langsel{position:relative}.langsel summary{list-style:none;display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);font:600 .9375rem/1 var(--text);color:var(--ink)}
-.langsel summary::-webkit-details-marker{display:none}.langsel summary::after{content:"";width:7px;height:7px;border:solid var(--ink-soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:2px}
+.langsel summary::-webkit-details-marker{display:none}.langsel summary::after{content:"";width:7px;height:7px;border:solid var(--ink-soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-inline-start:2px}
 .langsel[open] summary{border-color:var(--mauve)}
-.langsel ul{position:absolute;right:0;top:calc(100% + 6px);z-index:10;margin:0;padding:6px;list-style:none;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -18px rgba(74,26,59,.45);min-width:170px}
+.langsel ul{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:10;margin:0;padding:6px;list-style:none;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -18px rgba(74,26,59,.45);min-width:170px}
 .langsel li a{display:block;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:.9688rem}
 .langsel li a:hover{background:var(--paper)}.langsel li a[aria-current]{font-weight:700;color:var(--plum)}
 @media (max-width:560px){.top .btn.small{display:none}}
@@ -800,7 +800,7 @@ footer{padding:36px 0 56px;color:var(--ink-soft);font-size:.875rem;border-top:1p
 .chart .axis{display:flex;justify-content:space-between;font-size:.8125rem;color:var(--ink-soft);margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .chips a{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--white);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.9688rem}
-.chips a:hover{box-shadow:0 0 0 2px var(--plum)}.chips small{color:var(--ink-soft);margin-left:4px}
+.chips a:hover{box-shadow:0 0 0 2px var(--plum)}.chips small{color:var(--ink-soft);margin-inline-start:4px}
 .letter{font:750 1.25rem/1 var(--display);margin:26px 0 12px;color:var(--plum)}.card h2.letter:first-child{margin-top:0}
 .tiles.notegrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:22px 12px}.notegrid .nimg{width:96px;height:96px;border-radius:22px;font-size:2rem}
 .notegrid .tile small{color:var(--ink-soft);font-size:.8125rem;margin-top:-4px}
@@ -811,8 +811,9 @@ form.vote fieldset{border:0;padding:0;margin:12px 0 0;min-width:0}form.vote lege
 .own{display:flex;gap:10px;align-items:center;padding:9px 12px;background:var(--paper);border-radius:12px;font-weight:600;font-size:.9375rem;cursor:pointer}
 .own input{width:20px;height:20px;accent-color:var(--plum)}
 .stars .opts{display:inline-flex;flex-direction:row-reverse;gap:2px}
-.stars label{cursor:pointer;font-size:1.6rem;line-height:1;color:var(--line);padding:0 2px}.stars label::before{content:"\\2605"}
+.stars label{cursor:pointer;font-size:1.6rem;line-height:1;color:var(--ink-soft);padding:0 2px}.stars label::before{content:"\\2606"}
 .stars label:hover,.stars label:hover~label,.stars input:checked~label{color:var(--plum)}
+.stars label:hover::before,.stars label:hover~label::before,.stars input:checked~label::before{content:"\\2605"}
 .scale .opts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .scale label{display:grid;place-items:center;text-align:center;min-height:40px;padding:6px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--white);cursor:pointer;font-size:.8438rem;line-height:1.2}
 .scale label:hover{border-color:var(--mauve)}.scale input:checked+label{background:var(--plum);border-color:var(--plum);color:var(--white)}
@@ -850,7 +851,7 @@ details.single li{font-size:.9063rem;padding:3px 0;break-inside:avoid}details.si
 .vcol{width:100%;height:44px;background:var(--paper);border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}.vcol i{display:block;width:100%;height:var(--h);min-height:3px;background:var(--mauve)}
 .vcell b{font:700 .875rem/1 var(--text);color:var(--ink)}.vcell.best i{background:var(--plum)}.vcell.best .l{color:var(--ink);font-weight:600}
 .vbar{display:grid;grid-template-columns:8.5em minmax(48px,1fr) 1.6em;gap:10px;align-items:center;font-size:.8125rem;line-height:1.5;color:var(--ink-soft)}
-.vbar .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .track{height:8px}.vbar .n{text-align:right;font-variant-numeric:tabular-nums}
+.vbar .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .track{height:8px}.vbar .n{text-align:end;font-variant-numeric:tabular-nums}
 .vbar.best{color:var(--ink)}.vbar.best .fill{background:var(--plum)}.vbar.best .n{font-weight:700}
 .score{margin:2px 0 4px}.score .big{font-size:2rem}
 @media (max-width:560px){.scale label,.vcell{font-size:.75rem}.scale label{padding:6px 4px}.astrip{height:32px;border-radius:10px}}
@@ -860,19 +861,19 @@ details.single li{font-size:.9063rem;padding:3px 0;break-inside:avoid}details.si
 .dbhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;padding:28px 0 4px}
 .dbhero h1{font-size:clamp(2.2rem,4.4vw,3.6rem);max-width:none;margin:0}.dbhero .lead{font-size:1.0625rem;margin:0 0 6px}
 section.part.first{padding-top:44px}.parthead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.parthead h2{margin:0}.parthead h2 small{font:600 1rem/1 var(--text);color:var(--ink-soft);margin-left:6px;vertical-align:middle}
+.parthead h2{margin:0}.parthead h2 small{font:600 1rem/1 var(--text);color:var(--ink-soft);margin-inline-start:6px;vertical-align:middle}
 section.part.first .parthead{margin-bottom:22px}.showsel ul,.regsel ul{min-width:150px}
-.regsel li button{display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;padding:9px 12px;border-radius:10px;color:var(--ink);font:inherit;font-size:.9688rem}
+.regsel li button{display:block;width:100%;text-align:start;border:0;background:none;cursor:pointer;padding:9px 12px;border-radius:10px;color:var(--ink);font:inherit;font-size:.9688rem}
 .regsel li button:hover{background:var(--paper)}.regsel li button[aria-current]{font-weight:700;color:var(--plum)}#prices .parthead{margin-bottom:6px}#prices .parthead h2{margin:0}
 .pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:30px 0 0}
 .pager a,.pager span{min-width:40px;height:40px;padding:0 12px;display:inline-grid;place-items:center;border-radius:999px;font:600 .9375rem/1 var(--text);text-decoration:none}
 .pager a{background:var(--white);border:1.5px solid var(--line);color:var(--ink)}.pager a:hover{border-color:var(--mauve);color:var(--plum)}
 .pager .cur{background:var(--plum);color:var(--white)}.pager .gap{color:var(--ink-soft);min-width:20px;padding:0}.pager .step{padding:0 16px}
-.top .wrap{gap:18px}.hsearch{flex:1;max-width:440px;display:flex;align-items:center;background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:3px 3px 3px 16px}
+.top .wrap{gap:18px}.hsearch{flex:1;max-width:440px;display:flex;align-items:center;background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:3px;padding-inline-start:16px}
 .hsearch:focus-within{border-color:var(--mauve)}.hsearch input{flex:1;min-width:0;border:0;background:none;font:400 .9688rem/1.2 var(--text);color:var(--ink);padding:8px 0;outline:none}
 .hsearch button{border:0;background:var(--plum);color:var(--white);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.hsearch button:hover{background:var(--plum-deep)}
 @media (max-width:760px){.top .wrap{flex-wrap:wrap}.hsearch{order:3;flex-basis:100%;max-width:none}}
-.listsearch{display:flex;align-items:center;max-width:560px;margin:0 0 24px;background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:4px 4px 4px 18px}
+.listsearch{display:flex;align-items:center;max-width:560px;margin:0 0 24px;background:var(--white);border:1.5px solid var(--line);border-radius:999px;padding:4px;padding-inline-start:18px}
 .listsearch:focus-within{border-color:var(--mauve)}.listsearch input{flex:1;min-width:0;border:0;background:none;font:400 1rem/1.2 var(--text);color:var(--ink);padding:9px 0;outline:none}
 .listsearch button{border:0;background:var(--plum);color:var(--white);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.listsearch button:hover{background:var(--plum-deep)}
 .nomatch{margin:8px 0 14px;color:var(--ink-soft)}.sugg{margin:18px 0 12px;font-size:1.1rem}
@@ -880,14 +881,15 @@ section.part.first .parthead{margin-bottom:22px}.showsel ul,.regsel ul{min-width
 .dbfind{margin:0 0 24px}.dbfind .listsearch{margin:0 0 14px}
 .filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px}
 .fsel{display:flex;flex-direction:column;gap:5px;font:600 .75rem/1 var(--text);color:var(--ink-soft)}
-.fsel select{-webkit-appearance:none;appearance:none;min-width:150px;max-width:220px;padding:9px 34px 9px 14px;border:1.5px solid var(--line);border-radius:999px;
+.fsel select{-webkit-appearance:none;appearance:none;min-width:150px;max-width:220px;padding:9px 14px;padding-inline-end:34px;border:1.5px solid var(--line);border-radius:999px;
 background-color:var(--white);
 font:500 .9rem/1.2 var(--text);color:var(--ink);cursor:pointer}
 .fsel select{background-image:linear-gradient(45deg,transparent 50%,var(--ink-soft) 50%),linear-gradient(135deg,var(--ink-soft) 50%,transparent 50%);
 background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+[dir=rtl] .fsel select{background-position:15px 52%,20px 52%}
 .fsel select:hover{border-color:var(--mauve)}.fsel select:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
 .fsel.on select{border-color:var(--plum);background-color:var(--paper);font-weight:600}
-.fcount{margin:0 0 16px;color:var(--ink-soft);font-size:.9rem}.fcount a{margin-left:14px;color:var(--plum);font-weight:600}
+.fcount{margin:0 0 16px;color:var(--ink-soft);font-size:.9rem}.fcount a{margin-inline-start:14px;color:var(--plum);font-weight:600}
 @media (max-width:560px){.fsel{flex:1 1 calc(50% - 6px)}.fsel select{min-width:0;max-width:none;width:100%}}.listsearch input::-webkit-search-cancel-button,.hsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .pcard{transition:opacity .22s ease,transform .22s ease}.pcard.out{opacity:0;transform:scale(.96)}
 .pcard.in{animation:cardin .28s ease both}@keyframes cardin{from{opacity:0;transform:translateY(6px)}}
@@ -897,7 +899,7 @@ background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:
 .how .steps li{padding:18px;border-radius:18px}.how .steps li::before{width:28px;height:28px;font-size:.9375rem;margin-bottom:10px}
 .how .steps h3{font-size:1rem}.how .steps p{font-size:.875rem}
 .astrip.mini{height:12px;border-radius:6px;gap:2px;margin:0 0 14px}.astrip.mini.none{background:var(--paper)}
-.official{margin:-12px 0 18px;font-size:.875rem;font-weight:600;color:var(--plum)}.astrip.big{height:150px;border-radius:22px;gap:4px;margin:0}
+.official{margin:0 0 18px;font-size:.875rem;font-weight:600;color:var(--plum)}.astrip.big{height:150px;border-radius:22px;gap:4px;margin:0}
 @media (max-width:900px){.dbhero{grid-template-columns:1fr;gap:12px}.astrip.big{height:90px}}
 .top .mainnav{display:flex;gap:2px}.mainnav a{padding:10px 14px;border-radius:999px;font:600 .9688rem/1 var(--text);color:var(--ink);text-decoration:none;white-space:nowrap}
 .mainnav a:hover{background:var(--white);color:var(--plum)}.mainnav a[aria-current]{background:var(--white);color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -919,8 +921,8 @@ background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:
 .door{position:relative;display:flex;flex-direction:column;gap:6px;height:100%;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:22px;color:var(--ink);text-decoration:none}
 .door b{font:750 1.375rem/1.1 var(--display);letter-spacing:-.01em}.door .dn{font:600 .9375rem/1.2 var(--text);color:var(--plum)}
 .door .dd{margin-top:4px;color:var(--ink-soft);font-size:.9375rem;line-height:1.45}
-.door .go{position:absolute;top:22px;right:22px;font:700 1.25rem/1 var(--display);color:var(--plum);transition:transform .2s ease}
-.door:hover{color:var(--ink);border-color:var(--mauve);box-shadow:0 18px 40px -22px rgba(74,26,59,.45)}.door:hover .go{transform:translateX(4px)}
+.door .go{position:absolute;top:22px;inset-inline-end:22px;font:700 1.25rem/1 var(--display);color:var(--plum);transition:transform .2s ease}
+.door:hover{color:var(--ink);border-color:var(--mauve);box-shadow:0 18px 40px -22px rgba(74,26,59,.45)}.door:hover .go{transform:translateX(4px)}[dir=rtl] .chart .axis{direction:ltr}
 .hp .parthead{margin-bottom:18px}.hp .parthead+.intro{margin:-6px 0 22px}.parthead .more{font:600 .9688rem/1 var(--text);text-decoration:none}.parthead .more:hover{text-decoration:underline}
 .extband{margin:80px 0 0;background:var(--plum);color:var(--white);border-radius:28px;padding:48px 56px 0;display:grid;grid-template-columns:280px minmax(0,1fr);gap:56px;overflow:hidden}
 .extband img{width:100%;height:auto;align-self:end;display:block;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px -16px rgba(0,0,0,.45)}
@@ -931,7 +933,7 @@ background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:
 .extband .btn.quiet{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.extband .btn.quiet:hover{background:rgba(255,255,255,.12)}
 @media (max-width:900px){.homehero{grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:36px}.mosaic{max-width:520px}.doors{grid-template-columns:1fr 1fr}.hp .notegrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .extband{grid-template-columns:1fr;padding:34px 22px 0;gap:28px}.extband>div{padding-bottom:0}.extband img{order:2;max-width:260px;justify-self:center}}
-.sh1{font-size:clamp(2rem,4.4vw,3.2rem);margin:0 0 20px}.sres{padding-top:44px}.listsearch+.sres{padding-top:24px}.sres h2 small{font:600 1rem/1 var(--text);color:var(--ink-soft);margin-left:6px;vertical-align:middle}.pcard .rate{color:var(--plum)}
+.sh1{font-size:clamp(2rem,4.4vw,3.2rem);margin:0 0 20px}.sres{padding-top:44px}.listsearch+.sres{padding-top:24px}.sres h2 small{font:600 1rem/1 var(--text);color:var(--ink-soft);margin-inline-start:6px;vertical-align:middle}.pcard .rate{color:var(--plum)}
 @media (max-width:430px){.top .wrap{gap:10px 8px}.brand{font-size:1rem;gap:8px}.brand img{width:26px;height:26px}.langsel summary{padding:0 11px}}
 @media (max-width:560px){.doors{grid-template-columns:1fr}.hp .notegrid{grid-template-columns:repeat(3,minmax(0,1fr))}.mosaic{gap:8px}.mosaic a{border-radius:16px}.mosaic span{font-size:.8125rem;padding:20px 8px 7px}}
 """
@@ -963,8 +965,9 @@ def search_form(lang, cls, action, value="", hidden=""):
     """The round search field with its magnifier button: in the header ("hsearch"), and under "All perfumes"
     ("listsearch", filtered live as you type by /assets/live.js)."""
     t = T[lang]
+    ph = t["search" if cls == "hsearch" else "searchPh"]   # the header's field is too narrow for the long one
     return (f'<form class="{cls}" role="search" action="{action}">{hidden}<input type="search" name="q" value="{e(value)}" '
-            f'placeholder="{t["searchPh"]}" aria-label="{t["searchPh"]}" maxlength="100" autocomplete="off">'
+            f'placeholder="{ph}" aria-label="{t["searchPh"]}" maxlength="100" autocomplete="off">'
             f'<button type="submit" aria-label="{t["search"]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
             f'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'
             f'<path d="m20 20-3.5-3.5"/></svg></button></form>')
@@ -1039,7 +1042,8 @@ RECENT = {
 
 def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None, foot="", search=True, script=False, view=None):
     """A whole page. `path` is the page's path without the language prefix (the same in every language).
-    The header is the same on every page (search included); `search` is kept for old callers and ignored.
+    The header is the same on every page; `search` is False on pages with a search field of their own (the header's
+    then hides where it would take a row of its own).
     `view`: a perfume page's {id, name, brand, path, img}; the page loads site/seen.js, which counts one view for
     "most popular" (views.py) and keeps "recently viewed" in the browser. A site file, not a Worker path, so it costs
     no Worker request; bots that don't run JavaScript aren't counted."""
@@ -1084,7 +1088,7 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
 </head>
 <body>
 <a class="skip" href="#content">{skip}</a>
-<header class="top{long}"><div class="wrap">
+<header class="top{long}{'' if search else ' onesearch'}"><div class="wrap">
 <a class="brand" href="{P(lang, '/')}"><img src="{SITE}img/icon-96.png?v=2" width="30" height="30" alt="">Fragrance Notes</a>
 {nav}
 {search_form(lang, "hsearch", P(lang, "/database/search"))}
@@ -1110,7 +1114,7 @@ CSS += """
 .top .wrap{gap:14px}.brand,.top .btn.small,.langsel summary{white-space:nowrap;flex:none}
 .top .hside{display:flex;align-items:center;gap:14px}
 .vh:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
-.skip{position:fixed;top:8px;left:8px;z-index:100;padding:10px 16px;border-radius:999px;background:var(--plum);color:var(--white);font-weight:600;text-decoration:none;transform:translateY(-200%)}
+.skip{position:fixed;top:8px;inset-inline-start:8px;z-index:100;padding:10px 16px;border-radius:999px;background:var(--plum);color:var(--white);font-weight:600;text-decoration:none;transform:translateY(-200%)}
 .skip:focus-visible{transform:none}main:focus{outline:none}
 .hsearch:focus-within,.listsearch:focus-within{border-color:var(--plum)}
 :root{color-scheme:light}
@@ -1119,6 +1123,12 @@ CSS += """
 @media (min-width:1181px){.top .wrap{gap:10px}.top .mainnav a{padding:10px 11px;font-size:.9375rem}.top .hside{gap:8px}}
 .top.long .wrap{flex-wrap:wrap}.top.long .hsearch{order:3;flex-basis:100%;max-width:none}
 @media (max-width:700px){.top .mainnav{margin:0;gap:0;justify-content:space-between}.mainnav a{padding:9px 8px;font-size:.9375rem}.mainnav a[href="/extension"]{display:none}.mainnav a[aria-current]{scroll-initial-target:nearest}}
+/* Tablets: logo and buttons on the first row, menu and search on the second (a long menu puts the search on a third) */
+@media (min-width:701px) and (max-width:1180px){.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr)}.brand{grid-area:1/1;justify-self:start}
+.top .hside{grid-area:1/1/2/-1;justify-self:end}.top .mainnav{grid-area:2/1}.top .hsearch{grid-area:2/2;min-width:0}
+.top.long .mainnav{grid-area:2/1/3/-1}.top.long .hsearch{grid-area:3/1/4/-1}}
+/* A page with a search field of its own doesn't spend a header row on a second one */
+@media (max-width:1180px){.top.onesearch .hsearch{display:none}}.top.long.onesearch .hsearch{display:none}
 """
 
 # The compare page (/compare) and its button on perfume pages.
@@ -1132,7 +1142,7 @@ CSS += """
 .ccol{position:relative;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:20px 18px;min-width:0}
 .mchips li>form{display:contents}
 .mx{border:0;background:none;cursor:pointer;padding:0;font-family:inherit}
-.mlist button{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.mlist button{width:100%;border:0;font:inherit;text-align:start;cursor:pointer}
 .chead{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none}
 .chead img{width:96px;height:96px;object-fit:contain;border-radius:14px;background:var(--paper);margin-bottom:10px}
 .chead .h{font-size:.875rem;color:var(--ink-soft)}.chead .n{font:700 1.25rem/1.2 var(--display)}.chead .c{font-size:.875rem;color:var(--ink-soft)}
@@ -1154,16 +1164,16 @@ background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(126,47,99,.04
 .cnext b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--plum);color:var(--white);font-size:1.3rem;line-height:1}
 .cnext:hover{border-style:solid;border-color:var(--plum);background:var(--white);color:var(--plum-deep)}
 /* The match calculator (/match): five slots for favourites, the blended profile, results with a match bar. */
-.mpicks h2 small{font:600 .95rem/1 var(--text);color:var(--ink-soft);margin-left:6px}
+.mpicks h2 small{font:600 .95rem/1 var(--text);color:var(--ink-soft);margin-inline-start:6px}
 .mslot{z-index:5}.mpick{height:100%}
 .mpick summary{list-style:none;cursor:pointer;height:100%;min-height:64px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;
 border:1.5px dashed var(--mauve);border-radius:16px;background:var(--white);color:var(--plum);font:650 .9rem/1.2 var(--display);text-align:center}
 .mpick summary::-webkit-details-marker{display:none}.mpick summary b{font-size:1.3rem;line-height:1}
 .mpick summary:hover{border-style:solid;background:var(--paper)}.mpick summary:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
 .mpick[open] summary{display:none}
-.mfind{margin:0;height:100%;min-height:64px;box-sizing:border-box;max-width:none;border-radius:16px;border-color:var(--plum);padding:4px 6px 4px 14px}
+.mfind{margin:0;height:100%;min-height:64px;box-sizing:border-box;max-width:none;border-radius:16px;border-color:var(--plum);padding:4px 6px;padding-inline-start:14px}
 .mfind input{font-size:.95rem}.mfind button{width:34px;height:34px;flex:none}
-#mhits{position:absolute;top:calc(100% + 6px);left:0;width:max(100%,340px);max-width:calc(100vw - 32px);max-height:min(60vh,430px);overflow:auto;
+#mhits{position:absolute;top:calc(100% + 6px);inset-inline-start:0;width:max(100%,340px);max-width:calc(100vw - 32px);max-height:min(60vh,430px);overflow:auto;
 box-sizing:border-box;padding:6px;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px rgba(43,20,38,.18);animation:mdrop .16s ease-out}
 #mhits .muted{margin:10px 12px}.mlh{margin:8px 12px 4px;font:600 .75rem/1.2 var(--text);color:var(--ink-soft)}
 .mlist{list-style:none;margin:0;padding:0}
@@ -1179,10 +1189,10 @@ box-sizing:border-box;padding:6px;background:var(--white);border:1px solid var(-
 @media (prefers-reduced-motion:reduce){#mhits{animation:none}}
 .mchips{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .mchips li{position:relative;min-height:64px}
-.mchip{display:flex;align-items:center;gap:10px;height:100%;padding:10px 30px 10px 10px;background:var(--white);border:1.5px solid var(--plum);border-radius:16px;color:var(--ink);text-decoration:none;font:650 .9rem/1.25 var(--display);animation:mpop .35s ease-out both}
+.mchip{display:flex;align-items:center;gap:10px;height:100%;padding:10px;padding-inline-end:36px;background:var(--white);border:1.5px solid var(--plum);border-radius:16px;color:var(--ink);text-decoration:none;font:650 .9rem/1.25 var(--display);animation:mpop .35s ease-out both}
 .mchip img,.mchip .ph{width:40px;height:40px;flex:none;border-radius:10px;object-fit:cover}
 .mchip span{min-width:0;overflow:hidden;text-overflow:ellipsis}.mchip small{display:block;font:500 .75rem/1.3 var(--text);color:var(--ink-soft)}
-.mx{position:absolute;top:6px;right:8px;color:var(--ink-soft);text-decoration:none;font-size:1.1rem;line-height:1}.mx:hover{color:var(--plum)}
+.mx{position:absolute;top:2px;inset-inline-end:2px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--ink-soft);font-size:1.25rem;line-height:1}.mx:hover{color:var(--plum)}
 .mempty{border:1.5px dashed var(--line);border-radius:16px;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(126,47,99,.04) 8px 16px)}
 @keyframes mpop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 .mprofile{margin:34px 0;padding:22px 24px;background:var(--white);border:1px solid var(--line);border-radius:20px}
@@ -1199,7 +1209,6 @@ box-sizing:border-box;padding:6px;background:var(--white);border:1px solid var(-
 .mchips.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){.mchips{grid-template-columns:repeat(2,minmax(0,1fr))}.mempty{display:none}.mchips.n2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.mchip{animation:none}}
-@media (max-width:760px){.cgrid.n2{grid-template-columns:minmax(0,1fr)}.cnext{display:none}}
 """
 
 CSS += """
@@ -1213,9 +1222,9 @@ body{background:var(--paper)}
 /* the top of a perfume page as one soft block, the photo on the right in a thin frame (mockup D) */
 .head{grid-template-columns:minmax(0,1fr) 280px;gap:40px;background:linear-gradient(180deg,#fbf6f9 0,var(--white) 100%);border:1px solid var(--line);border-radius:16px;padding:30px 32px;margin-bottom:24px;align-items:center}
 /* Discontinued (lifecycle.py): a quiet stamp on cards, a short note on the perfume page. */
-.pcard .disc{margin-right:6px;padding:1px 7px;border:1px solid var(--mauve);border-radius:999px;color:var(--plum-deep);font:600 .75rem/1.3 var(--text)}
-.discnote{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--plum);background:var(--paper);border-radius:0 10px 10px 0;color:var(--ink-soft);font-size:.95rem;line-height:1.45}
-.discnote b{color:var(--plum-deep);margin-right:4px}
+.pcard .disc{margin-inline-end:6px;padding:1px 7px;border:1px solid var(--mauve);border-radius:999px;color:var(--plum-deep);font:600 .75rem/1.3 var(--text)}
+.discnote{margin:0 0 16px;padding:10px 14px;border-inline-start:3px solid var(--plum);background:var(--paper);border-start-end-radius:10px;border-end-end-radius:10px;color:var(--ink-soft);font-size:.95rem;line-height:1.45}
+.discnote b{color:var(--plum-deep);margin-inline-end:4px}
 .head h1{margin-bottom:16px}.head .tags{margin-bottom:16px}.head .hacts{margin:16px 0 0}
 .photo .frame,.notephoto .frame{display:block;background:var(--white);padding:12px;border-radius:18px;box-shadow:0 0 0 1px var(--line),0 16px 36px -24px rgba(74,26,59,.45)}
 .photo img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:0;border-radius:10px;padding:0;background:var(--paper);box-shadow:none}
@@ -1224,7 +1233,7 @@ body{background:var(--paper)}
 .lowbox{display:flex;justify-content:space-between;align-items:baseline;gap:16px;max-width:460px;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.9375rem}
 .lowbox b{font:700 1.125rem/1 var(--display);color:var(--plum)}.lowbox:hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mauve)}
 @media (max-width:900px){.head{grid-template-columns:minmax(0,1fr) 120px;gap:18px;padding:20px 18px;align-items:start}.photo .frame,.notephoto .frame{padding:8px;border-radius:14px}}
-@media (max-width:600px){.head{grid-template-columns:minmax(0,1fr);gap:16px}.head>.photo{order:-1;width:min(240px,70%);justify-self:center}.lowbox{flex-direction:column;gap:6px}}
+@media (max-width:600px){.head{grid-template-columns:minmax(0,1fr);gap:16px}.head>.photo{order:-1;width:min(240px,70%);justify-self:center}.lowbox{flex-direction:column;align-items:flex-start;gap:6px}}
 .tags li,.pcard li{border-radius:6px;background:var(--frame);border-color:var(--line)}
 .nimg{border-radius:8px}.notegrid .nimg{border-radius:10px}.mosaic a{border-radius:14px}
 .pimg{border-radius:10px;background:var(--frame);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1252,12 +1261,12 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .scentacc h3{margin:0 0 2px;font:600 .9375rem/1.3 var(--text);color:var(--ink-soft)}
 .scentacc .muted{margin:10px 0 0;font-size:.8125rem}
 .scent>.sub{margin-bottom:6px}
-.pyr .tier{position:relative;margin-left:26px;border:0}
+.pyr .tier{position:relative;margin-inline-start:26px;border:0}
 .pyr .tier+.tier{border-top:1px dashed var(--line)}
 .pyr .t1{--dot:#e2bcd5;--next:#a4568a}.pyr .t2{--dot:#a4568a;--next:#4a1a3b}.pyr .t3{--dot:#4a1a3b;--next:#4a1a3b}
-.pyr .tier:not(:last-child)::before{content:"";position:absolute;left:-19px;top:32px;bottom:-32px;width:2px;border-radius:2px;background:linear-gradient(var(--dot),var(--next))}
+.pyr .tier:not(:last-child)::before{content:"";position:absolute;inset-inline-start:-19px;top:32px;bottom:-32px;width:2px;border-radius:2px;background:linear-gradient(var(--dot),var(--next))}
 .pyr .tier h3{position:relative}
-.pyr .tier h3::before{content:"";position:absolute;z-index:1;left:-25px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 4px var(--white)}
+.pyr .tier h3::before{content:"";position:absolute;z-index:1;inset-inline-start:-25px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 4px var(--white)}
 .pyr .tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 12px}
 .pyr .nimg{width:88px;height:88px;font-size:1.875rem}
 @media (max-width:560px){.pyr .tiles{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.pyr .nimg{width:76px;height:76px}}
@@ -1287,7 +1296,7 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 @keyframes specin{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.homehero .specimen,.specimen .tier{animation:none}}
 .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:6px;list-style:none;background:var(--white);border:1px solid var(--line);border-radius:16px}
-.parts li+li{border-left:1px solid var(--line)}
+.parts li+li{border-inline-start:1px solid var(--line)}
 .parts a{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px 18px;border-radius:12px;color:var(--ink);text-decoration:none}
 .parts a:hover{background:var(--paper)}
 .parts b{font:750 1.25rem/1.1 var(--display)}.parts .dn{font:600 .875rem/1.2 var(--text);color:var(--plum)}
@@ -1295,22 +1304,22 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 /* Live numbers under the strip (pulse()): what happened lately, not totals; the dot breathes like a live sign. */
 .pulse{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin:14px 6px 0;color:var(--ink-soft);font-size:.875rem;line-height:1.4}
 .pulse b{font-weight:700;color:var(--plum);font-variant-numeric:tabular-nums}
-.pulse .live{width:8px;height:8px;border-radius:50%;background:var(--plum);margin-right:-12px;animation:breathe 2.4s ease-in-out infinite}
+.pulse .live{width:8px;height:8px;border-radius:50%;background:var(--plum);margin-inline-end:-12px;animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(126,47,99,.35)}50%{box-shadow:0 0 0 5px rgba(126,47,99,0)}}
 @media (prefers-reduced-motion:reduce){.pulse .live{animation:none}}
 .layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.layers>div{position:relative;padding-left:26px}
-.layers>div::before{content:"";position:absolute;left:5px;top:22px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(var(--dot),transparent)}
+.layers>div{position:relative;padding-inline-start:26px}
+.layers>div::before{content:"";position:absolute;inset-inline-start:5px;top:22px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(var(--dot),transparent)}
 .layers h3{position:relative;margin:0 0 10px;font:700 1.0625rem/1.2 var(--display)}
-.layers h3::before{content:"";position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--dot)}
+.layers h3::before{content:"";position:absolute;inset-inline-start:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--dot)}
 .layers h3 small{display:block;font:400 .8125rem/1.3 var(--text);color:var(--ink-soft);margin-top:2px}
 .layers ul{margin:0;padding:0;list-style:none}
 .layers a{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:7px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
 .layers li:first-child a{border-top:0}
 .layers a:hover{color:var(--plum)}.layers .nimg{width:44px;height:44px;font-size:1.125rem}
 .layers small{color:var(--ink-soft);font-size:.8125rem}
-@media (max-width:900px){.parts{grid-template-columns:1fr 1fr}.parts li:nth-child(3){border-left:0}.parts li:nth-child(n+3){border-top:1px solid var(--line)}.layers{grid-template-columns:1fr}}
-@media (max-width:560px){.parts{grid-template-columns:1fr}.parts li+li{border-left:0;border-top:1px solid var(--line)}.specimen{padding:18px 16px 14px}.specimen .pyr .tier{grid-template-columns:1fr}}
+@media (max-width:900px){.parts{grid-template-columns:1fr 1fr}.parts li:nth-child(3){border-inline-start:0}.parts li:nth-child(n+3){border-top:1px solid var(--line)}.layers{grid-template-columns:1fr}}
+@media (max-width:560px){.parts{grid-template-columns:1fr}.parts li+li{border-inline-start:0;border-top:1px solid var(--line)}.specimen{padding:18px 16px 14px}.specimen .pyr .tier{grid-template-columns:1fr}}
 /* Note pages (2026-12-04): the perfumes in two columns, the rest behind "Show all"; the layer dots in the rail's
    colours, also on the "where it sits" blocks */
 .l1{--dot:#e2bcd5}.l2{--dot:#a4568a}.l3{--dot:#4a1a3b}
@@ -1322,10 +1331,31 @@ th,dl.facts dt{font-size:.875rem;font-weight:500}.kicker{font-size:.9375rem}
 .morelist>summary{display:inline-flex;cursor:pointer;list-style:none;font:600 .9375rem/1 var(--text);color:var(--plum);border:1.5px solid var(--plum);border-radius:999px;padding:11px 20px}
 .morelist>summary::-webkit-details-marker{display:none}.morelist>summary:hover{background:var(--plum);color:var(--white)}
 .morelist[open]>summary{display:none}.morelist .notelist li:nth-child(-n+2){border-top:1px solid var(--line)}
-.where div{position:relative;padding-left:34px}.where div::before{content:"";position:absolute;left:14px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--dot)}
+.where div{position:relative;padding-inline-start:34px}.where div::before{content:"";position:absolute;inset-inline-start:14px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--dot)}
 .where div.on::before{box-shadow:0 0 0 2px var(--white)}
 .where{grid-template-columns:minmax(0,1fr);gap:6px}.where div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;padding-bottom:10px}.where div::before{top:50%;margin-top:-5.5px}.where b{display:inline}
 @media (max-width:700px){.plist.notelist{grid-template-columns:minmax(0,1fr)}.plist.notelist li:nth-child(2){border-top:1px solid var(--line)}}
+/* 2026-12-24, after a look at every page. Room under a heading unless its own small line follows. */
+.card>h2,.mpicks h2,.mprofile h2,.mstarth,#mres-h{margin-bottom:14px}.card>h2:has(+.sub){margin-bottom:6px}
+/* The perfume page's side column also holds what smells similar and the other versions: too tall to stay in view */
+.grid>aside{min-width:0}@media (min-width:901px){.grid>aside.tall{position:static}aside .plist.simgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Compare: the parts of both columns line up */
+.cgrid.n2{gap:0 16px;grid-template-rows:repeat(6,auto)}.cgrid.n2>.ccol{grid-row:span 6}.cgrid.n2>.ccol:not(.cnext){display:grid;grid-template-rows:subgrid}
+@media (max-width:760px){.cgrid.n2{column-gap:8px}.ccol{padding:14px 12px}.chead img,.chead .ph{width:80px;height:80px}.chead .n{font-size:1.0625rem;overflow-wrap:anywhere}.ct li{font-size:.8125rem;padding:3px 8px}.cnext{padding-inline:8px}}
+/* Letters that jump down a long list (/notes, /brands) */
+.az{position:sticky;top:0;z-index:6;display:flex;gap:2px;overflow-x:auto;margin:0 0 14px;padding:6px 0;background:var(--paper);scrollbar-width:none}
+.az a{flex:1 0 36px;height:40px;display:grid;place-items:center;border-radius:10px;font:700 1rem/1 var(--display);text-decoration:none}.az a:hover{background:var(--white)}
+.letter[id]{scroll-margin-top:66px}
+/* Popular perfumes to begin with, on an empty /match or /compare */
+.mlist.mstart{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;padding-bottom:40px}
+.mstart button{height:100%;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:14px}.mstart button:hover,.mstart button:focus-visible{background:var(--white);border-color:var(--plum)}
+.mstart img,.mstart .ph{width:52px;height:52px}
+/* The .head rule for perfumes left a note page on a tablet a 120px text column */
+@media (max-width:900px){.head.notehead{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.notegrid.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}.notegrid .nimg{width:88px;height:88px}}
+/* Phones: the results of /database start on the first screen */
+@media (max-width:700px){.dbhero{padding:4px 0 0}section.part.first h2{font-size:1.375rem}.dbhero h1{font-size:1.75rem}.dbhero .lead{display:none}section.part.first{padding-top:16px}section.part.first .parthead{margin-bottom:12px}
+.dbfind{margin-bottom:16px}.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:0 16px 4px;scrollbar-width:none}.fsel{flex:0 0 136px}}
 """
 # The fonts (site/fonts, served by Cloudflare): put in every page with the rest of the CSS, so nothing blocks the
 # first paint and the browser finds the font files at once (font-display:swap shows text before they arrive).
@@ -1427,8 +1457,10 @@ LIVE_JS = r"""(() => {
 JS_VERSION = hashlib.sha1(LIVE_JS.encode()).hexdigest()[:8]
 
 
-def back(lang):
-    return f'<a class="back" href="{P(lang, "/database")}">{T[lang]["back"]}</a>'
+def back(lang, path="/database", text=None):
+    """The way up: to all perfumes, or to the list the page belongs to (path and its name)."""
+    label = f'{"→" if lang in RTL else "←"} {text}' if text else T[lang]["back"]
+    return f'<a class="back" href="{P(lang, path)}">{label}</a>'
 
 
 def img_tag(con, p, cls="", size=400):
@@ -1491,7 +1523,7 @@ REGION_T = {
 
 
 def region_name(code, lang):
-    return f"{regions.flag(code)} {REGION_T[lang][1] if code == regions.ZONE else code}"
+    return REGION_T[lang][1] if code == regions.ZONE else code
 
 
 def region_menu(info, lang, path):
@@ -1524,15 +1556,17 @@ def best_prices(stats):
 
 def chart(points, cur, lang):
     """An inline SVG line of the lowest price per day (no script); None with fewer than three days (two dots only
-    draw a slope that says little)."""
-    if len(points) < 3:
+    draw a slope that says little) or when the price never changed. Spaced by date; a price holds until the next one, so the line has steps."""
+    lo, hi = min((v for _, v in points), default=0), max((v for _, v in points), default=0)
+    if len(points) < 3 or lo == hi:
         return None
     w, h, pad = 600, 140, 8
-    lo, hi = min(v for _, v in points), max(v for _, v in points)
-    span = (hi - lo) or 1
-    xs = [pad + i * (w - 2 * pad) / (len(points) - 1) for i in range(len(points))]
+    span = hi - lo
+    days = [date.fromisoformat(d).toordinal() for d, _ in points]
+    xs = [pad + (d - days[0]) * (w - 2 * pad) / (days[-1] - days[0]) for d in days]
     ys = [pad + (h - 2 * pad) * (1 - (v - lo) / span) for _, v in points]
-    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+    line = " ".join(f"{x:.1f},{y:.1f}" for i, (x, y) in enumerate(zip(xs, ys))
+                    for x, y in ([(x, ys[i - 1]), (x, y)] if i and ys[i - 1] != y else [(x, y)]))
     area = f"{xs[0]:.1f},{h} {line} {xs[-1]:.1f},{h}"
     dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="#7e2f63"/>' for x, y in zip(xs, ys)) if len(points) <= 31 else ""
     label = T[lang]["chartLabel"].format(low=money(lo, cur, lang), high=money(hi, cur, lang))
@@ -1717,6 +1751,8 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
     single_html = (f'<details class="single"><summary>{t["singleH"].format(n=len(single))}</summary><p class="muted">{t["singleSub"]}</p><ul>'
                    + "".join(f'<li><span class="muted">{e(lab)}</span> {e(nm)}{f" <small>({e(src)})</small>" if src else ""}</li>'
                              for lab, nm, src in single) + "</ul></details>") if single else ""
+    # "At least two shops agree" only where that is so for every note; else the brand's line below says who confirmed.
+    agreed = all(n["shops"] >= 2 for tr in p["notes"].values() for n in tr if n["confirmed"])
     sites = sorted({n["official"] for tr in p["notes"].values() for n in tr if n.get("official")})
     official_html = (f'<p class="official">✓ {OFFICIAL[lang].format(site=e(", ".join(sites)))}</p>') if sites else ""
 
@@ -1826,17 +1862,17 @@ def perfume_page(con, pid, prices=None, lang="en", vote=None, voter=None):
 <div class="grid"><div>
 <section class="card scent" aria-labelledby="notes-h"><h2 id="notes-h">{t["notes"]}</h2>
 {acc_html}
-<p class="sub">{t["notesSub"]}</p>{official_html}
+{f'<p class="sub">{t["notesSub"]}</p>' if agreed or not sites else ""}{official_html}
 <div class="pyr">{"".join(tiers)}</div>
 {single_html}
 {sources_html}
 </section>
 {vote_html}
 {price_html}
+</div><aside class="tall">
+<section class="card" aria-label="{t["details"]}"><dl class="facts">{facts_html}</dl></section>
 {similar_html}
 {versions_html}
-</div><aside>
-<section class="card" aria-label="{t["details"]}"><dl class="facts">{facts_html}</dl></section>
 <section class="card help"><h2>{t["helpT"]}</h2>
 <p>{t["helpD"]}</p>
 <a class="btn" href="{STORE}">{t["getFN"]}</a></section>
@@ -1909,7 +1945,11 @@ def note_page(con, slug_, lang="en"):
         return None
     path = note_path(key)
     name = note_name(key, lang)
-    aka = [n for n, _ in x["names"].most_common() if catalog.plain(n) not in (key, catalog.plain(name))][:6]
+    aka = {}
+    for n, _ in x["names"].most_common():
+        if catalog.plain(n) not in (key, catalog.plain(name)):
+            aka.setdefault(catalog.plain(n), n)   # once, whatever its capitals
+    aka = list(aka.values())[:6]
     # People search the English name too ("ambergris" from Germany, where the page says "Ambra": Search Console
     # 2026-12-03, position 10, no clicks). When it looks quite different, it goes in the title and the "also" line.
     en = note_name(key, "en")
@@ -1964,7 +2004,7 @@ def note_page(con, slug_, lang="en"):
         visual = accord_strip(shares(sorted(accords.NOTES[key].items(), key=lambda kv: -kv[1])), "big")
     else:
         visual = f'<div class="swatch" style="{swatch(key)}" aria-hidden="true"></div>'
-    body = f"""{back(lang)}
+    body = f"""{back(lang, "/notes", t["allNotes"])}
 <section class="head notehead"><div>
 <p class="kind"><a href="{P(lang, '/notes')}" style="color:inherit;text-decoration:none">{t["perfumeNote"]}</a></p><h1>{e(name)}</h1>
 {lead}
@@ -2018,6 +2058,14 @@ def note_tile(con, idx, k, lang):
     return f'<li><a class="tile" href="{P(lang, note_path(k))}">{img}<span>{e(name)}</span><small>{n}</small></a></li>'
 
 
+def letter_nav(groups, label):
+    """A row of first letters that jump down the page (/notes, /brands). Not for Chinese, Japanese and Korean, where
+    nearly every name has its own first character."""
+    if len(groups) > 40:
+        return ""
+    return f'<nav class="az" aria-label="{e(label)}">' + "".join(f'<a href="#l{i}">{e(x)}</a>' for i, x in enumerate(groups)) + "</nav>"
+
+
 def notes_page(con, lang="en"):
     t = T[lang]
     idx = index(con)
@@ -2028,9 +2076,9 @@ def notes_page(con, lang="en"):
     def tile(k):
         return note_tile(con, idx, k, lang)
 
-    blocks = "".join(f'<h2 class="letter">{e(letter)}</h2><ul class="tiles notegrid">{"".join(tile(k) for k in ks)}</ul>'
-                     for letter, ks in groups.items())
-    body = f"""{back(lang)}<h1>{t["allNotes"]}</h1><p class="lead">{t["notesLead"]}</p>
+    blocks = "".join(f'<h2 class="letter" id="l{i}">{e(letter)}</h2><ul class="tiles notegrid">{"".join(tile(k) for k in ks)}</ul>'
+                     for i, (letter, ks) in enumerate(groups.items()))
+    body = f"""{back(lang)}<h1>{t["allNotes"]}</h1><p class="lead">{t["notesLead"]}</p>{letter_nav(groups, t["allNotes"])}
 <section class="card">{blocks or f"<p>{t['nothingYet']}</p>"}</section>"""
     return frame(lang, t["notesTitle"], t["notesLead"], "/notes", body)
 
@@ -2085,7 +2133,7 @@ def brand_page(con, slug_, lang="en"):
     if bt:
         about_html = f'<div class="brandabout"{" lang=en" if bt["lang"] != lang else ""}><p>{e(bt["about"])}</p></div>'
         brand_credit = t["aiNote"]
-    body = f"""{back(lang)}<p class="kind">{t["brandKind"]}</p><h1>{e(b["name"])}</h1>
+    body = f"""{back(lang, "/brands", HOME[lang]["allBrands"])}<p class="kind">{t["brandKind"]}</p><h1>{e(b["name"])}</h1>
 {about_html}<p class="lead">{t["brandLead"].format(brand=e(b["name"]), n=t["perfumes"](len(b["perfumes"])))}</p>
 <div class="brandintro">{intro}</div>{cards}{more_html}"""
     body += credits_html(lang, [(CREDITS.get(lang, CREDITS["en"])[4], brand_credit)])
@@ -2111,6 +2159,7 @@ def card(con, p, prices=None, lang="en", href=None, rate=""):
     if rows:
         m, low, *_ = min(rows, key=lambda r: (abs(r[0] - 100), r[0]))
         tail = f'<p class="p"><span>{t["from"].format(size=ml(m))}</span><b>{e(money(low, st.get("currency"), lang))}</b></p>'
+    more = f'<li class="more" dir="ltr">+{len(conf) - 8}</li>' if len(conf) > 8 else ""
     bits = [conc_name(p), (t["gender"].get(p.get("gender") or "", "") or "").lower()]   # the sources count is on the page itself
     disc = lifecycle.status_of(con, p["id"]) == "discontinued" if p.get("id") else False
     acc = shares(accords.main_accords(p))
@@ -2121,7 +2170,7 @@ def card(con, p, prices=None, lang="en", href=None, rate=""):
             f'<p class="h">{e(p["brand"])}</p><p class="n">{e(p["name"])}</p><p class="c">{"<b class=" + chr(34) + "disc" + chr(34) + ">" + e(DISC.get(lang, DISC["en"])[0]) + "</b>" if disc else ""}{e(", ".join(b for b in bits if b))}</p>'
             f'</div><div class="pimg">{ph}</div></div>'
             f'{accord_strip(acc, "mini") if acc else "<div class=" + chr(34) + "astrip mini none" + chr(34) + "></div>"}'
-            f'<ul>{"".join(f"<li>{e(c)}</li>" for c in conf[:8])}</ul>{tail}</a>')
+            f'<ul>{"".join(f"<li>{e(c)}</li>" for c in conf[:8])}{more}</ul>{tail}</a>')
 
 
 # The "discontinued" label (lifecycle.py): (label, sentence on the perfume page).
@@ -2294,8 +2343,8 @@ def pager(lang, show, page, pages, q="", f=None):
             out.append('<span class="gap">…</span>')
         out.append(f'<span class="cur" aria-current="page">{n}</span>' if n == page else f'<a href="{db_link(lang, show, n, q, f)}">{n}</a>')
         last = n
-    prev = f'<a class="step" href="{db_link(lang, show, page - 1, q, f)}" rel="prev">← {prev_t}</a>' if page > 1 else ""
-    nxt = f'<a class="step" href="{db_link(lang, show, page + 1, q, f)}" rel="next">{next_t} →</a>' if page < pages else ""
+    prev = f'<a class="step" href="{db_link(lang, show, page - 1, q, f)}" rel="prev">{"→" if lang in RTL else "←"} {prev_t}</a>' if page > 1 else ""
+    nxt = f'<a class="step" href="{db_link(lang, show, page + 1, q, f)}" rel="next">{next_t} {"←" if lang in RTL else "→"}</a>' if page < pages else ""
     return f'<nav class="pager" aria-label="{label}">{prev}{"".join(out)}{nxt}</nav>'
 
 
@@ -2316,7 +2365,6 @@ def dataset_desc(lang):
 def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=None):
     t = T[lang]
     idx = index(con)
-    s = catalog.stats(con)
     shops = con.execute("SELECT COUNT(DISTINCT shop) FROM reports").fetchone()[0] if _has(con, "reports") else 0
     show = show if show in SHOW_STEPS else SHOW_STEPS[0]
     q = " ".join(str(q or "").split())[:100]
@@ -2398,9 +2446,9 @@ def database_page(con, prices=None, lang="en", show=12, page=1, q="", filters=No
 <div id="results">{count}{empty}<div class="cards">{cards}</div>{pager(lang, show, page, pages, q, f)}</div>
 </section>
 <section class="part"><div class="stats">
-<div><b>{num(s["perfumes"], lang)}</b><span>{t["statPerfumes"]}</span></div>
-<div><b>{num(s["brands"], lang)}</b><span>{t["statBrands"]}</span></div>
-<div class="hl"><b>{num(len(idx["perfumes"]), lang)}</b><span>{t["statConfirmed"]}</span></div>
+<div class="hl"><b>{num(len(idx["perfumes"]), lang)}</b><span>{t["statPerfumes"]}</span></div>
+<div><b>{num(len(idx["brands"]), lang)}</b><span>{t["statBrands"]}</span></div>
+<div><b>{num(len(idx["notes"]), lang)}</b><span>{HOME[lang]["navNotes"] if lang == "de" else HOME[lang]["navNotes"].lower()}</span></div>
 <div><b>{num(shops, lang)}</b><span>{t["statShops"]}</span></div>
 </div>
 <p class="asof">{t["counted"].format(day=e(day(date.today().isoformat(), lang)))}</p></section>
@@ -2487,9 +2535,13 @@ def search_page(con, q, lang="en", prices=None, words=None):
     return frame(lang, f'{title} | Fragrance Notes', t["dbDesc"], "/database/search", body, noindex=True, search=False)
 
 
-def not_found(lang="en"):
+def not_found(lang="en", con=None, prices=None):
+    """The 404 page; with the database at hand also some popular perfumes to go on with."""
     t = T[lang]
     body = f"""{back(lang)}<h1>{t["nfH"]}</h1><p class="lead">{t["nfD"].format(n=PAGE_MIN_CONFIRMED)}</p>"""
+    if con is not None and (ps := popular(index(con), con)[:6]):
+        body += (f'<section class="part hp"><div class="parthead"><h2>{HOME[lang]["popularH"]}</h2><a class="more" href="{P(lang, "/database")}">'
+                 f'{HOME[lang]["allPerfumes"]}</a></div><div class="cards">{"".join(card(con, p, prices, lang) for p in ps)}</div></section>')
     return frame(lang, "Not found | Fragrance Notes", t["nfH"], "/database", body, noindex=True)
 
 
@@ -2656,10 +2708,10 @@ def brands_page(con, lang="en"):
     groups = defaultdict(list)
     for b in brands:
         groups[catalog.plain(b["name"])[:1].upper() or "#"].append(b)
-    blocks = "".join(f'<h2 class="letter">{e(letter)}</h2><ul class="chips">'
+    blocks = "".join(f'<h2 class="letter" id="l{i}">{e(letter)}</h2><ul class="chips">'
                      + "".join(f'<li><a href="{P(lang, brand_path(b["name"]))}">{e(b["name"])}<small>{len(b["perfumes"])}</small></a></li>'
-                               for b in bs) + "</ul>" for letter, bs in groups.items())
-    body = f"""{back(lang)}<h1>{h["allBrands"]}</h1><p class="lead">{h["brandsLead"]}</p>
+                               for b in bs) + "</ul>" for i, (letter, bs) in enumerate(groups.items()))
+    body = f"""{back(lang)}<h1>{h["allBrands"]}</h1><p class="lead">{h["brandsLead"]}</p>{letter_nav(groups, h["allBrands"])}
 <section class="card">{blocks or f"<p>{t['nothingYet']}</p>"}</section>"""
     return frame(lang, h["brandsTitle"], h["brandsLead"], "/brands", body)
 
@@ -2791,6 +2843,19 @@ def pick_form(lang, page, ids, inner, cls=""):
     return f'<form{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} action="{P(lang, page)}">{hidden}{inner}</form>'
 
 
+def pick_rows(con, ps):
+    """Perfumes as the "add" buttons of a pick_form."""
+    return "".join(f'<li><button name="add" value="{p["id"]}">{pic(con, p, 40)}'
+                   f'<span><small>{e(p["brand"])}</small>{e(p["name"])}</span><b aria-hidden="true">+</b></button></li>' for p in ps)
+
+
+def starters(con, idx, lang, page):
+    """On /match and /compare with nothing picked yet: popular perfumes to begin with (buttons, see pick_form)."""
+    rows = pick_rows(con, popular(idx, con)[:12])
+    return (f'<section aria-labelledby="mstart-h"><h2 class="mstarth" id="mstart-h">{MATCH.get(lang, MATCH["en"])["suggest"]}</h2>'
+            + pick_form(lang, page, [], f'<ul class="mlist mstart">{rows}</ul>') + "</section>")
+
+
 def picker(con, idx, lang, page, ids, q, most, title, start=None, start_label=None, full=""):
     """The perfumes picked on /match or /compare as chips (× removes one) and the free slots, the same on both pages.
     The first free slot opens into a search field with a list under it: `start` (else the most popular perfumes)
@@ -2819,8 +2884,7 @@ def picker(con, idx, lang, page, ids, q, most, title, start=None, start_label=No
         else:
             hits = [p for p in (popular(idx, con) if start is None else start) if p["id"] not in ids][:30]
             head = f'<p class="mlh">{start_label or FILTERS.get(lang, FILTERS["en"])["popular"]}</p>'
-        rows = "".join(f'<li><button name="add" value="{p["id"]}">{pic(con, p, 40)}'
-                       f'<span><small>{e(p["brand"])}</small>{e(p["name"])}</span><b aria-hidden="true">+</b></button></li>' for p in hits)
+        rows = pick_rows(con, hits)
         hits_html = f'<div id="mhits" aria-live="polite">{head}{pick_form(lang, page, ids, f"<ul class={chr(34)}mlist{chr(34)}>{rows}</ul>")}</div>'
         opener = (f'<summary><b aria-hidden="true">+</b> {c["add"]}</summary>')
         slots = (f'<li class="mslot"><details class="mpick"{" open" if q else ""}>{opener}{form}{hits_html}</details></li>'
@@ -2880,6 +2944,8 @@ def match_page(con, query, lang="en", prices=None):
             parts.append(f'<section aria-labelledby="mres-h"><h2 id="mres-h">{m["results"]}</h2><ul class="mresults">{rows}</ul></section>')
         else:
             parts.append(f'<p class="muted">{m["nothing"]}</p>')
+    else:
+        parts.append(starters(con, idx, lang, "/match"))
     title = m["h"] + (": " + ", ".join(p["name"] for p in ps) if ps else "")
     body = f'{back(lang)}<h1>{e(m["h"])}</h1><p class="lead">{m["lead"]}</p>{"".join(parts)}'
     return frame(lang, f"{title} | Fragrance Notes", m["lead"], "/match", body, noindex=bool(ids or q), script=True)
@@ -3067,7 +3133,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         accs = "".join(f'<li><i style="--c:{accords.COLOURS[a][0]}"></i>{e(accords.name(a, lang))} <small>{v}%</small></li>' for a, v in acc[:5])
         return (f'<article class="ccol"><a class="chead" href="{P(lang, perfume_path(p))}">{pic(con, p, 120)}<span class="h">{e(p["brand"])}</span>'
                 f'<span class="n">{e(p["name"])}</span><span class="c">{e(conc_name(p))}</span></a>'
-                f'{accord_strip(acc) if acc else ""}'
+                f'{accord_strip(acc) if acc else "<div></div>"}'   # always six parts: they line up with the other column
                 f'<section><h3>{c["accords"]}</h3><ul class="cacc">{accs}</ul></section>'
                 f'<section><h3>{t["notes"]}</h3>{"".join(tiers)}</section>'
                 f'<section><h3>{t["voteH"]}</h3>{vhtml}</section>'
@@ -3091,6 +3157,8 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         parts.append(f'<div class="cgrid n2">{"".join(col(p) for p in ps)}{nxt}</div>')
         if fixed:
             parts.append(compare_button(lang, ids, vs_text(lang)["vsMore"]))
+    else:
+        parts.append(starters(con, idx, lang, "/compare"))
     if fixed:
         a, b = ps
         by = lambda p: t["by"].format(name=p["name"], brand=p["brand"])
@@ -3128,7 +3196,7 @@ def route(con, path, query, prices, voter=None):
         if not r and (new := catalog.moved_to(con, m.group(1))):
             return 301, None, P(lang, f"/perfume/{new}/rate")
         if not r:
-            return 404, not_found(lang), None
+            return 404, not_found(lang, con, prices), None
         return (301, None, P(lang, r[0])) if r[0] else (200, r[1], None)
     if path in ("/", ""):
         return 200, home_page(con, prices, lang), None
@@ -3163,7 +3231,7 @@ def route(con, path, query, prices, voter=None):
             if r:
                 return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)
             return 301, None, P(lang, f"/compare?p={a},{b}")   # no longer a pair: the free compare page
-        return 404, not_found(lang), None
+        return 404, not_found(lang, con, prices), None
     m = re.fullmatch(r"/perfume/([0-9a-f]{12})(?:-[a-z0-9-]*)?", path)
     if m and (r := perfume_page(con, m.group(1), prices, lang, state, voter)):
         return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)
@@ -3177,7 +3245,7 @@ def route(con, path, query, prices, voter=None):
     m = re.fullmatch(r"/brand/([a-z0-9-]{1,80})", path)
     if m and (r := brand_page(con, m.group(1), lang)):
         return 200, r[1], None
-    return 404, not_found(lang), None
+    return 404, not_found(lang, con, prices), None
 
 
 def _has(con, table):

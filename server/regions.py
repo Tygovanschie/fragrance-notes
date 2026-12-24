@@ -39,15 +39,6 @@ def country_of(shop, currency):
     return c
 
 
-def flag(code):
-    """The flag emoji of a country code; the EU flag for the eurozone."""
-    if code in ("EU", ZONE):
-        return "\U0001F1EA\U0001F1FA"
-    if len(code) == 2 and code.isalpha():
-        return "".join(chr(0x1F1E6 + ord(ch) - ord("A")) for ch in code.upper())
-    return ""
-
-
 def pick(available, visitor=None, region=None):
     """Which prices to show: (countries, kind). available: {country: currency} with prices in the window.
     kind: "home" (the visitor's own country, or the one they picked), "zone" (the eurozone: picked, or the visitor's

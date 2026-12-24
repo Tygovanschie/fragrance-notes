@@ -38,6 +38,8 @@ import statistics
 import threading
 import time
 
+from datetime import date, timedelta
+
 import accords
 import app_api
 import catalog
@@ -632,8 +634,8 @@ def facts_stats():
 
 
 def page_prices(perfume_id, visitor=None, region=None):
-    """Price stats for a perfume page (pages.py) plus "history": per size the lowest price of each day in the window
-    (all shown shops together), for the price chart. Only the prices for one country (regions.pick: the visitor's,
+    """Price stats for a perfume page (pages.py) plus "history": per size the lowest price on each day a price was
+    seen (all shown shops together, each with its last price of the past WINDOW_DAYS), for the price chart. Only the prices for one country (regions.pick: the visitor's,
     the one picked in the menu, or the eurozone), never mixed currencies; "region" says which, and where else there
     are prices. Without a visitor country (tests, the API): the most-reported currency, as before."""
     since = now_ms() - WINDOW_DAYS * 86400_000
@@ -653,7 +655,7 @@ def page_prices(perfume_id, visitor=None, region=None):
     region_info["shown"] = sorted(countries) if countries else sorted(c for c, x in available.items() if x == cur)
     history = defaultdict(list)
     if cur:
-        lows = defaultdict(lambda: None)
+        seen = defaultdict(dict)   # (ml, day) -> {shop: its lowest that day}
         with db() as con:
             hide = hidden_shops(con, ids, cur, since)
             # The chart shows all the history kept (RETENTION_DAYS), not just the 30 days of the table.
@@ -661,10 +663,14 @@ def page_prices(perfume_id, visitor=None, region=None):
                     f"SELECT ml, day, shop, MIN(price) FROM daily_lows WHERE {in_ids(ids)} AND currency=? AND day>=? "
                     "GROUP BY ml, day, shop", (*ids, cur, day_of(now_ms() - RETENTION_DAYS * 86400_000))):
                 if shop not in hide and (countries is None or regions.country_of(shop, cur) in countries):
-                    k = (ml, day)
-                    lows[k] = low if lows[k] is None else min(lows[k], low)
-        for (ml, day) in sorted(lows):
-            history[ml].append((day, round(lows[(ml, day)], 2)))
+                    seen[(ml, day)][shop] = low
+        # A shop nobody opened today still has its price of yesterday: without that, a day on which only a dearer shop
+        # was seen looked like a price jump (Eros 100 ml, €70.50 -> €127 -> €70.50).
+        last = defaultdict(dict)   # ml -> {shop: (day, low)}
+        for ml, day in sorted(seen):
+            last[ml].update({shop: (day, low) for shop, low in seen[(ml, day)].items()})
+            since_day = (date.fromisoformat(day) - timedelta(days=WINDOW_DAYS)).isoformat()
+            history[ml].append((day, round(min(low for d, low in last[ml].values() if d >= since_day), 2)))
     out["history"] = dict(history)
     out["region"] = region_info
     return out
@@ -913,7 +919,8 @@ class Handler(BaseHTTPRequestHandler):
         raw = unquote(m.group(1)) if m else ""
         if not (ID_RE.match(raw) or OWN_ID_RE.match(raw) or KEY_RE.match(raw)):
             if (self.headers.get("Host") or "").split(":")[0] == SITE_HOST:   # a person on the website: a real page
-                return self.send(404, pages.not_found("en"), "text/html; charset=utf-8", "public, max-age=300")
+                with db() as con:
+                    return self.send(404, pages.not_found("en", con), "text/html; charset=utf-8", "public, max-age=300")
             return self.reply(404, {"error": "not found"})
         cur = (parse_qs(u.query).get("currency") or [None])[0]
         if cur is not None and cur not in EUR_PER:

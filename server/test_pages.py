@@ -491,7 +491,7 @@ class PagesTest(unittest.TestCase):
         with app.db() as con:
             self.assertEqual(pages.database_page(con, None, "en", 7).count('class="pcard"'),
                              min(12, len(pages.index(con)["perfumes"])))                  # unknown count: 12
-        self.assertIn("← All perfumes", get("/note/tonka-bean")[1])
+        self.assertIn('<a class="back" href="/notes">← All notes</a>', get("/note/tonka-bean")[1])
         # While searching, the best name match first; without words, the most popular first.
         mk = lambda brand, name: {"brand": brand, "name": name}
         w = ["sauvage"]
@@ -605,9 +605,9 @@ class PagesTest(unittest.TestCase):
         self.assertNotIn("€75.50", us)
         _, de, _ = get(page + "?vc=DE")                                              # no German shop: the eurozone
         self.assertIn("€75.50", de)
-        self.assertIn("No shop in \U0001F1E9\U0001F1EA DE yet", de)
+        self.assertIn("No shop in DE yet", de)
         _, jp, _ = get(page + "?vc=JP")                                              # nothing in yen: say so
-        self.assertIn("No prices for \U0001F1EF\U0001F1F5 JP yet", jp)
+        self.assertIn("No prices for JP yet", jp)
         self.assertNotIn("$115.00", jp)
         _, picked, _ = get(page + "?vc=NL&region=US")                                # the visitor's own choice wins
         self.assertIn("$115.00", picked)
@@ -896,6 +896,67 @@ class PagesTest(unittest.TestCase):
         self.assertIn('"lowPrice": "68.95"', body)
         _, body, _ = get(f"/nl/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")
         self.assertIn("van €68,95 tot €79,00", body)
+
+    def test_price_history_keeps_each_shops_price(self):
+        # 2026-12-24: on a day only a dearer shop was seen, the graph jumped (Eros 100 ml, €70.50 -> €127 -> €70.50).
+        now = int(time.time() * 1000)
+        d = lambda ago: time.strftime("%Y-%m-%d", time.gmtime(time.time() - ago * 86400))
+        with app.db() as con:
+            con.execute("INSERT INTO reports VALUES (?,?,?,?,?,?,?,?)", (990001, 100, 70.5, "EUR", .705, "zalando.nl", "h-e", now))
+            for shop, ago, price in (("zalando.nl", 80, 60.0), ("zalando.nl", 5, 70.5), ("versace.com", 3, 127.0), ("zalando.nl", 0, 70.5)):
+                con.execute("INSERT INTO daily_lows VALUES (?,?,?,?,?,?,?,?)", ("h-e", 990001, shop, 100, "EUR", d(ago), price, now))
+            con.commit()
+        # 80 days ago is too old to still count for the days after it.
+        self.assertEqual(app.page_prices("990001")["history"][100], [(d(80), 60.0), (d(5), 70.5), (d(3), 70.5), (d(0), 70.5)])
+        # Spaced by date, with steps: half the price drop's time is half the width.
+        svg = pages.chart([("2026-01-01", 10.0), ("2026-01-02", 10.0), ("2026-01-11", 5.0)], "EUR", "en")
+        self.assertIsNone(pages.chart([("2026-01-01", 5.0), ("2026-01-02", 5.0), ("2026-01-11", 5.0)], "EUR", "en"))   # never changed
+        self.assertIn('<polyline points="8.0,8.0 66.4,8.0 592.0,8.0 592.0,132.0"', svg)
+
+    def test_who_confirmed_the_notes(self):
+        # Only the brand's own site lists them: no "at least two different shops agree".
+        with app.db() as con:
+            add(con, "initioparfums.com", "Initio", "Side Effect Test", top=["Rum"], heart=["Tobacco", "Cinnamon"], base=["Vanilla"])
+            catalog.build(con)
+            con.commit()
+            pages._cache["stamp"] = None
+        body = get(f"/perfume/{self.pid('Side Effect Test')}-initio-side-effect-test")[1]
+        self.assertIn("Confirmed by the brand's own website: initioparfums.com", body)
+        self.assertNotIn(pages.T["en"]["notesSub"], body)
+        self.assertIn(pages.T["en"]["notesSub"], get(f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely")[1])
+
+    def test_ui_fixes_2026_12_24(self):
+        # Empty /match and /compare, and the 404 page, offer popular perfumes; on the first two as buttons, never links.
+        for path in ("/match", "/compare"):
+            start = get(path)[1].split('id="mstart-h"')[1].split("</section>")[0]
+            self.assertIn('<button name="add" value="', start)
+            self.assertNotIn("<a ", start)
+        with app.db() as con:
+            self.assertIn('class="pcard"', pages.not_found("en", con))
+        # Letters jump down /notes and /brands, and every one has its heading.
+        for path in ("/notes", "/brands", "/nl/notes"):
+            body = get(path)[1]
+            jumps = re.findall(r'<a href="#(l\d+)">', body)
+            self.assertTrue(jumps)
+            self.assertEqual(jumps, re.findall(r'<h2 class="letter" id="(l\d+)">', body))
+        self.assertEqual(pages.letter_nav({str(i): [] for i in range(41)}, "x"), "")
+        # The database page counts what the home page counts.
+        with app.db() as con:
+            idx = pages.index(con)
+        stats = get("/database")[1].split('class="stats"')[1]
+        self.assertEqual([int(x) for x in re.findall(r"<b>(\d+)</b>", stats)[:3]], [len(idx[k]) for k in ("perfumes", "brands", "notes")])
+        # A page with its own search field marks its header, so phones show one search.
+        self.assertIn(' onesearch"><div class="wrap">', get("/database")[1])
+        self.assertNotIn(' onesearch"><div class="wrap">', get("/notes")[1])
+        # The way back goes to the list the page belongs to, and points the right way in Arabic.
+        self.assertIn('<a class="back" href="/ar/notes">→ ', get("/ar/note/tonka-bean")[1])
+        # Right-to-left pages: no fixed left or right in the CSS.
+        css = pages.CSS
+        self.assertEqual(re.findall(r"(?:margin|padding|border)-(?:left|right):|text-align:(?:left|right)|[;{](?:left|right):", css), [])
+        # Cards say how many notes they leave out.
+        with app.db() as con:
+            p = dict(idx["perfumes"][0], notes={"top": [{"en": None, "name": f"N{i}", "confirmed": True} for i in range(11)], "heart": [], "base": []})
+            self.assertIn('<li class="more" dir="ltr">+3</li>', pages.card(con, p))
 
     def vote(self, pid, form, cookie=None, origin="https://fragrancenotes.app", lang=""):
         data = urllib.parse.urlencode(form).encode()

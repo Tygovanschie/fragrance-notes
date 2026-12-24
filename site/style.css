@@ -187,6 +187,9 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
 /* Same look as the database pages (server/pages.py, "The lighter look", 2026-12-01): white header bar, softer lines,
    smaller roundings. */
 :root { --line: #e8dce5; }
+/* Tablets: logo and buttons on the first row, menu and search on the second (as in server/pages.py) */
+@media (min-width:701px) and (max-width:1180px){.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr)}.brand{grid-area:1/1;justify-self:start}
+.top .hside{grid-area:1/1/2/-1;justify-self:end}.top .mainnav{grid-area:2/1}.top .hsearch{grid-area:2/2;min-width:0}}
 .top { background: var(--white); border-bottom: 1px solid var(--line); margin-bottom: 24px; }
 .mainnav a:hover { background: var(--paper); }
 .privacy { border-radius: 22px; }
