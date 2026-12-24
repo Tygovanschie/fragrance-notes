@@ -408,6 +408,10 @@ class PagesTest(unittest.TestCase):
         n = json.loads(get("/catalog/note?key=Tonkaboon&lang=nl")[1])["note"]
         self.assertEqual((n["key"], n["url"]), ("tonka bean", "https://fragrancenotes.app/nl/note/tonka-bean"))
         self.assertIn("Dipteryx odorata", n["origin"] + n["smell"])
+        # A note no published perfume has: its text all the same, and the page with all notes.
+        n = json.loads(get("/catalog/note?key=Gedroogd%20fruit&lang=nl")[1])["note"]
+        self.assertEqual((n["key"], n["url"]), ("dried fruit", "https://fragrancenotes.app/nl/notes"))
+        self.assertIn("rozijnen", n["smell"])
         self.assertIn("Wikipedia", body)
         self.assertIn(f"/perfume/{pid}-", body)
         code, body, _ = get("/note/juniper")
@@ -1159,6 +1163,7 @@ class PagesTest(unittest.TestCase):
 
     def test_every_text_is_complete(self):
         import checklist
+        self.assertEqual(set(pages.TEXTS), catalog.NOTE_EN)   # every note the panel can name has a text
         for k, x in pages.TEXTS.items():
             self.assertIn(k, catalog.NOTE_EN)
             for lang in checklist.TEXT_LANGS:

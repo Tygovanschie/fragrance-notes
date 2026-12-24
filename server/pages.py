@@ -2030,18 +2030,18 @@ def note_page(con, slug_, lang="en"):
 
 def note_info(con, key, lang="en"):
     """A note for the extension's note pop-up: how it smells, where it comes from, its photo and page on the site.
-    None when the site has no page for it (the extension then shows only the note's name)."""
+    A note without a page (no published perfume has it confirmed) links to all notes; None when we know nothing about it."""
     lang = lang if lang in LANGS else "en"
     key = catalog.note_key(key) or " ".join(catalog.plain(key).split())   # "Ceder", "cedarwood" → "cedar"
-    if key not in index(con)["notes"]:
+    text, page = note_text(key, lang) or {}, key in index(con)["notes"]
+    if not (text or page):
         return None
-    text = note_text(key, lang) or {}
     ph = notephotos.get(con, key)
     return {"key": key, "name": note_name(key, lang),
             "smell": text.get(f"smell_{lang}") or text.get("smell", ""),
             "origin": text.get(f"origin_{lang}") or text.get("origin", ""),
             "photo": ph["url"] if ph and ph["url"].startswith("https://") else "",
-            "url": "https://fragrancenotes.app" + P(lang, note_path(key))}
+            "url": "https://fragrancenotes.app" + P(lang, note_path(key) if page else "/notes")}
 
 
 def note_tile(con, idx, k, lang):

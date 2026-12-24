@@ -4,7 +4,7 @@
 
 - names and changes the gate holds (gate.py; decide on the review page);
 - note names the dictionary doesn't know (add the spelling to catalog.NOTE_WORDS, or a new note with accords and names);
-- note pages and houses without a text or a translation (note_texts.json, brand_texts.json, langs/notes_<code>.json);
+- notes and houses without a text or a translation (note_texts.json, brand_texts.json, langs/notes_<code>.json);
 - shops people added themselves (candidates for shops.txt).
 Only reads."""
 import os
@@ -32,9 +32,9 @@ def unknown_notes(con):
 
 
 def missing_texts(idx):
-    """["note clove: no text", "house dior: no pl"]: for every note and house with a page."""
+    """["note clove: no text", "house dior: no pl"]: for every house with a page and every note (the extension shows them all)."""
     out = []
-    for k in sorted(idx["notes"]):
+    for k in sorted(catalog.NOTE_EN | set(idx["notes"])):
         if not pages.note_text(k):
             out.append(f"note {k}: no text")
         elif lack := [l for l in TEXT_LANGS if f"smell_{l}" not in pages.note_text(k, l)]:

@@ -1126,5 +1126,449 @@
   "ice": {
     "smell": "Cold, clean and almost watery, like the air above a glass full of ice. It gives the opening of a perfume a crisp chill that soon melts away.",
     "origin": "Frozen water has no smell of its own. Perfumers build the effect from cooling molecules, mint, citrus and watery notes."
+  },
+  "citrus": {
+    "smell": "Citrus notes smell like freshly peeled lemons, oranges and grapefruits: bright, juicy and a little sharp.",
+    "origin": "",
+    "smell_nl": "Citrusnoten ruiken naar vers geschilde citroenen, sinaasappels en grapefruits: helder, sappig en een beetje scherp.",
+    "origin_nl": ""
+  },
+  "chili pepper": {
+    "smell": "Chili pepper smells hot and dry, with a red, peppery bite that seems to warm the air around it.",
+    "origin": "The fruit of Capsicum plants, which come from the Americas.",
+    "smell_nl": "Chilipeper ruikt heet en droog, met een rode, peperige beet die de lucht eromheen lijkt op te warmen.",
+    "origin_nl": "De vrucht van Capsicum-planten, die uit Amerika komen."
+  },
+  "floral": {
+    "smell": "Floral notes smell like a fresh bouquet: soft, a little sweet, and with no single flower standing out.",
+    "origin": "",
+    "smell_nl": "Bloemige noten ruiken als een vers boeket: zacht, een beetje zoet en zonder dat één bloem eruit springt.",
+    "origin_nl": ""
+  },
+  "green": {
+    "smell": "Green notes smell like cut grass, snapped stems and crushed leaves: fresh, sharp and a little bitter.",
+    "origin": "",
+    "smell_nl": "Groene noten ruiken naar gemaaid gras, geknakte stelen en gekneusde blaadjes: fris, scherp en een beetje bitter.",
+    "origin_nl": ""
+  },
+  "sichuan pepper": {
+    "smell": "Sichuan pepper smells lemony and spicy at once, with a fresh, tingling bite and a hint of wood.",
+    "origin": "The dried husks of small berries (Zanthoxylum) from China. They are not related to black pepper.",
+    "smell_nl": "Sichuanpeper ruikt tegelijk citroenig en kruidig, met een frisse, tintelende beet en iets houtigs.",
+    "origin_nl": "De gedroogde schilletjes van kleine bessen (Zanthoxylum) uit China. Ze zijn geen familie van zwarte peper."
+  },
+  "coumarin": {
+    "smell": "Coumarin smells like freshly mown hay with almond and vanilla: sweet, dry and a little like tobacco.",
+    "origin": "A substance found in tonka beans and sweet clover. For perfume it is usually made in a lab.",
+    "smell_nl": "Coumarine ruikt naar pas gemaaid hooi met amandel en vanille: zoet, droog en een beetje als tabak.",
+    "origin_nl": "Een stof die in tonkabonen en honingklaver zit. Voor parfum wordt hij meestal in het lab gemaakt."
+  },
+  "lemon verbena": {
+    "smell": "Lemon verbena smells like lemon zest rubbed into green leaves: crisp, clean and softly herbal.",
+    "origin": "The leaves of Aloysia citrodora, a shrub from South America.",
+    "smell_nl": "Citroenverbena ruikt naar citroenschil op groene blaadjes: fris, schoon en zacht kruidig.",
+    "origin_nl": "De blaadjes van Aloysia citrodora, een struik uit Zuid-Amerika."
+  },
+  "resin": {
+    "smell": "Resin smells warm, sticky and a little smoky, like sap on sun-warmed bark or incense before it is lit.",
+    "origin": "The hardened sap of trees and shrubs, such as frankincense, myrrh and benzoin.",
+    "smell_nl": "Hars ruikt warm, kleverig en een beetje rokerig, als sap op zonverwarmde schors of wierook die nog niet brandt.",
+    "origin_nl": "Het gestolde sap van bomen en struiken, zoals wierook, mirre en benzoë."
+  },
+  "berries": {
+    "smell": "Berry notes smell like a bowl of mixed red and dark berries: juicy, sweet and slightly tart.",
+    "origin": "",
+    "smell_nl": "Bessennoten ruiken naar een kom rood en donker fruit: sappig, zoet en licht zuur.",
+    "origin_nl": ""
+  },
+  "calypsone": {
+    "smell": "Calypsone smells like sea spray with a slice of watermelon: watery, airy and lightly salty.",
+    "origin": "A modern aroma material made in a lab.",
+    "smell_nl": "Calypsone ruikt naar opspattend zeewater met een schijf watermeloen: waterig, luchtig en licht zout.",
+    "origin_nl": "Een moderne geurstof uit het lab."
+  },
+  "carnation": {
+    "smell": "Carnation smells like a soft, powdery flower dusted with clove.",
+    "origin": "The flower of Dianthus caryophyllus. The note is mostly built from other materials, with clove-like ones for the spice.",
+    "smell_nl": "Anjer ruikt naar een zachte, poederige bloem met een vleugje kruidnagel.",
+    "origin_nl": "De bloem van Dianthus caryophyllus. De noot wordt meestal opgebouwd uit andere stoffen, met iets kruidnagelachtigs voor de pit."
+  },
+  "hawthorn": {
+    "smell": "Hawthorn smells like spring blossom with a touch of almond: powdery, honeyed and a little green.",
+    "origin": "The blossom of a thorny hedge shrub (Crataegus). The note is built from other materials.",
+    "smell_nl": "Meidoorn ruikt naar lentebloesem met een tikje amandel: poederig, honingzoet en een beetje groen.",
+    "origin_nl": "De bloesem van een doornige heg (Crataegus). De noot wordt opgebouwd uit andere stoffen."
+  },
+  "mango": {
+    "smell": "Mango smells like the ripe fruit cut open: juicy, sweet and tropical, with a slightly green, resin-like edge.",
+    "origin": "The fruit of Mangifera indica, a tree from South Asia. It gives no usable oil, so perfumers build the note from other materials.",
+    "smell_nl": "Mango ruikt naar de rijpe vrucht, net opengesneden: sappig, zoet en tropisch, met een licht groen, harsig randje.",
+    "origin_nl": "De vrucht van Mangifera indica, een boom uit Zuid-Azië. Hij levert geen bruikbare olie, dus parfumeurs bouwen de noot op uit andere stoffen."
+  },
+  "peru balsam": {
+    "smell": "Peru balsam smells like vanilla and cinnamon in warm syrup: sweet, rich and softly smoky.",
+    "origin": "The resin of Myroxylon balsamum, a tree from Central America. Most of it comes from El Salvador, not Peru.",
+    "smell_nl": "Perubalsem ruikt naar vanille en kaneel in warme siroop: zoet, vol en zacht rokerig.",
+    "origin_nl": "De hars van Myroxylon balsamum, een boom uit Midden-Amerika. De meeste komt uit El Salvador, niet uit Peru."
+  },
+  "star anise": {
+    "smell": "Star anise smells like liquorice and aniseed: sweet, cool and spicy.",
+    "origin": "The star-shaped fruit of Illicium verum, a tree from southern China and Vietnam.",
+    "smell_nl": "Steranijs ruikt naar drop en anijs: zoet, koel en kruidig.",
+    "origin_nl": "De stervormige vrucht van Illicium verum, een boom uit Zuid-China en Vietnam."
+  },
+  "aromatic": {
+    "smell": "Aromatic notes smell like a kitchen garden in the sun: lavender, rosemary, sage and other fresh herbs.",
+    "origin": "",
+    "smell_nl": "Aromatische noten ruiken naar een kruidentuin in de zon: lavendel, rozemarijn, salie en andere frisse kruiden.",
+    "origin_nl": ""
+  },
+  "belambre": {
+    "smell": "Belambre smells like dry, warm wood with a soft, ambery side.",
+    "origin": "",
+    "smell_nl": "Belambre ruikt naar droog, warm hout met een zachte, amberachtige kant.",
+    "origin_nl": ""
+  },
+  "cactus": {
+    "smell": "Cactus smells green and watery, like the juicy inside of a thick leaf, with a clean, cool freshness.",
+    "origin": "Cacti give no perfume oil, so the note is built from green and watery materials.",
+    "smell_nl": "Cactus ruikt groen en waterig, als de sappige binnenkant van een dik blad, met een schone, koele frisheid.",
+    "origin_nl": "Cactussen leveren geen parfumolie, dus de noot wordt opgebouwd uit groene en waterige stoffen."
+  },
+  "cade": {
+    "smell": "Cade smells like a wood fire and smoked leather: dark, tarry and very dry.",
+    "origin": "An oil made by strongly heating the wood of a Mediterranean juniper (Juniperus oxycedrus).",
+    "smell_nl": "Cade ruikt naar een houtvuur en gerookt leer: donker, teerachtig en heel droog.",
+    "origin_nl": "Een olie die ontstaat door het hout van een mediterrane jeneverbes (Juniperus oxycedrus) sterk te verhitten."
+  },
+  "caraway": {
+    "smell": "Caraway smells like fresh rye bread: spicy and warm, with a touch of aniseed and mint.",
+    "origin": "The seed-like fruits of Carum carvi, a plant from Europe and western Asia.",
+    "smell_nl": "Karwij ruikt naar vers roggebrood: kruidig en warm, met iets van anijs en munt.",
+    "origin_nl": "De zaadachtige vruchtjes van Carum carvi, een plant uit Europa en West-Azië."
+  },
+  "caviar": {
+    "smell": "Caviar smells salty and mineral, like cold sea air with a soft, almost buttery depth.",
+    "origin": "An imagined note: there is no caviar in the bottle, the effect is built from marine and salty materials.",
+    "smell_nl": "Kaviaar ruikt zout en mineraal, als koude zeelucht met een zachte, bijna boterige diepte.",
+    "origin_nl": "Een bedachte noot: er zit geen kaviaar in het flesje, het effect komt van zilte en zeeachtige stoffen."
+  },
+  "chamomile": {
+    "smell": "Chamomile smells like a warm cup of herbal tea: soft hay, apple and a little honey.",
+    "origin": "The small daisy-like flowers of chamomile, distilled into an oil.",
+    "smell_nl": "Kamille ruikt naar een warme kop kruidenthee: zacht hooi, appel en een beetje honing.",
+    "origin_nl": "De kleine, madeliefachtige bloemen van kamille, waaruit een olie wordt gestookt."
+  },
+  "chinotto": {
+    "smell": "Chinotto smells like a bitter little orange: zesty and dry, with a dark, almost cola-like side.",
+    "origin": "The fruit of Citrus myrtifolia, a small citrus tree grown in Italy and known from the soft drink of the same name.",
+    "smell_nl": "Chinotto ruikt naar een klein bitter sinaasappeltje: pittig en droog, met een donkere, bijna cola-achtige kant.",
+    "origin_nl": "De vrucht van Citrus myrtifolia, een citrusboompje uit Italië, bekend van de gelijknamige frisdrank."
+  },
+  "cream": {
+    "smell": "Cream smells soft, milky and lightly sweet, like freshly whipped cream with a drop of vanilla.",
+    "origin": "Dairy gives no perfume oil, so the note is built from milky and vanilla-like materials.",
+    "smell_nl": "Room ruikt zacht, melkachtig en licht zoet, als pas geslagen slagroom met een drupje vanille.",
+    "origin_nl": "Zuivel levert geen parfumolie, dus de noot wordt opgebouwd uit melkachtige en vanilleachtige stoffen."
+  },
+  "dried fruit": {
+    "smell": "Dried fruit smells like raisins, figs, dates and prunes: dark, sticky and sweet, with a hint of wine.",
+    "origin": "An impression of several fruits together, built from other materials.",
+    "smell_nl": "Gedroogd fruit ruikt naar rozijnen, vijgen, dadels en pruimen: donker, kleverig en zoet, met een vleugje wijn.",
+    "origin_nl": "Een indruk van meerdere vruchten samen, opgebouwd uit andere stoffen."
+  },
+  "fresh": {
+    "smell": "Fresh notes smell clean and light, like cool air, citrus and just-washed skin.",
+    "origin": "",
+    "smell_nl": "Frisse noten ruiken schoon en licht, als koele lucht, citrus en een pas gewassen huid.",
+    "origin_nl": ""
+  },
+  "fruity": {
+    "smell": "Fruity notes smell like a mix of ripe fruit: juicy, sweet and cheerful, with no single fruit standing out.",
+    "origin": "",
+    "smell_nl": "Fruitige noten ruiken naar een mix van rijp fruit: sappig, zoet en vrolijk, zonder dat één vrucht eruit springt.",
+    "origin_nl": ""
+  },
+  "gourmand": {
+    "smell": "Gourmand notes smell good enough to eat, like vanilla, caramel, chocolate and warm pastry.",
+    "origin": "",
+    "smell_nl": "Gourmandnoten ruiken om op te eten, naar vanille, karamel, chocola en warm gebak.",
+    "origin_nl": ""
+  },
+  "honeysuckle": {
+    "smell": "Honeysuckle smells like a warm summer evening: sweet, honeyed white flowers with a fresh green touch.",
+    "origin": "The flowers of the climbing plant Lonicera. The note is mostly built from other materials.",
+    "smell_nl": "Kamperfoelie ruikt naar een warme zomeravond: zoete, honingachtige witte bloemen met iets fris en groens.",
+    "origin_nl": "De bloemen van de klimplant Lonicera. De noot wordt meestal opgebouwd uit andere stoffen."
+  },
+  "kulfi": {
+    "smell": "Kulfi smells like the Indian ice cream: thick, sweet milk with cardamom, pistachio and a little saffron.",
+    "origin": "A frozen milk dessert from India. The note is built from milky, nutty and spicy materials.",
+    "smell_nl": "Kulfi ruikt naar het Indiase ijs: dikke, zoete melk met kardemom, pistache en een beetje saffraan.",
+    "origin_nl": "Een bevroren melktoetje uit India. De noot wordt opgebouwd uit melkachtige, nootachtige en kruidige stoffen."
+  },
+  "mace": {
+    "smell": "Mace smells like a lighter, sharper nutmeg: warm, peppery and a little sweet.",
+    "origin": "The lacy red layer around the nutmeg seed, from a tree that comes from the Banda Islands in Indonesia.",
+    "smell_nl": "Foelie ruikt naar een lichtere, scherpere nootmuskaat: warm, peperig en een beetje zoet.",
+    "origin_nl": "Het rode netje om de muskaatnoot, van een boom die van de Banda-eilanden in Indonesië komt."
+  },
+  "melon": {
+    "smell": "Melon smells like a cold, ripe slice of the fruit: watery, sweet and very fresh.",
+    "origin": "Melon gives no perfume oil, so the note is made with materials from the lab.",
+    "smell_nl": "Meloen ruikt naar een koude, rijpe schijf van de vrucht: waterig, zoet en heel fris.",
+    "origin_nl": "Meloen levert geen parfumolie, dus de noot wordt gemaakt met stoffen uit het lab."
+  },
+  "meringue": {
+    "smell": "Meringue smells like sugar and egg white fresh from the oven: airy, sweet and lightly toasted.",
+    "origin": "A sweet of beaten egg white and sugar. The note is built from sugary and vanilla-like materials.",
+    "smell_nl": "Meringue ruikt naar suiker en eiwit vers uit de oven: luchtig, zoet en licht geroosterd.",
+    "origin_nl": "Een zoetigheid van stijfgeslagen eiwit en suiker. De noot wordt opgebouwd uit suikerachtige en vanilleachtige stoffen."
+  },
+  "monoi": {
+    "smell": "Monoi smells like a tropical beach: creamy white flowers, coconut and warm skin.",
+    "origin": "Tiare flowers soaked in coconut oil, a tradition from Tahiti and the islands around it.",
+    "smell_nl": "Monoi ruikt naar een tropisch strand: romige witte bloemen, kokos en warme huid.",
+    "origin_nl": "Tiarébloemen geweekt in kokosolie, een traditie van Tahiti en de eilanden eromheen."
+  },
+  "opoponax": {
+    "smell": "Opoponax smells like a sweeter, softer myrrh: warm resin with honey, powder and a hint of lavender.",
+    "origin": "The resin of a shrub from Somalia and Ethiopia (Commiphora), also called sweet myrrh.",
+    "smell_nl": "Opoponax ruikt naar een zoetere, zachtere mirre: warme hars met honing, poeder en iets van lavendel.",
+    "origin_nl": "De hars van een struik uit Somalië en Ethiopië (Commiphora), ook wel zoete mirre genoemd."
+  },
+  "oriental": {
+    "smell": "Oriental notes smell warm, sweet and spicy, with vanilla, resins and amber. Many perfumers now call this family \"ambery\".",
+    "origin": "",
+    "smell_nl": "Oriëntaalse noten ruiken warm, zoet en kruidig, met vanille, harsen en amber. Veel parfumeurs noemen deze familie nu 'amberachtig'.",
+    "origin_nl": ""
+  },
+  "ozonic": {
+    "smell": "Ozonic notes smell like the air just after a thunderstorm: clean, cool and slightly metallic.",
+    "origin": "The effect is built from aroma materials made in a lab.",
+    "smell_nl": "Ozonische noten ruiken naar de lucht vlak na een onweersbui: schoon, koel en licht metaalachtig.",
+    "origin_nl": "Het effect wordt opgebouwd uit geurstoffen uit het lab."
+  },
+  "papaya": {
+    "smell": "Papaya smells like the ripe fruit: soft, sweet and tropical, with a creamy, slightly musky side.",
+    "origin": "The fruit of Carica papaya, a plant from Central America. The note is built from other materials.",
+    "smell_nl": "Papaja ruikt naar de rijpe vrucht: zacht, zoet en tropisch, met een romige, licht muskusachtige kant.",
+    "origin_nl": "De vrucht van Carica papaya, een plant uit Midden-Amerika. De noot wordt opgebouwd uit andere stoffen."
+  },
+  "plum blossom": {
+    "smell": "Plum blossom smells delicate and a little sweet: light petals with a touch of honey and almond.",
+    "origin": "The early spring blossom of Prunus mume, much loved in China and Japan.",
+    "smell_nl": "Pruimenbloesem ruikt teer en een beetje zoet: lichte blaadjes met iets van honing en amandel.",
+    "origin_nl": "De vroege lentebloesem van Prunus mume, geliefd in China en Japan."
+  },
+  "powdery": {
+    "smell": "Powdery notes smell like face powder and clean cotton: soft, dry and lightly sweet.",
+    "origin": "",
+    "smell_nl": "Poederige noten ruiken naar gezichtspoeder en schoon katoen: zacht, droog en licht zoet.",
+    "origin_nl": ""
+  },
+  "seaweed": {
+    "smell": "Seaweed smells like a beach at low tide: salty, green and rich in iodine.",
+    "origin": "Brown seaweed from the coast gives a dark extract. The note is also built from marine materials.",
+    "smell_nl": "Zeewier ruikt naar een strand bij eb: zout, groen en vol jodium.",
+    "origin_nl": "Bruinwier van de kust levert een donker extract. De noot wordt ook opgebouwd uit zeeachtige stoffen."
+  },
+  "solar notes": {
+    "smell": "Solar notes smell like warm skin and sun cream: creamy white flowers, a little salt and heat.",
+    "origin": "An imagined note, often built from salicylates (materials that recall sun cream), ylang-ylang and coconut.",
+    "smell_nl": "Zonnige noten ruiken naar warme huid en zonnebrand: romige witte bloemen, een beetje zout en hitte.",
+    "origin_nl": "Een bedachte noot, vaak opgebouwd uit salicylaten (stoffen die aan zonnebrand doen denken), ylang-ylang en kokos."
+  },
+  "tarragon": {
+    "smell": "Tarragon smells like a green herb with aniseed: fresh, sweet and slightly peppery.",
+    "origin": "The leaves of Artemisia dracunculus, a kitchen herb.",
+    "smell_nl": "Dragon ruikt naar een groen kruid met anijs: fris, zoet en licht peperig.",
+    "origin_nl": "De blaadjes van Artemisia dracunculus, een keukenkruid."
+  },
+  "toffee": {
+    "smell": "Toffee smells like butter and sugar cooked until brown: rich, sweet and a little salty.",
+    "origin": "A sweet of sugar and butter. The note is built from caramel-like and creamy materials.",
+    "smell_nl": "Toffee ruikt naar boter en suiker die bruin gekookt zijn: vol, zoet en een beetje zout.",
+    "origin_nl": "Een snoepje van suiker en boter. De noot wordt opgebouwd uit karamelachtige en romige stoffen."
+  },
+  "tomato leaf": {
+    "smell": "Tomato leaf smells like a greenhouse in summer: sharp, green and a little bitter.",
+    "origin": "The leaves of the tomato plant. The note is mostly built from green materials made in a lab.",
+    "smell_nl": "Tomatenblad ruikt naar een kas in de zomer: scherp, groen en een beetje bitter.",
+    "origin_nl": "De blaadjes van de tomatenplant. De noot wordt meestal opgebouwd uit groene stoffen uit het lab."
+  },
+  "truffle": {
+    "smell": "Truffle smells like damp forest soil and mushrooms: earthy, dark and a little animal-like.",
+    "origin": "A fungus that grows underground among tree roots. In perfume it is usually an impression built from other materials.",
+    "smell_nl": "Truffel ruikt naar vochtige bosgrond en paddenstoelen: aards, donker en een beetje dierlijk.",
+    "origin_nl": "Een zwam die onder de grond tussen boomwortels groeit. In parfum is het meestal een indruk, opgebouwd uit andere stoffen."
+  },
+  "angelica": {
+    "smell": "Angelica smells green, peppery and musky, with a herbal, earthy freshness a little like gin.",
+    "origin": "The roots and seeds of Angelica archangelica, a tall plant from northern Europe.",
+    "smell_nl": "Engelwortel ruikt groen, peperig en muskusachtig, met een kruidige, aardse frisheid die iets van gin heeft.",
+    "origin_nl": "De wortels en zaden van Angelica archangelica, een hoge plant uit Noord-Europa."
+  },
+  "banana": {
+    "smell": "Banana smells like the ripe fruit: creamy, sweet and a little like the candy.",
+    "origin": "Banana gives no perfume oil, so the note is made with materials from the lab.",
+    "smell_nl": "Banaan ruikt naar de rijpe vrucht: romig, zoet en een beetje als het snoepje.",
+    "origin_nl": "Banaan levert geen parfumolie, dus de noot wordt gemaakt met stoffen uit het lab."
+  },
+  "carrot seed": {
+    "smell": "Carrot seed smells earthy, dry and slightly sweet, with a powdery side that recalls iris.",
+    "origin": "An oil distilled from the seeds of the wild carrot (Daucus carota).",
+    "smell_nl": "Wortelzaad ruikt aards, droog en licht zoet, met een poederige kant die aan iris doet denken.",
+    "origin_nl": "Een olie, gestookt uit de zaden van de wilde peen (Daucus carota)."
+  },
+  "champaca": {
+    "smell": "Champaca smells like a golden, velvety flower with tea, apricot and a little spice.",
+    "origin": "The flower of Magnolia champaca, a tree from South and Southeast Asia.",
+    "smell_nl": "Champaca ruikt naar een goudgele, fluweelzachte bloem met thee, abrikoos en een beetje kruiden.",
+    "origin_nl": "De bloem van Magnolia champaca, een boom uit Zuid- en Zuidoost-Azië."
+  },
+  "champagne": {
+    "smell": "Champagne smells sparkling and fresh, like cold bubbles with green apple, citrus and a hint of toast.",
+    "origin": "The sparkling wine from the Champagne region in France. The note is built from fizzy, fruity materials.",
+    "smell_nl": "Champagne ruikt sprankelend en fris, als koude bubbels met groene appel, citrus en een vleugje toast.",
+    "origin_nl": "De mousserende wijn uit de Champagne in Frankrijk. De noot wordt opgebouwd uit bruisende, fruitige stoffen."
+  },
+  "chypre": {
+    "smell": "Chypre smells like a mossy forest after a splash of citrus: fresh at first, then dry, woody and earthy.",
+    "origin": "A style, not one ingredient: bergamot, labdanum and oakmoss. It is named after Cyprus and became famous with Coty's Chypre from 1917.",
+    "smell_nl": "Chypre ruikt naar een bemost bos na een scheut citrus: eerst fris, daarna droog, houtig en aards.",
+    "origin_nl": "Een stijl, geen ingrediënt: bergamot, labdanum en eikenmos. Hij is genoemd naar Cyprus en werd beroemd door Chypre van Coty uit 1917."
+  },
+  "civet": {
+    "smell": "Civet smells animal-like, warm and musky: strong on its own, but soft and skin-like in a tiny dose.",
+    "origin": "It once came from the glands of the civet, a cat-like animal. Perfumes today use versions made in a lab.",
+    "smell_nl": "Civet ruikt dierlijk, warm en muskusachtig: sterk op zichzelf, maar zacht en huidachtig in een heel kleine dosis.",
+    "origin_nl": "Vroeger kwam het uit de klieren van de civetkat. Parfums van nu gebruiken versies uit het lab."
+  },
+  "clearwood": {
+    "smell": "Clearwood smells like clean, smooth patchouli without the earthy, damp side.",
+    "origin": "A modern material made from sugar by fermentation.",
+    "smell_nl": "Clearwood ruikt naar schone, gladde patchouli zonder de aardse, vochtige kant.",
+    "origin_nl": "Een moderne stof die door gisting uit suiker wordt gemaakt."
+  },
+  "clementine": {
+    "smell": "Clementine smells like a sweet little orange you've just peeled: juicy, bright and barely sour.",
+    "origin": "A cross between a mandarin and a sweet orange. The oil is pressed from the peel.",
+    "smell_nl": "Clementine ruikt naar een zoet klein sinaasappeltje dat je net hebt gepeld: sappig, helder en nauwelijks zuur.",
+    "origin_nl": "Een kruising tussen een mandarijn en een zoete sinaasappel. De olie wordt uit de schil geperst."
+  },
+  "cotton": {
+    "smell": "Cotton smells like clean laundry dried in the open air: soft, fresh and lightly powdery.",
+    "origin": "Cotton itself hardly has a smell, so the effect is built from clean musks and airy materials.",
+    "smell_nl": "Katoen ruikt naar schone was die buiten is gedroogd: zacht, fris en licht poederig.",
+    "origin_nl": "Katoen zelf ruikt bijna nergens naar, dus het effect wordt opgebouwd uit schone musks en luchtige stoffen."
+  },
+  "cotton candy": {
+    "smell": "Cotton candy smells like spun sugar at the fair: airy, very sweet, with a hint of caramel and strawberry.",
+    "origin": "The effect mostly comes from ethyl maltol, a sugary material made in a lab.",
+    "smell_nl": "Suikerspin ruikt naar gesponnen suiker op de kermis: luchtig, heel zoet, met een vleugje karamel en aardbei.",
+    "origin_nl": "Het effect komt vooral van ethylmaltol, een suikerachtige stof uit het lab."
+  },
+  "cucumber": {
+    "smell": "Cucumber smells cool, green and watery, like a freshly cut slice.",
+    "origin": "The note is built from green, watery materials made in a lab.",
+    "smell_nl": "Komkommer ruikt koel, groen en waterig, als een pas gesneden schijfje.",
+    "origin_nl": "De noot wordt opgebouwd uit groene, waterige stoffen uit het lab."
+  },
+  "cyclamen": {
+    "smell": "Cyclamen smells like a light, watery flower: fresh, green and a little like lily of the valley.",
+    "origin": "The flower gives no perfume oil, so the note is made with materials from the lab.",
+    "smell_nl": "Cyclaam ruikt naar een lichte, waterige bloem: fris, groen en een beetje als lelietje-van-dalen.",
+    "origin_nl": "De bloem levert geen parfumolie, dus de noot wordt gemaakt met stoffen uit het lab."
+  },
+  "davana": {
+    "smell": "Davana smells like dried apricots and jam soaked in rum: sweet, fruity and herbal.",
+    "origin": "An oil distilled from Artemisia pallens, a herb grown in southern India.",
+    "smell_nl": "Davana ruikt naar gedroogde abrikozen en jam met een scheut rum: zoet, fruitig en kruidig.",
+    "origin_nl": "Een olie, gestookt uit Artemisia pallens, een kruid uit Zuid-India."
+  },
+  "earthy": {
+    "smell": "Earthy notes smell like damp soil, roots and moss after rain: dark, cool and natural.",
+    "origin": "",
+    "smell_nl": "Aardse noten ruiken naar vochtige grond, wortels en mos na de regen: donker, koel en natuurlijk.",
+    "origin_nl": ""
+  },
+  "fougere": {
+    "smell": "Fougère smells like a classic barbershop: lavender, moss and sweet hay, clean and a little soapy.",
+    "origin": "A style, not one ingredient. It is named after Houbigant's Fougère Royale from 1882; the word is French for fern.",
+    "smell_nl": "Fougère ruikt naar een klassieke kapperszaak: lavendel, mos en zoet hooi, schoon en een beetje zeepachtig.",
+    "origin_nl": "Een stijl, geen ingrediënt. Hij is genoemd naar Fougère Royale van Houbigant uit 1882; het woord is Frans voor varen."
+  },
+  "immortelle": {
+    "smell": "Immortelle smells like dry hay, honey and maple syrup, with a hint of curry and tobacco.",
+    "origin": "The yellow flowers of Helichrysum, a plant from the Mediterranean that keeps its colour when dried.",
+    "smell_nl": "Strobloem ruikt naar droog hooi, honing en ahornsiroop, met iets van kerrie en tabak.",
+    "origin_nl": "De gele bloemen van Helichrysum, een plant uit het Middellandse Zeegebied die zijn kleur houdt als hij gedroogd is."
+  },
+  "iso e super": {
+    "smell": "Iso E Super smells like smooth, velvety cedarwood, so soft that you sometimes notice it only now and then.",
+    "origin": "A woody material made in a lab and used in a great many modern perfumes.",
+    "smell_nl": "Iso E Super ruikt naar glad, fluweelzacht cederhout, zo zacht dat je het soms maar af en toe opmerkt.",
+    "origin_nl": "Een houtige stof uit het lab die in heel veel moderne parfums zit."
+  },
+  "lemongrass": {
+    "smell": "Lemongrass smells like lemon with fresh grass: sharp, clean and a little gingery.",
+    "origin": "A tall tropical grass (Cymbopogon). The oil is distilled from the leaves.",
+    "smell_nl": "Citroengras ruikt naar citroen met vers gras: scherp, schoon en een beetje als gember.",
+    "origin_nl": "Een hoog tropisch gras (Cymbopogon). De olie wordt uit de bladeren gestookt."
+  },
+  "lilac": {
+    "smell": "Lilac smells like a garden in May: sweet, powdery blossom with a fresh green side.",
+    "origin": "The flowers of Syringa vulgaris. They give hardly any usable oil, so perfumers build the note from other materials.",
+    "smell_nl": "Sering ruikt naar een tuin in mei: zoete, poederige bloesem met een frisse, groene kant.",
+    "origin_nl": "De bloemen van Syringa vulgaris. Ze leveren bijna geen bruikbare olie, dus parfumeurs bouwen de noot op uit andere stoffen."
+  },
+  "maple wood": {
+    "smell": "Maple wood smells light, dry and smooth, with a faint sweetness that recalls the syrup.",
+    "origin": "The wood of the maple tree. The note is built from other woody materials.",
+    "smell_nl": "Esdoornhout ruikt licht, droog en glad, met iets zoets dat aan de siroop doet denken.",
+    "origin_nl": "Het hout van de esdoorn. De noot wordt opgebouwd uit andere houtige stoffen."
+  },
+  "musky": {
+    "smell": "Musky notes smell like clean, warm skin: soft, a little powdery and close to the body.",
+    "origin": "",
+    "smell_nl": "Muskusachtige noten ruiken naar een schone, warme huid: zacht, een beetje poederig en dicht op het lichaam.",
+    "origin_nl": ""
+  },
+  "nectarine": {
+    "smell": "Nectarine smells like a smooth, juicy peach with a fresher, slightly tart side.",
+    "origin": "A peach with a smooth skin. It gives no usable oil, so perfumers build the note from other materials.",
+    "smell_nl": "Nectarine ruikt naar een gladde, sappige perzik met een frissere, licht zure kant.",
+    "origin_nl": "Een perzik met een gladde schil. Hij levert geen bruikbare olie, dus parfumeurs bouwen de noot op uit andere stoffen."
+  },
+  "papyrus": {
+    "smell": "Papyrus smells dry and woody, like old paper with a trace of smoke and spice.",
+    "origin": "A tall reed from the wetlands of Africa, once used in Egypt to make paper.",
+    "smell_nl": "Papyrus ruikt droog en houtig, als oud papier met een spoor van rook en kruiden.",
+    "origin_nl": "Een hoog riet uit de moerassen van Afrika, waarvan in Egypte vroeger papier werd gemaakt."
+  },
+  "red currant": {
+    "smell": "Red currant smells like the small, shiny berries: tart, juicy and bright.",
+    "origin": "The fruit of Ribes rubrum. The note is built from other materials.",
+    "smell_nl": "Rode aalbes ruikt naar de kleine, glanzende besjes: zuur, sappig en helder.",
+    "origin_nl": "De vrucht van Ribes rubrum. De noot wordt opgebouwd uit andere stoffen."
+  },
+  "sweet": {
+    "smell": "Sweet notes smell like sugar, honey and vanilla: soft, warm and comforting.",
+    "origin": "",
+    "smell_nl": "Zoete noten ruiken naar suiker, honing en vanille: zacht, warm en troostend.",
+    "origin_nl": ""
+  },
+  "whiskey": {
+    "smell": "Whiskey smells like oak barrels, malt and caramel, with a warm, boozy glow and sometimes a little smoke.",
+    "origin": "A spirit made from grain and aged in wooden barrels. The note is built from other materials.",
+    "smell_nl": "Whisky ruikt naar eikenhouten vaten, mout en karamel, met een warme gloed van drank en soms wat rook.",
+    "origin_nl": "Een sterke drank van graan, gerijpt in houten vaten. De noot wordt opgebouwd uit andere stoffen."
+  },
+  "wine": {
+    "smell": "Wine smells like dark grapes and berries with a little oak: fruity, tart and slightly boozy.",
+    "origin": "Fermented grape juice. The note is built from fruity and woody materials.",
+    "smell_nl": "Wijn ruikt naar donkere druiven en bessen met een beetje eikenhout: fruitig, zuur en licht drankachtig.",
+    "origin_nl": "Gegist druivensap. De noot wordt opgebouwd uit fruitige en houtige stoffen."
   }
 }
