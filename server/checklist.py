@@ -15,7 +15,7 @@ import catalog
 import gate
 import pages
 
-TEXT_LANGS = ("nl", "de", "fr", "es", "it", "pt", "pl", "tr")   # the languages that get their own texts
+TEXT_LANGS = pages.TEXT_LANGS   # the languages that get their own texts
 SHOW = 80
 # Looked at on 2026-12-23: real but rare notes (or a word whose meaning isn't clear); they stay as the shop wrote them.
 CHECKED = {"goldenwood alaska", "cedarwood alaska", "grapevine", "orange peel", "maninka", "strawberry apple", "carrot blossom", "doftranka",

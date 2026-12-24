@@ -1017,7 +1017,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, pages.sitemap(con), "application/xml; charset=utf-8", "public, max-age=3600")
             m = re.fullmatch(r"/sitemap-([a-z]{2})\.xml", path)
             if m:
-                if m.group(1) not in pages.LANGS:
+                if m.group(1) not in pages.INDEX_LANGS:
                     return self.send(404, "not found", "text/plain; charset=utf-8")
                 return self.send(200, pages.sitemap(con, m.group(1)), "application/xml; charset=utf-8", "public, max-age=3600")
             # Someone who voted before (fn_voter cookie) gets the page with their own vote filled in: never cached.

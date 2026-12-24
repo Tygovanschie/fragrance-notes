@@ -317,8 +317,7 @@ class PagesTest(unittest.TestCase):
         a, b = sorted((a, b), key=lambda p: p["id"])
         code, body, _ = get(path)
         self.assertEqual(code, 200)
-        self.assertNotIn("noindex", body)                                     # for search engines, unlike /compare
-        self.assertIn(f'<link rel="canonical" href="https://fragrancenotes.app{path}">', body)
+        self.assertIn('content="noindex"', body)                              # for visitors, not for search engines
         self.assertIn(f"<h1>{pages.e(a['name'])} vs {pages.e(b['name'])}</h1>", body)
         self.assertEqual(body.count('class="ccol"'), 2)
         self.assertNotIn('id="add"', body)                                    # no add column, a link to /compare instead
@@ -335,7 +334,11 @@ class PagesTest(unittest.TestCase):
         with app.db() as con:
             con.execute("DELETE FROM catalog_moved")
         self.assertEqual((code, h["Location"]), (301, "/nl" + path))
-        self.assertIn(path, get("/sitemap-en.xml")[1])
+        self.assertNotIn("/vs/", get("/sitemap-en.xml")[1])
+        idx["vs"] = set()                                                     # no longer similar: the page stays
+        self.assertEqual(get(path)[0], 200)
+        code, _, h = get(f"/nl/vs/{a['id']}-{a['id']}-merged-into-one")        # both ids are one perfume now: its page
+        self.assertEqual((code, h["Location"]), (301, "/nl" + pages.perfume_path(a)))
         code, index_, _ = get("/sitemap.xml")
         self.assertIn("<sitemapindex", index_)
         self.assertIn("<loc>https://fragrancenotes.app/sitemap-de.xml</loc>", index_)
@@ -771,6 +774,20 @@ class PagesTest(unittest.TestCase):
         for lang in ("nl", "de", "fr", "es", "it", "pt", "pl"):
             self.assertIn(f'href="/{lang}/database"', body)
         self.assertIn("€1.234,50", pages.money(1234.5, "EUR", "de"))
+
+    def test_only_languages_with_their_own_texts_are_for_search_engines(self):
+        path = f"/perfume/{self.pid('Intensely')}-armani-stronger-with-you-intensely"
+        for lang in pages.LANGS:
+            own = lang == "en" or lang in pages.TEXT_LANGS
+            code, body, _ = get(pages.P(lang, path))
+            self.assertEqual((code, 'content="noindex"' in body), (200, not own), lang)
+            self.assertEqual(get(f"/sitemap-{lang}.xml")[0], 200 if own else 404, lang)
+            self.assertEqual(f"/sitemap-{lang}.xml" in get("/sitemap.xml")[1], own, lang)
+        _, body, _ = get(path)
+        self.assertIn('<link rel="alternate" hreflang="tr"', body)
+        self.assertNotIn('<link rel="alternate" hreflang="ja"', body)
+        self.assertIn('href="/ja' + path, body)                              # still in the language menu
+        self.assertNotIn('hreflang="ja"', get("/sitemap-en.xml")[1])
 
     def test_brand_and_notes_pages(self):
         code, body, _ = get("/brand/armani")

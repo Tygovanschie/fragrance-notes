@@ -57,6 +57,10 @@ CONC = {"edt": "Eau de Toilette", "edp": "Eau de Parfum", "edc": "Eau de Cologne
 CURRENCY = {"EUR": "€", "GBP": "£", "USD": "$", "CHF": "CHF ", "PLN": "zł ", "SEK": "kr ", "DKK": "kr "}
 TIER_KEYS = ("top", "heart", "base")
 LANGS = ("en", "nl", "de", "fr", "es", "it", "pt", "pl")   # English without a prefix, the others under /<code>
+# The languages with note and house texts of their own. Only these and English are for search engines: 23 languages made
+# ~21,000 pages of 230 perfumes, and Google dropped the site (2026-12-13). The others work for visitors, with noindex.
+TEXT_LANGS = ("nl", "de", "fr", "es", "it", "pt", "pl", "tr")
+INDEX_LANGS = ("en",) + TEXT_LANGS
 
 
 def _n(one, many):
@@ -1050,8 +1054,8 @@ def frame(lang, title, desc, path, body, noindex=False, image=None, jsonld=None,
     seen = ("" if not view else '<script src="/seen.js?v=3" ' + " ".join(f'data-{k}="{e(view.get(k) or "")}"' for k in ("id", "name", "brand", "path", "img"))
             + ' defer></script>')
     t = T[lang]
-    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(BASE + P(l, path))}">' for l in LANGS)
-    head = ('<meta name="robots" content="noindex">' if noindex else
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(BASE + P(l, path))}">' for l in INDEX_LANGS)
+    head = ('<meta name="robots" content="noindex">' if noindex or lang not in INDEX_LANGS else
             f'<link rel="canonical" href="{e(BASE + P(lang, path))}">{alt}<link rel="alternate" hreflang="x-default" href="{e(BASE + path)}">')
     ld = "".join(f'<script type="application/ld+json">{ld_json(x)}</script>' for x in (jsonld if isinstance(jsonld, list) else [jsonld] if jsonld else []))
     # Language menu: a <details> list (no script), every language's version of this same page.
@@ -2952,18 +2956,17 @@ def match_page(con, query, lang="en", prices=None):
 
 
 def sitemap(con, lang=None):
-    """/sitemap.xml: an index of one sitemap per language (/sitemap-de.xml …), so no file nears the 50 MB limit."""
+    """/sitemap.xml: an index of one sitemap per language in INDEX_LANGS (/sitemap-de.xml …). No /vs pages (noindex)."""
     if lang is None:
-        maps = "".join(f"<sitemap><loc>{BASE}/sitemap-{l}.xml</loc></sitemap>\n" for l in LANGS)
+        maps = "".join(f"<sitemap><loc>{BASE}/sitemap-{l}.xml</loc></sitemap>\n" for l in INDEX_LANGS)
         return ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + maps + "</sitemapindex>\n")
     idx = index(con)
     paths = (["/", "/database", "/notes", "/brands", "/match"] + [perfume_path(p) for p in idx["perfumes"]]
-             + [note_path(k) for k in sorted(idx["notes"])] + [brand_path(b["name"]) for b in idx["brands"].values()]
-             + [vs_path(idx["byId"][a], idx["byId"][b]) for a, b in sorted(vs_pairs(idx))])
+             + [note_path(k) for k in sorted(idx["notes"])] + [brand_path(b["name"]) for b in idx["brands"].values()])
     urls = "".join(
         f"<url><loc>{e(BASE + P(lang, u))}</loc>"
-        + "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{e(BASE + P(a, u))}"/>' for a in LANGS)
+        + "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{e(BASE + P(a, u))}"/>' for a in INDEX_LANGS)
         + "</url>\n" for u in paths)
     if lang == "en":   # the static English-only pages in site/ (no other languages, so no alternates)
         urls += "".join(f"<url><loc>{BASE}{u}</loc></url>\n" for u in ("/extension", "/privacy"))
@@ -2971,12 +2974,12 @@ def sitemap(con, lang=None):
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
 
 
-# ---------- /vs: fixed pages for perfumes that smell alike ("Sauvage vs Bleu de Chanel"), for search engines ----------
+# ---------- /vs: fixed pages for perfumes that smell alike ("Sauvage vs Bleu de Chanel"), linked on perfume pages; noindex ----------
 VS_PER = 3   # each perfume with its 3 closest matches from "Smells similar"
 
 
 def vs_pairs(idx):
-    """The pairs that get a /vs page: (smaller id, larger id). Kept on the cached index, so worked out once an hour."""
+    """The pairs that get a link to their /vs page: (smaller id, larger id). Kept on the cached index, so worked out once an hour."""
     if "vs" not in idx:
         idx["vs"] = {tuple(sorted((p["id"], j))) for p in idx["perfumes"]
                      for j, *_ in idx["similar"].get(p["id"], [])[:VS_PER] if j in idx["byId"]}
@@ -3084,7 +3087,7 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
     """Two published perfumes side by side (?p=id,id), picked the way /match picks them (picker: chips with a ×, a
     free slot that opens into a search with a list; ?q=, ?add=). Only perfumes with a page: their notes are
     confirmed, so the comparison means something. `fixed` (two ids) makes it a /vs page: the same columns, its own
-    title and address, open to search engines, and a button to the free compare page."""
+    title and address, and a button to the free compare page."""
     t, c = T[lang], CMP.get(lang, CMP["en"])
     qs = urllib.parse.parse_qs("" if fixed else query)
     idx = index(con)
@@ -3167,18 +3170,16 @@ def compare_page(con, query, lang="en", prices=None, fixed=None):
         body = f'{back(lang)}<h1>{e(h1)}</h1><p class="lead">{e(lead)}</p>{"".join(parts)}'
         trail = crumbs(lang, [(a["brand"], brand_path(a["brand"])), (a["name"], perfume_path(a)), (h1, path)])
         return frame(lang, vs_text(lang)["vsTitle"].format(a=a["name"], b=b["name"]) + " | Fragrance Notes", lead, path, body,
-                     jsonld=trail)
+                     noindex=True, jsonld=trail)
     title = c["h"] + (": " + " · ".join(p["name"] for p in ps) if ps else "")
     body = f'{back(lang)}<h1>{e(c["h"])}</h1><p class="lead">{c["lead"]}</p>{"".join(parts)}'
     return frame(lang, f"{title} | Fragrance Notes", c["lead"], "/compare", body, noindex=True, script=True)
 
 
 def vs_page(con, a_id, b_id, lang="en", prices=None):
-    """(path, html) for a /vs pair, or None when the two aren't a listed pair (any two can still go to /compare)."""
+    """(path, html) for two different published perfumes, also when they're no longer a linked pair (old addresses)."""
     idx = index(con)
     pair = tuple(sorted((a_id, b_id)))
-    if pair not in vs_pairs(idx):
-        return None
     return vs_path(idx["byId"][pair[0]], idx["byId"][pair[1]]), compare_page(con, "", lang, prices, fixed=pair)
 
 
@@ -3227,10 +3228,10 @@ def route(con, path, query, prices, voter=None):
         # An id that merged into another perfume: that one's.
         a, b = (i if i in idx["byId"] else catalog.moved_to(con, i) for i in m.groups())
         if a in idx["byId"] and b in idx["byId"]:
+            if a == b:   # the two merged into one perfume
+                return 301, None, P(lang, perfume_path(idx["byId"][a]))
             r = vs_page(con, a, b, lang, prices)
-            if r:
-                return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)
-            return 301, None, P(lang, f"/compare?p={a},{b}")   # no longer a pair: the free compare page
+            return (301, None, P(lang, r[0])) if path != r[0] else (200, r[1], None)
         return 404, not_found(lang, con, prices), None
     m = re.fullmatch(r"/perfume/([0-9a-f]{12})(?:-[a-z0-9-]*)?", path)
     if m and (r := perfume_page(con, m.group(1), prices, lang, state, voter)):
