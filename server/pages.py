@@ -497,10 +497,12 @@ def refresh_images(con, opener=urllib.request.urlopen, now=None, limit=40, appro
                 continue
             if data:
                 _save(con, g, data, g, found[1], None, now)
+                con.commit()
                 done += 1
                 break
             con.execute("INSERT OR REPLACE INTO page_images (gtin, file, product, checked) VALUES (?,?,?,?)",
                         (g, None, None, now))
+            con.commit()   # never hold the write lock over the next download: other writes fail after 5 s
             if limit <= 0:
                 break
         name = approved.get(p["id"])
@@ -515,6 +517,7 @@ def refresh_images(con, opener=urllib.request.urlopen, now=None, limit=40, appro
                 data, info = found
                 _save(con, "c-" + p["id"], data, info["page"], "commons",
                       {"artist": info["artist"], "license": info["license"], "license_url": info["license_url"]}, now)
+                con.commit()
                 done += 1
     con.commit()
     return done

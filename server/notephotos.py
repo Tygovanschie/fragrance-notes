@@ -211,7 +211,7 @@ def refresh(con, keys, opener=urllib.request.urlopen, now=None, limit=20):
         con.execute("INSERT OR REPLACE INTO note_images (key, file, title, artist, license, license_url, page, checked) "
                     "VALUES (?,?,?,?,?,?,?,?)", (key, file, info.get("title"), info.get("artist"), info.get("license"),
                                                   info.get("license_url"), info.get("page"), now))
-    con.commit()
+        con.commit()   # never hold the write lock over the next download
     return got
 
 

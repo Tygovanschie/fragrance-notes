@@ -1,9 +1,11 @@
 """Tests for the public web pages (pages.py), through the real server on a temporary database.
 Run: python test_pages.py   (inside the container: docker compose run --rm --no-deps api python test_pages.py)"""
+import contextlib
 import io
 import json
 import os
 import re
+import sqlite3
 import tempfile
 import threading
 import time
@@ -641,6 +643,32 @@ class PagesTest(unittest.TestCase):
         radios = re.findall(r'<input class="sr" type="radio" name="sz[0-9a-f]+" id="sz[0-9a-f]+-(\d)"( checked)?>', body)
         self.assertEqual([i for i, c in radios if c], ["1"])                # starts on 50 ml: the most shops
         self.assertIn(".sizes input:nth-of-type(3):checked~.szp:nth-of-type(3){display:block}", pages.CSS)
+
+    def test_lookups_do_not_keep_the_database_locked(self):
+        locked = []
+
+        def other_writer():   # what a POST does while a photo is downloading
+            try:
+                with contextlib.closing(sqlite3.connect(app.DB_PATH, timeout=0)) as other, other:
+                    other.execute("DELETE FROM votes WHERE 0")
+            except sqlite3.OperationalError as e:   # recorded: the lookup code swallows errors
+                locked.append(str(e))
+
+        def checked(opener):
+            def open_(*args, **kwargs):
+                other_writer()
+                return opener(*args, **kwargs)
+            return open_
+
+        fake = FakeOBF(has=404)   # "not found" is stored too, then the next barcode is downloaded
+        with app.db() as con:   # a second barcode, so there is a download after the first stored result
+            add(con, "ici.nl", "Armani", "Stronger With You Intensely", gtins=["3614270000017"])
+            catalog.build(con)
+        with app.db() as con:
+            pages.refresh_images(con, opener=checked(fake), approved={})
+            pages.refresh_images(con, opener=checked(fake), now=time.time() + pages.IMG_RECHECK + 1, approved={})
+        self.assertTrue(any("3614270000017" in c for c in fake.calls))
+        self.assertEqual(locked, [])
 
     def test_photos_from_open_beauty_facts(self):
         fake = FakeOBF()
