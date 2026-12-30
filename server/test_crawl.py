@@ -1,10 +1,12 @@
 """crawl_notino.py: reading a Notino product page, matching it to the perfume we miss, and stopping when blocked."""
 import datetime
+import http.client
 import json
 import os
 import sqlite3
 import tempfile
 import unittest
+from unittest import mock
 
 import crawl_brands as cb
 import crawl_notino as cn
@@ -319,6 +321,13 @@ class Discover(unittest.TestCase):
     def test_a_perfume_named_after_who_it_is_for(self):
         urls = ["https://www.escentual.com/products/burberry-her-eau-de-parfum-spray", "https://www.escentual.com/products/burberry-goddess-eau-de-parfum"]
         self.assertEqual(cb.candidates(cb.index(urls), {"brand": "Burberry", "name": "Her", "conc": "edp"}, True), urls[:1])
+
+
+class SendTest(unittest.TestCase):
+    def test_dropped_connection_does_not_crash_the_run(self):
+        for err in (http.client.RemoteDisconnected("closed"), TimeoutError()):
+            with mock.patch.object(cn.urllib.request, "urlopen", side_effect=err), mock.patch.object(cn, "install_id", return_value="x"):
+                self.assertEqual(cn.send({}), 0)
 
 
 if __name__ == "__main__":

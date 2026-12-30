@@ -12,6 +12,7 @@ Runs on the host:  python3 crawl_notino.py [--dry-run] [--max N]
 import datetime
 import gzip
 import html
+import http.client
 import json
 import os
 import re
@@ -165,6 +166,8 @@ def send(facts):
             return r.status
     except urllib.error.HTTPError as e:
         return e.code
+    except (OSError, http.client.HTTPException):   # the API dropped one request: skip it, not the whole night
+        return 0
 
 
 def run(max_perfumes=MAX_PERFUMES, dry=False, shop=None, today=None):
